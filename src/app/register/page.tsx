@@ -8,7 +8,7 @@ export default function RegisterPage() {
         <Link href="/" className="flex items-center gap-2 text-sm text-neutral-500 transition hover:text-neutral-950"><ArrowLeft className="h-4 w-4" /> Retour à l&apos;accueil</Link>
         <div className="mt-16 rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm sm:p-9">
           <p className="text-xs font-bold uppercase tracking-[.3em] text-neutral-500">Espace personnel</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-.05em]">Créer votre compte<span className="font-normal italic">.</span></h1>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tighter">Créer votre compte<span className="font-normal italic">.</span></h1>
           <p className="mt-3 text-sm leading-6 text-neutral-500">Enregistrez vos préférences et simplifiez vos prochaines réservations.</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2"><button type="button" className="flex items-center justify-center gap-2 rounded-full border border-neutral-200 px-4 py-3 text-sm font-medium transition hover:border-neutral-950"><Globe2 className="h-4 w-4" /> Google</button><button type="button" className="flex items-center justify-center gap-2 rounded-full border border-neutral-200 px-4 py-3 text-sm font-medium transition hover:border-neutral-950"><Apple className="h-4 w-4" /> Apple</button></div>
           <div className="my-7 flex items-center gap-3 text-xs text-neutral-400"><span className="h-px flex-1 bg-neutral-200" /> OU <span className="h-px flex-1 bg-neutral-200" /></div>

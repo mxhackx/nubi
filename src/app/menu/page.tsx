@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -353,13 +354,13 @@ export default function MenuPage() {
 
           {/* HERO IMAGE */}
           <div className="group relative h-[480px] overflow-hidden rounded-[2rem] sm:h-[580px]">
-            <img
+            <Image
               src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1800&q=90"
               alt="Table de restaurant gastronomique"
               className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
 
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between text-white">
               <div>
@@ -433,7 +434,7 @@ export default function MenuPage() {
                     {section.number}
                   </p>
 
-                  <h2 className="text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">
+                  <h2 className="text-4xl font-semibold tracking-tighter sm:text-5xl">
                     {section.title}
                   </h2>
                 </div>
@@ -453,17 +454,17 @@ export default function MenuPage() {
               >
                 {/* CATEGORY IMAGE */}
                 <div
-                  className={`group relative h-[420px] overflow-hidden rounded-[1.5rem] ${
+                  className={`group relative h-105 overflow-hidden rounded-3xl ${
                     index % 2 === 1 ? "lg:order-2" : ""
                   }`}
                 >
-                  <img
+                  <Image
                     src={section.image}
                     alt={section.title}
                     className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/25 to-transparent" />
 
                   <div className="absolute bottom-5 left-5">
                     <span className="rounded-full bg-white/90 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-800 backdrop-blur-sm">
@@ -489,7 +490,7 @@ export default function MenuPage() {
                         <div className="flex gap-4">
                           {/* SMALL IMAGE */}
                           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-24">
-                            <img
+                            <Image
                               src={item.image}
                               alt={item.name}
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
@@ -571,7 +572,7 @@ export default function MenuPage() {
       <section className="mx-auto max-w-7xl px-6 pb-24 md:px-10 lg:px-12">
         <div className="grid gap-4 md:grid-cols-[1.3fr_0.7fr]">
           <div className="group relative h-[500px] overflow-hidden rounded-[2rem]">
-            <img
+            <Image
               src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1600&q=85"
               alt="Ambiance élégante d'un restaurant"
               className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
@@ -592,7 +593,7 @@ export default function MenuPage() {
 
           <div className="grid gap-4">
             <div className="group relative h-[242px] overflow-hidden rounded-[2rem]">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85"
                 alt="Intérieur de restaurant"
                 className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
@@ -685,12 +686,12 @@ export default function MenuPage() {
 
 {selectedItem && selectedIndex !== null && (
   <div
-    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+    className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     onClick={closeDish}
   >
     {/* VIEWER */}
     <div
-      className="relative h-[92vh] w-full max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-2xl"
+      className="relative h-[92vh] w-full max-w-6xl overflow-hidden rounded-4xl bg-white shadow-2xl"
       onClick={(event) => event.stopPropagation()}
     >
       {/* TOP BAR */}
@@ -751,7 +752,7 @@ export default function MenuPage() {
         >
           {/* IMAGE */}
           <div className="relative min-h-[360px] bg-neutral-100 lg:min-h-[calc(92vh-80px)]">
-            <img
+            <Image
               src={selectedItem.image}
               alt={selectedItem.name}
               className="absolute inset-0 h-full w-full object-cover"
