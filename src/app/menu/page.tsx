@@ -358,6 +358,8 @@ export default function MenuPage() {
               src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1800&q=90"
               alt="Table de restaurant gastronomique"
               className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
+              fill
+              priority
             />
 
             <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
@@ -462,6 +464,8 @@ export default function MenuPage() {
                     src={section.image}
                     alt={section.title}
                     className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
+                    fill
+                    priority
                   />
 
                   <div className="absolute inset-0 bg-linear-to-t from-black/25 to-transparent" />
@@ -494,6 +498,8 @@ export default function MenuPage() {
                               src={item.image}
                               alt={item.name}
                               className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                              priority
+                              fill
                             />
                           </div>
 
@@ -576,6 +582,8 @@ export default function MenuPage() {
               src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1600&q=85"
               alt="Ambiance élégante d'un restaurant"
               className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
+              fill
+              priority
             />
 
             <div className="absolute inset-0 bg-black/20" />
@@ -597,6 +605,8 @@ export default function MenuPage() {
                 src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85"
                 alt="Intérieur de restaurant"
                 className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
+                priority
+                fill
               />
             </div>
 
@@ -756,6 +766,8 @@ export default function MenuPage() {
               src={selectedItem.image}
               alt={selectedItem.name}
               className="absolute inset-0 h-full w-full object-cover"
+              fill
+              priority
             />
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
