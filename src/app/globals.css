@@ -23,6 +23,57 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* NUBI palette: preserve the existing utility-based layouts while giving
+   every route the same warm, coastal visual language. */
+.text-neutral-950 {
+  color: #211c18 !important;
+}
+
+.text-neutral-700,
+.text-neutral-600 {
+  color: #695d53 !important;
+}
+
+.text-neutral-500,
+.text-neutral-400 {
+  color: #7f746b !important;
+}
+
+.text-neutral-300 {
+  color: #b7aaa0 !important;
+}
+
+.bg-neutral-950 {
+  background-color: #211c18 !important;
+}
+
+.bg-neutral-50 {
+  background-color: #f5f7f7 !important;
+}
+
+.bg-neutral-100 {
+  background-color: #f1ebe3 !important;
+}
+
+.border-neutral-200 {
+  border-color: #ded8d0 !important;
+}
+
+.border-neutral-100 {
+  border-color: #d8c7b8 !important;
+}
+
+.border-neutral-950 {
+  border-color: #211c18 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #1f6f8b !important;
+  box-shadow: 0 0 0 1px #1f6f8b;
+}
+
 ::selection {
   background: #171717;
   color: #ffffff;
