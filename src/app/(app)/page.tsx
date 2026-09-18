@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import back from "@/../public/Copie de IMG_3155.JPG (1).jpeg";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -90,7 +91,7 @@ function Hero() {
     <section className="relative min-h-[760px] overflow-hidden bg-neutral-950 text-white md:min-h-screen">
       {/* Background */}
       <Image
-        src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2200&q=90"
+        src={back}
         alt="NUBI Bar & Restaurant"
         fill
         priority
@@ -123,8 +124,9 @@ function Hero() {
             </h1>
 
             <p className="mt-8 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
-              NUBI, c'est bien plus qu'un restaurant. C'est un lieu de vie,
-              entre bonne cuisine, cocktails, musique et moments partagés.
+              <span className="font-revolve">NUBI</span>, c'est bien plus
+              qu'un restaurant. C'est un lieu de vie, entre bonne cuisine,
+              cocktails, musique et moments partagés.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -152,7 +154,7 @@ function Hero() {
             </p>
 
             <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/50">
-              Découvrir NUBI
+              Découvrir <span className="font-revolve">NUBI</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </div>
@@ -172,7 +174,7 @@ function Intro() {
       <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[1fr_1fr] lg:items-center">
         <div>
           <p className="text-xs font-bold uppercase tracking-[.3em] text-neutral-500">
-            Bienvenue chez NUBI
+            Bienvenue chez <span className="font-revolve">NUBI</span>
           </p>
 
           <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-[0.95] tracking-[-.06em] sm:text-6xl">
@@ -182,7 +184,8 @@ function Intro() {
           </h2>
 
           <p className="mt-7 max-w-lg text-base leading-7 text-neutral-500">
-            Situé à Cotonou, sur la Route des Pêches, NUBI est un bar-restaurant
+            Situé à Cotonou, sur la Route des Pêches,{" "}
+            <span className="font-revolve">NUBI</span> est un bar-restaurant
             où la cuisine, les cocktails et la musique se rencontrent pour
             créer des moments qui restent.
           </p>
@@ -209,7 +212,7 @@ function Intro() {
 
           <div className="absolute bottom-5 left-5">
             <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs font-medium text-white backdrop-blur-md">
-              NUBI · Cotonou
+              <span className="font-revolve">NUBI</span> · Cotonou
             </span>
           </div>
         </div>
@@ -240,7 +243,13 @@ function Experience() {
       icon: CalendarDays,
       number: "03",
       title: "Des rendez-vous",
-      text: "Des soirées et expériences régulières pour toujours avoir une nouvelle raison de revenir chez NUBI.",
+      text: (
+        <>
+          Des soirées et expériences régulières pour toujours avoir une
+          nouvelle raison de revenir chez{" "}
+          <span className="font-revolve">NUBI</span>.
+        </>
+      ),
     },
   ];
 
@@ -337,8 +346,9 @@ function MenuSection() {
             </h2>
 
             <p className="mt-6 max-w-xl text-sm leading-6 text-white/50">
-              Découvrez l'univers NUBI à travers notre cuisine, nos cocktails
-              et notre sélection de boissons.
+              Découvrez l'univers <span className="font-revolve">NUBI</span>{" "}
+              à travers notre cuisine, nos cocktails et notre sélection de
+              boissons.
             </p>
           </div>
 
@@ -406,7 +416,7 @@ function Events() {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.3em] text-neutral-500">
-              L&apos;agenda NUBI
+              L&apos;agenda <span className="font-revolve">NUBI</span>
             </p>
 
             <h2 className="mt-5 max-w-2xl text-4xl font-semibold leading-[.95] tracking-[-.06em] sm:text-6xl">
@@ -459,7 +469,14 @@ function Events() {
               <div className="p-6">
                 <div className="flex items-start justify-between gap-4">
                   <h3 className="text-xl font-semibold tracking-[-.03em]">
-                    {event.title}
+                    {event.title.startsWith("NUBI ") ? (
+                      <>
+                        <span className="font-revolve">NUBI</span>
+                        {event.title.slice(4)}
+                      </>
+                    ) : (
+                      event.title
+                    )}
                   </h3>
 
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-neutral-400 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-neutral-950" />
@@ -501,7 +518,7 @@ function Gallery() {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.3em] text-white/40">
-              NUBI en images
+              <span className="font-revolve">NUBI</span> en images
             </p>
 
             <h2 className="mt-5 max-w-2xl text-4xl font-semibold leading-[.95] tracking-[-.06em] sm:text-6xl">
@@ -673,7 +690,7 @@ function FinalCTA() {
             On se retrouve
             <br />
             <span className="font-normal italic text-white/60">
-              chez NUBI.
+              chez <span className="font-revolve">NUBI</span>.
             </span>
           </h2>
 

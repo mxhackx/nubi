@@ -117,7 +117,7 @@ export default function RestaurantPage() {
               <div className="border-t border-white/30 pt-5 text-white">
 
                 <p className="text-[10px] font-medium text-white/55">
-                  L'expérience NUBI
+                  L'expérience <span className="font-revolve">NUBI</span>
                 </p>
 
                 <p className="mt-4 text-2xl font-medium leading-tight">
@@ -498,7 +498,7 @@ export default function RestaurantPage() {
         <div className="mx-auto max-w-6xl text-center">
 
           <p className="text-[11px] font-medium text-black/30">
-            L'esprit NUBI
+            L'esprit <span className="font-revolve">NUBI</span>
           </p>
 
           <h2 className="mt-8 text-5xl font-medium leading-[1.02] tracking-[-0.06em] md:text-7xl lg:text-8xl">
@@ -550,7 +550,7 @@ export default function RestaurantPage() {
           <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12">
 
             <p className="text-[11px] font-medium text-white/55">
-              NUBI · Cotonou
+              <span className="font-revolve">NUBI</span> · Cotonou
             </p>
 
             <p className="mt-4 text-4xl font-medium tracking-[-0.04em] text-white md:text-6xl">

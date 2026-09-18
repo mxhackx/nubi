@@ -218,3 +218,7 @@ textarea {
   li:hover {
   background: rgb(250 250 250) !important;
 }
+
+.font-revolve {
+  font-family: "Revolve", sans-serif;
+}
