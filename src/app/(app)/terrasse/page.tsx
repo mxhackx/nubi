@@ -89,7 +89,8 @@ export default function TerrassePage() {
                 <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" />
               </span>
 
-              Retour à NUBI
+              Retour à{" "}
+              <span className="font-revolve">NUBI</span>
             </Link>
 
             <div className="hidden items-center gap-3 rounded-full border border-white/40 bg-white/75 px-5 py-3 backdrop-blur-xl md:flex">
@@ -111,7 +112,8 @@ export default function TerrassePage() {
                   <span className="h-px w-12 bg-white/90" />
 
                   <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white">
-                    La terrasse NUBI
+                    La terrasse{" "}
+                    <span className="font-revolve">NUBI</span>
                   </p>
                 </div>
 
@@ -223,7 +225,8 @@ export default function TerrassePage() {
 
               <div className="mt-12 grid gap-8 md:grid-cols-2">
                 <p className="text-base leading-8 text-[#55777e]">
-                  Pensée comme une extension naturelle de NUBI, la terrasse
+                  Pensée comme une extension naturelle de{" "}
+                  <span className="font-revolve">NUBI</span>, la terrasse
                   mélange lumière, végétation et matières naturelles pour créer
                   un espace où l'on peut rester un peu plus longtemps.
                 </p>
@@ -278,7 +281,7 @@ export default function TerrassePage() {
             <div className="absolute left-5 right-5 top-5 rounded-[1.35rem] border border-white/60 bg-white/80 p-6 shadow-lg backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#427983]">
-                  Esprit NUBI
+                  Esprit <span className="font-revolve">NUBI</span>
                 </span>
 
                 <span className="h-2 w-2 rounded-full bg-[#40c3bd]" />
@@ -447,7 +450,7 @@ export default function TerrassePage() {
           <div className="absolute bottom-8 left-8 right-8 flex flex-col justify-between gap-8 md:bottom-12 md:left-12 md:right-12 md:flex-row md:items-end">
             <div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.25em] text-white/80">
-                NUBI · Cotonou
+                <span className="font-revolve">NUBI</span> · Cotonou
               </p>
 
               <p className="mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-white md:text-6xl">

@@ -131,7 +131,7 @@ export default function ContactPage() {
               <span className="h-px w-10 bg-[#344054]" />
 
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#344054]">
-                Contact · NUBI
+                Contact · <span className="font-revolve">NUBI</span>
               </p>
             </div>
 
@@ -152,7 +152,8 @@ export default function ContactPage() {
 
                 <p className="mt-4 text-sm leading-7 text-neutral-400">
                   Notre équipe est disponible pour vous accompagner avant,
-                  pendant et après votre venue chez NUBI.
+                  pendant et après votre venue chez{" "}
+                  <span className="font-revolve">NUBI</span>.
                 </p>
               </div>
             </div>
@@ -303,7 +304,7 @@ export default function ContactPage() {
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#344054]">
-                    NUBI
+                    <span className="font-revolve">NUBI</span>
                   </p>
 
                   <p className="mt-2 text-sm font-semibold tracking-[-0.02em]">
@@ -342,14 +343,12 @@ export default function ContactPage() {
             <h2 className="mt-6 text-4xl font-medium leading-[0.95] tracking-[-0.06em] sm:text-5xl">
               Une question ?
               <br />
-              <span className="text-neutral-400">
-                Écrivez-nous.
-              </span>
+              <span className="text-neutral-400">Écrivez-nous.</span>
             </h2>
 
             <p className="mt-8 max-w-sm text-sm leading-7 text-neutral-500">
               Une demande particulière, une réservation ou une question
-              concernant NUBI ? Laissez-nous un message.
+              concernant <span className="font-revolve">NUBI</span> ? Laissez-nous un message.
             </p>
 
             <div className="mt-12 border-t border-neutral-200 pt-6">
@@ -510,7 +509,8 @@ export default function ContactPage() {
               {/* Submit */}
               <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-xs text-[10px] leading-5 text-neutral-400">
-                  Votre demande sera transmise directement à l'équipe NUBI.
+                  Votre demande sera transmise directement à l'équipe{" "}
+                  <span className="font-revolve">NUBI</span>.
                 </p>
 
                 <button
@@ -537,13 +537,15 @@ export default function ContactPage() {
         <div className="relative mx-auto flex max-w-7xl flex-col gap-12 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-white/35">
-              NUBI · Cotonou
+              <span className="font-revolve">NUBI</span> · Cotonou
             </p>
 
             <h2 className="mt-6 max-w-3xl text-5xl font-medium leading-[0.88] tracking-[-0.07em] sm:text-7xl lg:text-8xl">
               À bientôt
               <br />
-              <span className="text-white/25">chez NUBI.</span>
+              <span className="text-white/25">
+                chez <span className="font-revolve">NUBI</span>.
+              </span>
             </h2>
           </div>
 

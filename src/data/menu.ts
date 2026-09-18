@@ -43,8 +43,6 @@ export const sections = [
         image:
           "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=90",
       },
-
-      // Ajoute ici les plats supplémentaires de cette catégorie.
     ],
   },
 
@@ -92,8 +90,6 @@ export const sections = [
         image:
           "https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=1000&q=90",
       },
-
-      // Autres plats...
     ],
   },
 
@@ -141,20 +137,19 @@ export const sections = [
         image:
           "https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=1000&q=90",
       },
-
-      // Autres desserts...
     ],
   },
 ] as const;
 
-export type MenuItem = {
-  id: string;
-  slug: string;
-  name: string;
-  description: string;
-  details: string;
-  price: string;
-  image: string;
-};;
+/**
+ * Type d'un plat individuel.
+ * Il est directement dérivé de `sections`.
+ */
+export type MenuItem =
+  (typeof sections)[number]["items"][number];
 
-export type MenuSection = (typeof sections)[number];
+/**
+ * Type d'une catégorie du menu.
+ */
+export type MenuSection =
+  (typeof sections)[number];

@@ -14,7 +14,7 @@ import {
   Utensils,
   Wine,
 } from "lucide-react";
-
+import home from "@/../public/IMG_3814.jpg";
 /* =========================================================
    DATA
 ========================================================= */
@@ -28,8 +28,7 @@ const events = [
       "Le coucher du soleil, quelques verres et la bonne ambiance pour commencer la soirée.",
     category: "Sunset",
     time: "17h00 — 23h00",
-    image:
-      "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=90",
+    image: {home},
   },
   {
     date: "27",

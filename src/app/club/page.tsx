@@ -57,7 +57,7 @@ function NubiLogo({
 }) {
   return (
     <span
-      className={`font-black tracking-[-0.1em] text-white ${className}`}
+      className={`font-revolve font-black tracking-[-0.1em] text-white ${className}`}
     >
       NUBI
     </span>
@@ -280,6 +280,7 @@ export default function NubiNightPage() {
           className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-white/20 md:block"
         >
           <div className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-[#ff0055] shadow-[0_0_30px_#ff0055]" />
+
           <div className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-[#00e5ff] shadow-[0_0_30px_#00e5ff]" />
 
           <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_20px_white]" />
@@ -315,7 +316,7 @@ export default function NubiNightPage() {
                 <StrangeWord
                   color="#ff0055"
                   rotate={-2}
-                  className="text-[clamp(5.5rem,18vw,17rem)] font-black leading-[0.72] tracking-[-0.1em]"
+                  className="font-revolve text-[clamp(5.5rem,18vw,17rem)] font-black leading-[0.72] tracking-[-0.1em]"
                 >
                   NUBI
                 </StrangeWord>
@@ -386,8 +387,9 @@ export default function NubiNightPage() {
 
               <div className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-[#ff8a00] shadow-[0_0_30px_#ff8a00]" />
 
-              <div className="absolute right-[4%] bottom-[3%] hidden rotate-90 text-[9px] font-black uppercase tracking-[0.4em] text-white/30 md:block">
-                No sleep / No rules / Just NUBI
+              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] font-black uppercase tracking-[0.4em] text-white/30 md:block">
+                No sleep / No rules / Just{" "}
+                <span className="font-revolve">NUBI</span>
               </div>
             </motion.div>
 
@@ -468,7 +470,11 @@ export default function NubiNightPage() {
                 "NIGHT",
               ].map((item, i) => (
                 <div key={i} className="flex items-center">
-                  <span className="mx-8 text-2xl font-black tracking-[-0.04em] md:text-4xl">
+                  <span
+                    className={`mx-8 text-2xl font-black tracking-[-0.04em] md:text-4xl ${
+                      item === "NUBI" ? "font-revolve" : ""
+                    }`}
+                  >
                     {item}
                   </span>
 
@@ -502,7 +508,7 @@ export default function NubiNightPage() {
                 <span className="h-3 w-3 rounded-full bg-[#00e5ff] shadow-[0_0_25px_#00e5ff]" />
 
                 <span className="text-xs font-black uppercase tracking-[0.2em] text-white/40">
-                  About NUBI
+                  About <span className="font-revolve">NUBI</span>
                 </span>
               </div>
 
@@ -517,8 +523,8 @@ export default function NubiNightPage() {
 
             <div>
               <p className="max-w-[850px] text-3xl font-bold leading-[1.05] tracking-[-0.04em] text-white md:text-6xl">
-                NUBI est un espace où l'on vient manger, boire, danser,
-                rencontrer et surtout{" "}
+                <span className="font-revolve">NUBI</span> est un espace où
+                l'on vient manger, boire, danser, rencontrer et surtout{" "}
                 <span className="text-[#7c3aed]">vivre la nuit.</span>
               </p>
 
@@ -686,7 +692,7 @@ export default function NubiNightPage() {
             </h2>
 
             <span className="text-xs font-black uppercase tracking-[0.2em] text-white/60">
-              NUBI / COTONOU
+              <span className="font-revolve">NUBI</span> / COTONOU
             </span>
           </div>
         </div>
@@ -713,7 +719,7 @@ export default function NubiNightPage() {
               </span>
 
               <h2 className="text-7xl font-black tracking-[-0.07em] md:text-[9rem]">
-                NUBI
+                <span className="font-revolve">NUBI</span>
                 <br />
                 <span className="text-[#00e5ff]">NIGHTS</span>
               </h2>
@@ -795,7 +801,7 @@ export default function NubiNightPage() {
             <div>
               <p className="mb-8 max-w-[450px] text-lg font-medium leading-relaxed text-white/80">
                 Une table, un groupe, une soirée. Réservez votre espace et
-                venez vivre NUBI.
+                venez vivre <span className="font-revolve">NUBI</span>.
               </p>
 
               <button className="group flex items-center gap-4 rounded-full bg-black px-8 py-5 text-sm font-black uppercase tracking-[0.05em] transition hover:scale-105">
@@ -851,8 +857,8 @@ export default function NubiNightPage() {
               </h3>
 
               <p className="mt-3 max-w-[400px] text-white/45">
-                Retrouvez NUBI au cœur de Cotonou pour vos soirées, dîners et
-                événements.
+                Retrouvez <span className="font-revolve">NUBI</span> au cœur
+                de Cotonou pour vos soirées, dîners et événements.
               </p>
 
               <button className="mt-10 flex items-center gap-3 text-sm font-black uppercase tracking-[0.1em] text-[#00e5ff]">
@@ -922,7 +928,11 @@ export default function NubiNightPage() {
           </div>
 
           <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-6 text-[10px] font-bold uppercase tracking-[0.15em] text-white/25 md:flex-row">
-            <span>© {new Date().getFullYear()} NUBI</span>
+            <span>
+              © {new Date().getFullYear()}{" "}
+              <span className="font-revolve">NUBI</span>
+            </span>
+
             <span>Cotonou · Benin</span>
           </div>
         </div>

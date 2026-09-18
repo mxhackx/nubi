@@ -26,7 +26,11 @@ interface NavLink {
 }
 
 const navLinks: NavLink[] = [
-  { name: "Accueil", href: "/", icon: HomeIcon },
+  {
+    name: "Accueil",
+    href: "/",
+    icon: HomeIcon,
+  },
   {
     name: "Restaurant Gastronomique",
     href: "/restaurant",
@@ -57,6 +61,11 @@ const navLinks: NavLink[] = [
     href: "/contact",
     icon: Mail,
   },
+  {
+    name: "À propos de nous",
+    href: "/about",
+    icon: MapPin,
+  }
 ];
 
 const defaultAvatar =
@@ -95,9 +104,10 @@ export function Header() {
 
         {/* =====================================================
             DESKTOP NAVIGATION
+            Visible uniquement à partir de 1100px
         ===================================================== */}
 
-        <nav className="hidden min-[900px]:flex items-center gap-8">
+        <nav className="hidden min-[1200px]:flex items-center gap-8">
           {navLinks.map(({ name, href }) => {
             const active = pathname === href;
 
@@ -128,9 +138,10 @@ export function Header() {
 
         {/* =====================================================
             DESKTOP ACTIONS
+            Visible uniquement à partir de 1100px
         ===================================================== */}
 
-        <div className="hidden min-[900px]:flex items-center gap-6">
+        <div className="hidden min-[1200px]:flex items-center gap-6">
 
           {/* ACCOUNT */}
 
@@ -170,10 +181,11 @@ export function Header() {
         </div>
 
         {/* =====================================================
-            MOBILE ACTIONS
+            MOBILE / TABLET ACTIONS
+            Visible sous 1100px
         ===================================================== */}
 
-        <div className="flex items-center gap-2 min-[900px]:hidden">
+        <div className="flex items-center gap-2 min-[1200px]:hidden">
 
           {/* ACCOUNT */}
 
@@ -228,11 +240,12 @@ export function Header() {
       </div>
 
       {/* =====================================================
-          MOBILE MENU
+          MOBILE / TABLET MENU
+          Visible sous 1100px
       ===================================================== */}
 
       {open && (
-        <div className="absolute left-3 right-3 top-[calc(100%+0.5rem)] overflow-hidden border border-neutral-200 bg-white shadow-2xl min-[900px]:hidden">
+        <div className="absolute left-3 right-3 top-[calc(100%+0.5rem)] overflow-hidden border border-neutral-200 bg-white shadow-2xl min-[1100px]:hidden">
 
           <div className="p-2">
 

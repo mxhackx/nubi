@@ -53,7 +53,7 @@ const SPACE_OPTIONS: Array<{
   },
   {
     id: "gastro",
-    label: "Restau gastronomique",
+    label: "Restaurant gastronomique",
     description: "Notre espace gastronomique principal.",
     icon: UtensilsCrossed,
   },

@@ -206,6 +206,8 @@ const weekdayFilters = [
 /* -------------------------------------------------------------------------- */
 
 function EventCard({ event }: { event: EventItem }) {
+  const titleParts = event.title.split("NUBI");
+
   return (
     <Link
       href={`/events/${event.id}`}
@@ -240,11 +242,25 @@ function EventCard({ event }: { event: EventItem }) {
           </div>
 
           <h3 className="text-[22px] font-semibold tracking-[-0.035em] text-[#111]">
-            {event.title}
+            {titleParts.map((part, index) => (
+              <span key={index}>
+                {part}
+                {index < titleParts.length - 1 && (
+                  <span className="font-revolve">NUBI</span>
+                )}
+              </span>
+            ))}
           </h3>
 
           <p className="mt-2 max-w-md text-sm leading-6 text-[#666]">
-            {event.description}
+            {event.description.split("NUBI").map((part, index, parts) => (
+              <span key={index}>
+                {part}
+                {index < parts.length - 1 && (
+                  <span className="font-revolve">NUBI</span>
+                )}
+              </span>
+            ))}
           </p>
         </div>
       </article>
@@ -280,6 +296,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
                 <p className="text-[11px] text-[#777]">
                   {event.weekday}
                 </p>
+
                 <p className="text-sm font-medium">
                   {event.date}
                 </p>
@@ -301,11 +318,25 @@ function FeaturedEvent({ event }: { event: EventItem }) {
             </div>
 
             <h2 className="max-w-xl text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#111] sm:text-5xl">
-              {event.title}
+              {event.title.split("NUBI").map((part, index, parts) => (
+                <span key={index}>
+                  {part}
+                  {index < parts.length - 1 && (
+                    <span className="font-revolve">NUBI</span>
+                  )}
+                </span>
+              ))}
             </h2>
 
             <p className="mt-7 max-w-md text-[15px] leading-7 text-[#666]">
-              {event.description}
+              {event.description.split("NUBI").map((part, index, parts) => (
+                <span key={index}>
+                  {part}
+                  {index < parts.length - 1 && (
+                    <span className="font-revolve">NUBI</span>
+                  )}
+                </span>
+              ))}
             </p>
           </div>
 
@@ -461,20 +492,21 @@ export default function EventsPage() {
           <div className="grid gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
             <div>
               <p className="mb-6 text-xs font-medium text-[#777]">
-                NUBI / ÉVÉNEMENTS
+                <span className="font-revolve">NUBI</span> / ÉVÉNEMENTS
               </p>
 
               <h1 className="max-w-4xl text-6xl font-semibold leading-[0.92] tracking-[-0.065em] sm:text-7xl lg:text-[100px]">
                 Les rendez-vous
                 <br />
-                NUBI.
+                <span className="font-revolve">NUBI</span>.
               </h1>
             </div>
 
             <div className="max-w-md lg:pb-2">
               <p className="text-base leading-7 text-[#666] sm:text-lg">
                 Retrouvez les soirées, tables, expériences et
-                rendez-vous qui rythment la vie du NUBI.
+                rendez-vous qui rythment la vie du{" "}
+                <span className="font-revolve">NUBI</span>.
               </p>
             </div>
           </div>
@@ -804,7 +836,7 @@ export default function EventsPage() {
         <section className="py-20 sm:py-24 lg:py-32">
           <div className="border border-[#111]/15 bg-[#f7f7f4] px-6 py-14 text-center sm:px-10 sm:py-20">
             <p className="text-xs font-medium text-[#777]">
-              NUBI
+              <span className="font-revolve">NUBI</span>
             </p>
 
             <h2 className="mx-auto mt-4 max-w-3xl text-4xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
@@ -813,7 +845,8 @@ export default function EventsPage() {
 
             <p className="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#666]">
               Réservez votre table et profitez pleinement de votre
-              prochaine soirée au NUBI.
+              prochaine soirée au{" "}
+              <span className="font-revolve">NUBI</span>.
             </p>
 
             <div className="mt-9">
