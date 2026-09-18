@@ -8,6 +8,7 @@ import {
   FileText,
   Utensils,
 } from "lucide-react";
+import { Footer, Header } from "./(app)/components/restaurant-ui";
 
 function LostChefIllustration() {
   return (
@@ -522,55 +523,7 @@ export default function NotFound() {
   return (
     <main className="min-h-screen bg-white text-black">
       {/* HEADER */}
-      <header className="border-b border-neutral-200">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link
-            href="/"
-            className="text-2xl font-bold tracking-[-0.06em]"
-          >
-            NUBI
-          </Link>
-
-          <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
-            <Link
-              href="/"
-              className="transition-opacity hover:opacity-50"
-            >
-              Accueil
-            </Link>
-
-            <Link
-              href="/menu"
-              className="transition-opacity hover:opacity-50"
-            >
-              Menu
-            </Link>
-
-            <Link
-              href="/events"
-              className="transition-opacity hover:opacity-50"
-            >
-              Événements
-            </Link>
-
-            <Link
-              href="/about"
-              className="transition-opacity hover:opacity-50"
-            >
-              À propos
-            </Link>
-          </nav>
-
-          <Link
-            href="/book"
-            className="inline-flex items-center gap-2 bg-black px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
-          >
-            Réserver
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-      </header>
-
+      <Header></Header>
       {/* CONTENT */}
       <section className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1440px] items-center px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
         <div className="grid w-full items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 xl:gap-24">
@@ -639,18 +592,6 @@ export default function NotFound() {
 
               <div className="flex flex-wrap gap-x-7 gap-y-4">
                 <Link
-                  href="/menu"
-                  className="group inline-flex items-center gap-2 text-sm font-medium"
-                >
-                  <Utensils size={15} />
-                  Menu
-                  <ArrowRight
-                    size={13}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </Link>
-
-                <Link
                   href="/events"
                   className="group inline-flex items-center gap-2 text-sm font-medium"
                 >
@@ -679,15 +620,7 @@ export default function NotFound() {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-black">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-5 py-6 text-xs text-neutral-400 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-          <span>
-            © {new Date().getFullYear()} NUBI. Tous droits réservés.
-          </span>
-
-          <span>Cotonou, Bénin</span>
-        </div>
-      </footer>
+      <Footer></Footer>
     </main>
   );
 }
