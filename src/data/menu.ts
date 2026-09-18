@@ -147,6 +147,14 @@ export const sections = [
   },
 ] as const;
 
-export type MenuItem = (typeof sections)[number]["items"][number];
+export type MenuItem = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  details: string;
+  price: string;
+  image: string;
+};;
 
 export type MenuSection = (typeof sections)[number];

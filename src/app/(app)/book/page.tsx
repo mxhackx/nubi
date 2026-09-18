@@ -21,16 +21,9 @@ import {
   Armchair,
   Loader2,
 } from "lucide-react";
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
-
-/* ============================================================
-   TYPES
-============================================================ */
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -49,51 +42,8 @@ interface ChairData {
   color: string;
 }
 
-/* ============================================================
-   CONFIGURATION
-============================================================ */
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000";
-
-/*
- * Montant de réservation.
- *
- * À remplacer par la vraie valeur venant
- * du backend Laravel lorsque FedaPay sera intégré.
- */
 const RESERVATION_AMOUNT = 10000;
 const CURRENCY = "XOF";
-
-/* ============================================================
-   BOOKING DATA
-============================================================ */
-
-const WEEK_DAYS = [
-  "L",
-  "M",
-  "M",
-  "J",
-  "V",
-  "S",
-  "D",
-];
-
-const MONTHS = [
-  "Janvier",
-  "Février",
-  "Mars",
-  "Avril",
-  "Mai",
-  "Juin",
-  "Juillet",
-  "Août",
-  "Septembre",
-  "Octobre",
-  "Novembre",
-  "Décembre",
-];
 
 const TIME_SLOTS = [
   "12:00",
@@ -101,16 +51,12 @@ const TIME_SLOTS = [
   "13:00",
   "13:30",
   "14:00",
-  "14:30",
   "19:00",
   "19:30",
   "20:00",
   "20:30",
   "21:00",
   "21:30",
-  "22:00",
-  "22:30",
-  "23:00",
 ];
 
 const OCCASIONS = [
@@ -118,379 +64,282 @@ const OCCASIONS = [
   "Anniversaire",
   "Dîner romantique",
   "Déjeuner professionnel",
-  "Célébration",
+  "Réunion",
   "Autre",
 ];
 
-/* ============================================================
-   ROOM CONFIGURATION
-============================================================ */
+export default function BookPage() {
+  const [step, setStep] = useState<Step>(1);
 
-/* ============================================================
-   HELPERS
-============================================================ */
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
-function getMonthDays(
-  year: number,
-  month: number
-) {
-  const firstDay = new Date(
-    year,
-    month,
-    1
-  );
-
-  const lastDay = new Date(
-    year,
-    month + 1,
-    0
-  );
-
-  const startOffset =
-    (firstDay.getDay() + 6) % 7;
-
-  const days: (Date | null)[] = [];
-
-  for (
-    let i = 0;
-    i < startOffset;
-    i++
-  ) {
-    days.push(null);
-  }
-
-  for (
-    let day = 1;
-    day <= lastDay.getDate();
-    day++
-  ) {
-    days.push(
-      new Date(year, month, day)
-    );
-  }
-
-  return days;
-}
-
-function isSameDay(
-  a: Date,
-  b: Date
-) {
-  return (
-    a.getFullYear() ===
-      b.getFullYear() &&
-    a.getMonth() ===
-      b.getMonth() &&
-    a.getDate() ===
-      b.getDate()
-  );
-}
-
-function formatPrice(amount: number) {
-  return new Intl.NumberFormat(
-    "fr-FR"
-  ).format(amount);
-}
-
-/* ============================================================
-   MAIN PAGE
-============================================================ */
-
-export default function BookingPage() {
-  /* ==========================================================
-     TODAY
-  ========================================================== */
-
-  const today = useMemo(() => {
-    const date =
-      new Date();
-
-    date.setHours(
-      0,
-      0,
-      0,
-      0
-    );
-
+  const [calendarDate, setCalendarDate] = useState(() => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
     return date;
-  }, []);
+  });
 
-  /* ==========================================================
-     STATE
-  ========================================================== */
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedTime, setSelectedTime] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [selectedChair, setSelectedChair] = useState<number | null>(null);
 
-  const [step, setStep] =
-    useState<Step>(1);
-
-  const [
-    calendarDate,
-    setCalendarDate,
-  ] = useState(
-    new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      1
-    )
-  );
-
-  const [
-    selectedDate,
-    setSelectedDate,
-  ] = useState<Date | null>(
-    null
-  );
-
-  const [
-    selectedTime,
-    setSelectedTime,
-  ] = useState("");
-
-  const [
-    guests,
-    setGuests,
-  ] = useState(2);
-
-  const [
-    selectedChair,
-    setSelectedChair,
-  ] = useState<number | null>(
-    null
-  );
-
-  const chairs = useMemo<ChairData[]>(
-    () => Array.from({ length: 6 }, (_, index) => ({
-      id: index + 1,
-      position: [0, 0, 0],
-      rotation: 0,
-      color: "#171717",
-    })),
-    []
-  );
-
-  const [
-    guestInfo,
-    setGuestInfo,
-  ] = useState<GuestInfo>({
+  const [guestInfo, setGuestInfo] = useState<GuestInfo>({
     name: "",
     email: "",
     telephone: "",
-    occasion:
-      OCCASIONS[0],
+    occasion: "",
     notes: "",
   });
 
-  const [
-    isSubmitting,
-    setIsSubmitting,
-  ] = useState(false);
+  const [isStartingPayment, setIsStartingPayment] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [bookingReference, setBookingReference] = useState("");
 
-  const [
-    isStartingPayment,
-    setIsStartingPayment,
-  ] = useState(false);
-
-  const [
-    errorMessage,
-    setErrorMessage,
-  ] = useState("");
-
-  const [
-    bookingReference,
-    setBookingReference,
-  ] = useState("");
-
-  /* ==========================================================
-     CALENDAR
-  ========================================================== */
-
-  const days = useMemo(
-    () =>
-      getMonthDays(
-        calendarDate.getFullYear(),
-        calendarDate.getMonth()
-      ),
-    [calendarDate]
+  /*
+   * Plan de salle.
+   *
+   * Tu peux remplacer les positions par ton vrai floorplan 3D.
+   */
+  const chairs: ChairData[] = useMemo(
+    () => [
+      {
+        id: 1,
+        position: [0, 0, 0],
+        rotation: 0,
+        color: "#171717",
+      },
+      {
+        id: 2,
+        position: [1, 0, 0],
+        rotation: 0,
+        color: "#171717",
+      },
+      {
+        id: 3,
+        position: [2, 0, 0],
+        rotation: 0,
+        color: "#171717",
+      },
+      {
+        id: 4,
+        position: [0, 1, 0],
+        rotation: 180,
+        color: "#171717",
+      },
+      {
+        id: 5,
+        position: [1, 1, 0],
+        rotation: 180,
+        color: "#171717",
+      },
+      {
+        id: 6,
+        position: [2, 1, 0],
+        rotation: 180,
+        color: "#171717",
+      },
+    ],
+    []
   );
 
-  const canGoPreviousMonth =
-    useMemo(() => {
-      const currentMonth =
-        new Date(
-          today.getFullYear(),
-          today.getMonth(),
-          1
-        );
+  /*
+   * -----------------------------
+   * CALENDRIER
+   * -----------------------------
+   */
 
-      return (
-        calendarDate >
-        currentMonth
-      );
-    }, [
-      calendarDate,
-      today,
-    ]);
+  const calendarDays = useMemo(() => {
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
 
-  function previousMonth() {
-    if (
-      !canGoPreviousMonth
-    ) {
-      return;
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+
+    /*
+     * On convertit dimanche = 0
+     * en lundi = 0.
+     */
+    const firstWeekday = (firstDay.getDay() + 6) % 7;
+
+    const days: Array<Date | null> = [];
+
+    for (let i = 0; i < firstWeekday; i++) {
+      days.push(null);
     }
 
-    setCalendarDate(
-      new Date(
-        calendarDate.getFullYear(),
-        calendarDate.getMonth() -
-          1,
-        1
-      )
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      days.push(new Date(year, month, day));
+    }
+
+    return days;
+  }, [calendarDate]);
+
+  const monthLabel = calendarDate.toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const today = useMemo(() => {
+    const date = new Date();
+
+    return new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
+  }, []);
+
+  function isSameDay(a: Date | null, b: Date | null) {
+    if (!a || !b) return false;
+
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
     );
   }
 
-  function nextMonth() {
-    setCalendarDate(
-      new Date(
-        calendarDate.getFullYear(),
-        calendarDate.getMonth() +
-          1,
-        1
-      )
-    );
-  }
-
-  function isPast(date: Date) {
+  function isPastDate(date: Date) {
     return date < today;
   }
 
-  function isClosed(date: Date) {
-    /*
-     * Lundi fermé.
-     *
-     * À remplacer plus tard par
-     * les horaires venant de Laravel.
-     */
-    return date.getDay() === 1;
+  function changeMonth(direction: number) {
+    setCalendarDate((current) => {
+      const next = new Date(current);
+
+      next.setMonth(current.getMonth() + direction);
+
+      return next;
+    });
   }
 
-  function selectDate(
-    date: Date
-  ) {
-    if (
-      isPast(date) ||
-      isClosed(date)
-    ) {
-      return;
-    }
+  function selectDate(date: Date) {
+    if (isPastDate(date)) return;
 
     setSelectedDate(date);
     setSelectedTime("");
     setSelectedChair(null);
-  }
-
-  /* ==========================================================
-     GUESTS
-  ========================================================== */
-
-  function decreaseGuests() {
-    setGuests((value) =>
-      Math.max(
-        1,
-        value - 1
-      )
-    );
-  }
-
-  function increaseGuests() {
-    setGuests((value) =>
-      Math.min(
-        12,
-        value + 1
-      )
-    );
-  }
-
-  /* ==========================================================
-     CHAIR
-  ========================================================== */
-
-  const selectedChairData =
-    chairs.find(
-      (chair) =>
-        chair.id ===
-        selectedChair
-    );
-
-  function resetChairs() {
-    setSelectedChair(null);
-  }
-
-  /* ==========================================================
-     STEP NAVIGATION
-  ========================================================== */
-
-  function goToTimeStep() {
-    if (!selectedDate) {
-      return;
-    }
-
+    setErrorMessage("");
     setStep(2);
   }
 
-  function goToChairStep() {
-    if (!selectedTime) {
+  /*
+   * -----------------------------
+   * NAVIGATION
+   * -----------------------------
+   */
+
+  function goBack() {
+    setErrorMessage("");
+
+    if (step === 1) return;
+
+    if (step === 6) {
+      setStep(5);
       return;
     }
 
+    setStep((current) => (current - 1) as Step);
+  }
+
+  /*
+   * -----------------------------
+   * STEP 2
+   * -----------------------------
+   */
+
+  function selectTime(time: string) {
+    setSelectedTime(time);
+    setSelectedChair(null);
+    setErrorMessage("");
     setStep(3);
   }
 
-  function goToInformationStep() {
+  /*
+   * -----------------------------
+   * STEP 3
+   * -----------------------------
+   */
+
+  function selectChair(id: number) {
+    setSelectedChair(id);
+    setErrorMessage("");
+  }
+
+  function goToGuestInformation() {
     if (!selectedChair) {
+      setErrorMessage("Veuillez sélectionner une chaise.");
       return;
     }
 
+    setErrorMessage("");
     setStep(4);
   }
 
-  function goToPaymentStep(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
+  /*
+   * -----------------------------
+   * STEP 4
+   * -----------------------------
+   */
 
+  function updateGuestInfo<K extends keyof GuestInfo>(
+    field: K,
+    value: GuestInfo[K]
+  ) {
+    setGuestInfo((current) => ({
+      ...current,
+      [field]: value,
+    }));
+  }
+
+  function validateGuestInformation() {
     setErrorMessage("");
 
-    if (!selectedChair) {
-      setErrorMessage(
-        "Veuillez sélectionner une chaise."
-      );
+    if (!guestInfo.name.trim()) {
+      setErrorMessage("Veuillez renseigner votre nom.");
+      return false;
+    }
+
+    if (!guestInfo.email.trim()) {
+      setErrorMessage("Veuillez renseigner votre adresse email.");
+      return false;
+    }
+
+    if (!guestInfo.email.includes("@")) {
+      setErrorMessage("Veuillez renseigner une adresse email valide.");
+      return false;
+    }
+
+    if (!guestInfo.telephone.trim()) {
+      setErrorMessage("Veuillez renseigner votre numéro de téléphone.");
+      return false;
+    }
+
+    return true;
+  }
+
+  function goToPaymentStep(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!validateGuestInformation()) {
       return;
     }
 
     setStep(5);
   }
 
-  /* ==========================================================
-     CREATE BOOKING
-  ========================================================== */
+  /*
+   * -----------------------------
+   * PAIEMENT FEDAPAY
+   * -----------------------------
+   */
 
   async function startPayment() {
-    if (
-      !selectedDate ||
-      !selectedTime ||
-      !selectedChair
-    ) {
-      setErrorMessage(
-        "Votre réservation est incomplète."
-      );
+    if (!selectedDate || !selectedTime || !selectedChair) {
+      setErrorMessage("Votre réservation est incomplète.");
+      return;
+    }
+
+    if (!validateGuestInformation()) {
       return;
     }
 
@@ -499,1701 +348,1098 @@ export default function BookingPage() {
 
     try {
       /*
-       * Laravel devra recevoir quelque chose
-       * de cette forme :
+       * IMPORTANT :
        *
-       * POST /api/bookings
+       * On ne transmet PAS le montant depuis le frontend.
        *
-       * {
-       *   date,
-       *   time,
-       *   guests,
-       *   chair_id,
-       *   name,
-       *   email,
-       *   telephone,
-       *   occasion,
-       *   notes
-       * }
-       *
-       * Laravel :
-       * 1. vérifie la disponibilité
-       * 2. crée la réservation
-       * 3. crée la transaction FedaPay
-       * 4. retourne payment_url
+       * Le backend /api/bookings doit déterminer lui-même
+       * le montant à payer.
        */
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          date: selectedDate.toISOString().split("T")[0],
+          time: selectedTime,
+          guests,
+          chairId: selectedChair,
 
-      const response =
-        await fetch(
-          `${API_URL}/api/bookings`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type":
-                "application/json",
-              Accept:
-                "application/json",
-            },
-            credentials:
-              "include",
-            body: JSON.stringify({
-              date:
-                selectedDate
-                  .toISOString()
-                  .split("T")[0],
+          name: guestInfo.name.trim(),
+          email: guestInfo.email.trim(),
+          telephone: guestInfo.telephone.trim(),
 
-              time:
-                selectedTime,
+          occasion: guestInfo.occasion || null,
+          notes: guestInfo.notes.trim() || null,
+        }),
+      });
 
-              guests,
-
-              chair_id:
-                selectedChair,
-
-              name:
-                guestInfo.name,
-
-              email:
-                guestInfo.email,
-
-              telephone:
-                guestInfo.telephone,
-
-              occasion:
-                guestInfo.occasion,
-
-              notes:
-                guestInfo.notes,
-
-              amount:
-                RESERVATION_AMOUNT,
-
-              currency:
-                CURRENCY,
-            }),
-          }
-        );
-
-      const data =
-        await response.json();
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
         throw new Error(
           data?.message ||
-            "Impossible de créer la réservation."
+            "Impossible de créer votre réservation."
         );
       }
 
       /*
-       * Référence de réservation
+       * On conserve la référence pour éventuellement
+       * l'afficher sur la page de retour.
        */
-      if (
-        data.booking_reference
-      ) {
-        setBookingReference(
-          data.booking_reference
+      if (data?.bookingReference) {
+        setBookingReference(data.bookingReference);
+      }
+
+      /*
+       * FedaPay nous fournit l'URL du checkout.
+       *
+       * On quitte notre page et on envoie le client
+       * vers FedaPay.
+       */
+      if (!data?.paymentUrl) {
+        throw new Error(
+          "L'URL de paiement FedaPay est introuvable."
         );
       }
 
-      /*
-       * IMPORTANT :
-       *
-       * Laravel doit retourner :
-       *
-       * {
-       *   booking_reference: "NUB-000123",
-       *   payment_url: "..."
-       * }
-       *
-       * On redirige ensuite vers
-       * la page de paiement FedaPay.
-       */
-
-      if (data.payment_url) {
-        window.location.href =
-          data.payment_url;
-
-        return;
-      }
-
-      /*
-       * Si le backend ne renvoie
-       * pas encore payment_url,
-       * on reste sur la confirmation
-       * pour faciliter le développement.
-       */
-
-      setStep(6);
+      window.location.href = data.paymentUrl;
     } catch (error) {
+      console.error("Erreur paiement FedaPay :", error);
+
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Une erreur est survenue."
+          : "Une erreur est survenue lors du paiement."
       );
-    } finally {
-      setIsStartingPayment(
-        false
-      );
+
+      setIsStartingPayment(false);
     }
   }
 
-  /* ==========================================================
-     RENDER
-  ========================================================== */
+  /*
+   * -----------------------------
+   * RESET
+   * -----------------------------
+   */
+
+  function resetBooking() {
+    setStep(1);
+    setSelectedDate(null);
+    setSelectedTime("");
+    setSelectedChair(null);
+    setGuests(2);
+
+    setGuestInfo({
+      name: "",
+      email: "",
+      telephone: "",
+      occasion: "",
+      notes: "",
+    });
+
+    setBookingReference("");
+    setErrorMessage("");
+    setIsStartingPayment(false);
+  }
+
+  /*
+   * -----------------------------
+   * LABELS
+   * -----------------------------
+   */
+
+  const formattedDate = selectedDate
+    ? selectedDate.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
+
+  const shortDate = selectedDate
+    ? selectedDate.toLocaleDateString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : "";
+
+  const selectedChairLabel = selectedChair
+    ? `Chaise ${selectedChair}`
+    : "Aucune chaise";
+
+  /*
+   * -----------------------------
+   * RENDER
+   * -----------------------------
+   */
 
   return (
-    <main className="min-h-screen bg-white text-[#111214]">
+    <main className="min-h-screen bg-[#f7f7f5] text-[#111214]">
+      {/* HEADER */}
 
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
-
-      <header className="border-b border-neutral-200">
-        <div className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-6 sm:px-10 lg:px-16">
-
+      <header className="border-b border-black/10 bg-[#f7f7f5]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
           <Link
             href="/"
-            className="group inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400 transition hover:text-[#111214]"
+            className="group flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
 
-            Retour
+            <span>Retour</span>
           </Link>
 
           <div className="text-center">
-            <p className="text-sm font-semibold tracking-[-0.04em]">
-              NUBI
+            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40">
+              Restaurant
             </p>
 
-            <p className="mt-0.5 text-[8px] uppercase tracking-[0.3em] text-neutral-400">
-              Réservation
+            <p className="mt-1 text-sm font-medium tracking-[0.18em]">
+              RÉSERVATION
             </p>
           </div>
 
-          <Link
-            href="/contact"
-            className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400 transition hover:text-[#111214]"
-          >
-            Contact
-          </Link>
-
+          <div className="w-[60px]" />
         </div>
       </header>
 
-      {/* ======================================================
-          INTRO
-      ====================================================== */}
+      {/* PROGRESS */}
 
-      <section className="border-b border-neutral-200">
-        <div className="mx-auto max-w-[1600px] px-6 pb-12 pt-12 sm:px-10 lg:px-16 lg:pb-16 lg:pt-16">
-
-          <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-[#344054]" />
-
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#344054]">
-              Votre table chez NUBI
-            </p>
-          </div>
-
-          <div className="mt-7 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-
-            <h1 className="text-[clamp(3.5rem,7vw,7rem)] font-medium leading-[0.82] tracking-[-0.08em]">
-              Réserver
-              <br />
-
-              <span className="text-neutral-300">
-                une table.
-              </span>
-            </h1>
-
-            <p className="max-w-sm text-sm leading-7 text-neutral-500 lg:pb-2">
-              Configurez votre espace,
-              choisissez votre date,
-              votre horaire et votre
-              chaise puis confirmez
-              votre réservation.
-            </p>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================
-          PROGRESS
-      ====================================================== */}
-
-      <section className="border-b border-neutral-200">
-        <div className="mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-16">
-
-          <div className="flex overflow-x-auto">
-
+      <section className="border-b border-black/10 bg-white">
+        <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
+          <div className="flex items-center justify-between">
             {[
-              ["01", "Date"],
-              ["02", "Horaire"],
-              ["03", "Chaise"],
-              ["04", "Informations"],
-              ["05", "Paiement"],
-              ["06", "Confirmation"],
-            ].map(
-              ([number, label], index) => {
-                const currentStep =
-                  index + 1;
+              {
+                id: 1,
+                label: "Date",
+              },
+              {
+                id: 2,
+                label: "Heure",
+              },
+              {
+                id: 3,
+                label: "Place",
+              },
+              {
+                id: 4,
+                label: "Informations",
+              },
+              {
+                id: 5,
+                label: "Paiement",
+              },
+              {
+                id: 6,
+                label: "Confirmation",
+              },
+            ].map((item, index) => {
+              const active = step >= item.id;
+              const current = step === item.id;
 
-                const active =
-                  step ===
-                  currentStep;
-
-                const completed =
-                  step >
-                  currentStep;
-
-                return (
-                  <div
-                    key={number}
-                    className={`relative flex min-w-[120px] items-center gap-3 border-r border-neutral-200 px-5 py-5 first:border-l sm:min-w-[145px] sm:px-7 ${
-                      active
-                        ? "text-[#111214]"
-                        : completed
-                        ? "text-neutral-500"
-                        : "text-neutral-300"
-                    }`}
-                  >
-
-                    <span className="text-[9px] font-semibold tracking-[0.15em]">
-                      {completed ? (
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-1 items-center"
+                >
+                  <div className="flex flex-col items-center">
+                    <div
+                      className={[
+                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-semibold transition",
+                        active
+                          ? "border-[#111214] bg-[#111214] text-white"
+                          : "border-black/15 bg-white text-black/35",
+                        current ? "ring-4 ring-black/5" : "",
+                      ].join(" ")}
+                    >
+                      {step > item.id ? (
                         <Check className="h-3.5 w-3.5" />
                       ) : (
-                        number
+                        item.id
                       )}
+                    </div>
+
+                    <span
+                      className={[
+                        "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
+                        active
+                          ? "text-[#111214]"
+                          : "text-black/30",
+                      ].join(" ")}
+                    >
+                      {item.label}
                     </span>
-
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">
-                      {label}
-                    </span>
-
-                    {active && (
-                      <span className="absolute bottom-0 left-0 h-[2px] w-full bg-[#344054]" />
-                    )}
-
                   </div>
-                );
-              }
-            )}
 
+                  {index < 5 && (
+                    <div
+                      className={[
+                        "mx-2 h-px flex-1 transition",
+                        step > item.id
+                          ? "bg-[#111214]"
+                          : "bg-black/10",
+                      ].join(" ")}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ======================================================
-          3D + BOOKING
-      ====================================================== */}
+      {/* CONTENT */}
 
-      <section className="bg-[#f6f7f8]">
+      <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
+          {/* LEFT */}
 
-        <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_420px]">
+          <section>
+            {/* STEP 1 */}
 
-          {/* ====================================================
-              PLAN DE SALLE
-          ==================================================== */}
+            {step === 1 && (
+              <div>
+                <div className="mb-10">
+                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                    Étape 01
+                  </p>
 
-          <div className="relative min-h-[680px] border-b border-neutral-200 bg-[#f1f2f2] lg:border-b-0 lg:border-r">
+                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
+                    Choisissez votre date
+                  </h1>
 
-            <div className="absolute left-6 top-6 z-10 sm:left-10 sm:top-10">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
-                Plan de salle
-              </p>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-black/50">
+                    Sélectionnez le jour auquel vous souhaitez
+                    profiter de votre expérience.
+                  </p>
+                </div>
 
-              <h2 className="mt-2 text-xl font-medium tracking-[-0.04em]">
-                Votre espace
-              </h2>
-            </div>
+                <div className="max-w-2xl border border-black/10 bg-white">
+                  <div className="flex items-center justify-between border-b border-black/10 px-5 py-5">
+                    <button
+                      type="button"
+                      onClick={() => changeMonth(-1)}
+                      className="flex h-9 w-9 items-center justify-center border border-black/10 transition hover:bg-black hover:text-white"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
 
-            {selectedChairData && (
-              <div className="absolute left-6 top-[90px] z-10 sm:left-10">
-                <div className="flex items-center gap-3 border border-neutral-200 bg-white px-4 py-3 shadow-sm">
-                  <div className="flex h-8 w-8 items-center justify-center bg-[#111214] text-white">
-                    <Armchair className="h-4 w-4" />
+                    <div className="text-center">
+                      <p className="text-sm font-medium capitalize">
+                        {monthLabel}
+                      </p>
+
+                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-black/30" />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => changeMonth(1)}
+                      className="flex h-9 w-9 items-center justify-center border border-black/10 transition hover:bg-black hover:text-white"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
 
-                  <div>
-                    <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                      Votre choix
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold">
-                      Chaise #{selectedChairData.id}
-                    </p>
+                  <div className="grid grid-cols-7 border-b border-black/10">
+                    {[
+                      "Lun",
+                      "Mar",
+                      "Mer",
+                      "Jeu",
+                      "Ven",
+                      "Sam",
+                      "Dim",
+                    ].map((day) => (
+                      <div
+                        key={day}
+                        className="py-4 text-center text-[8px] font-semibold uppercase tracking-[0.15em] text-black/35"
+                      >
+                        {day}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-7">
+                    {calendarDays.map((date, index) => {
+                      if (!date) {
+                        return (
+                          <div
+                            key={`empty-${index}`}
+                            className="aspect-square border-b border-r border-black/5"
+                          />
+                        );
+                      }
+
+                      const past = isPastDate(date);
+                      const selected = isSameDay(
+                        selectedDate,
+                        date
+                      );
+                      const isToday = isSameDay(today, date);
+
+                      return (
+                        <button
+                          key={date.toISOString()}
+                          type="button"
+                          disabled={past}
+                          onClick={() => selectDate(date)}
+                          className={[
+                            "relative aspect-square border-b border-r border-black/5 text-sm transition",
+                            past
+                              ? "cursor-not-allowed text-black/15"
+                              : "hover:bg-[#111214] hover:text-white",
+                            selected
+                              ? "bg-[#111214] text-white"
+                              : "",
+                          ].join(" ")}
+                        >
+                          {date.getDate()}
+
+                          {isToday && !selected && (
+                            <span className="absolute bottom-3 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-black" />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             )}
 
-            <div className="flex min-h-[680px] items-center justify-center px-6 py-28 sm:px-10">
-              <div className="w-full max-w-[720px]">
-                <div className="relative border border-neutral-300 bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.04)] sm:p-10">
-                  <div className="mb-10 flex items-center justify-center">
-                    <div className="border border-neutral-300 bg-[#f6f7f8] px-12 py-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400 sm:px-20">
-                      Bar
-                    </div>
-                  </div>
+            {/* STEP 2 */}
 
-                  <div className="mx-auto max-w-[520px] border-y border-dashed border-neutral-200 py-8">
-                    <div className="mb-7 text-center text-[8px] font-semibold uppercase tracking-[0.25em] text-neutral-300">
-                      Espace clients
-                    </div>
+            {step === 2 && (
+              <div>
+                <div className="mb-10">
+                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                    Étape 02
+                  </p>
 
-                    <div className="grid grid-cols-2 gap-5 sm:gap-8">
-                      {chairs.map((chair) => {
-                        const selected = selectedChair === chair.id;
+                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
+                    Choisissez votre heure
+                  </h1>
 
-                        return (
-                          <button
-                            key={chair.id}
-                            type="button"
-                            onClick={() => setSelectedChair(chair.id)}
-                            aria-label={`Sélectionner la chaise ${chair.id}`}
-                            className={`group flex min-h-[110px] flex-col items-center justify-center border transition ${
-                              selected
-                                ? "border-[#344054] bg-[#344054] text-white"
-                                : "border-neutral-200 bg-white text-[#111214] hover:border-neutral-400 hover:bg-neutral-50"
-                            }`}
-                          >
-                            <Armchair className={`h-8 w-8 ${selected ? "text-white" : "text-neutral-700"}`} />
-                            <span className={`mt-3 text-[9px] font-semibold uppercase tracking-[0.16em] ${selected ? "text-white" : "text-neutral-400"}`}>
-                              Chaise #{chair.id}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <p className="mt-4 text-sm text-black/50">
+                    {formattedDate}
+                  </p>
+                </div>
 
-                  <div className="mt-8 flex justify-center">
-                    <div className="border border-neutral-200 bg-[#f6f7f8] px-8 py-3 text-[8px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                      Entrée
-                    </div>
-                  </div>
+                <div className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
+                  {TIME_SLOTS.map((time) => (
+                    <button
+                      key={time}
+                      type="button"
+                      onClick={() => selectTime(time)}
+                      className="group flex items-center justify-center gap-3 border border-black/10 bg-white px-5 py-5 text-sm transition hover:border-[#111214] hover:bg-[#111214] hover:text-white"
+                    >
+                      <Clock3 className="h-4 w-4 text-black/30 transition group-hover:text-white" />
+
+                      {time}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
 
-            <div className="absolute bottom-6 left-6 z-10 flex items-center gap-3 bg-white/90 px-4 py-3 text-[9px] uppercase tracking-[0.16em] text-neutral-400 backdrop-blur sm:bottom-10 sm:left-10">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#344054]" />
-              Cliquez sur une chaise pour la sélectionner
-            </div>
+            {/* STEP 3 */}
 
-            <button
-              type="button"
-              onClick={resetChairs}
-              className="absolute right-6 top-6 z-10 inline-flex h-10 items-center gap-2 border border-neutral-200 bg-white px-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-500 transition hover:border-neutral-400 hover:text-[#111214] sm:right-10 sm:top-10"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Réinitialiser
-            </button>
+            {step === 3 && (
+              <div>
+                <div className="mb-10">
+                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                    Étape 03
+                  </p>
 
-            <div className="absolute bottom-6 right-6 z-10 w-[250px] sm:bottom-10 sm:right-10">
-              {selectedChairData ? (
-                <div className="border border-neutral-200 bg-white p-5 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Chaise sélectionnée
-                      </p>
-                      <p className="mt-1 text-lg font-semibold tracking-[-0.03em]">
-                        Chaise #{selectedChairData.id}
-                      </p>
-                    </div>
-                    <div className="flex h-8 w-8 items-center justify-center border border-neutral-200">
-                      <Armchair className="h-4 w-4" />
+                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
+                    Choisissez votre place
+                  </h1>
+
+                  <p className="mt-4 text-sm text-black/50">
+                    {formattedDate} · {selectedTime}
+                  </p>
+                </div>
+
+                <div className="max-w-2xl border border-black/10 bg-white p-6 md:p-10">
+                  <div className="mb-8 flex items-center justify-center">
+                    <div className="border border-black/10 px-10 py-3 text-[8px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                      Table principale
                     </div>
                   </div>
 
-                  <p className="mt-4 text-xs leading-5 text-neutral-500">
-                    Cette chaise sera associée à votre réservation.
-                  </p>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {chairs.map((chair) => {
+                      const selected =
+                        selectedChair === chair.id;
 
-                  {step === 3 && (
-                    <button
-                      type="button"
-                      onClick={goToInformationStep}
-                      className="group mt-5 flex w-full items-center justify-center gap-3 bg-[#111214] px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#344054]"
-                    >
-                      Choisir cette chaise
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="border border-neutral-200 bg-white/95 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.06)] backdrop-blur">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center bg-[#f1f1ef]">
-                      <Armchair className="h-4 w-4 text-neutral-500" />
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Choix de la chaise
-                      </p>
-                      <p className="mt-1 text-xs text-neutral-500">
-                        Sélectionnez votre place dans la salle.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ====================================================
-              BOOKING PANEL
-          ==================================================== */}
-
-          <aside className="bg-[#f6f7f8]">
-
-            <div className="p-6 sm:p-10 lg:sticky lg:top-0 lg:p-10">
-
-              {/* ==================================================
-                  STEP 1 — DATE
-              ================================================== */}
-
-              {step === 1 && (
-                <>
-                  <StepLabel
-                    number="01"
-                    label="Date"
-                  />
-
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em]">
-                    Choisissez votre date
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-neutral-400">
-                    Sélectionnez le jour
-                    de votre visite.
-                  </p>
-
-                  <div className="mt-8 border border-neutral-200 bg-white">
-
-                    <div className="flex items-center justify-between border-b border-neutral-200 p-4">
-
-                      <button
-                        type="button"
-                        onClick={
-                          previousMonth
-                        }
-                        disabled={
-                          !canGoPreviousMonth
-                        }
-                        className="flex h-8 w-8 items-center justify-center text-neutral-400 transition hover:bg-neutral-50 disabled:text-neutral-200"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-
-                      <p className="text-sm font-semibold">
-                        {
-                          MONTHS[
-                            calendarDate.getMonth()
-                          ]
-                        }{" "}
-                        {
-                          calendarDate.getFullYear()
-                        }
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={
-                          nextMonth
-                        }
-                        className="flex h-8 w-8 items-center justify-center text-neutral-400 transition hover:bg-neutral-50"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-
-                    </div>
-
-                    <div className="grid grid-cols-7 p-3">
-
-                      {WEEK_DAYS.map(
-                        (day, index) => (
-                          <div
-                            key={`${day}-${index}`}
-                            className="pb-2 text-center text-[8px] font-semibold uppercase tracking-[0.12em] text-neutral-400"
-                          >
-                            {day}
-                          </div>
-                        )
-                      )}
-
-                      {days.map(
-                        (
-                          date,
-                          index
-                        ) => {
-                          if (!date) {
-                            return (
-                              <div
-                                key={`empty-${index}`}
-                                className="aspect-square"
-                              />
-                            );
+                      return (
+                        <button
+                          key={chair.id}
+                          type="button"
+                          onClick={() =>
+                            selectChair(chair.id)
                           }
+                          className={[
+                            "group relative flex aspect-square flex-col items-center justify-center border transition",
+                            selected
+                              ? "border-[#111214] bg-[#111214] text-white"
+                              : "border-black/10 bg-[#fafafa] hover:border-black/40",
+                          ].join(" ")}
+                        >
+                          <Armchair
+                            className={[
+                              "h-8 w-8",
+                              selected
+                                ? "text-white"
+                                : "text-black/40",
+                            ].join(" ")}
+                          />
 
-                          const disabled =
-                            isPast(
-                              date
-                            ) ||
-                            isClosed(
-                              date
-                            );
+                          <span className="mt-3 text-[9px] font-semibold uppercase tracking-[0.18em]">
+                            Chaise {chair.id}
+                          </span>
 
-                          const selected =
-                            selectedDate &&
-                            isSameDay(
-                              date,
-                              selectedDate
-                            );
-
-                          return (
-                            <button
-                              type="button"
-                              key={date.toISOString()}
-                              disabled={
-                                disabled
-                              }
-                              onClick={() =>
-                                selectDate(
-                                  date
-                                )
-                              }
-                              className={`m-0.5 aspect-square border text-xs transition ${
-                                selected
-                                  ? "border-[#344054] bg-[#344054] text-white"
-                                  : disabled
-                                  ? "border-transparent text-neutral-200"
-                                  : "border-transparent hover:border-neutral-300 hover:bg-neutral-50"
-                              }`}
-                            >
-                              {date.getDate()}
-                            </button>
-                          );
-                        }
-                      )}
-
-                    </div>
+                          {selected && (
+                            <span className="absolute right-3 top-3">
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {/* GUESTS */}
-
-                  <div className="mt-5 border border-neutral-200 bg-white p-5">
-
+                  <div className="mt-8 border-t border-black/10 pt-6">
                     <div className="flex items-center justify-between">
-
                       <div>
-
-                        <p className="text-xs font-semibold">
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.18em]">
                           Nombre de personnes
                         </p>
 
-                        <p className="mt-1 text-[10px] text-neutral-400">
-                          Jusqu'à 12 personnes
+                        <p className="mt-1 text-xs text-black/40">
+                          Maximum 8 personnes
                         </p>
-
                       </div>
 
-                      <div className="flex h-9 items-center border border-neutral-200">
-
+                      <div className="flex items-center border border-black/10">
                         <button
                           type="button"
-                          onClick={
-                            decreaseGuests
+                          disabled={guests <= 1}
+                          onClick={() =>
+                            setGuests((value) =>
+                              Math.max(1, value - 1)
+                            )
                           }
-                          disabled={
-                            guests <= 1
-                          }
-                          className="flex h-full w-9 items-center justify-center border-r border-neutral-200 text-neutral-400 disabled:text-neutral-200"
+                          className="flex h-10 w-10 items-center justify-center transition hover:bg-black hover:text-white disabled:opacity-20"
                         >
-                          <Minus className="h-3 w-3" />
+                          <Minus className="h-3.5 w-3.5" />
                         </button>
 
-                        <div className="w-10 text-center text-xs font-semibold">
+                        <span className="flex h-10 w-12 items-center justify-center border-x border-black/10 text-sm">
                           {guests}
-                        </div>
+                        </span>
 
                         <button
                           type="button"
-                          onClick={
-                            increaseGuests
+                          disabled={guests >= 8}
+                          onClick={() =>
+                            setGuests((value) =>
+                              Math.min(8, value + 1)
+                            )
                           }
-                          disabled={
-                            guests >= 12
-                          }
-                          className="flex h-full w-9 items-center justify-center border-l border-neutral-200 text-neutral-400 disabled:text-neutral-200"
+                          className="flex h-10 w-10 items-center justify-center transition hover:bg-black hover:text-white disabled:opacity-20"
                         >
-                          <Plus className="h-3 w-3" />
+                          <Plus className="h-3.5 w-3.5" />
                         </button>
-
                       </div>
-
                     </div>
-
                   </div>
 
                   <button
                     type="button"
-                    disabled={!selectedDate}
-                    onClick={
-                      goToTimeStep
-                    }
-                    className="group mt-5 flex w-full items-center justify-center gap-4 bg-[#111214] px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054] disabled:cursor-not-allowed disabled:bg-neutral-200"
-                  >
-                    Choisir l'horaire
-
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </button>
-                </>
-              )}
-
-              {/* ==================================================
-                  STEP 2 — TIME
-              ================================================== */}
-
-              {step === 2 && (
-                <>
-                  <BackButton
-                    onClick={() =>
-                      setStep(1)
-                    }
-                    label="Modifier la date"
-                  />
-
-                  <StepLabel
-                    number="02"
-                    label="Horaire"
-                  />
-
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em]">
-                    Choisissez l'horaire
-                  </h2>
-
-                  {selectedDate && (
-                    <div className="mt-5 flex items-center gap-3 text-xs text-neutral-500">
-
-                      <CalendarDays className="h-4 w-4 text-[#344054]" />
-
-                      <span className="capitalize">
-                        {formatDate(
-                          selectedDate
-                        )}
-                      </span>
-
-                    </div>
-                  )}
-
-                  <div className="mt-8">
-
-                    <div className="mb-4 flex items-center gap-3">
-
-                      <Clock3 className="h-4 w-4 text-neutral-400" />
-
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Horaires disponibles
-                      </p>
-
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-
-                      {TIME_SLOTS.map(
-                        (time) => {
-                          const selected =
-                            selectedTime ===
-                            time;
-
-                          return (
-                            <button
-                              key={time}
-                              type="button"
-                              onClick={() =>
-                                setSelectedTime(
-                                  time
-                                )
-                              }
-                              className={`h-11 border text-xs transition ${
-                                selected
-                                  ? "border-[#344054] bg-[#344054] text-white"
-                                  : "border-neutral-200 bg-white hover:border-neutral-400"
-                              }`}
-                            >
-                              {time}
-                            </button>
-                          );
-                        }
-                      )}
-
-                    </div>
-                  </div>
-
-                  <div className="mt-8 flex gap-3 border-t border-neutral-200 pt-6">
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStep(1)
-                      }
-                      className="flex-1 border border-neutral-200 bg-white px-4 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-500"
-                    >
-                      Retour
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={
-                        !selectedTime
-                      }
-                      onClick={
-                        goToChairStep
-                      }
-                      className="group flex flex-1 items-center justify-center gap-3 bg-[#111214] px-4 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-white disabled:bg-neutral-200"
-                    >
-                      Choisir ma chaise
-
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-
-                  </div>
-                </>
-              )}
-
-              {/* ==================================================
-                  STEP 3 — CHAIR
-              ================================================== */}
-
-              {step === 3 && (
-                <>
-                  <BackButton
-                    onClick={() =>
-                      setStep(2)
-                    }
-                    label="Modifier l'horaire"
-                  />
-
-                  <StepLabel
-                    number="03"
-                    label="Chaise"
-                  />
-
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em]">
-                    Choisissez votre place
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-neutral-400">
-                    Cliquez sur une chaise dans le plan de salle.
-                  </p>
-
-                  <div className="mt-7 border border-neutral-200 bg-white p-5">
-
-                    <div className="flex items-start gap-4">
-
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#f1f1ef]">
-                        <Armchair className="h-5 w-5 text-[#111214]" />
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-semibold">
-                          Votre place
-                        </p>
-
-                        <p className="mt-1 text-[11px] leading-5 text-neutral-400">
-                          Une seule chaise peut
-                          être sélectionnée pour
-                          cette réservation.
-                        </p>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  {selectedChairData && (
-                    <div className="mt-3 border border-[#344054] bg-white p-5">
-
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Chaise sélectionnée
-                      </p>
-
-                      <p className="mt-2 text-lg font-semibold">
-                        Chaise #
-                        {selectedChairData.id}
-                      </p>
-
-                      <p className="mt-1 text-xs text-neutral-400">
-                        Cette place sera
-                        enregistrée avec votre
-                        réservation.
-                      </p>
-
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={
-                      !selectedChair
-                    }
-                    onClick={
-                      goToInformationStep
-                    }
-                    className="group mt-6 flex w-full items-center justify-center gap-4 bg-[#111214] px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054] disabled:cursor-not-allowed disabled:bg-neutral-200"
+                    onClick={goToGuestInformation}
+                    className="group mt-8 flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
                   >
                     Continuer
-
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
-                </>
-              )}
+                </div>
+              </div>
+            )}
 
-              {/* ==================================================
-                  STEP 4 — INFORMATION
-              ================================================== */}
+            {/* STEP 4 */}
 
-              {step === 4 && (
-                <>
-                  <BackButton
-                    onClick={() =>
-                      setStep(3)
-                    }
-                    label="Modifier la chaise"
-                  />
-
-                  <StepLabel
-                    number="04"
-                    label="Informations"
-                  />
-
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em]">
-                    Vos informations
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-neutral-400">
-                    Nous utiliserons ces
-                    informations pour
-                    confirmer votre
-                    réservation.
+            {step === 4 && (
+              <div>
+                <div className="mb-10">
+                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                    Étape 04
                   </p>
 
-                  <form
-                    onSubmit={
-                      goToPaymentStep
-                    }
-                    className="mt-8 space-y-5"
-                  >
+                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
+                    Vos informations
+                  </h1>
 
-                    {/* NAME */}
+                  <p className="mt-4 text-sm leading-7 text-black/50">
+                    Ces informations nous permettront de
+                    vous contacter concernant votre réservation.
+                  </p>
+                </div>
 
+                <form
+                  onSubmit={goToPaymentStep}
+                  className="max-w-2xl space-y-5"
+                >
+                  <div className="grid gap-5 md:grid-cols-2">
                     <div>
-
-                      <label
-                        htmlFor="booking-name"
-                        className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400"
-                      >
-                        Nom complet
+                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-black/50">
+                        Nom complet *
                       </label>
 
-                      <input
-                        id="booking-name"
-                        type="text"
-                        required
-                        value={
-                          guestInfo.name
-                        }
-                        onChange={(e) =>
-                          setGuestInfo(
-                            {
-                              ...guestInfo,
-                              name: e
-                                .target
-                                .value,
-                            }
-                          )
-                        }
-                        placeholder="Votre nom"
-                        className="h-12 w-full border border-neutral-200 bg-white px-4 text-sm outline-none focus:border-[#344054]"
-                      />
+                      <div className="relative">
+                        <Users className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-black/25" />
 
-                    </div>
-
-                    {/* EMAIL */}
-
-                    <div>
-
-                      <label
-                        htmlFor="booking-email"
-                        className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400"
-                      >
-                        Email
-                      </label>
-
-                      <input
-                        id="booking-email"
-                        type="email"
-                        required
-                        value={
-                          guestInfo.email
-                        }
-                        onChange={(e) =>
-                          setGuestInfo(
-                            {
-                              ...guestInfo,
-                              email: e
-                                .target
-                                .value,
-                            }
-                          )
-                        }
-                        placeholder="vous@exemple.com"
-                        className="h-12 w-full border border-neutral-200 bg-white px-4 text-sm outline-none focus:border-[#344054]"
-                      />
-
-                    </div>
-
-                    {/* PHONE */}
-
-                    <div>
-
-                      <label
-                        htmlFor="booking-phone"
-                        className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400"
-                      >
-                        Téléphone
-                      </label>
-
-                      <div className="flex h-12 w-full items-center border border-neutral-200 bg-white">
-
-                        <PhoneInput
-                          defaultCountry="bj"
-                          value={
-                            guestInfo.telephone
-                          }
-                          onChange={(
-                            phone
-                          ) =>
-                            setGuestInfo(
-                              {
-                                ...guestInfo,
-                                telephone:
-                                  phone,
-                              }
+                        <input
+                          type="text"
+                          value={guestInfo.name}
+                          onChange={(event) =>
+                            updateGuestInfo(
+                              "name",
+                              event.target.value
                             )
                           }
-                          className="!flex !h-full !w-full"
-                          inputProps={{
-                            id: "booking-phone",
-                            name: "telephone",
-                            autoComplete:
-                              "tel",
-                            required:
-                              true,
-                          }}
-                          inputClassName="!h-[46px] !w-full !border-0 !bg-transparent !px-3 !text-sm !text-neutral-950 !shadow-none !outline-none !ring-0"
-                          countrySelectorStyleProps={{
-                            className:
-                              "!h-full !shrink-0",
-
-                            buttonClassName:
-                              "!flex !h-full !items-center !gap-2 !border-0 !border-r !border-neutral-200 !bg-transparent !px-3 !text-neutral-900",
-
-                            flagClassName:
-                              "!h-[18px] !w-[24px]",
-                          }}
+                          placeholder="Votre nom"
+                          className="h-14 w-full border border-black/10 bg-white pl-11 pr-4 text-sm outline-none transition focus:border-black"
                         />
-
                       </div>
                     </div>
 
-                    {/* OCCASION */}
-
                     <div>
-
-                      <label
-                        htmlFor="booking-occasion"
-                        className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400"
-                      >
-                        Occasion
+                      <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-black/50">
+                        Email *
                       </label>
 
-                      <select
-                        id="booking-occasion"
-                        value={
-                          guestInfo.occasion
-                        }
-                        onChange={(e) =>
-                          setGuestInfo(
-                            {
-                              ...guestInfo,
-                              occasion:
-                                e.target
-                                  .value,
-                            }
-                          )
-                        }
-                        className="h-12 w-full border border-neutral-200 bg-white px-4 text-sm outline-none focus:border-[#344054]"
-                      >
-                        {OCCASIONS.map(
-                          (
-                            occasion
-                          ) => (
-                            <option
-                              key={
-                                occasion
-                              }
-                            >
-                              {
-                                occasion
-                              }
-                            </option>
-                          )
-                        )}
-                      </select>
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-black/25" />
 
+                        <input
+                          type="email"
+                          value={guestInfo.email}
+                          onChange={(event) =>
+                            updateGuestInfo(
+                              "email",
+                              event.target.value
+                            )
+                          }
+                          placeholder="vous@email.com"
+                          className="h-14 w-full border border-black/10 bg-white pl-11 pr-4 text-sm outline-none transition focus:border-black"
+                        />
+                      </div>
                     </div>
+                  </div>
 
-                    {/* NOTES */}
+                  <div>
+                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-black/50">
+                      Téléphone *
+                    </label>
 
-                    <div>
+                    <PhoneInput
+                      defaultCountry="bj"
+                      value={guestInfo.telephone}
+                      onChange={(phone) =>
+                        updateGuestInfo(
+                          "telephone",
+                          phone
+                        )
+                      }
+                      inputStyle={{
+                        width: "100%",
+                        height: "56px",
+                        border: "1px solid rgba(0,0,0,0.1)",
+                        borderLeft: "none",
+                        borderRadius: 0,
+                        background: "white",
+                        fontSize: "14px",
+                      }}
+                      countrySelectorStyleProps={{
+                        buttonStyle: {
+                          height: "56px",
+                          border: "1px solid rgba(0,0,0,0.1)",
+                          borderRadius: 0,
+                          background: "white",
+                        },
+                      }}
+                    />
+                  </div>
 
-                      <label
-                        htmlFor="booking-notes"
-                        className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400"
-                      >
-                        Demande particulière
-                      </label>
+                  <div>
+                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-black/50">
+                      Occasion
+                    </label>
 
-                      <textarea
-                        id="booking-notes"
-                        rows={4}
-                        value={
-                          guestInfo.notes
-                        }
-                        onChange={(e) =>
-                          setGuestInfo(
-                            {
-                              ...guestInfo,
-                              notes: e
-                                .target
-                                .value,
-                            }
-                          )
-                        }
-                        placeholder="Une information à nous communiquer ?"
-                        className="w-full resize-none border border-neutral-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#344054]"
-                      />
-
-                    </div>
-
-                    {errorMessage && (
-                      <ErrorMessage
-                        message={
-                          errorMessage
-                        }
-                      />
-                    )}
-
-                    <button
-                      type="submit"
-                      className="group flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
+                    <select
+                      value={guestInfo.occasion}
+                      onChange={(event) =>
+                        updateGuestInfo(
+                          "occasion",
+                          event.target.value
+                        )
+                      }
+                      className="h-14 w-full border border-black/10 bg-white px-4 text-sm outline-none focus:border-black"
                     >
-                      Vérifier la réservation
+                      <option value="">
+                        Sélectionner une occasion
+                      </option>
 
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </button>
+                      {OCCASIONS.map((occasion) => (
+                        <option
+                          key={occasion}
+                          value={occasion}
+                        >
+                          {occasion}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                  </form>
-                </>
-              )}
+                  <div>
+                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-black/50">
+                      Notes
+                    </label>
 
-              {/* ==================================================
-                  STEP 5 — PAYMENT
-              ================================================== */}
+                    <textarea
+                      value={guestInfo.notes}
+                      onChange={(event) =>
+                        updateGuestInfo(
+                          "notes",
+                          event.target.value
+                        )
+                      }
+                      placeholder="Une demande particulière ?"
+                      rows={5}
+                      className="w-full resize-none border border-black/10 bg-white p-4 text-sm outline-none transition focus:border-black"
+                    />
+                  </div>
 
-              {step === 5 && (
-                <>
-                  <BackButton
-                    onClick={() =>
-                      setStep(4)
-                    }
-                    label="Modifier mes informations"
-                  />
+                  <button
+                    type="submit"
+                    className="group flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
+                  >
+                    Vérifier ma réservation
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+                </form>
+              </div>
+            )}
 
-                  <StepLabel
-                    number="05"
-                    label="Paiement"
-                  />
+            {/* STEP 5 */}
 
-                  <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em]">
-                    Finalisez votre réservation
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-neutral-400">
-                    Vérifiez les informations
-                    ci-dessous avant de procéder
-                    au paiement.
+            {step === 5 && (
+              <div>
+                <div className="mb-10">
+                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                    Étape 05
                   </p>
 
+                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
+                    Paiement
+                  </h1>
+
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-black/50">
+                    Vérifiez les informations de votre
+                    réservation avant de procéder au paiement
+                    sécurisé.
+                  </p>
+                </div>
+
+                <div className="max-w-2xl space-y-4">
                   {/* SUMMARY */}
 
-                  <div className="mt-8 border border-neutral-200 bg-white">
+                  <div className="border border-black/10 bg-white">
+                    <div className="border-b border-black/10 px-6 py-5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                            Votre réservation
+                          </p>
 
-                    <SummaryRow
-                      icon={
-                        <CalendarDays className="h-4 w-4" />
-                      }
-                      label="Date"
-                      value={
-                        selectedDate
-                          ? formatDate(
-                              selectedDate
-                            )
-                          : "—"
-                      }
-                    />
+                          <p className="mt-2 text-lg font-light">
+                            {guestInfo.name}
+                          </p>
+                        </div>
 
-                    <SummaryRow
-                      icon={
-                        <Clock3 className="h-4 w-4" />
-                      }
-                      label="Horaire"
-                      value={
-                        selectedTime ||
-                        "—"
-                      }
-                    />
+                        <CreditCard className="h-5 w-5 text-black/25" />
+                      </div>
+                    </div>
 
-                    <SummaryRow
-                      icon={
-                        <Users className="h-4 w-4" />
-                      }
-                      label="Convives"
-                      value={`${guests} ${
-                        guests > 1
-                          ? "personnes"
-                          : "personne"
-                      }`}
-                    />
+                    <div className="divide-y divide-black/5">
+                      <div className="flex items-center justify-between px-6 py-4">
+                        <span className="flex items-center gap-3 text-xs text-black/50">
+                          <CalendarDays className="h-4 w-4" />
+                          Date
+                        </span>
 
-                    <SummaryRow
-                      icon={
-                        <Armchair className="h-4 w-4" />
-                      }
-                      label="Chaise"
-                      value={
-                        selectedChairData
-                          ? `Chaise #${selectedChairData.id}`
-                          : "—"
-                      }
-                    />
+                        <span className="text-xs font-medium capitalize">
+                          {formattedDate}
+                        </span>
+                      </div>
 
+                      <div className="flex items-center justify-between px-6 py-4">
+                        <span className="flex items-center gap-3 text-xs text-black/50">
+                          <Clock3 className="h-4 w-4" />
+                          Heure
+                        </span>
+
+                        <span className="text-xs font-medium">
+                          {selectedTime}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between px-6 py-4">
+                        <span className="flex items-center gap-3 text-xs text-black/50">
+                          <Users className="h-4 w-4" />
+                          Invités
+                        </span>
+
+                        <span className="text-xs font-medium">
+                          {guests} personne
+                          {guests > 1 ? "s" : ""}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between px-6 py-4">
+                        <span className="flex items-center gap-3 text-xs text-black/50">
+                          <Armchair className="h-4 w-4" />
+                          Place
+                        </span>
+
+                        <span className="text-xs font-medium">
+                          {selectedChairLabel}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   {/* PAYMENT */}
 
-                  <div className="mt-4 border border-neutral-200 bg-white">
-
-                    <div className="flex items-center justify-between border-b border-neutral-200 p-5">
-
+                  <div className="border border-black/10 bg-[#111214] p-6 text-white md:p-8">
+                    <div className="flex items-start justify-between gap-5">
                       <div>
-
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                          Paiement
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                          À payer
                         </p>
 
-                        <p className="mt-2 text-sm font-medium">
-                          Réservation
-                        </p>
+                        <div className="mt-3 flex items-baseline gap-2">
+                          <span className="text-3xl font-light">
+                            {RESERVATION_AMOUNT.toLocaleString(
+                              "fr-FR"
+                            )}
+                          </span>
 
-                      </div>
-
-                      <CreditCard className="h-5 w-5 text-neutral-400" />
-
-                    </div>
-
-                    <div className="flex items-end justify-between p-5">
-
-                      <div>
-
-                        <p className="text-xs text-neutral-400">
-                          Montant
-                        </p>
-
-                        <p className="mt-1 text-2xl font-semibold tracking-[-0.04em]">
-                          {formatPrice(
-                            RESERVATION_AMOUNT
-                          )}{" "}
-                          <span className="text-sm font-normal text-neutral-400">
+                          <span className="text-xs text-white/40">
                             {CURRENCY}
                           </span>
-                        </p>
-
+                        </div>
                       </div>
 
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-                        FedaPay
-                      </span>
-
+                      <div className="flex h-11 w-11 items-center justify-center border border-white/10">
+                        <CreditCard className="h-5 w-5 text-white/60" />
+                      </div>
                     </div>
 
+                    <div className="mt-6 border-t border-white/10 pt-5">
+                      <p className="text-xs leading-6 text-white/50">
+                        Vous serez redirigé vers l'espace de
+                        paiement sécurisé FedaPay afin de
+                        choisir votre moyen de paiement.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isStartingPayment}
+                      onClick={startPayment}
+                      className="group mt-6 flex w-full items-center justify-center gap-3 bg-white px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#111214] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isStartingPayment ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Préparation du paiement...
+                        </>
+                      ) : (
+                        <>
+                          Payer avec FedaPay
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </>
+                      )}
+                    </button>
                   </div>
 
-                  {errorMessage && (
-                    <ErrorMessage
-                      message={
-                        errorMessage
-                      }
-                    />
-                  )}
+                  <div className="flex items-start gap-3 border border-black/10 bg-white p-5">
+                    <div className="mt-0.5">
+                      <Check className="h-4 w-4 text-black/40" />
+                    </div>
+
+                    <div>
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em]">
+                        Paiement sécurisé
+                      </p>
+
+                      <p className="mt-2 text-xs leading-6 text-black/45">
+                        La confirmation définitive de votre
+                        réservation sera effectuée après
+                        confirmation du paiement par notre
+                        système.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 6 */}
+
+            {step === 6 && (
+              <div className="max-w-2xl">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#111214] text-white">
+                  <Check className="h-7 w-7" />
+                </div>
+
+                <p className="mt-8 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
+                  Réservation
+                </p>
+
+                <h1 className="mt-3 text-4xl font-light tracking-[-0.03em] md:text-6xl">
+                  Merci {guestInfo.name.split(" ")[0]}.
+                </h1>
+
+                <p className="mt-6 max-w-xl text-sm leading-7 text-black/50">
+                  Votre demande de réservation a bien été
+                  enregistrée.
+                </p>
+
+                {bookingReference && (
+                  <div className="mt-8 border border-black/10 bg-white p-6">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-black/40">
+                      Référence
+                    </p>
+
+                    <p className="mt-2 font-mono text-sm">
+                      {bookingReference}
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                  <div className="border border-black/10 bg-white p-5">
+                    <CalendarDays className="h-4 w-4 text-black/30" />
+
+                    <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-black/40">
+                      Date
+                    </p>
+
+                    <p className="mt-2 text-sm capitalize">
+                      {formattedDate}
+                    </p>
+                  </div>
+
+                  <div className="border border-black/10 bg-white p-5">
+                    <Clock3 className="h-4 w-4 text-black/30" />
+
+                    <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-black/40">
+                      Heure
+                    </p>
+
+                    <p className="mt-2 text-sm">
+                      {selectedTime}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link
+                    href="/"
+                    className="group flex items-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
+                  >
+                    Retour à l'accueil
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </Link>
 
                   <button
                     type="button"
-                    disabled={
-                      isStartingPayment
-                    }
-                    onClick={
-                      startPayment
-                    }
-                    className="group mt-5 flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054] disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={resetBooking}
+                    className="group flex items-center gap-3 border border-black/10 bg-white px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] transition hover:border-black hover:bg-black hover:text-white"
                   >
-                    {isStartingPayment ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-
-                        Préparation du paiement...
-                      </>
-                    ) : (
-                      <>
-                        Payer avec FedaPay
-
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </>
-                    )}
+                    <RotateCcw className="h-4 w-4" />
+                    Nouvelle réservation
                   </button>
-
-                  <p className="mt-4 text-center text-[10px] leading-5 text-neutral-400">
-                    Vous serez redirigé vers
-                    l'espace de paiement sécurisé
-                    après la création de votre
-                    réservation.
-                  </p>
-
-                </>
-              )}
-
-              {/* ==================================================
-                  STEP 6 — CONFIRMATION
-              ================================================== */}
-
-              {step === 6 && (
-                <div className="py-10">
-
-                  <div className="flex h-14 w-14 items-center justify-center bg-[#344054] text-white">
-                    <Check className="h-6 w-6" />
-                  </div>
-
-                  <p className="mt-7 text-[9px] font-semibold uppercase tracking-[0.3em] text-[#344054]">
-                    Réservation confirmée
-                  </p>
-
-                  <h2 className="mt-4 text-4xl font-medium leading-[0.9] tracking-[-0.07em]">
-                    À très bientôt
-                    <br />
-
-                    <span className="text-neutral-300">
-                      chez NUBI.
-                    </span>
-                  </h2>
-
-                  <p className="mt-6 text-sm leading-6 text-neutral-500">
-                    Votre réservation a bien
-                    été enregistrée.
-                  </p>
-
-                  {bookingReference && (
-                    <div className="mt-5 border border-neutral-200 bg-white p-5">
-
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Référence
-                      </p>
-
-                      <p className="mt-2 text-sm font-semibold">
-                        {bookingReference}
-                      </p>
-
-                    </div>
-                  )}
-
-                  <div className="mt-5 border border-neutral-200 bg-white">
-
-                    <SummaryRow
-                      icon={
-                        <CalendarDays className="h-4 w-4" />
-                      }
-                      label="Date"
-                      value={
-                        selectedDate
-                          ? formatDate(
-                              selectedDate
-                            )
-                          : "—"
-                      }
-                    />
-
-                    <SummaryRow
-                      icon={
-                        <Clock3 className="h-4 w-4" />
-                      }
-                      label="Heure"
-                      value={
-                        selectedTime ||
-                        "—"
-                      }
-                    />
-
-                    <SummaryRow
-                      icon={
-                        <Users className="h-4 w-4" />
-                      }
-                      label="Convives"
-                      value={`${guests} ${
-                        guests > 1
-                          ? "personnes"
-                          : "personne"
-                      }`}
-                    />
-
-                    <SummaryRow
-                      icon={
-                        <Armchair className="h-4 w-4" />
-                      }
-                      label="Chaise"
-                      value={
-                        selectedChairData
-                          ? `Chaise #${selectedChairData.id}`
-                          : "—"
-                      }
-                    />
-
-                  </div>
-
-                  <div className="mt-7 flex flex-col gap-3">
-
-                    <Link
-                      href="/account"
-                      className="inline-flex h-12 items-center justify-center gap-3 border border-neutral-200 bg-white px-6 text-[9px] font-semibold uppercase tracking-[0.18em]"
-                    >
-                      Voir mes réservations
-                    </Link>
-
-                    <Link
-                      href="/"
-                      className="group inline-flex h-12 items-center justify-center gap-3 bg-[#111214] px-6 text-[9px] font-semibold uppercase tracking-[0.18em] text-white"
-                    >
-                      Retour à l'accueil
-
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-
-                  </div>
-
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* ==================================================
-                  MINI SUMMARY
-              ================================================== */}
+            {/* ERROR */}
 
-              {step !== 6 && (
-                <div className="mt-8 border-t border-neutral-200 pt-7">
+            {errorMessage && (
+              <div className="mt-8 max-w-2xl border border-red-200 bg-red-50 px-5 py-4">
+                <p className="text-xs leading-6 text-red-700">
+                  {errorMessage}
+                </p>
+              </div>
+            )}
 
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
+            {/* BACK BUTTON */}
+
+            {step > 1 && step < 6 && (
+              <button
+                type="button"
+                onClick={goBack}
+                className="mt-8 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-black/40 transition hover:text-black"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Étape précédente
+              </button>
+            )}
+          </section>
+
+          {/* RIGHT — SUMMARY */}
+
+          {step < 6 && (
+            <aside className="lg:sticky lg:top-8 lg:self-start">
+              <div className="border border-black/10 bg-white">
+                <div className="border-b border-black/10 px-6 py-5">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-black/40">
+                    Résumé
+                  </p>
+
+                  <h2 className="mt-2 text-lg font-light">
                     Votre réservation
+                  </h2>
+                </div>
+
+                <div className="divide-y divide-black/5">
+                  <div className="px-6 py-5">
+                    <div className="flex items-start gap-4">
+                      <CalendarDays className="mt-0.5 h-4 w-4 text-black/30" />
+
+                      <div>
+                        <p className="text-[8px] uppercase tracking-[0.15em] text-black/35">
+                          Date
+                        </p>
+
+                        <p className="mt-1 text-xs capitalize">
+                          {selectedDate
+                            ? formattedDate
+                            : "Non sélectionnée"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-5">
+                    <div className="flex items-start gap-4">
+                      <Clock3 className="mt-0.5 h-4 w-4 text-black/30" />
+
+                      <div>
+                        <p className="text-[8px] uppercase tracking-[0.15em] text-black/35">
+                          Heure
+                        </p>
+
+                        <p className="mt-1 text-xs">
+                          {selectedTime ||
+                            "Non sélectionnée"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-5">
+                    <div className="flex items-start gap-4">
+                      <Users className="mt-0.5 h-4 w-4 text-black/30" />
+
+                      <div>
+                        <p className="text-[8px] uppercase tracking-[0.15em] text-black/35">
+                          Invités
+                        </p>
+
+                        <p className="mt-1 text-xs">
+                          {guests} personne
+                          {guests > 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-5">
+                    <div className="flex items-start gap-4">
+                      <Armchair className="mt-0.5 h-4 w-4 text-black/30" />
+
+                      <div>
+                        <p className="text-[8px] uppercase tracking-[0.15em] text-black/35">
+                          Place
+                        </p>
+
+                        <p className="mt-1 text-xs">
+                          {selectedChair
+                            ? selectedChairLabel
+                            : "Non sélectionnée"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-5">
+                    <div className="flex items-start gap-4">
+                      <CreditCard className="mt-0.5 h-4 w-4 text-black/30" />
+
+                      <div>
+                        <p className="text-[8px] uppercase tracking-[0.15em] text-black/35">
+                          Réservation
+                        </p>
+
+                        <p className="mt-1 text-xs">
+                          {RESERVATION_AMOUNT.toLocaleString(
+                            "fr-FR"
+                          )}{" "}
+                          {CURRENCY}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-black/10 bg-[#fafafa] px-6 py-5">
+                  <p className="text-[9px] leading-5 text-black/40">
+                    Le montant final est déterminé et
+                    validé par le serveur lors de la création
+                    de la réservation.
                   </p>
-
-                  <div className="mt-4 space-y-4">
-
-                    <MiniSummaryRow
-                      icon={
-                        <CalendarDays className="h-4 w-4 text-[#344054]" />
-                      }
-                      label="Date"
-                      value={
-                        selectedDate
-                          ? formatDate(
-                              selectedDate
-                            )
-                          : "À choisir"
-                      }
-                    />
-
-                    <MiniSummaryRow
-                      icon={
-                        <Clock3 className="h-4 w-4 text-[#344054]" />
-                      }
-                      label="Horaire"
-                      value={
-                        selectedTime ||
-                        "À choisir"
-                      }
-                    />
-
-                    <MiniSummaryRow
-                      icon={
-                        <Users className="h-4 w-4 text-[#344054]" />
-                      }
-                      label="Convives"
-                      value={`${guests} ${
-                        guests > 1
-                          ? "personnes"
-                          : "personne"
-                      }`}
-                    />
-
-                    <MiniSummaryRow
-                      icon={
-                        <Armchair className="h-4 w-4 text-[#344054]" />
-                      }
-                      label="Chaise"
-                      value={
-                        selectedChairData
-                          ? `Chaise #${selectedChairData.id}`
-                          : "À choisir"
-                      }
-                    />
-
-                  </div>
                 </div>
-              )}
-
-              {/* ==================================================
-                  CONTACT
-              ================================================== */}
-
-              <div className="mt-7 border-t border-neutral-200 pt-6">
-
-                <div className="flex items-start gap-3">
-
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-
-                  <div>
-
-                    <p className="text-xs font-semibold">
-                      NUBI · Cotonou
-                    </p>
-
-                    <p className="mt-1 text-[10px] leading-5 text-neutral-400">
-                      Cotonou, Bénin
-                    </p>
-
-                  </div>
-
-                </div>
-
-                <div className="mt-5 space-y-3">
-
-                  <a
-                    href="tel:+22921302810"
-                    className="flex items-center gap-3 text-xs text-neutral-500 hover:text-[#111214]"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-neutral-400" />
-
-                    +229 21 30 28 10
-                  </a>
-
-                  <a
-                    href="mailto:bonjour@nubi.bj"
-                    className="flex items-center gap-3 text-xs text-neutral-500 hover:text-[#111214]"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-neutral-400" />
-
-                    bonjour@nubi.bj
-                  </a>
-
-                </div>
-
               </div>
 
-            </div>
-          </aside>
+              <div className="mt-4 border border-black/10 p-5">
+                <div className="flex items-start gap-3">
+                  <Phone className="mt-0.5 h-4 w-4 text-black/25" />
 
+                  <div>
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.15em]">
+                      Besoin d'aide ?
+                    </p>
+
+                    <p className="mt-2 text-xs leading-6 text-black/45">
+                      Contactez-nous si vous rencontrez un
+                      problème pendant votre réservation.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          )}
         </div>
-      </section>
-
-      {/* ======================================================
-          FOOTER
-      ====================================================== */}
-
-      <footer className="border-t border-neutral-200 bg-white">
-
-        <div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-6 py-8 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
-
-          <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-neutral-300">
-            NUBI · Cotonou · Bénin
-          </p>
-
-          <div className="flex items-center gap-6">
-
-            <Link
-              href="/menu"
-              className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400 transition hover:text-[#111214]"
-            >
-              Menu
-            </Link>
-
-            <Link
-              href="/events"
-              className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400 transition hover:text-[#111214]"
-            >
-              Événements
-            </Link>
-
-            <Link
-              href="/contact"
-              className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400 transition hover:text-[#111214]"
-            >
-              Contact
-            </Link>
-
-          </div>
-
-        </div>
-
-      </footer>
-
+      </div>
     </main>
   );
 }
-
-/* ============================================================
-   STEP LABEL
-============================================================ */
-
-function StepLabel({
-  number,
-  label,
-}: {
-  number: string;
-  label: string;
-}) {
-  return (
-    <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
-      Étape {number} · {label}
-    </p>
-  );
-}
-
-/* ============================================================
-   BACK BUTTON
-============================================================ */
-
-function BackButton({
-  onClick,
-  label,
-}: {
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group mb-8 inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400 hover:text-[#111214]"
-    >
-      <ChevronLeft className="h-3.5 w-3.5" />
-
-      {label}
-    </button>
-  );
-}
-
-/* ============================================================
-   SUMMARY ROW
-============================================================ */
-
-function SummaryRow({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-4 border-b border-neutral-200 p-5 last:border-b-0">
-
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#f1f1ef]">
-        {icon}
-      </div>
-
-      <div className="min-w-0">
-
-        <p className="text-[9px] uppercase tracking-[0.15em] text-neutral-400">
-          {label}
-        </p>
-
-        <p className="mt-1 truncate text-sm font-medium capitalize">
-          {value}
-        </p>
-
-      </div>
-
-    </div>
-  );
-}
-
-/* ============================================================
-   MINI SUMMARY ROW
-============================================================ */
-
-function MiniSummaryRow({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-
-      {icon}
-
-      <div>
-
-        <p className="text-[9px] uppercase tracking-[0.15em] text-neutral-400">
-          {label}
-        </p>
-
-        <p className="mt-1 max-w-[280px] text-xs font-medium capitalize">
-          {value}
-        </p>
-
-      </div>
-
-    </div>
-  );
-}
-
-/* ============================================================
-   ERROR
-============================================================ */
-
-function ErrorMessage({
-  message,
-}: {
-  message: string;
-}) {
-  return (
-    <div className="mt-4 border border-red-200 bg-red-50 px-4 py-3 text-xs leading-5 text-red-600">
-      {message}
-    </div>
-  );
-}
-

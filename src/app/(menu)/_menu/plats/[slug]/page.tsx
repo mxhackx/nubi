@@ -267,10 +267,10 @@ export default async function DishPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  let item = getItem(slug);
+  const item = getItem(slug);
 
   if (!item) {
-    item = getItem("pain-au-levain");
+    notFound();
   }
 
   const currentIndex = menuItems.findIndex(
