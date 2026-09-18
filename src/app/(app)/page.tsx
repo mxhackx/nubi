@@ -38,8 +38,7 @@ const events = [
       "De la musique live, de bons plats et une soirée qui prend naturellement son rythme.",
     category: "Musique",
     time: "19h00 — 00h00",
-    image:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1400&q=90",
+    image: home,
   },
   {
     date: "04",
