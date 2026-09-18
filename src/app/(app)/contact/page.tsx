@@ -147,7 +147,7 @@ export default function ContactPage() {
               <div>
                 <p className="text-base leading-8 text-neutral-600 sm:text-lg">
                   Une réservation, une question, une demande particulière ou
-                  simplement l'envie de nous écrire.
+                  simplement l&apos;envie de nous écrire.
                 </p>
 
                 <p className="mt-4 text-sm leading-7 text-neutral-400">

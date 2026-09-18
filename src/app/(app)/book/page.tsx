@@ -24,16 +24,7 @@ import {
 import {
   useMemo,
   useState,
-  Suspense,
 } from "react";
-import { Canvas } from "@react-three/fiber";
-import {
-  Environment,
-  Html,
-  OrbitControls,
-  useGLTF,
-} from "@react-three/drei";
-import * as THREE from "three";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 
@@ -135,17 +126,6 @@ const OCCASIONS = [
    ROOM CONFIGURATION
 ============================================================ */
 
-const ROOM_WIDTH = 16;
-const ROOM_DEPTH = 10;
-
-const CHAIR_HEIGHT = 1.15;
-
-const CHAIR_COLUMNS = 2;
-const CHAIR_ROWS = 3;
-
-const CHAIR_SPACING_X = 3;
-const CHAIR_SPACING_Z = 2.4;
-
 /* ============================================================
    HELPERS
 ============================================================ */
@@ -222,585 +202,6 @@ function formatPrice(amount: number) {
 }
 
 /* ============================================================
-   MODEL NORMALIZATION
-============================================================ */
-
-function normalizeModel(
-  scene: THREE.Object3D,
-  targetHeight: number
-) {
-  const clone = scene.clone(true);
-
-  clone.traverse((object) => {
-    if (
-      !(object instanceof THREE.Mesh)
-    ) {
-      return;
-    }
-
-    if (
-      Array.isArray(object.material)
-    ) {
-      object.material =
-        object.material.map(
-          (material) =>
-            material.clone()
-        );
-    } else {
-      object.material =
-        object.material.clone();
-    }
-
-    object.castShadow = true;
-    object.receiveShadow = true;
-  });
-
-  const box =
-    new THREE.Box3().setFromObject(
-      clone
-    );
-
-  const size =
-    new THREE.Vector3();
-
-  box.getSize(size);
-
-  if (size.y <= 0) {
-    return clone;
-  }
-
-  const scale =
-    targetHeight / size.y;
-
-  clone.scale.setScalar(scale);
-
-  const scaledBox =
-    new THREE.Box3().setFromObject(
-      clone
-    );
-
-  const center =
-    new THREE.Vector3();
-
-  scaledBox.getCenter(center);
-
-  clone.position.x -= center.x;
-  clone.position.z -= center.z;
-
-  const finalBox =
-    new THREE.Box3().setFromObject(
-      clone
-    );
-
-  clone.position.y -= finalBox.min.y;
-
-  return clone;
-}
-
-/* ============================================================
-   CHAIR MODEL
-============================================================ */
-
-function ChairModel({
-  chair,
-  selected,
-  onSelect,
-}: {
-  chair: ChairData;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const { scene } =
-    useGLTF(
-      "/models/chair.glb"
-    );
-
-  const model = useMemo(() => {
-    const clone =
-      normalizeModel(
-        scene,
-        CHAIR_HEIGHT
-      );
-
-    clone.traverse(
-      (object) => {
-        if (
-          !(
-            object instanceof
-            THREE.Mesh
-          )
-        ) {
-          return;
-        }
-
-        const materials =
-          Array.isArray(
-            object.material
-          )
-            ? object.material
-            : [object.material];
-
-        materials.forEach(
-          (material) => {
-            if (
-              !("color" in material)
-            ) {
-              return;
-            }
-
-            const mat =
-              material as THREE.MeshStandardMaterial;
-
-            mat.color.set(
-              chair.color
-            );
-
-            mat.roughness = 0.55;
-            mat.metalness = 0;
-          }
-        );
-      }
-    );
-
-    return clone;
-  }, [scene, chair.color]);
-
-  return (
-    <group
-      position={chair.position}
-      rotation={[
-        0,
-        -Math.PI / 2,
-        0,
-      ]}
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelect();
-      }}
-      onPointerOver={(event) => {
-        event.stopPropagation();
-        document.body.style.cursor =
-          "pointer";
-      }}
-      onPointerOut={() => {
-        document.body.style.cursor =
-          "default";
-      }}
-    >
-      <primitive object={model} />
-
-      {selected && (
-        <>
-          <mesh
-            rotation={[
-              -Math.PI / 2,
-              0,
-              0,
-            ]}
-            position={[
-              0,
-              0.015,
-              0,
-            ]}
-          >
-            <ringGeometry
-              args={[
-                0.7,
-                0.8,
-                48,
-              ]}
-            />
-
-            <meshBasicMaterial
-              color="#344054"
-              transparent
-              opacity={0.95}
-            />
-          </mesh>
-
-          <Html
-            position={[
-              0,
-              1.45,
-              0,
-            ]}
-            center
-          >
-            <div className="whitespace-nowrap border border-neutral-200 bg-white px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#111214] shadow-lg">
-              Chaise #{chair.id}
-            </div>
-          </Html>
-        </>
-      )}
-    </group>
-  );
-}
-
-/* ============================================================
-   FLOOR
-============================================================ */
-
-function Floor() {
-  const { scene } =
-    useGLTF(
-      "/models/floor.glb"
-    );
-
-  const model = useMemo(() => {
-    const clone =
-      scene.clone(true);
-
-    clone.traverse(
-      (object) => {
-        if (
-          object instanceof
-          THREE.Mesh
-        ) {
-          object.receiveShadow =
-            true;
-
-          object.castShadow =
-            false;
-        }
-      }
-    );
-
-    const box =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    const size =
-      new THREE.Vector3();
-
-    box.getSize(size);
-
-    if (
-      size.x <= 0 ||
-      size.z <= 0
-    ) {
-      return clone;
-    }
-
-    const scaleX =
-      ROOM_WIDTH / size.x;
-
-    const scaleZ =
-      ROOM_DEPTH / size.z;
-
-    const scale = Math.min(
-      scaleX,
-      scaleZ
-    );
-
-    clone.scale.setScalar(scale);
-
-    const scaledBox =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    const center =
-      new THREE.Vector3();
-
-    scaledBox.getCenter(center);
-
-    clone.position.x -= center.x;
-    clone.position.z -= center.z;
-
-    const finalBox =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    clone.position.y -=
-      finalBox.min.y;
-
-    return clone;
-  }, [scene]);
-
-  return (
-    <primitive object={model} />
-  );
-}
-
-/* ============================================================
-   BAR
-============================================================ */
-
-function Bar() {
-  const { scene } =
-    useGLTF(
-      "/models/bar.glb"
-    );
-
-  const model = useMemo(() => {
-    const clone =
-      scene.clone(true);
-
-    clone.traverse(
-      (object) => {
-        if (
-          object instanceof
-          THREE.Mesh
-        ) {
-          object.castShadow =
-            true;
-
-          object.receiveShadow =
-            true;
-        }
-      }
-    );
-
-    const box =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    const size =
-      new THREE.Vector3();
-
-    box.getSize(size);
-
-    if (
-      size.x <= 0 ||
-      size.y <= 0 ||
-      size.z <= 0
-    ) {
-      return clone;
-    }
-
-    const targetWidth = 2.8;
-
-    const scale =
-      targetWidth / size.x;
-
-    clone.scale.setScalar(scale);
-
-    const scaledBox =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    const center =
-      new THREE.Vector3();
-
-    scaledBox.getCenter(center);
-
-    clone.position.x -= center.x;
-    clone.position.z -= center.z;
-
-    const finalBox =
-      new THREE.Box3().setFromObject(
-        clone
-      );
-
-    clone.position.y -=
-      finalBox.min.y;
-
-    return clone;
-  }, [scene]);
-
-  return (
-    <group
-      position={[
-        0,
-        0,
-        3.4,
-      ]}
-      rotation={[
-        0,
-        Math.PI,
-        0,
-      ]}
-    >
-      <primitive object={model} />
-    </group>
-  );
-}
-
-/* ============================================================
-   LOADER
-============================================================ */
-
-function SceneLoader() {
-  return (
-    <Html center>
-      <div className="whitespace-nowrap border border-neutral-200 bg-white px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500 shadow-xl">
-        Chargement de la salle...
-      </div>
-    </Html>
-  );
-}
-
-/* ============================================================
-   ROOM SCENE
-============================================================ */
-
-function RoomScene({
-  chairs,
-  selectedChair,
-  onSelectChair,
-}: {
-  chairs: ChairData[];
-  selectedChair: number | null;
-  onSelectChair: (
-    id: number
-  ) => void;
-}) {
-  return (
-    <Canvas
-      shadows
-      camera={{
-        position: [
-          11,
-          8,
-          13,
-        ],
-        fov: 45,
-        near: 0.01,
-        far: 100,
-      }}
-      gl={{
-        antialias: true,
-        powerPreference:
-          "high-performance",
-      }}
-      dpr={[1, 1.5]}
-    >
-      <color
-        attach="background"
-        args={[
-          "#eef0f1",
-        ]}
-      />
-
-      <Suspense
-        fallback={
-          <SceneLoader />
-        }
-      >
-        <ambientLight
-          intensity={1.7}
-        />
-
-        <directionalLight
-          position={[
-            5,
-            10,
-            5,
-          ]}
-          intensity={3}
-          castShadow
-          shadow-mapSize-width={
-            2048
-          }
-          shadow-mapSize-height={
-            2048
-          }
-          shadow-camera-near={
-            0.1
-          }
-          shadow-camera-far={
-            50
-          }
-          shadow-camera-left={
-            -15
-          }
-          shadow-camera-right={
-            15
-          }
-          shadow-camera-top={
-            15
-          }
-          shadow-camera-bottom={
-            -15
-          }
-        />
-
-        <directionalLight
-          position={[
-            -5,
-            6,
-            -4,
-          ]}
-          intensity={1.2}
-        />
-
-        <Environment
-          files="https://raw.githubusercontent.com/pmndrs/drei-assets/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri/studio_small_03_1k.hdr"
-          background={false}
-        />
-
-        <Floor />
-
-        <Bar />
-
-        {chairs.map(
-          (chair) => (
-            <ChairModel
-              key={chair.id}
-              chair={chair}
-              selected={
-                selectedChair ===
-                chair.id
-              }
-              onSelect={() =>
-                onSelectChair(
-                  chair.id
-                )
-              }
-            />
-          )
-        )}
-
-        <mesh
-          rotation={[
-            -Math.PI / 2,
-            0,
-            0,
-          ]}
-          position={[
-            0,
-            -0.012,
-            0,
-          ]}
-          receiveShadow
-        >
-          <planeGeometry
-            args={[
-              ROOM_WIDTH,
-              ROOM_DEPTH,
-            ]}
-          />
-
-          <shadowMaterial
-            opacity={0.1}
-          />
-        </mesh>
-
-        <OrbitControls
-          makeDefault
-          enableDamping
-          dampingFactor={0.06}
-          minDistance={5}
-          maxDistance={25}
-          maxPolarAngle={
-            Math.PI / 2.05
-          }
-          target={[
-            0,
-            0.8,
-            0,
-          ]}
-        />
-      </Suspense>
-    </Canvas>
-  );
-}
-
-/* ============================================================
    MAIN PAGE
 ============================================================ */
 
@@ -865,62 +266,14 @@ export default function BookingPage() {
     null
   );
 
-  const [
-    chairs,
-    setChairs,
-  ] = useState<ChairData[]>(
-    () => {
-      const result: ChairData[] =
-        [];
-
-      for (
-        let row = 0;
-        row < CHAIR_ROWS;
-        row++
-      ) {
-        for (
-          let column = 0;
-          column <
-          CHAIR_COLUMNS;
-          column++
-        ) {
-          const id =
-            row *
-              CHAIR_COLUMNS +
-            column +
-            1;
-
-          const x =
-            (column -
-              (CHAIR_COLUMNS -
-                1) /
-                2) *
-            CHAIR_SPACING_X;
-
-          const z =
-            (row -
-              (CHAIR_ROWS -
-                1) /
-                2) *
-              CHAIR_SPACING_Z -
-            1;
-
-          result.push({
-            id,
-            position: [
-              x,
-              0,
-              z,
-            ],
-            rotation: 0,
-            color:
-              "#171717",
-          });
-        }
-      }
-
-      return result;
-    }
+  const chairs = useMemo<ChairData[]>(
+    () => Array.from({ length: 6 }, (_, index) => ({
+      id: index + 1,
+      position: [0, 0, 0],
+      rotation: 0,
+      color: "#171717",
+    })),
+    []
   );
 
   const [
@@ -1440,32 +793,24 @@ export default function BookingPage() {
         <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_420px]">
 
           {/* ====================================================
-              3D
+              PLAN DE SALLE
           ==================================================== */}
 
-          <div className="relative min-h-[680px] border-b border-neutral-200 bg-[#eef0f1] lg:border-b-0 lg:border-r">
+          <div className="relative min-h-[680px] border-b border-neutral-200 bg-[#f1f2f2] lg:border-b-0 lg:border-r">
 
             <div className="absolute left-6 top-6 z-10 sm:left-10 sm:top-10">
-
               <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
-                Visualisation
+                Plan de salle
               </p>
 
               <h2 className="mt-2 text-xl font-medium tracking-[-0.04em]">
                 Votre espace
               </h2>
-
             </div>
-
-            {/* ==================================================
-                SELECTED CHAIR MESSAGE
-            ================================================== */}
 
             {selectedChairData && (
               <div className="absolute left-6 top-[90px] z-10 sm:left-10">
-
                 <div className="flex items-center gap-3 border border-neutral-200 bg-white px-4 py-3 shadow-sm">
-
                   <div className="flex h-8 w-8 items-center justify-center bg-[#111214] text-white">
                     <Armchair className="h-4 w-4" />
                   </div>
@@ -1474,34 +819,67 @@ export default function BookingPage() {
                     <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
                       Votre choix
                     </p>
-
                     <p className="mt-0.5 text-xs font-semibold">
-                      Chaise #
-                      {selectedChairData.id}
+                      Chaise #{selectedChairData.id}
                     </p>
                   </div>
-
                 </div>
-
               </div>
             )}
 
-            {/* ==================================================
-                INSTRUCTIONS
-            ================================================== */}
+            <div className="flex min-h-[680px] items-center justify-center px-6 py-28 sm:px-10">
+              <div className="w-full max-w-[720px]">
+                <div className="relative border border-neutral-300 bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.04)] sm:p-10">
+                  <div className="mb-10 flex items-center justify-center">
+                    <div className="border border-neutral-300 bg-[#f6f7f8] px-12 py-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-neutral-400 sm:px-20">
+                      Bar
+                    </div>
+                  </div>
 
-            <div className="absolute bottom-6 left-6 z-10 flex items-center gap-3 bg-white/90 px-4 py-3 text-[9px] uppercase tracking-[0.16em] text-neutral-400 backdrop-blur sm:bottom-10 sm:left-10">
+                  <div className="mx-auto max-w-[520px] border-y border-dashed border-neutral-200 py-8">
+                    <div className="mb-7 text-center text-[8px] font-semibold uppercase tracking-[0.25em] text-neutral-300">
+                      Espace clients
+                    </div>
 
-              <span className="h-1.5 w-1.5 rounded-full bg-[#344054]" />
+                    <div className="grid grid-cols-2 gap-5 sm:gap-8">
+                      {chairs.map((chair) => {
+                        const selected = selectedChair === chair.id;
 
-              Cliquez sur une chaise
-              pour la sélectionner
+                        return (
+                          <button
+                            key={chair.id}
+                            type="button"
+                            onClick={() => setSelectedChair(chair.id)}
+                            aria-label={`Sélectionner la chaise ${chair.id}`}
+                            className={`group flex min-h-[110px] flex-col items-center justify-center border transition ${
+                              selected
+                                ? "border-[#344054] bg-[#344054] text-white"
+                                : "border-neutral-200 bg-white text-[#111214] hover:border-neutral-400 hover:bg-neutral-50"
+                            }`}
+                          >
+                            <Armchair className={`h-8 w-8 ${selected ? "text-white" : "text-neutral-700"}`} />
+                            <span className={`mt-3 text-[9px] font-semibold uppercase tracking-[0.16em] ${selected ? "text-white" : "text-neutral-400"}`}>
+                              Chaise #{chair.id}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
+                  <div className="mt-8 flex justify-center">
+                    <div className="border border-neutral-200 bg-[#f6f7f8] px-8 py-3 text-[8px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                      Entrée
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* ==================================================
-                RESET
-            ================================================== */}
+            <div className="absolute bottom-6 left-6 z-10 flex items-center gap-3 bg-white/90 px-4 py-3 text-[9px] uppercase tracking-[0.16em] text-neutral-400 backdrop-blur sm:bottom-10 sm:left-10">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#344054]" />
+              Cliquez sur une chaise pour la sélectionner
+            </div>
 
             <button
               type="button"
@@ -1509,104 +887,59 @@ export default function BookingPage() {
               className="absolute right-6 top-6 z-10 inline-flex h-10 items-center gap-2 border border-neutral-200 bg-white px-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-500 transition hover:border-neutral-400 hover:text-[#111214] sm:right-10 sm:top-10"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-
               Réinitialiser
             </button>
 
-            {/* ==================================================
-                CANVAS
-            ================================================== */}
-
-            <div className="h-[680px] w-full">
-
-              <RoomScene
-                chairs={chairs}
-                selectedChair={
-                  selectedChair
-                }
-                onSelectChair={
-                  setSelectedChair
-                }
-              />
-
-            </div>
-
-            {/* ==================================================
-                SELECTED CHAIR PANEL
-            ================================================== */}
-
             <div className="absolute bottom-6 right-6 z-10 w-[250px] sm:bottom-10 sm:right-10">
-
               {selectedChairData ? (
                 <div className="border border-neutral-200 bg-white p-5 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
-
                   <div className="flex items-start justify-between">
-
                     <div>
                       <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                         Chaise sélectionnée
                       </p>
-
                       <p className="mt-1 text-lg font-semibold tracking-[-0.03em]">
-                        Chaise #
-                        {selectedChairData.id}
+                        Chaise #{selectedChairData.id}
                       </p>
                     </div>
-
                     <div className="flex h-8 w-8 items-center justify-center border border-neutral-200">
                       <Armchair className="h-4 w-4" />
                     </div>
-
                   </div>
 
                   <p className="mt-4 text-xs leading-5 text-neutral-500">
-                    Cette chaise sera
-                    associée à votre
-                    réservation.
+                    Cette chaise sera associée à votre réservation.
                   </p>
 
                   {step === 3 && (
                     <button
                       type="button"
-                      onClick={
-                        goToInformationStep
-                      }
+                      onClick={goToInformationStep}
                       className="group mt-5 flex w-full items-center justify-center gap-3 bg-[#111214] px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#344054]"
                     >
                       Choisir cette chaise
-
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </button>
                   )}
-
                 </div>
               ) : (
                 <div className="border border-neutral-200 bg-white/95 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.06)] backdrop-blur">
-
                   <div className="flex items-center gap-3">
-
                     <div className="flex h-9 w-9 items-center justify-center bg-[#f1f1ef]">
                       <Armchair className="h-4 w-4 text-neutral-500" />
                     </div>
-
                     <div>
                       <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                         Choix de la chaise
                       </p>
-
                       <p className="mt-1 text-xs text-neutral-500">
-                        Sélectionnez votre
-                        place dans la salle.
+                        Sélectionnez votre place dans la salle.
                       </p>
                     </div>
-
                   </div>
-
                 </div>
               )}
-
             </div>
-
           </div>
 
           {/* ====================================================
@@ -1953,9 +1286,7 @@ export default function BookingPage() {
                   </h2>
 
                   <p className="mt-3 text-sm leading-6 text-neutral-400">
-                    Cliquez directement sur
-                    une chaise dans la
-                    visualisation.
+                    Cliquez sur une chaise dans le plan de salle.
                   </p>
 
                   <div className="mt-7 border border-neutral-200 bg-white p-5">
@@ -2866,18 +2197,3 @@ function ErrorMessage({
   );
 }
 
-/* ============================================================
-   PRELOAD
-============================================================ */
-
-useGLTF.preload(
-  "/models/chair.glb"
-);
-
-useGLTF.preload(
-  "/models/floor.glb"
-);
-
-useGLTF.preload(
-  "/models/bar.glb"
-);
