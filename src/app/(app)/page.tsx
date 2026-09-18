@@ -28,7 +28,7 @@ const events = [
       "Le coucher du soleil, quelques verres et la bonne ambiance pour commencer la soirée.",
     category: "Sunset",
     time: "17h00 — 23h00",
-    image: {home},
+    image: home,
   },
   {
     date: "27",
