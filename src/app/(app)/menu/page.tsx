@@ -609,7 +609,7 @@ export default function MenuPage() {
               <p className="text-sm leading-7 text-[#171717]/50">
                 Route des Pêches
                 <br />
-                Togbin, Cotonou
+                Cotonou, Cotonou
                 <br />
                 Bénin
               </p>

@@ -118,7 +118,7 @@ function Hero() {
               Une expérience
               <br />
               <span className="font-normal italic text-white/85">
-                unique à Togbin.
+                unique à Cotonou.
               </span>
             </h1>
 
@@ -148,7 +148,7 @@ function Hero() {
 
           <div className="mt-16 flex flex-col justify-between gap-5 border-t border-white/20 pt-5 sm:flex-row sm:items-center">
             <p className="text-xs uppercase tracking-[0.25em] text-white/50">
-              Togbin · Route des Pêches · Cotonou
+              Cotonou · Route des Pêches · Cotonou
             </p>
 
             <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/50">
@@ -182,7 +182,7 @@ function Intro() {
           </h2>
 
           <p className="mt-7 max-w-lg text-base leading-7 text-neutral-500">
-            Situé à Togbin, sur la Route des Pêches, NUBI est un bar-restaurant
+            Situé à Cotonou, sur la Route des Pêches, NUBI est un bar-restaurant
             où la cuisine, les cocktails et la musique se rencontrent pour
             créer des moments qui restent.
           </p>
@@ -570,7 +570,7 @@ function PracticalInfo() {
             </p>
 
             <p className="mt-2 text-3xl font-semibold tracking-[-.04em]">
-              Togbin, Cotonou
+              Cotonou, Cotonou
             </p>
           </div>
         </div>
@@ -596,7 +596,7 @@ function PracticalInfo() {
                 <p className="text-sm font-semibold">Adresse</p>
 
                 <p className="mt-1 text-sm leading-6 text-neutral-500">
-                  Togbin · Route des Pêches
+                  Cotonou · Route des Pêches
                   <br />
                   Cotonou, Bénin
                 </p>

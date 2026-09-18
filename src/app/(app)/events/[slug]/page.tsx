@@ -38,7 +38,7 @@ const events: Event[] = [
     day: "19",
     month: "SEP",
     time: "17:00 — 23:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Entrée libre",
     heroImage:
       "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=2200&q=90",
@@ -62,7 +62,7 @@ const events: Event[] = [
     day: "20",
     month: "SEP",
     time: "19:00 — 00:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Entrée libre",
     heroImage:
       "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=2200&q=90",
@@ -86,7 +86,7 @@ const events: Event[] = [
     day: "21",
     month: "SEP",
     time: "12:00 — 22:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Sur réservation",
     heroImage:
       "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=2200&q=90",
@@ -110,7 +110,7 @@ const events: Event[] = [
     day: "25",
     month: "SEP",
     time: "21:00 — 02:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Entrée libre",
     heroImage:
       "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=2200&q=90",
@@ -134,7 +134,7 @@ const events: Event[] = [
     day: "26",
     month: "SEP",
     time: "19:30 — 00:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Entrée libre",
     heroImage:
       "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=2200&q=90",
@@ -158,7 +158,7 @@ const events: Event[] = [
     day: "27",
     month: "SEP",
     time: "11:00 — 18:00",
-    location: "NUBI · Togbin",
+    location: "NUBI · Cotonou",
     price: "Sur réservation",
     heroImage:
       "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=2200&q=90",

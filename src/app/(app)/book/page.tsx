@@ -2652,7 +2652,7 @@ export default function BookingPage() {
                   <div>
 
                     <p className="text-xs font-semibold">
-                      NUBI · Togbin
+                      NUBI · Cotonou
                     </p>
 
                     <p className="mt-1 text-[10px] leading-5 text-neutral-400">

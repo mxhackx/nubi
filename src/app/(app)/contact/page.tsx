@@ -26,7 +26,7 @@ const details = [
     icon: MapPin,
     label: "Nous trouver",
     title: "Cotonou, Bénin",
-    description: "Togbin · Cotonou",
+    description: "Cotonou · Cotonou",
   },
   {
     icon: Phone,
@@ -307,7 +307,7 @@ export default function ContactPage() {
                   </p>
 
                   <p className="mt-2 text-sm font-semibold tracking-[-0.02em]">
-                    Togbin · Cotonou
+                    Cotonou · Cotonou
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-neutral-400">

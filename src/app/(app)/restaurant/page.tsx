@@ -45,7 +45,7 @@ const details = [
   },
   {
     label: "Adresse",
-    value: "Togbin · Route des Pêches",
+    value: "Cotonou · Route des Pêches",
   },
   {
     label: "Service",
@@ -142,7 +142,7 @@ export default function RestaurantPage() {
             <div className="mt-14 flex items-center justify-between border-t border-white/20 pt-5">
 
               <p className="text-[10px] text-white/50">
-                Togbin · Cotonou · Bénin
+                Cotonou · Cotonou · Bénin
               </p>
 
               <div className="hidden items-center gap-3 text-[10px] text-white/45 md:flex">
