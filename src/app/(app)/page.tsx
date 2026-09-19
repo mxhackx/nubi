@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import back from "@/../public/Copie de IMG_3155.JPG (1).jpeg";
+import back from "@/../public/Copie de IMG_3777.jpg";
 import {
   ArrowRight,
   ArrowUpRight,
