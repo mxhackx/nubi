@@ -13,6 +13,20 @@ import {
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
+/*                              NUBI PALETTE                                  */
+/* -------------------------------------------------------------------------- */
+
+const charcoal = "#1C1B1A";
+const black = "#11100F";
+const offWhite = "#F5F3EE";
+const green = "#17352B";
+const deepGreen = "#0E2119";
+const gold = "#D4A44B";
+const yellow = "#F1C75B";
+const stone = "#C9C3B8";
+const muted = "#817B72";
+
+/* -------------------------------------------------------------------------- */
 /*                                   DATA                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -214,48 +228,102 @@ function EventCard({ event }: { event: EventItem }) {
       className="group block"
     >
       <article>
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#eeeeea]">
+        <div
+          className="relative aspect-[4/3] overflow-hidden"
+          style={{ backgroundColor: charcoal }}
+        >
           <Image
             src={event.image}
             alt={event.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.045]"
             sizes="(max-width: 768px) 100vw, 33vw"
           />
 
+          {/* DARK EDGE */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 opacity-70" />
+
+          {/* CATEGORY */}
           <div className="absolute left-4 top-4">
-            <div className="flex items-center gap-2 bg-white px-3 py-2 text-[11px] font-medium text-[#111]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#111]" />
+            <div
+              className="flex items-center gap-2 border px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] backdrop-blur-sm"
+              style={{
+                borderColor: `${offWhite}50`,
+                backgroundColor: `${charcoal}D9`,
+                color: offWhite,
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: gold }}
+              />
               {event.categoryLabel}
             </div>
           </div>
 
-          <div className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center bg-white text-[#111] transition-transform duration-300 group-hover:rotate-45">
-            <ArrowUpRight size={17} strokeWidth={1.7} />
+          {/* CORNER MARK */}
+          <div
+            className="absolute bottom-0 right-0 flex h-14 w-14 items-center justify-center border-l border-t transition-all duration-500 group-hover:bg-[#D4A44B]"
+            style={{
+              borderColor: `${offWhite}45`,
+              backgroundColor: `${charcoal}E6`,
+              color: offWhite,
+            }}
+          >
+            <ArrowUpRight
+              size={18}
+              strokeWidth={1.4}
+              className="transition-transform duration-500 group-hover:rotate-45"
+            />
           </div>
+
+          {/* GOLD LINE */}
+          <div
+            className="absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-700 group-hover:w-full"
+            style={{ backgroundColor: gold }}
+          />
         </div>
 
-        <div className="border-b border-[#111]/15 py-5">
-          <div className="mb-3 flex items-center justify-between gap-4 text-[11px] text-[#666]">
+        <div
+          className="border-b py-5"
+          style={{ borderColor: `${charcoal}25` }}
+        >
+          <div
+            className="mb-3 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.12em]"
+            style={{ color: muted }}
+          >
             <span>{event.date}</span>
             <span>{event.time}</span>
           </div>
 
-          <h3 className="text-[22px] font-semibold tracking-[-0.035em] text-[#111]">
+          <h3
+            className="text-[24px] font-medium leading-none tracking-[-0.04em]"
+            style={{ color: charcoal }}
+          >
             {titleParts.map((part, index) => (
               <span key={index}>
                 {part}
+
                 {index < titleParts.length - 1 && (
-                  <span className="font-revolve">NUBI</span>
+                  <span
+                    className="font-revolve"
+                    style={{ color: green }}
+                  >
+                    NUBI
+                  </span>
                 )}
               </span>
             ))}
           </h3>
 
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#666]">
+          <p
+            className="mt-3 max-w-md text-sm leading-6"
+            style={{ color: "#706A61" }}
+          >
             {event.description.split("NUBI").map((part, index, parts) => (
               <span key={index}>
                 {part}
+
                 {index < parts.length - 1 && (
                   <span className="font-revolve">NUBI</span>
                 )}
@@ -278,22 +346,45 @@ function FeaturedEvent({ event }: { event: EventItem }) {
       href={`/events/${event.id}`}
       className="group block"
     >
-      <article className="grid overflow-hidden border border-[#111]/15 bg-white lg:grid-cols-[1.45fr_1fr]">
+      <article
+        className="grid overflow-hidden border lg:grid-cols-[1.5fr_1fr]"
+        style={{
+          borderColor: `${charcoal}35`,
+          backgroundColor: charcoal,
+        }}
+      >
+        {/* IMAGE */}
         <div className="relative aspect-[4/3] min-h-[420px] overflow-hidden lg:aspect-auto">
           <Image
             src={event.image}
             alt={event.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+            className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.025]"
             sizes="(max-width: 1024px) 100vw, 60vw"
           />
 
-          <div className="absolute bottom-5 left-5 bg-white px-4 py-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/10" />
+
+          <div
+            className="absolute bottom-5 left-5 border px-4 py-3 backdrop-blur-md"
+            style={{
+              borderColor: `${offWhite}40`,
+              backgroundColor: `${charcoal}DD`,
+              color: offWhite,
+            }}
+          >
             <div className="flex items-center gap-3">
-              <CalendarDays size={16} strokeWidth={1.5} />
+              <CalendarDays
+                size={16}
+                strokeWidth={1.4}
+                style={{ color: gold }}
+              />
 
               <div>
-                <p className="text-[11px] text-[#777]">
+                <p
+                  className="text-[10px] uppercase tracking-[0.12em]"
+                  style={{ color: stone }}
+                >
                   {event.weekday}
                 </p>
 
@@ -305,54 +396,100 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between p-7 sm:p-9 lg:p-12">
-          <div>
+        {/* CONTENT */}
+        <div
+          className="relative flex flex-col justify-between p-7 sm:p-9 lg:p-12"
+          style={{ backgroundColor: charcoal }}
+        >
+          {/* subtle green atmosphere */}
+          <div
+            className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full opacity-30 blur-3xl"
+            style={{ backgroundColor: green }}
+          />
+
+          <div className="relative">
             <div className="mb-10 flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#555]">
+              <span
+                className="text-[10px] font-medium uppercase tracking-[0.22em]"
+                style={{ color: gold }}
+              >
                 À LA UNE
               </span>
 
-              <span className="text-[11px] text-[#777]">
+              <span
+                className="text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: stone }}
+              >
                 {event.categoryLabel}
               </span>
             </div>
 
-            <h2 className="max-w-xl text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#111] sm:text-5xl">
+            <h2
+              className="max-w-xl text-5xl font-medium leading-[0.9] tracking-[-0.06em] sm:text-6xl"
+              style={{ color: offWhite }}
+            >
               {event.title.split("NUBI").map((part, index, parts) => (
                 <span key={index}>
                   {part}
+
                   {index < parts.length - 1 && (
-                    <span className="font-revolve">NUBI</span>
+                    <span className="font-revolve">
+                      NUBI
+                    </span>
                   )}
                 </span>
               ))}
             </h2>
 
-            <p className="mt-7 max-w-md text-[15px] leading-7 text-[#666]">
+            <p
+              className="mt-7 max-w-md text-[15px] leading-7"
+              style={{ color: "#C8C2B8" }}
+            >
               {event.description.split("NUBI").map((part, index, parts) => (
                 <span key={index}>
                   {part}
+
                   {index < parts.length - 1 && (
-                    <span className="font-revolve">NUBI</span>
+                    <span className="font-revolve">
+                      NUBI
+                    </span>
                   )}
                 </span>
               ))}
             </p>
           </div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-[#111]/15 pt-5">
+          <div
+            className="relative mt-12 flex items-center justify-between border-t pt-5"
+            style={{ borderColor: `${offWhite}20` }}
+          >
             <div>
-              <p className="text-xs text-[#777]">Horaires</p>
-              <p className="mt-1 text-sm font-medium text-[#111]">
+              <p
+                className="text-[10px] uppercase tracking-[0.14em]"
+                style={{ color: muted }}
+              >
+                Horaires
+              </p>
+
+              <p
+                className="mt-1 text-sm font-medium"
+                style={{ color: offWhite }}
+              >
                 {event.time}
               </p>
             </div>
 
-            <div className="flex h-11 w-11 items-center justify-center border border-[#111] transition-all duration-300 group-hover:bg-[#111] group-hover:text-white">
+            <div
+              className="flex h-12 w-12 items-center justify-center border transition-all duration-500 group-hover:bg-[#D4A44B] group-hover:text-[#1C1B1A]"
+              style={{
+                borderColor: `${gold}80`,
+                color: gold,
+              }}
+            >
               <ArrowRight
                 size={17}
-                strokeWidth={1.5}
-                className="transition-transform duration-300 group-hover:translate-x-0.5"
+                strokeWidth={1.4}
+                className="transition-transform duration-500 group-hover:translate-x-1"
               />
             </div>
           </div>
@@ -380,12 +517,21 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full appearance-none border border-[#111]/15 bg-white px-4 pr-10 text-sm text-[#111] outline-none transition-colors hover:border-[#111]/40 focus:border-[#111] lg:min-w-[190px]"
+        className="h-12 w-full appearance-none border px-4 pr-10 text-sm outline-none transition-colors lg:min-w-[190px]"
+        style={{
+          borderColor: `${offWhite}25`,
+          backgroundColor: "#252321",
+          color: offWhite,
+        }}
       >
         {options.map((option) => (
           <option
             key={option.value}
             value={option.value}
+            style={{
+              backgroundColor: charcoal,
+              color: offWhite,
+            }}
           >
             {option.label}
           </option>
@@ -394,8 +540,9 @@ function SelectField({
 
       <ChevronDown
         size={16}
-        strokeWidth={1.5}
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#555]"
+        strokeWidth={1.4}
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
+        style={{ color: gold }}
       />
     </div>
   );
@@ -478,35 +625,81 @@ export default function EventsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white text-[#111]">
-      {/* ------------------------------------------------------------------ */}
-      {/* HEADER                                                             */}
-      {/* ------------------------------------------------------------------ */}
-
+    <main
+      className="min-h-screen"
+      style={{
+        backgroundColor: offWhite,
+        color: charcoal,
+      }}
+    >
       {/* ------------------------------------------------------------------ */}
       {/* HERO                                                               */}
       {/* ------------------------------------------------------------------ */}
 
-      <section className="border-b border-[#111]/10">
-        <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-          <div className="grid gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+      <section
+        className="relative overflow-hidden border-b"
+        style={{
+          backgroundColor: charcoal,
+          borderColor: `${gold}30`,
+        }}
+      >
+        {/* WILD ATMOSPHERE */}
+        <div
+          className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full opacity-35 blur-3xl"
+          style={{ backgroundColor: green }}
+        />
+
+        <div
+          className="pointer-events-none absolute -bottom-56 left-[35%] h-[400px] w-[400px] rounded-full opacity-10 blur-3xl"
+          style={{ backgroundColor: gold }}
+        />
+
+        {/* HAIRLINE */}
+        <div
+          className="absolute left-0 top-0 h-px w-1/3"
+          style={{ backgroundColor: gold }}
+        />
+
+        <div className="relative mx-auto max-w-[1440px] px-5 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
+          <div className="grid gap-14 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
             <div>
-              <p className="mb-6 text-xs font-medium text-[#777]">
-                <span className="font-revolve">NUBI</span> / ÉVÉNEMENTS
+              <p
+                className="mb-7 text-[10px] font-medium uppercase tracking-[0.24em]"
+                style={{ color: gold }}
+              >
+                <span className="font-revolve">NUBI</span>{" "}
+                / ÉVÉNEMENTS
               </p>
 
-              <h1 className="max-w-4xl text-6xl font-semibold leading-[0.92] tracking-[-0.065em] sm:text-7xl lg:text-[100px]">
+              <h1
+                className="max-w-5xl text-6xl font-medium leading-[0.84] tracking-[-0.07em] sm:text-7xl lg:text-[112px]"
+                style={{ color: offWhite }}
+              >
                 Les rendez-vous
                 <br />
-                <span className="font-revolve">NUBI</span>.
+                <span className="font-revolve">
+                  NUBI
+                </span>
+                <span style={{ color: gold }}>.</span>
               </h1>
             </div>
 
-            <div className="max-w-md lg:pb-2">
-              <p className="text-base leading-7 text-[#666] sm:text-lg">
+            <div className="max-w-md lg:pb-3">
+              <div
+                className="mb-5 h-px w-12"
+                style={{ backgroundColor: gold }}
+              />
+
+              <p
+                className="text-base leading-7 sm:text-lg"
+                style={{ color: "#D0CBC1" }}
+              >
                 Retrouvez les soirées, tables, expériences et
                 rendez-vous qui rythment la vie du{" "}
-                <span className="font-revolve">NUBI</span>.
+                <span className="font-revolve">
+                  NUBI
+                </span>
+                .
               </p>
             </div>
           </div>
@@ -517,15 +710,22 @@ export default function EventsPage() {
       {/* FILTERS                                                            */}
       {/* ------------------------------------------------------------------ */}
 
-      <section className="border-b border-[#111]/10 bg-[#f7f7f4]">
+      <section
+        className="border-b"
+        style={{
+          backgroundColor: deepGreen,
+          borderColor: `${offWhite}12`,
+        }}
+      >
         <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-12">
           <div className="flex flex-col gap-3 lg:flex-row">
             {/* SEARCH */}
             <div className="relative flex-1">
               <Search
                 size={17}
-                strokeWidth={1.5}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#666]"
+                strokeWidth={1.4}
+                className="absolute left-4 top-1/2 -translate-y-1/2"
+                style={{ color: gold }}
               />
 
               <input
@@ -536,16 +736,22 @@ export default function EventsPage() {
                   setVisibleCount(3);
                 }}
                 placeholder="Rechercher un événement"
-                className="h-12 w-full border border-[#111]/15 bg-white pl-11 pr-11 text-sm outline-none placeholder:text-[#888] transition-colors focus:border-[#111]"
+                className="h-12 w-full border pl-11 pr-11 text-sm outline-none transition-colors placeholder:text-[#969188] focus:border-[#D4A44B]"
+                style={{
+                  borderColor: `${offWhite}20`,
+                  backgroundColor: `${charcoal}CC`,
+                  color: offWhite,
+                }}
               />
 
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#111]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors hover:text-[#F1C75B]"
+                  style={{ color: stone }}
                 >
-                  <X size={15} strokeWidth={1.5} />
+                  <X size={15} strokeWidth={1.4} />
                 </button>
               )}
             </div>
@@ -579,8 +785,11 @@ export default function EventsPage() {
           </div>
 
           {hasActiveFilters && (
-            <div className="mt-4 flex items-center justify-between border-t border-[#111]/10 pt-4">
-              <p className="text-xs text-[#666]">
+            <div
+              className="mt-4 flex items-center justify-between border-t pt-4"
+              style={{ borderColor: `${offWhite}15` }}
+            >
+              <p className="text-xs" style={{ color: stone }}>
                 {filteredEvents.length} événement
                 {filteredEvents.length > 1 ? "s" : ""} trouvé
                 {filteredEvents.length > 1 ? "s" : ""}
@@ -589,7 +798,8 @@ export default function EventsPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-xs font-medium underline underline-offset-4"
+                className="text-xs font-medium uppercase tracking-[0.1em] underline underline-offset-4 transition-colors hover:text-[#F1C75B]"
+                style={{ color: offWhite }}
               >
                 Réinitialiser
               </button>
@@ -608,19 +818,28 @@ export default function EventsPage() {
         {/* ---------------------------------------------------------------- */}
 
         {featuredEvent && (
-          <section className="border-b border-[#111]/10 py-16 sm:py-20 lg:py-24">
-            <div className="mb-8 flex items-end justify-between">
+          <section
+            className="border-b py-20 sm:py-24 lg:py-28"
+            style={{ borderColor: `${charcoal}20` }}
+          >
+            <div className="mb-9 flex items-end justify-between">
               <div>
-                <p className="text-xs font-medium text-[#777]">
+                <p
+                  className="text-[10px] font-medium tracking-[0.2em]"
+                  style={{ color: gold }}
+                >
                   01
                 </p>
 
-                <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em]">
+                <h2 className="mt-2 text-2xl font-medium tracking-[-0.04em]">
                   À la une
                 </h2>
               </div>
 
-              <span className="hidden text-xs text-[#777] sm:block">
+              <span
+                className="hidden text-[10px] uppercase tracking-[0.15em] sm:block"
+                style={{ color: muted }}
+              >
                 Événement sélectionné
               </span>
             </div>
@@ -634,16 +853,25 @@ export default function EventsPage() {
         {/* ---------------------------------------------------------------- */}
 
         {!featuredEvent && (
-          <section className="border-b border-[#111]/10 py-24 text-center sm:py-32">
-            <p className="text-xs text-[#777]">
+          <section
+            className="border-b py-28 text-center sm:py-36"
+            style={{ borderColor: `${charcoal}20` }}
+          >
+            <p
+              className="text-[10px] tracking-[0.2em]"
+              style={{ color: gold }}
+            >
               AUCUN RÉSULTAT
             </p>
 
-            <h2 className="mt-4 text-4xl font-semibold tracking-[-0.05em]">
+            <h2 className="mt-5 text-4xl font-medium tracking-[-0.05em]">
               Aucun événement trouvé.
             </h2>
 
-            <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-[#666]">
+            <p
+              className="mx-auto mt-4 max-w-md text-sm leading-6"
+              style={{ color: "#706A61" }}
+            >
               Essayez de modifier vos filtres ou votre recherche
               pour découvrir d'autres événements.
             </p>
@@ -651,7 +879,11 @@ export default function EventsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-8 h-11 border border-[#111] px-6 text-xs font-medium transition-colors hover:bg-[#111] hover:text-white"
+              className="mt-8 h-11 border px-6 text-xs font-medium uppercase tracking-[0.1em] transition-all duration-300 hover:bg-[#1C1B1A] hover:text-[#F5F3EE]"
+              style={{
+                borderColor: charcoal,
+                color: charcoal,
+              }}
             >
               Réinitialiser les filtres
             </button>
@@ -663,25 +895,34 @@ export default function EventsPage() {
         {/* ---------------------------------------------------------------- */}
 
         {septemberEvents.length > 0 && (
-          <section className="border-b border-[#111]/10 py-16 sm:py-20 lg:py-24">
-            <div className="mb-9 flex items-end justify-between">
+          <section
+            className="border-b py-20 sm:py-24 lg:py-28"
+            style={{ borderColor: `${charcoal}20` }}
+          >
+            <div className="mb-10 flex items-end justify-between">
               <div>
-                <p className="text-xs font-medium text-[#777]">
+                <p
+                  className="text-[10px] font-medium tracking-[0.2em]"
+                  style={{ color: gold }}
+                >
                   02
                 </p>
 
-                <h2 className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-medium tracking-[-0.05em] sm:text-4xl">
                   Septembre 2026
                 </h2>
               </div>
 
-              <span className="text-xs text-[#777]">
+              <span
+                className="text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: muted }}
+              >
                 {septemberEvents.length} événement
                 {septemberEvents.length > 1 ? "s" : ""}
               </span>
             </div>
 
-            <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {visibleSeptember.map((event) => (
                 <EventCard
                   key={event.id}
@@ -691,18 +932,26 @@ export default function EventsPage() {
             </div>
 
             {septemberEvents.length > visibleCount && (
-              <div className="mt-12 flex justify-center">
+              <div className="mt-14 flex justify-center">
                 <button
                   type="button"
                   onClick={() =>
-                    setVisibleCount((current) => current + 3)
+                    setVisibleCount(
+                      (current) => current + 3
+                    )
                   }
-                  className="flex h-12 items-center gap-3 border border-[#111] px-7 text-xs font-medium transition-colors hover:bg-[#111] hover:text-white"
+                  className="group flex h-12 items-center gap-3 border px-7 text-[10px] font-medium uppercase tracking-[0.14em] transition-all duration-300 hover:bg-[#1C1B1A] hover:text-[#F5F3EE]"
+                  style={{
+                    borderColor: charcoal,
+                    color: charcoal,
+                  }}
                 >
                   Voir plus d'événements
+
                   <ArrowRight
                     size={15}
-                    strokeWidth={1.5}
+                    strokeWidth={1.4}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </button>
               </div>
@@ -715,25 +964,34 @@ export default function EventsPage() {
         {/* ---------------------------------------------------------------- */}
 
         {octoberEvents.length > 0 && (
-          <section className="border-b border-[#111]/10 py-16 sm:py-20 lg:py-24">
-            <div className="mb-9 flex items-end justify-between">
+          <section
+            className="border-b py-20 sm:py-24 lg:py-28"
+            style={{ borderColor: `${charcoal}20` }}
+          >
+            <div className="mb-10 flex items-end justify-between">
               <div>
-                <p className="text-xs font-medium text-[#777]">
+                <p
+                  className="text-[10px] font-medium tracking-[0.2em]"
+                  style={{ color: gold }}
+                >
                   03
                 </p>
 
-                <h2 className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-medium tracking-[-0.05em] sm:text-4xl">
                   Octobre 2026
                 </h2>
               </div>
 
-              <span className="text-xs text-[#777]">
+              <span
+                className="text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: muted }}
+              >
                 {octoberEvents.length} événement
                 {octoberEvents.length > 1 ? "s" : ""}
               </span>
             </div>
 
-            <div className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {visibleOctober.map((event) => (
                 <EventCard
                   key={event.id}
@@ -743,18 +1001,26 @@ export default function EventsPage() {
             </div>
 
             {octoberEvents.length > visibleCount && (
-              <div className="mt-12 flex justify-center">
+              <div className="mt-14 flex justify-center">
                 <button
                   type="button"
                   onClick={() =>
-                    setVisibleCount((current) => current + 3)
+                    setVisibleCount(
+                      (current) => current + 3
+                    )
                   }
-                  className="flex h-12 items-center gap-3 border border-[#111] px-7 text-xs font-medium transition-colors hover:bg-[#111] hover:text-white"
+                  className="group flex h-12 items-center gap-3 border px-7 text-[10px] font-medium uppercase tracking-[0.14em] transition-all duration-300 hover:bg-[#1C1B1A] hover:text-[#F5F3EE]"
+                  style={{
+                    borderColor: charcoal,
+                    color: charcoal,
+                  }}
                 >
                   Voir plus d'événements
+
                   <ArrowRight
                     size={15}
-                    strokeWidth={1.5}
+                    strokeWidth={1.4}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </button>
               </div>
@@ -766,19 +1032,36 @@ export default function EventsPage() {
         {/* EVENT TYPES                                                       */}
         {/* ---------------------------------------------------------------- */}
 
-        <section className="border-b border-[#111]/10 py-16 sm:py-20 lg:py-24">
-          <div className="grid gap-10 lg:grid-cols-[0.4fr_1fr]">
+        <section
+          className="border-b py-20 sm:py-24 lg:py-28"
+          style={{ borderColor: `${charcoal}20` }}
+        >
+          <div className="grid gap-12 lg:grid-cols-[0.4fr_1fr]">
             <div>
-              <p className="text-xs font-medium text-[#777]">
+              <p
+                className="text-[10px] font-medium tracking-[0.2em]"
+                style={{ color: gold }}
+              >
                 04
               </p>
 
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
+              <h2 className="mt-2 text-3xl font-medium tracking-[-0.05em] sm:text-4xl">
                 Types d'événements
               </h2>
+
+              <p
+                className="mt-5 max-w-xs text-sm leading-6"
+                style={{ color: "#706A61" }}
+              >
+                Des expériences pensées autour de la table,
+                de la musique, du mouvement et de la nuit.
+              </p>
             </div>
 
-            <div className="grid border-t border-[#111]/15">
+            <div
+              className="grid border-t"
+              style={{ borderColor: `${charcoal}30` }}
+            >
               {[
                 {
                   label: "Dining",
@@ -800,28 +1083,47 @@ export default function EventsPage() {
                   label: "Special",
                   value: "special",
                 },
-              ].map((item) => (
+              ].map((item, index) => (
                 <button
                   key={item.value}
                   type="button"
                   onClick={() => {
                     setCategory(item.value);
                     setVisibleCount(3);
+
                     window.scrollTo({
                       top: 0,
                       behavior: "smooth",
                     });
                   }}
-                  className="group flex items-center justify-between border-b border-[#111]/15 py-5 text-left transition-colors hover:px-3"
+                  className="group relative flex items-center justify-between border-b py-6 text-left transition-all duration-500 hover:px-4"
+                  style={{
+                    borderColor: `${charcoal}22`,
+                  }}
                 >
-                  <span className="text-xl font-medium tracking-[-0.03em]">
-                    {item.label}
-                  </span>
+                  <div className="flex items-center gap-5">
+                    <span
+                      className="text-[10px] tracking-[0.15em]"
+                      style={{ color: gold }}
+                    >
+                      0{index + 1}
+                    </span>
+
+                    <span className="text-2xl font-medium tracking-[-0.04em]">
+                      {item.label}
+                    </span>
+                  </div>
 
                   <ArrowUpRight
-                    size={19}
-                    strokeWidth={1.5}
-                    className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                    size={20}
+                    strokeWidth={1.4}
+                    className="transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                    style={{ color: gold }}
+                  />
+
+                  <div
+                    className="absolute bottom-0 left-0 h-px w-0 transition-all duration-500 group-hover:w-full"
+                    style={{ backgroundColor: gold }}
                   />
                 </button>
               ))}
@@ -833,33 +1135,84 @@ export default function EventsPage() {
         {/* CTA                                                              */}
         {/* ---------------------------------------------------------------- */}
 
-        <section className="py-20 sm:py-24 lg:py-32">
-          <div className="border border-[#111]/15 bg-[#f7f7f4] px-6 py-14 text-center sm:px-10 sm:py-20">
-            <p className="text-xs font-medium text-[#777]">
-              <span className="font-revolve">NUBI</span>
-            </p>
+        <section className="py-24 sm:py-28 lg:py-36">
+          <div
+            className="relative min-h-[480px] overflow-hidden border"
+            style={{
+              borderColor: `${gold}40`,
+              backgroundColor: charcoal,
+            }}
+          >
+            {/* WILD GREEN FIELD */}
+            <div
+              className="absolute -right-32 -top-40 h-[500px] w-[500px] rounded-full opacity-40 blur-3xl"
+              style={{ backgroundColor: green }}
+            />
 
-            <h2 className="mx-auto mt-4 max-w-3xl text-4xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
-              Votre prochaine expérience commence ici.
-            </h2>
+            <div
+              className="absolute -bottom-48 -left-32 h-[480px] w-[480px] rounded-full opacity-20 blur-3xl"
+              style={{ backgroundColor: deepGreen }}
+            />
 
-            <p className="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#666]">
-              Réservez votre table et profitez pleinement de votre
-              prochaine soirée au{" "}
-              <span className="font-revolve">NUBI</span>.
-            </p>
+            {/* GOLD HAIRLINE */}
+            <div
+              className="absolute left-0 top-0 h-[2px] w-1/3"
+              style={{ backgroundColor: gold }}
+            />
 
-            <div className="mt-9">
-              <Link
-                href="/reservation"
-                className="inline-flex h-12 items-center gap-3 bg-[#111] px-7 text-xs font-medium text-white transition-colors hover:bg-[#2a2a2a]"
+            <div className="relative flex min-h-[480px] flex-col items-center justify-center px-6 py-20 text-center sm:px-10">
+              <p
+                className="text-[10px] font-medium uppercase tracking-[0.24em]"
+                style={{ color: gold }}
               >
-                Réserver une table
-                <ArrowRight
-                  size={15}
-                  strokeWidth={1.5}
-                />
-              </Link>
+                <span className="font-revolve">
+                  NUBI
+                </span>
+              </p>
+
+              <h2
+                className="mx-auto mt-5 max-w-4xl text-5xl font-medium leading-[0.88] tracking-[-0.065em] sm:text-6xl lg:text-7xl"
+                style={{ color: offWhite }}
+              >
+                Votre prochaine
+                <br />
+                <span className="font-revolve">
+                  expérience
+                </span>{" "}
+                commence ici.
+              </h2>
+
+              <p
+                className="mx-auto mt-7 max-w-lg text-sm leading-6"
+                style={{ color: "#CBC5BB" }}
+              >
+                Réservez votre table et profitez pleinement
+                de votre prochaine soirée au{" "}
+                <span className="font-revolve">
+                  NUBI
+                </span>
+                .
+              </p>
+
+              <div className="mt-10">
+                <Link
+                  href="/reservation"
+                  className="group inline-flex h-13 items-center gap-4 border px-8 text-[10px] font-medium uppercase tracking-[0.15em] transition-all duration-500 hover:bg-[#D4A44B]"
+                  style={{
+                    borderColor: gold,
+                    backgroundColor: offWhite,
+                    color: charcoal,
+                  }}
+                >
+                  Réserver une table
+
+                  <ArrowRight
+                    size={15}
+                    strokeWidth={1.4}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

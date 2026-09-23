@@ -13,78 +13,79 @@ export default function LoadingPage() {
 
   return (
     <main
-      className={`min-h-screen w-full bg-white flex items-center justify-center overflow-hidden transition-opacity duration-700 ${
+      className={`flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#173C32] transition-opacity duration-700 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
       <div className="relative">
-        {/* Texte de base */}
-        <span className="font-revolve text-[clamp(4rem,12vw,9rem)] leading-none tracking-tight text-black select-none">
+        {/* NUBI */}
+        <span className="font-revolve block select-none text-[clamp(4rem,12vw,9rem)] leading-none tracking-tight text-[#0D2922]">
           NUBI
         </span>
 
-        {/* Lumière violette qui traverse le texte */}
-        <div
-          className="absolute inset-0 pointer-events-none overflow-hidden"
+        {/* Lumière dans le tracé */}
+        <span
+          className="font-revolve nubi-light-text pointer-events-none absolute inset-0 block select-none text-[clamp(4rem,12vw,9rem)] leading-none tracking-tight"
           aria-hidden="true"
         >
-          <div className="nubi-light" />
-        </div>
+          NUBI
+        </span>
       </div>
 
       <style jsx>{`
-        .nubi-light {
-          position: absolute;
-          top: -30%;
-          left: -25%;
-          width: 18%;
-          height: 160%;
+        .nubi-light-text {
+          color: #c4b5fd;
 
-          background: linear-gradient(
+          text-shadow: 0 0 16px rgba(168, 85, 247, 0.75);
+
+          -webkit-mask-image: linear-gradient(
             90deg,
             transparent 0%,
-            rgba(139, 92, 246, 0.05) 15%,
-            rgba(139, 92, 246, 0.35) 35%,
-            rgba(168, 85, 247, 0.95) 50%,
-            rgba(139, 92, 246, 0.35) 65%,
-            rgba(139, 92, 246, 0.05) 85%,
+            transparent 44%,
+            #000 49%,
+            #000 51%,
+            transparent 56%,
             transparent 100%
           );
 
-          filter: blur(8px);
-          transform: skewX(-12deg);
-          animation: nubi-scan 2.4s ease-in-out infinite;
+          mask-image: linear-gradient(
+            90deg,
+            transparent 0%,
+            transparent 44%,
+            #000 49%,
+            #000 51%,
+            transparent 56%,
+            transparent 100%
+          );
+
+          -webkit-mask-size: 240% 100%;
+          mask-size: 240% 100%;
+
+          -webkit-mask-position: -120% 0;
+          mask-position: -120% 0;
+
+          animation: nubi-trace 4s cubic-bezier(0.65, 0, 0.35, 1)
+            infinite;
         }
 
-        @keyframes nubi-scan {
-          0% {
-            left: -25%;
-            opacity: 0;
+        @keyframes nubi-trace {
+          from {
+            -webkit-mask-position: -120% 0;
+            mask-position: -120% 0;
           }
 
-          12% {
-            opacity: 1;
-          }
-
-          50% {
-            opacity: 1;
-          }
-
-          88% {
-            opacity: 1;
-          }
-
-          100% {
-            left: 110%;
-            opacity: 0;
+          to {
+            -webkit-mask-position: 220% 0;
+            mask-position: 220% 0;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .nubi-light {
+          .nubi-light-text {
             animation: none;
-            opacity: 0.5;
-            left: 45%;
+            -webkit-mask-position: 0 0;
+            mask-position: 0 0;
+            opacity: 0.9;
           }
         }
       `}</style>

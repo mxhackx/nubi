@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FedaPay, Transaction } from "fedapay";
+import { prisma } from "@/lib/prisma";
 
 const secretKey = process.env.FEDAPAY_SECRET_KEY;
+
 const environment =
   process.env.FEDAPAY_ENVIRONMENT === "live"
     ? "live"
@@ -28,19 +30,19 @@ export async function POST(req: NextRequest) {
       name,
       email,
       phone,
-      amount,
       reservationId,
     } = body;
 
     /*
-     * Validation
+     * ---------------------------------------------------------
+     * VALIDATION
+     * ---------------------------------------------------------
      */
+
     if (
       !name ||
       !email ||
       !phone ||
-      amount === undefined ||
-      amount === null ||
       !reservationId
     ) {
       return NextResponse.json(
@@ -53,20 +55,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /*
-     * Sécurisation du montant.
-     *
-     * Le montant doit être un entier positif en XOF.
-     */
-    const numericAmount = Number(amount);
+    const customerName = String(name).trim();
+    const customerEmail = String(email).trim();
+    const customerPhone = String(phone).trim();
+    const id = String(reservationId).trim();
 
     if (
-      !Number.isInteger(numericAmount) ||
-      numericAmount <= 0
+      !customerName ||
+      !customerEmail ||
+      !customerPhone ||
+      !id
     ) {
       return NextResponse.json(
         {
-          error: "Le montant est invalide",
+          error: "Données invalides",
         },
         {
           status: 400,
@@ -75,38 +77,208 @@ export async function POST(req: NextRequest) {
     }
 
     /*
-     * Création de la transaction FedaPay.
+     * ---------------------------------------------------------
+     * RÉCUPÉRATION DE LA RÉSERVATION
+     * ---------------------------------------------------------
+     *
+     * Le montant est toujours récupéré depuis la DB.
+     * Le frontend ne peut donc pas choisir le montant.
      */
-    const transaction = await Transaction.create({
-      description: `Réservation restaurant #${reservationId}`,
 
-      amount: numericAmount,
+    const reservation =
+      await prisma.reservation.findUnique({
+        where: {
+          id,
+        },
+      });
+
+    if (!reservation) {
+      return NextResponse.json(
+        {
+          error: "Réservation introuvable",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * VÉRIFICATION DU STATUT DE LA RÉSERVATION
+     * ---------------------------------------------------------
+     */
+
+    if (reservation.status === "CANCELLED") {
+      return NextResponse.json(
+        {
+          error:
+            "Cette réservation a été annulée",
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    if (reservation.status === "COMPLETED") {
+      return NextResponse.json(
+        {
+          error:
+            "Cette réservation est déjà terminée",
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    if (reservation.status === "NO_SHOW") {
+      return NextResponse.json(
+        {
+          error:
+            "Cette réservation est clôturée",
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * PAIEMENT DÉJÀ EFFECTUÉ
+     * ---------------------------------------------------------
+     */
+
+    if (reservation.paymentStatus === "PAID") {
+      return NextResponse.json(
+        {
+          error:
+            "Le paiement de cette réservation est déjà confirmé",
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * TRANSACTION EXISTANTE
+     * ---------------------------------------------------------
+     *
+     * Si un paiement est encore en cours, on ne crée pas
+     * plusieurs transactions pour la même réservation.
+     *
+     * Si le précédent paiement est FAILED, une nouvelle
+     * tentative est autorisée.
+     */
+
+    if (
+      reservation.fedapayTransactionId &&
+      reservation.paymentStatus !== "FAILED"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Un paiement est déjà associé à cette réservation",
+          transactionId:
+            reservation.fedapayTransactionId,
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * MONTANT
+     * ---------------------------------------------------------
+     */
+
+    const amount = reservation.depositAmount;
+
+    if (
+      !Number.isInteger(amount) ||
+      amount <= 0
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Le montant de la réservation est invalide",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * DEVISE
+     * ---------------------------------------------------------
+     */
+
+    const currency = String(
+      reservation.currency
+    ).toUpperCase();
+
+    if (!currency) {
+      return NextResponse.json(
+        {
+          error:
+            "La devise de la réservation est invalide",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * CRÉATION DE LA TRANSACTION FEDAPAY
+     * ---------------------------------------------------------
+     */
+
+    const transaction = await Transaction.create({
+      description:
+        `Réservation NUBI #${reservation.reference}`,
+
+      amount,
 
       currency: {
-        iso: "XOF",
+        iso: currency,
       },
 
       customer: {
-        firstname: String(name).trim(),
-        email: String(email).trim(),
-        phone_number: String(phone).trim(),
+        firstname: customerName,
+        email: customerEmail,
+        phone_number: customerPhone,
       },
 
-      callback_url: `${appUrl}/reservation/payment`,
+      callback_url:
+        `${appUrl}/reservation/payment`,
     });
 
     /*
-     * Vérification de la transaction créée.
+     * ---------------------------------------------------------
+     * VÉRIFICATION DE LA TRANSACTION
+     * ---------------------------------------------------------
      */
+
     if (!transaction?.id) {
       console.error(
-        "FedaPay: transaction créée sans ID",
+        "FedaPay : transaction créée sans ID",
         transaction
       );
 
       return NextResponse.json(
         {
-          error: "FedaPay n'a pas retourné d'identifiant de transaction",
+          error:
+            "FedaPay n'a pas retourné d'identifiant de transaction",
         },
         {
           status: 500,
@@ -114,35 +286,72 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const transactionId =
+      String(transaction.id);
+
     /*
-     * Génération du token de paiement.
+     * ---------------------------------------------------------
+     * ENREGISTREMENT DE LA TRANSACTION
+     * ---------------------------------------------------------
      *
-     * Le SDK installé dans ton projet ne possède pas
-     * Transaction.generateToken().
-     *
-     * On utilise donc directement l'API FedaPay.
+     * On remplace l'ancien ID uniquement lorsqu'une nouvelle
+     * tentative est autorisée.
      */
+
+    await prisma.reservation.update({
+      where: {
+        id: reservation.id,
+      },
+      data: {
+        fedapayTransactionId:
+          transactionId,
+
+        paymentStatus: "PENDING",
+      },
+    });
+
+    /*
+     * ---------------------------------------------------------
+     * GÉNÉRATION DU TOKEN FEDAPAY
+     * ---------------------------------------------------------
+     */
+
     const apiBaseUrl =
       environment === "live"
         ? "https://api.fedapay.com"
         : "https://sandbox-api.fedapay.com";
 
-    const tokenResponse = await fetch(
-      `${apiBaseUrl}/v1/transactions/${transaction.id}/token`,
-      {
-        method: "POST",
+    const tokenResponse =
+      await fetch(
+        `${apiBaseUrl}/v1/transactions/${transactionId}/token`,
+        {
+          method: "POST",
 
-        headers: {
-          Authorization: `Bearer ${secretKey}`,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+          headers: {
+            Authorization:
+              `Bearer ${secretKey}`,
 
-        cache: "no-store",
-      }
-    );
+            "Content-Type":
+              "application/json",
 
-    const tokenData = await tokenResponse.json().catch(() => null);
+            Accept:
+              "application/json",
+          },
+
+          cache: "no-store",
+        }
+      );
+
+    const tokenData =
+      await tokenResponse
+        .json()
+        .catch(() => null);
+
+    /*
+     * ---------------------------------------------------------
+     * ERREUR TOKEN
+     * ---------------------------------------------------------
+     */
 
     if (!tokenResponse.ok) {
       console.error(
@@ -150,6 +359,22 @@ export async function POST(req: NextRequest) {
         tokenResponse.status,
         tokenData
       );
+
+      /*
+       * On repasse le paiement en FAILED.
+       *
+       * On conserve l'identifiant de transaction :
+       * une prochaine tentative pourra le remplacer.
+       */
+
+      await prisma.reservation.update({
+        where: {
+          id: reservation.id,
+        },
+        data: {
+          paymentStatus: "FAILED",
+        },
+      });
 
       return NextResponse.json(
         {
@@ -165,21 +390,31 @@ export async function POST(req: NextRequest) {
     }
 
     /*
-     * FedaPay retourne normalement :
-     *
-     * {
-     *   token: "...",
-     *   url: "https://fpay.li/..."
-     * }
+     * ---------------------------------------------------------
+     * EXTRACTION DU TOKEN
+     * ---------------------------------------------------------
      */
-    const token = tokenData?.token;
-    const paymentUrl = tokenData?.url;
+
+    const token =
+      tokenData?.token;
+
+    const paymentUrl =
+      tokenData?.url;
 
     if (!token || !paymentUrl) {
       console.error(
-        "Réponse FedaPay invalide:",
+        "Réponse FedaPay invalide :",
         tokenData
       );
+
+      await prisma.reservation.update({
+        where: {
+          id: reservation.id,
+        },
+        data: {
+          paymentStatus: "FAILED",
+        },
+      });
 
       return NextResponse.json(
         {
@@ -192,14 +427,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      transactionId: transaction.id,
-      token,
-      url: paymentUrl,
-    });
+    /*
+     * ---------------------------------------------------------
+     * RÉPONSE
+     * ---------------------------------------------------------
+     */
+
+    return NextResponse.json(
+      {
+        success: true,
+
+        reservationId:
+          reservation.id,
+
+        transactionId,
+
+        token,
+
+        url: paymentUrl,
+      },
+      {
+        status: 200,
+      }
+    );
   } catch (error) {
-    console.error("FedaPay error:", error);
+    console.error(
+      "FedaPay payment error:",
+      error
+    );
 
     return NextResponse.json(
       {

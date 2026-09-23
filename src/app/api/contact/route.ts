@@ -1,29 +1,152 @@
 import { NextResponse } from "next/server";
-import {prisma} from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
-export async function POST(req: Request) {
-    try {
-        const body = await req.json();
-        const { name, email, message, phone } = body;
+const CONTACT_STATUSES = [
+  "NEW",
+  "READ",
+  "REPLIED",
+  "ARCHIVED",
+] as const;
 
-        // Validate the input data
-        if (!name || !email || !message || !phone) {
-            return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-        }
+type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
-        // Create a new contact entry in the database
-        const contact = await prisma.contact.create({
-            data: {
-                name,
-                email,
-                message,
-                phone,
-            },
-        });
+function isContactStatus(value: string): value is ContactStatus {
+  return CONTACT_STATUSES.includes(value as ContactStatus);
+}
 
-        return NextResponse.json(contact, { status: 201 });
-    } catch (error) {
-        console.error("Error creating contact:", error);
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+// GET /api/contact
+// GET /api/contact?status=NEW
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+
+    const statusParam = searchParams.get("status");
+
+    let status: ContactStatus | undefined;
+
+    if (statusParam) {
+      const normalizedStatus = statusParam.toUpperCase();
+
+      if (!isContactStatus(normalizedStatus)) {
+        return NextResponse.json(
+          {
+            message: "Statut invalide",
+            allowedStatuses: CONTACT_STATUSES,
+          },
+          { status: 400 }
+        );
+      }
+
+      status = normalizedStatus;
     }
+
+    const contacts = await prisma.contact.findMany({
+      where: status
+        ? {
+            status,
+          }
+        : undefined,
+
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return NextResponse.json(
+      {
+        contacts,
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération des contacts :",
+      error
+    );
+
+    return NextResponse.json(
+      {
+        message: "Impossible de récupérer les contacts",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// POST /api/contact
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+
+    const name =
+      typeof body.name === "string"
+        ? body.name.trim()
+        : "";
+
+    const email =
+      typeof body.email === "string"
+        ? body.email.trim().toLowerCase()
+        : "";
+
+    const phone =
+      typeof body.phone === "string"
+        ? body.phone.trim()
+        : "";
+
+    const message =
+      typeof body.message === "string"
+        ? body.message.trim()
+        : "";
+
+    if (!name || !email || !phone || !message) {
+      return NextResponse.json(
+        {
+          message:
+            "Les champs name, email, phone et message sont obligatoires",
+        },
+        { status: 400 }
+      );
+    }
+
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        {
+          message: "Adresse email invalide",
+        },
+        { status: 400 }
+      );
+    }
+
+    const contact = await prisma.contact.create({
+      data: {
+        name,
+        email,
+        phone,
+        message,
+      },
+    });
+
+    return NextResponse.json(
+      {
+        message: "Message envoyé avec succès",
+        contact,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error(
+      "Erreur lors de la création du contact :",
+      error
+    );
+
+    return NextResponse.json(
+      {
+        message: "Impossible d'envoyer le message",
+      },
+      { status: 500 }
+    );
+  }
 }

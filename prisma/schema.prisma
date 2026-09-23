@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -12,11 +10,474 @@ datasource db {
   provider = "postgresql"
 }
 
+
+// ============================================================
+// CONTACTS
+// ============================================================
+
 model Contact {
-  id        Int      @id @default(autoincrement())
+  id        String        @id @default(cuid())
+
   name      String
   email     String
   phone     String
   message   String
+
+  status    ContactStatus @default(NEW)
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+
+// ============================================================
+// NEWS / ARTICLES / EVENEMENTS
+// ============================================================
+
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model News {
+  id String @id @default(cuid())
+
+  title String
+  slug  String @unique
+
+  excerpt String?
+  content String
+  image   String?
+
+  eventStartAt DateTime?
+  eventEndAt   DateTime?
+
+  publishedAt DateTime?
+
+  text Json?
+
+  status NewsStatus @default(DRAFT)
+
+  spaceId String?
+  space   Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([publishedAt])
+  @@index([eventStartAt])
+  @@index([spaceId])
+}
+
+
+// ============================================================
+// AVIS CLIENTS
+// ============================================================
+
+model Review {
+  id String @id @default(cuid())
+
+  name String
+
+  // Note de 1 à 5
+  rating Int
+
+  title String?
+  content String
+
+  image String?
+
+  spaceId String?
+  space Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+
+  status ReviewStatus @default(PENDING)
+
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([spaceId])
+  @@index([status])
+  @@index([publishedAt])
+  @@index([rating])
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+
+// ============================================================
+// ESPACES NUBI
+// ============================================================
+
+model Space {
+  id String @id @default(cuid())
+
+  slug String @unique
+  name String
+  type SpaceType @unique
+
+  description String?
+  shortDescription String?
+
+  image String?
+
+  location String?
+  capacity Int?
+
+  position Int @default(0)
+  isActive Boolean @default(true)
+
+  reservations Reservation[]
+  menuSections MenuSection[]
+  galleryAlbums GalleryAlbum[]
+  news News[]
+  reviews Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([position])
+  @@index([isActive])
+}
+
+enum SpaceType {
+  TERRASSE
+  RESTAURANT
+  BOITE
+}
+
+
+// ============================================================
+// RESERVATIONS
+// ============================================================
+
+enum ReservationSpace {
+  TERRASSE
+  RESTAURANT
+  BOITE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Reservation {
+  id String @id @default(cuid())
+
+  reference String @unique
+
+  date DateTime
+  time String
+
+  // Ancien champ conservé pour compatibilité
+  space ReservationSpace
+
+  // Véritable relation vers Space
+  spaceId String?
+
+  spaceRelation Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+
+  guests Int
+
+  name String
+  email String
+  telephone String
+
+  occasion String?
+  notes String?
+
+  depositAmount Int
+  currency String @default("XOF")
+
+  paymentStatus PaymentStatus @default(PENDING)
+
+  fedapayTransactionId String? @unique
+
+  status ReservationStatus @default(PENDING)
+
+  // Client
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([date, time])
+  @@index([space, date])
+  @@index([spaceId, date])
+  @@index([email])
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+
+// ============================================================
+// MENU
+// ============================================================
+
+model MenuSection {
+  id String @id @default(cuid())
+
+  slug String
+  title String
+  subtitle String?
+  number String?
+
+  image String?
+
+  position Int @default(0)
+
+  isActive Boolean @default(true)
+
+  spaceId String
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  items MenuItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([spaceId, slug])
+  @@index([spaceId])
+  @@index([position])
+  @@index([isActive])
+}
+
+
+model MenuItem {
+  id String @id @default(cuid())
+
+  slug String
+  name String
+
+  description String
+  details String?
+
+  price Int
+  currency String @default("XOF")
+
+  image String?
+
+  sectionId String
+  section MenuSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  isAvailable Boolean @default(true)
+  position Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sectionId, slug])
+  @@index([sectionId])
+  @@index([sectionId, position])
+  @@index([isAvailable])
+}
+
+
+// ============================================================
+// GALERIE
+// ============================================================
+
+model GalleryAlbum {
+  id String @id @default(cuid())
+
+  slug String
+  title String
+  description String?
+
+  coverImage String?
+
+  position Int @default(0)
+
+  isActive Boolean @default(true)
+
+  spaceId String
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  images GalleryImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([spaceId, slug])
+  @@index([spaceId])
+  @@index([position])
+  @@index([isActive])
+}
+
+
+model GalleryImage {
+  id String @id @default(cuid())
+
+  image String
+  alt String?
+  caption String?
+
+  position Int @default(0)
+
+  isActive Boolean @default(true)
+
+  albumId String
+  album GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([albumId])
+  @@index([albumId, position])
+  @@index([isActive])
+}
+
+
+// ============================================================
+// CLIENTS
+// ============================================================
+
+model User {
+  id String @id @default(cuid())
+
+  // Identity
+  email String @unique
+  name String
+  phone String?
+
+  // Authentication
+  //
+  // Nullable car le compte peut être :
+  // - Google uniquement
+  // - Password uniquement
+  // - Passwordless uniquement
+  // - ou plusieurs méthodes à la fois
+  passwordHash String?
+  googleId String? @unique
+
+  // Verification
+  emailVerifiedAt DateTime?
+
+  // Account
+  isActive Boolean @default(true)
+
+  // Relations
+  reservations Reservation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([googleId])
+  @@index([isActive])
+}
+
+
+// ============================================================
+// ADMINS
+// ============================================================
+
+model Admin {
+  id String @id @default(cuid())
+
+  // Identity
+  email String @unique
+  name String
+  phone String?
+
+  // Authentication
+  passwordHash String?
+  googleId String? @unique
+
+  // Verification
+  emailVerifiedAt DateTime?
+
+  // Account
+  isActive Boolean @default(true)
+
+  // Security
+  lastLoginAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([googleId])
+  @@index([isActive])
+}
+
+
+// ============================================================
+// PASSWORDLESS AUTHENTICATION
+// ============================================================
+//
+// Utilisé aussi bien pour les Users que les Admins.
+//
+// Le code est temporaire, à usage unique et expire rapidement.
+//
+// userId OU adminId doit être renseigné.
+// ============================================================
+
+model VerificationCode {
+  id String @id @default(cuid())
+
+  email String
+
+  // Code hashé, jamais stocké en clair
+  codeHash String
+
+  // Type d'utilisation
+  type VerificationCodeType
+
+  // Association éventuelle
+  userId String?
+  adminId String?
+
+  expiresAt DateTime
+  usedAt DateTime?
+
+  attempts Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([email, type])
+  @@index([expiresAt])
+  @@index([userId])
+  @@index([adminId])
+}
+
+enum VerificationCodeType {
+  USER_LOGIN
+  ADMIN_LOGIN
+  USER_EMAIL_VERIFICATION
+  ADMIN_EMAIL_VERIFICATION
+  ACCOUNT_EMAIL_CHANGE
 }

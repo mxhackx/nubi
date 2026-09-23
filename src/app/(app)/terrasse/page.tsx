@@ -4,196 +4,197 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Martini,
-  Sparkles,
   Sun,
-  Wind,
+  Waves,
 } from "lucide-react";
 
 const moments = [
   {
     number: "01",
-    title: "Le matin",
-    subtitle: "Lumière douce",
-    description:
-      "Un café, quelques saveurs fraîches et la lumière du matin qui traverse doucement la terrasse.",
-    icon: Sun,
+    title: "Matin",
+    label: "Lumière douce",
+    text: "Un café, quelques saveurs fraîches et la terrasse qui s'éveille doucement.",
   },
   {
     number: "02",
-    title: "L'après-midi",
-    subtitle: "Sous les palmiers",
-    description:
-      "Déjeuner tranquillement, partager quelques assiettes et profiter de l'air marin.",
-    icon: Wind,
+    title: "Après-midi",
+    label: "Sous le soleil",
+    text: "Déjeuner, discuter, partager une assiette et laisser le temps ralentir.",
   },
   {
     number: "03",
-    title: "Le soir",
-    subtitle: "Coucher de soleil",
-    description:
-      "Les verres arrivent, la lumière devient dorée et la terrasse change naturellement de rythme.",
-    icon: Martini,
+    title: "Sunset",
+    label: "Golden hour",
+    text: "La lumière descend, les verres arrivent et la terrasse change de rythme.",
   },
 ];
 
 const gallery = [
-  {
-    src: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1800&q=90",
-    alt: "Terrasse tropicale NUBI",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=1200&q=90",
-    alt: "Table en extérieur",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1200&q=90",
-    alt: "Moment convivial sur la terrasse",
-  },
+  "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1800&q=90",
+  "https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=1400&q=90",
+  "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1400&q=90",
 ];
+
+const charcoal = "#1C1B1A";
+const black = "#11100F";
+const offWhite = "#F5F3EE";
+const green = "#17352B";
+const deepGreen = "#0E2119";
+const gold = "#D4A44B";
+const yellow = "#F1C75B";
+const stone = "#C9C3B8";
+const muted = "#817B72";
 
 export default function TerrassePage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#edf9fa] text-[#073b4c]">
+    <main
+      className="min-h-screen overflow-hidden"
+      style={{
+        backgroundColor: offWhite,
+        color: charcoal,
+      }}
+    >
       {/* =========================================================
           HERO
       ========================================================= */}
-      <section className="relative z-10 px-4 py-4 md:px-6 md:py-6">
-        <div className="relative min-h-[calc(100vh-2rem)] overflow-hidden rounded-[2rem] border border-white/70 bg-[#77b9c4] md:min-h-[calc(100vh-3rem)]">
+
+      <section className="relative px-3 py-3 md:px-5 md:py-5">
+        <div
+          className="relative min-h-[calc(100vh-1.5rem)] overflow-hidden md:min-h-[calc(100vh-2.5rem)]"
+          style={{
+            backgroundColor: black,
+          }}
+        >
           <Image
-            src={gallery[0].src}
-            alt={gallery[0].alt}
+            src={gallery[0]}
+            alt="Terrasse NUBI"
             fill
             priority
             sizes="100vw"
             className="object-cover"
           />
 
-          {/* PHOTO COLOR TREATMENT */}
-          <div className="absolute inset-0 bg-[#07566b]/20" />
+          {/* Dark cinematic treatment */}
+          <div className="absolute inset-0 bg-black/25" />
 
-          <div className="absolute inset-0 bg-gradient-to-b from-[#063d4c]/40 via-transparent to-[#043746]/65" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0E2119]/35 via-transparent to-[#0A1712]/90" />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E2119]/20 via-transparent to-black/10" />
+
+          {/* Fine frame */}
+          <div className="pointer-events-none absolute inset-4 border border-white/15 md:inset-6" />
 
           {/* =====================================================
-              NAVIGATION
+              HEADER
           ===================================================== */}
-          <div className="relative z-10 flex items-center justify-between px-4 pt-4 md:px-6 md:pt-6">
+
+          <header className="relative z-10 flex items-center justify-between px-6 pt-6 md:px-9 md:pt-8">
             <Link
               href="/"
-              className="group flex items-center gap-3 rounded-full border border-white/40 bg-white/80 px-3 py-2.5 text-[13px] font-medium text-[#073b4c] shadow-lg backdrop-blur-xl transition hover:bg-white"
+              className="group flex items-center gap-4 text-white"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e4f8f7]">
-                <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" />
+              <span className="font-revolve text-[32px] leading-none tracking-[0.02em]">
+                NUBI
               </span>
 
-              Retour à{" "}
-              <span className="font-revolve">NUBI</span>
+              <span className="hidden h-6 w-px bg-white/30 sm:block" />
+
+              <span className="hidden text-[8px] uppercase tracking-[0.32em] text-white/65 sm:block">
+                Terrasse
+              </span>
             </Link>
 
-            <div className="hidden items-center gap-3 rounded-full border border-white/40 bg-white/75 px-5 py-3 backdrop-blur-xl md:flex">
-              <span className="h-2 w-2 rounded-full bg-[#35c6b9]" />
+            <div className="flex items-center gap-5">
+              <div className="hidden items-center gap-2 text-[8px] uppercase tracking-[0.25em] text-white/50 md:flex">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: gold }}
+                />
+                Cotonou
+              </div>
 
-              <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#174f5d]">
-                Terrasse · Cotonou
-              </span>
+              <Link
+                href="/reservation"
+                className="hidden border border-white/45 bg-black/20 px-6 py-3 text-[8px] uppercase tracking-[0.25em] text-white backdrop-blur-sm transition hover:border-[#D4A44B] hover:text-[#F1C75B] md:block"
+              >
+                Réserver
+              </Link>
+
+              <button
+                aria-label="Ouvrir le menu"
+                className="flex h-11 w-11 items-center justify-center border border-white/40 bg-black/20 backdrop-blur-sm md:hidden"
+              >
+                <span className="flex w-5 flex-col gap-[5px]">
+                  <span className="h-px w-full bg-white" />
+                  <span className="h-px w-full bg-white" />
+                  <span className="h-px w-3/4 bg-white" />
+                </span>
+              </button>
             </div>
-          </div>
+          </header>
 
           {/* =====================================================
               HERO CONTENT
           ===================================================== */}
-          <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-7 md:px-12 md:pb-12 lg:px-16">
-            <div className="grid items-end gap-10 lg:grid-cols-[1fr_370px]">
-              <div>
-                <div className="mb-7 flex items-center gap-4">
-                  <span className="h-px w-12 bg-white/90" />
 
-                  <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white">
-                    La terrasse{" "}
-                    <span className="font-revolve">NUBI</span>
-                  </p>
+          <div className="absolute inset-x-0 bottom-0 z-10 px-7 pb-8 md:px-12 md:pb-12 lg:px-16 lg:pb-14">
+            <div className="mx-auto flex max-w-[1450px] flex-col justify-between gap-12 lg:flex-row lg:items-end">
+              <div className="max-w-6xl">
+                <div className="mb-8 flex items-center gap-4">
+                  <span
+                    className="h-px w-14"
+                    style={{ backgroundColor: gold }}
+                  />
+
+                  <span className="text-[8px] uppercase tracking-[0.34em] text-white/65">
+                    NUBI · Cotonou · Terrasse
+                  </span>
                 </div>
 
-                <h1 className="max-w-6xl text-[17vw] font-semibold leading-[0.82] tracking-[-0.07em] text-white drop-shadow-[0_5px_25px_rgba(0,40,55,.25)] sm:text-[7rem] md:text-[9rem] lg:text-[11rem]">
-                  À ciel
-                  <br />
-                  ouvert.
-                </h1>
+                <div className="relative">
+                  <h1 className="font-revolve text-[23vw] leading-[0.67] tracking-[-0.045em] text-[#F5F3EE] sm:text-[9rem] md:text-[11rem] lg:text-[14rem]">
+                    Dehors.
+                  </h1>
 
-                <p className="mt-9 max-w-xl text-base leading-8 text-white/95 md:text-lg">
-                  Une terrasse ouverte sur la lumière, les palmiers et l'air
-                  marin. Un espace pour manger, discuter, prendre un verre et
-                  simplement profiter.
+                  <span
+                    className="absolute -right-2 top-0 hidden h-2 w-2 md:block"
+                    style={{ backgroundColor: gold }}
+                  />
+                </div>
+
+                <p className="mt-9 max-w-xl text-[14px] leading-7 text-white/70 md:text-[15px]">
+                  Une terrasse ouverte sur la lumière, l'air marin et les
+                  longues journées de Cotonou.
                 </p>
               </div>
 
-              {/* =================================================
-                  INFO CARD
-              ================================================= */}
-              <div className="rounded-[1.75rem] border border-white/60 bg-white/85 p-6 shadow-[0_25px_70px_rgba(0,45,60,.18)] backdrop-blur-2xl md:p-7">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#5a8992]">
-                      Aujourd'hui
-                    </p>
+              {/* HERO CTA */}
 
-                    <p className="mt-3 text-3xl font-semibold tracking-tight text-[#073b4c]">
-                      Prenez l'air.
-                    </p>
-                  </div>
+              <Link
+                href="/reservation"
+                className="group flex w-fit items-center gap-7 border border-[#F5F3EE]/70 bg-[#F5F3EE] px-6 py-4 text-[8px] uppercase tracking-[0.25em] text-[#17352B] transition hover:border-[#D4A44B] hover:bg-[#D4A44B]"
+              >
+                Réserver une table
 
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#dff7f5]">
-                    <Sparkles
-                      className="h-5 w-5 text-[#15989b]"
-                      strokeWidth={1.5}
-                    />
-                  </div>
-                </div>
-
-                <div className="my-6 h-px bg-[#0b5666]/10" />
-
-                <div className="grid grid-cols-2 gap-5">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6a949b]">
-                      Atmosphère
-                    </p>
-
-                    <p className="mt-2 text-[15px] font-medium text-[#285965]">
-                      Solaire & tropicale
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6a949b]">
-                      Moment
-                    </p>
-
-                    <p className="mt-2 text-[15px] font-medium text-[#285965]">
-                      Déjeuner · Apéritif
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  href="/book"
-                  className="group mt-7 flex items-center justify-between rounded-xl bg-[#063b4b] px-5 py-4 text-[14px] font-semibold text-white transition hover:bg-[#07566a]"
-                >
-                  Réserver en terrasse
-
-                  <ArrowUpRight className="h-5 w-5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
+                <span className="flex h-8 w-8 items-center justify-center bg-[#17352B] text-[#F5F3EE]">
+                  <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </Link>
             </div>
-          </div>
 
-          {/* SCROLL */}
-          <div className="absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/85 md:flex">
-            Découvrir
+            <div className="mx-auto mt-12 flex max-w-[1450px] items-center justify-between border-t border-white/20 pt-5">
+              <span className="text-[8px] uppercase tracking-[0.28em] text-white/50">
+                Route des Pêches · Togbin
+              </span>
 
-            <ArrowDown className="h-4 w-4 animate-bounce" />
+              <span className="hidden items-center gap-3 text-[8px] uppercase tracking-[0.28em] text-white/50 md:flex">
+                Découvrir
+                <ArrowDown className="h-3 w-3" />
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -201,40 +202,72 @@ export default function TerrassePage() {
       {/* =========================================================
           INTRO
       ========================================================= */}
-      <section className="relative z-10 px-6 py-28 md:px-12 md:py-40">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-16 lg:grid-cols-[0.6fr_1.4fr]">
-            <div>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3f8992]">
-                01 / L'esprit
+
+      <section className="px-6 py-28 md:px-12 md:py-40">
+        <div className="mx-auto max-w-[1300px]">
+          <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
+            <div className="lg:col-span-4">
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: gold }}
+                />
+
+                <p
+                  className="text-[8px] uppercase tracking-[0.32em]"
+                  style={{ color: green }}
+                >
+                  L'esprit de la terrasse
+                </p>
+              </div>
+
+              <div
+                className="mt-8 h-px w-16"
+                style={{ backgroundColor: stone }}
+              />
+
+              <p
+                className="mt-8 max-w-xs text-[14px] leading-7"
+                style={{ color: muted }}
+              >
+                Une autre manière de vivre NUBI.
               </p>
 
-              <div className="mt-7 h-1 w-20 rounded-full bg-[#40c3bd]" />
-
-              <p className="mt-8 max-w-xs text-xl font-medium leading-8 text-[#4f7b83]">
-                Le soleil entre.
-                <br />
-                La journée ralentit.
-              </p>
+              <div className="mt-16 hidden text-[8px] uppercase tracking-[0.3em] lg:block">
+                <span style={{ color: gold }}>01</span>
+                <span className="mx-3" style={{ color: stone }}>
+                  /
+                </span>
+                <span style={{ color: muted }}>Terrasse</span>
+              </div>
             </div>
 
-            <div>
-              <h2 className="max-w-5xl text-5xl font-semibold leading-[1.05] tracking-[-0.055em] text-[#073b4c] md:text-6xl lg:text-7xl">
-                Une parenthèse entre le ciel et la table.
+            <div className="lg:col-span-8">
+              <h2 className="font-revolve text-[52px] leading-[0.88] tracking-[-0.025em] md:text-[82px]">
+                Le soleil,
+                <br />
+                <span style={{ color: green }}>le vent,</span>
+                <br />
+                <span style={{ color: "#8B867E" }}>et le temps.</span>
               </h2>
 
-              <div className="mt-12 grid gap-8 md:grid-cols-2">
-                <p className="text-base leading-8 text-[#55777e]">
-                  Pensée comme une extension naturelle de{" "}
-                  <span className="font-revolve">NUBI</span>, la terrasse
-                  mélange lumière, végétation et matières naturelles pour créer
-                  un espace où l'on peut rester un peu plus longtemps.
+              <div className="mt-12 grid gap-8 border-t pt-8 md:grid-cols-2" style={{ borderColor: stone }}>
+                <p
+                  className="text-[14px] leading-8"
+                  style={{ color: muted }}
+                >
+                  La terrasse est pensée comme un espace de respiration. Une
+                  extension naturelle de NUBI où la lumière et la végétation
+                  prennent autant de place que la table.
                 </p>
 
-                <p className="text-base leading-8 text-[#55777e]">
-                  Ici, on profite du plein air. Les matinées sont fraîches, les
-                  après-midis lumineux et les fins de journée parfaites pour
-                  partager un verre face au coucher du soleil.
+                <p
+                  className="text-[14px] leading-8"
+                  style={{ color: muted }}
+                >
+                  On y vient pour déjeuner, prendre un verre, retrouver
+                  quelqu'un ou simplement profiter de cette sensation
+                  particulière d'être dehors.
                 </p>
               </div>
             </div>
@@ -243,53 +276,49 @@ export default function TerrassePage() {
       </section>
 
       {/* =========================================================
-          GALLERY
+          LARGE IMAGE
       ========================================================= */}
-      <section className="relative z-10 px-4 md:px-6">
-        <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-[1.35fr_.65fr]">
-          {/* MAIN IMAGE */}
-          <div className="group relative min-h-[620px] overflow-hidden rounded-[2rem]">
+
+      <section className="px-3 md:px-5">
+        <div
+          className="relative mx-auto max-w-[1500px] overflow-hidden"
+          style={{ backgroundColor: black }}
+        >
+          <div className="relative h-[65vh] min-h-[520px]">
             <Image
-              src={gallery[1].src}
-              alt={gallery[1].alt}
+              src={gallery[1]}
+              alt="Table extérieure"
               fill
-              sizes="(max-width: 768px) 100vw, 70vw"
-              className="object-cover transition duration-1000 group-hover:scale-105"
+              sizes="100vw"
+              className="object-cover transition duration-1000 hover:scale-[1.025]"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#063b4b]/65 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
 
-            <div className="absolute bottom-7 left-7 md:bottom-10 md:left-10">
-              <p className="text-3xl font-semibold tracking-tight text-white md:text-5xl">
-                Dehors, naturellement.
-              </p>
+            <div className="absolute left-8 top-8 md:left-12 md:top-12">
+              <span
+                className="border px-3 py-2 text-[7px] uppercase tracking-[0.28em] text-white/80"
+                style={{ borderColor: "rgba(245,243,238,.35)" }}
+              >
+                02 / Atmosphère
+              </span>
             </div>
-          </div>
 
-          {/* SECOND IMAGE */}
-          <div className="relative min-h-[500px] overflow-hidden rounded-[2rem] bg-[#a8dadd]">
-            <Image
-              src={gallery[2].src}
-              alt={gallery[2].alt}
-              fill
-              sizes="(max-width: 768px) 100vw, 30vw"
-              className="object-cover transition duration-1000 hover:scale-105"
-            />
-
-            <div className="absolute inset-0 bg-[#075c70]/15" />
-
-            <div className="absolute left-5 right-5 top-5 rounded-[1.35rem] border border-white/60 bg-white/80 p-6 shadow-lg backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#427983]">
-                  Esprit <span className="font-revolve">NUBI</span>
-                </span>
-
-                <span className="h-2 w-2 rounded-full bg-[#40c3bd]" />
-              </div>
-
-              <p className="mt-5 max-w-xs text-2xl font-semibold leading-tight tracking-tight text-[#073b4c]">
-                Un espace ouvert sur la lumière.
+            <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12">
+              <p className="font-revolve text-5xl leading-none text-[#F5F3EE] md:text-7xl">
+                À ciel ouvert.
               </p>
+
+              <div className="mt-5 flex items-center gap-3">
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: gold }}
+                />
+
+                <p className="text-[8px] uppercase tracking-[0.28em] text-white/60">
+                  NUBI Terrasse
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -298,177 +327,303 @@ export default function TerrassePage() {
       {/* =========================================================
           MOMENTS
       ========================================================= */}
-      <section className="relative z-10 px-6 py-28 md:px-12 md:py-36">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-16 flex flex-col justify-between gap-8 border-b border-[#28727d]/15 pb-8 md:flex-row md:items-end">
-            <div>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3f8992]">
-                02 / Du matin au soir
-              </p>
 
-              <h2 className="mt-6 text-5xl font-semibold tracking-[-0.06em] text-[#073b4c] md:text-7xl">
-                Chaque heure a
+      <section className="px-6 py-28 md:px-12 md:py-40">
+        <div className="mx-auto max-w-[1300px]">
+          <div
+            className="flex flex-col justify-between gap-8 border-b pb-10 md:flex-row md:items-end"
+            style={{ borderColor: stone }}
+          >
+            <div>
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: gold }}
+                />
+
+                <p
+                  className="text-[8px] uppercase tracking-[0.3em]"
+                  style={{ color: green }}
+                >
+                  Une journée à NUBI
+                </p>
+              </div>
+
+              <h2 className="mt-6 font-revolve text-[54px] leading-[0.9] md:text-[80px]">
+                Au fil
                 <br />
-                son moment.
+                <span style={{ color: green }}>des heures.</span>
               </h2>
             </div>
 
-            <p className="max-w-sm text-base leading-7 text-[#557980]">
-              La même terrasse, une lumière différente, une nouvelle raison de
-              rester.
+            <p
+              className="max-w-sm text-[14px] leading-7"
+              style={{ color: muted }}
+            >
+              La terrasse change naturellement de visage au fil de la journée.
             </p>
           </div>
 
-          {/* MOMENT CARDS */}
-          <div className="grid gap-4 md:grid-cols-3">
-            {moments.map((moment) => {
-              const Icon = moment.icon;
+          <div className="grid gap-0 md:grid-cols-3">
+            {moments.map((moment, index) => (
+              <article
+                key={moment.number}
+                className={`group relative min-h-[390px] border-b py-10 md:px-8 md:py-12 ${
+                  index !== 0 ? "md:border-l" : ""
+                }`}
+                style={{ borderColor: stone }}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-[9px] tracking-[0.25em]"
+                    style={{ color: gold }}
+                  >
+                    {moment.number}
+                  </span>
 
-              return (
-                <article
-                  key={moment.number}
-                  className="group relative min-h-[350px] overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/60 p-8 shadow-[0_20px_60px_rgba(25,100,110,.07)] backdrop-blur-xl transition duration-500 hover:-translate-y-1 hover:bg-white/80 md:p-9"
-                >
-                  <div className="relative flex items-center justify-between">
-                    <span className="text-lg font-semibold text-[#70a3aa]">
-                      {moment.number}
-                    </span>
+                  {index === 0 && (
+                    <Sun
+                      className="h-5 w-5"
+                      style={{ color: green }}
+                      strokeWidth={1}
+                    />
+                  )}
 
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e0f7f5]">
-                      <Icon
-                        className="h-5 w-5 text-[#2b9296]"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  </div>
+                  {index === 1 && (
+                    <Waves
+                      className="h-5 w-5"
+                      style={{ color: green }}
+                      strokeWidth={1}
+                    />
+                  )}
 
-                  <div className="relative mt-28">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#6b9aa1]">
-                      {moment.subtitle}
-                    </p>
+                  {index === 2 && (
+                    <Martini
+                      className="h-5 w-5"
+                      style={{ color: green }}
+                      strokeWidth={1}
+                    />
+                  )}
+                </div>
 
-                    <h3 className="mt-3 text-3xl font-semibold tracking-tight text-[#073b4c]">
-                      {moment.title}
-                    </h3>
+                <div className="mt-28">
+                  <p
+                    className="text-[8px] uppercase tracking-[0.28em]"
+                    style={{ color: muted }}
+                  >
+                    {moment.label}
+                  </p>
 
-                    <p className="mt-5 max-w-xs text-[15px] leading-7 text-[#55777e]">
-                      {moment.description}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
+                  <h3
+                    className="mt-3 font-revolve text-[42px] leading-none"
+                    style={{ color: green }}
+                  >
+                    {moment.title}
+                  </h3>
+
+                  <p
+                    className="mt-5 max-w-xs text-[14px] leading-7"
+                    style={{ color: muted }}
+                  >
+                    {moment.text}
+                  </p>
+                </div>
+
+                <div
+                  className="absolute bottom-0 left-0 h-px w-0 transition-all duration-500 group-hover:w-full"
+                  style={{ backgroundColor: gold }}
+                />
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          BEACH STATEMENT
+          SPLIT GALLERY
       ========================================================= */}
-      <section className="relative z-10 px-4 md:px-6">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#0b7180] px-6 py-24 md:px-16 md:py-32">
-          <Image
-            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2200&q=90"
-            alt="Plage tropicale"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
 
-          <div className="absolute inset-0 bg-[#034050]/45" />
+      <section className="px-3 md:px-5">
+        <div className="mx-auto grid max-w-[1500px] gap-3 md:grid-cols-12">
+          <div className="group relative h-[650px] overflow-hidden md:col-span-7">
+            <Image
+              src={gallery[2]}
+              alt="Moment sur la terrasse"
+              fill
+              sizes="60vw"
+              className="object-cover transition duration-1000 group-hover:scale-105"
+            />
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#034050]/65 via-[#087d89]/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B2119]/80 via-transparent to-black/10" />
 
-          <div className="relative mx-auto max-w-5xl text-center">
-            <div className="mx-auto mb-8 flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-white/15 backdrop-blur-xl">
-              <Sun className="h-5 w-5 text-white" strokeWidth={1.5} />
+            <div className="absolute left-7 top-7 md:left-10 md:top-10">
+              <span className="text-[8px] uppercase tracking-[0.3em] text-white/60">
+                03 / Le moment
+              </span>
             </div>
 
-            <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-white/85">
-              L'expérience terrasse
-            </p>
+            <div className="absolute bottom-8 left-8 md:bottom-10 md:left-10">
+              <p className="font-revolve text-4xl leading-none text-[#F5F3EE] md:text-6xl">
+                Rester un peu.
+              </p>
+            </div>
+          </div>
 
-            <h2 className="mt-8 text-5xl font-semibold leading-[1.08] tracking-[-0.05em] text-white md:text-7xl">
-              Du soleil.
-              <br />
-              De l'air.
-              <br />
-              Du bon temps.
-            </h2>
+          <div
+            className="relative min-h-[650px] overflow-hidden p-8 md:col-span-5 md:p-12"
+            style={{
+              backgroundColor: green,
+              color: offWhite,
+            }}
+          >
+            <div
+              className="absolute right-0 top-0 h-56 w-56 rounded-full blur-3xl"
+              style={{ backgroundColor: "rgba(212,164,75,.08)" }}
+            />
+
+            <div className="relative flex h-full flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <span className="text-[8px] uppercase tracking-[0.28em] text-white/55">
+                  04 / L'expérience
+                </span>
+
+                <span
+                  className="h-2 w-2"
+                  style={{ backgroundColor: gold }}
+                />
+              </div>
+
+              <div>
+                <h3 className="font-revolve text-[52px] leading-[0.88] md:text-[70px]">
+                  Pas besoin
+                  <br />
+                  <span style={{ color: yellow }}>de se presser.</span>
+                </h3>
+
+                <p className="mt-8 max-w-sm text-[14px] leading-7 text-white/60">
+                  Une terrasse pensée pour les conversations qui s'étirent,
+                  les repas qui prennent leur temps et les couchers de soleil
+                  qu'on regarde jusqu'au bout.
+                </p>
+
+                <Link
+                  href="/reservation"
+                  className="group mt-9 inline-flex items-center gap-5 border-b pb-3 text-[8px] uppercase tracking-[0.25em] text-white transition"
+                  style={{ borderColor: "rgba(212,164,75,.65)" }}
+                >
+                  Réserver
+
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          CTA
+          STATEMENT
       ========================================================= */}
-      <section className="relative z-10 px-6 py-32 md:px-12 md:py-44">
-        <div className="mx-auto max-w-6xl text-center">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#3f8992]">
-            Votre prochaine pause
-          </p>
 
-          <h2 className="mt-8 text-5xl font-semibold tracking-[-0.06em] text-[#073b4c] md:text-7xl">
-            La meilleure place ?
+      <section className="relative px-6 py-32 md:px-12 md:py-44">
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          style={{ backgroundColor: "rgba(23,53,43,.055)" }}
+        />
+
+        <div className="relative mx-auto max-w-[1100px] text-center">
+          <div className="flex items-center justify-center gap-4">
+            <span
+              className="h-px w-8"
+              style={{ backgroundColor: gold }}
+            />
+
+            <p
+              className="text-[8px] uppercase tracking-[0.3em]"
+              style={{ color: green }}
+            >
+              NUBI · Terrasse
+            </p>
+
+            <span
+              className="h-px w-8"
+              style={{ backgroundColor: gold }}
+            />
+          </div>
+
+          <h2
+            className="mt-8 font-revolve text-[58px] leading-[0.87] tracking-[-0.025em] md:text-[100px]"
+            style={{ color: charcoal }}
+          >
+            La journée
             <br />
-            Celle dehors.
+            <span style={{ color: green }}>autrement.</span>
           </h2>
 
-          <p className="mx-auto mt-8 max-w-lg text-base leading-8 text-[#557980]">
-            Une table, quelques verres, l'air marin et cette lumière
-            particulière de Cotonou. Le reste peut attendre.
-          </p>
-
-          <Link
-            href="/book"
-            className="group mt-12 inline-flex items-center gap-5 rounded-full bg-[#063b4b] px-7 py-5 text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_15px_40px_rgba(6,53,65,.18)] transition hover:-translate-y-0.5 hover:bg-[#07566a]"
+          <p
+            className="mx-auto mt-9 max-w-md text-[14px] leading-7"
+            style={{ color: muted }}
           >
-            Réserver une table
-
-            <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
-          </Link>
+            Du premier café aux dernières lumières du sunset, la terrasse
+            accompagne chaque moment sans jamais imposer son rythme.
+          </p>
         </div>
       </section>
 
       {/* =========================================================
-          FINAL BEACH IMAGE
+          FINAL CTA
       ========================================================= */}
-      <section className="relative z-10 px-4 pb-4 md:px-6 md:pb-6">
-        <div className="relative h-[65vh] overflow-hidden rounded-[2rem]">
+
+      <section className="px-3 pb-3 md:px-5 md:pb-5">
+        <div
+          className="relative min-h-[650px] overflow-hidden"
+          style={{ backgroundColor: black }}
+        >
           <Image
-            src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=2200&q=90"
-            alt="Terrasse tropicale NUBI au coucher du soleil"
+            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2200&q=90"
+            alt="Coucher de soleil"
             fill
             sizes="100vw"
             className="object-cover"
           />
 
-          <div className="absolute inset-0 bg-[#07576b]/20" />
+          <div className="absolute inset-0 bg-[#0E2119]/45" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#08120E]/90 via-[#0E2119]/10 to-black/20" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#033544]/75 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-5 border border-white/15 md:inset-6" />
 
-          <div className="absolute bottom-8 left-8 right-8 flex flex-col justify-between gap-8 md:bottom-12 md:left-12 md:right-12 md:flex-row md:items-end">
-            <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.25em] text-white/80">
-                <span className="font-revolve">NUBI</span> · Cotonou
-              </p>
+          <div className="relative z-10 flex min-h-[650px] flex-col items-center justify-end px-6 pb-12 text-center md:pb-16">
+            <p className="text-[8px] uppercase tracking-[0.32em] text-white/60">
+              Route des Pêches · Cotonou
+            </p>
 
-              <p className="mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-white md:text-6xl">
-                Prenez place.
-                <br />
-                Profitez du moment.
-              </p>
-            </div>
+            <h2 className="mt-6 font-revolve text-[58px] leading-[0.82] text-[#F5F3EE] md:text-[100px]">
+              Prenez
+              <br />
+              <span style={{ color: yellow }}>place.</span>
+            </h2>
+
+            <p className="mt-7 max-w-md text-[14px] leading-7 text-white/65">
+              Le soleil descend. La table vous attend.
+            </p>
 
             <Link
-              href="/book"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#e8fffc] text-[#063844] shadow-lg transition hover:scale-105 hover:bg-white"
+              href="/reservation"
+              className="group mt-9 flex items-center gap-6 border border-[#F5F3EE] bg-[#F5F3EE] px-6 py-3 text-[8px] uppercase tracking-[0.25em] text-[#17352B] transition hover:border-[#D4A44B] hover:bg-[#D4A44B]"
             >
-              <ArrowUpRight className="h-6 w-6" />
+              Réserver une table
+
+              <span className="flex h-8 w-8 items-center justify-center bg-[#17352B] text-[#F5F3EE]">
+                <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
             </Link>
           </div>
         </div>
       </section>
+
+      {/* =========================================================
+          FOOTER
+      ========================================================= */}
     </main>
   );
 }
