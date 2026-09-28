@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 
 import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { findSection, itemHref, type MenuItem } from "@/lib/nubi/menu";
+import { itemHref, type MenuItem } from "@/lib/nubi/menu";
+import { findSectionIn, useCarte } from "./use-carte";
 
 /* Les prix ne sont pas publiés en ligne : la carte complète est
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
@@ -68,8 +71,9 @@ function CardList({ items }: { items: MenuItem[] }) {
 }
 
 export default function CartePage() {
-  const cocktails = findSection("cocktails");
-  const table = findSection("la-table");
+  const sections = useCarte();
+  const cocktails = findSectionIn(sections, "cocktails");
+  const table = findSectionIn(sections, "la-table");
 
   return (
     <main className="bg-noir text-ivoire">

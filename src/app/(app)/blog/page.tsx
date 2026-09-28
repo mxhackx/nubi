@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { fetchNews, type ApiNews } from "@/lib/nubi/api";
 import {
   Display,
   Eyebrow,
@@ -22,163 +23,97 @@ import {
 
 /* -------------------------------------------------------------------------- */
 /*                              EVENTS DATA                                   */
+/*                                                                            */
+/* Les rendez-vous viennent de la base via /api/news. Les libellés de date    */
+/* sont recalculés en fuseau Africa/Porto-Novo pour garder le même rythme      */
+/* graphique que la mise en page.                                              */
 /* -------------------------------------------------------------------------- */
 
-type EventCategory =
-  | "sunset"
-  | "live"
-  | "dining"
-  | "private"
-  | "special";
+const TIME_ZONE = "Africa/Porto-Novo";
+
+const fullDateFormat = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+});
+
+const monthNumberFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "numeric",
+});
+
+const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "long",
+});
+
+const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+});
+
+const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const capitalize = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
 
 type EventItem = {
-  id: number;
+  id: string;
   slug: string;
   title: string;
   date: string;
-  day: number;
+  day: string;
   month: number;
   monthLabel: string;
   weekday: string;
   time: string;
-  category: EventCategory;
+  category: string;
   categoryLabel: string;
   description: string;
   image: string;
-  featured?: boolean;
+  featured: boolean;
 };
 
-const events: EventItem[] = [
-  {
-    id: 1,
-    slug: "nubi-sunset",
-    title: "NUBI Sunset",
-    date: "19 SEPTEMBRE 2026",
-    day: 19,
-    month: 9,
-    monthLabel: "Septembre",
-    weekday: "Samedi",
-    time: "18:00 — 23:00",
-    category: "sunset",
-    categoryLabel: "Sunset",
-    description:
-      "Une fin de journée entre cuisine, musique et lumière dorée au NUBI.",
-    image: NUBI_IMAGES.soireeTerrasseBar,
-    featured: true,
-  },
-  {
-    id: 2,
-    slug: "nubi-live",
-    title: "NUBI Live",
-    date: "20 SEPTEMBRE 2026",
-    day: 20,
-    month: 9,
-    monthLabel: "Septembre",
-    weekday: "Dimanche",
-    time: "19:00 — 00:00",
-    category: "live",
-    categoryLabel: "Live",
-    description:
-      "Une soirée live autour de la musique, des cocktails et de la cuisine NUBI.",
-    image: NUBI_IMAGES.soireeBarHote,
-  },
-  {
-    id: 3,
-    slug: "sunday-table",
-    title: "Sunday Table",
-    date: "27 SEPTEMBRE 2026",
-    day: 27,
-    month: 9,
-    monthLabel: "Septembre",
-    weekday: "Dimanche",
-    time: "12:00 — 18:00",
-    category: "dining",
-    categoryLabel: "Dining",
-    description:
-      "Une grande table du dimanche pensée autour du partage et de la gastronomie.",
-    image: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    id: 4,
-    slug: "nubi-afterwork",
-    title: "NUBI Afterwork",
-    date: "2 OCTOBRE 2026",
-    day: 2,
-    month: 10,
-    monthLabel: "Octobre",
-    weekday: "Vendredi",
-    time: "18:00 — 23:00",
-    category: "live",
-    categoryLabel: "Live",
-    description:
-      "Le rendez-vous du vendredi pour commencer le week-end autour d'un verre.",
-    image: NUBI_IMAGES.soireeNeon2,
-  },
-  {
-    id: 5,
-    slug: "nubi-dinner",
-    title: "NUBI Dinner",
-    date: "3 OCTOBRE 2026",
-    day: 3,
-    month: 10,
-    monthLabel: "Octobre",
-    weekday: "Samedi",
-    time: "19:00 — 00:00",
-    category: "dining",
-    categoryLabel: "Dining",
-    description:
-      "Une soirée dédiée à la table, aux assiettes et aux rencontres.",
-    image: NUBI_IMAGES.soireeBarHote2,
-  },
-  {
-    id: 6,
-    slug: "nubi-sunset-octobre",
-    title: "NUBI Sunset",
-    date: "9 OCTOBRE 2026",
-    day: 9,
-    month: 10,
-    monthLabel: "Octobre",
-    weekday: "Vendredi",
-    time: "18:00 — 23:00",
-    category: "sunset",
-    categoryLabel: "Sunset",
-    description:
-      "Le coucher de soleil, une sélection musicale et l'atmosphère NUBI.",
-    image: NUBI_IMAGES.soireeCocktailTerrasse,
-  },
-  {
-    id: 7,
-    slug: "nubi-private",
-    title: "NUBI Private",
-    date: "10 OCTOBRE 2026",
-    day: 10,
-    month: 10,
-    monthLabel: "Octobre",
-    weekday: "Samedi",
-    time: "19:00 — 01:00",
-    category: "private",
-    categoryLabel: "Private",
-    description:
-      "Une expérience privée dans un cadre pensé pour les grandes occasions.",
-    image: NUBI_IMAGES.preOuvertureTapisRouge,
-  },
-  {
-    id: 8,
-    slug: "nubi-special",
-    title: "NUBI Special",
-    date: "17 OCTOBRE 2026",
-    day: 17,
-    month: 10,
-    monthLabel: "Octobre",
-    weekday: "Samedi",
-    time: "19:00 — 00:00",
-    category: "special",
-    categoryLabel: "Special",
-    description:
-      "Une édition spéciale imaginée autour d'une programmation exceptionnelle.",
-    image: NUBI_IMAGES.soireeNeon4,
-  },
-];
+function toEventItem(news: ApiNews): EventItem {
+  const datedAt = news.eventStartAt ?? news.publishedAt;
+  const date = datedAt ? new Date(datedAt) : null;
+  const startsAt = news.eventStartAt ? new Date(news.eventStartAt) : null;
+  const endsAt = news.eventEndAt ? new Date(news.eventEndAt) : null;
+
+  const category = news.category ?? "";
+
+  return {
+    id: news.id,
+    slug: news.slug,
+    title: news.title,
+    date: date ? fullDateFormat.format(date).toUpperCase() : "",
+    day: date ? dayFormatter.format(date) : "",
+    month: date ? Number(monthNumberFormatter.format(date)) : 0,
+    monthLabel: date ? capitalize(monthFormatter.format(date)) : "",
+    weekday: date ? capitalize(weekdayFormatter.format(date)) : "",
+    time: startsAt
+      ? endsAt
+        ? `${timeFormatter.format(startsAt)} — ${timeFormatter.format(endsAt)}`
+        : timeFormatter.format(startsAt)
+      : "",
+    category: category.toLowerCase(),
+    categoryLabel: category,
+    description: news.excerpt ?? "",
+    image: news.image?.url ?? "",
+    featured: news.featured,
+  };
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                CATEGORIES                                  */
@@ -375,10 +310,63 @@ function SelectField({
 }
 
 /* -------------------------------------------------------------------------- */
+/*                              CHARGEMENT / ERREUR                           */
+/* -------------------------------------------------------------------------- */
+
+function EventsSkeleton() {
+  return (
+    <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-20 md:py-28">
+      <div className="mb-12">
+        <div className="h-3 w-28 bg-ivoire/10" />
+        <div className="mt-6 h-10 w-56 bg-ivoire/10" />
+      </div>
+
+      <div className="border border-ivoire/10 bg-noir-profond">
+        <div className="min-h-[240px] w-full lg:min-h-[420px]" />
+
+        <div className="space-y-4 p-8 sm:p-10 lg:p-12">
+          <div className="h-3 w-24 bg-ivoire/10" />
+          <div className="h-10 w-3/4 bg-ivoire/10" />
+          <div className="h-3 w-full max-w-md bg-ivoire/10" />
+          <div className="h-3 w-40 bg-ivoire/10" />
+        </div>
+      </div>
+
+      <div className="mt-20 grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((slot) => (
+          <div key={slot} className="border-b border-ivoire/10">
+            <div className="aspect-[4/3] w-full bg-noir-profond" />
+
+            <div className="space-y-4 py-6">
+              <div className="h-3 w-40 bg-ivoire/10" />
+              <div className="h-8 w-52 bg-ivoire/10" />
+              <div className="h-3 w-full bg-ivoire/10" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function EventsError({ message }: { message: string }) {
+  return (
+    <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+      <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+        {message}
+      </p>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /*                              EVENTS PAGE                                   */
 /* -------------------------------------------------------------------------- */
 
 export default function EventsPage() {
+  const [eventItems, setEventItems] = useState<EventItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   const [search, setSearch] = useState("");
   const [month, setMonth] = useState("all");
   const [weekday, setWeekday] = useState("all");
@@ -386,10 +374,32 @@ export default function EventsPage() {
 
   const [visibleCount, setVisibleCount] = useState(3);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchNews()
+      .then((news) => {
+        if (!cancelled) setEventItems(news.map(toEventItem));
+      })
+      .catch((reason: unknown) => {
+        if (!cancelled) {
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Impossible de charger les événements du moment."
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const filteredEvents = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
-    return events.filter((event) => {
+    return (eventItems ?? []).filter((event) => {
       const matchesSearch =
         !normalizedSearch ||
         event.title.toLowerCase().includes(normalizedSearch) ||
@@ -412,11 +422,17 @@ export default function EventsPage() {
         matchesCategory
       );
     });
-  }, [search, month, weekday, category]);
+  }, [eventItems, search, month, weekday, category]);
 
   const featuredEvent =
     filteredEvents.find((event) => event.featured) ??
     filteredEvents[0];
+
+  const heroEvent =
+    (eventItems ?? []).find((event) => event.featured) ??
+    (eventItems ?? [])[0];
+
+  const heroImage = heroEvent?.image || NUBI_IMAGES.soireeNeon6;
 
   const septemberEvents = filteredEvents
     .filter((event) => event.month === 9)
@@ -453,7 +469,7 @@ export default function EventsPage() {
   return (
     <main className="min-h-screen bg-noir text-ivoire">
       <PageHero
-        image={NUBI_IMAGES.soireeNeon5}
+        image={heroImage}
         eyebrow="NUBI · Événements"
         title="Les rendez-vous"
         accent="NUBI."
@@ -546,118 +562,127 @@ export default function EventsPage() {
         )}
       </section>
 
-      {featuredEvent && (
-        <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-          <div className="mb-12">
-            <SectionHeading
-              eyebrow="01 / Sélection"
-              title="À la une"
-              accent="."
-            />
-          </div>
+      {!eventItems && !error && <EventsSkeleton />}
 
-          <FeaturedEvent event={featuredEvent} />
-        </section>
-      )}
+      {error && <EventsError message={error} />}
 
-      {!featuredEvent && (
-        <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
-          <Eyebrow className="justify-center">Aucun résultat</Eyebrow>
+      {eventItems &&
+        !error && (
+          <>
+            {featuredEvent && (
+              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+                <div className="mb-12">
+                  <SectionHeading
+                    eyebrow="01 / Sélection"
+                    title="À la une"
+                    accent="."
+                  />
+                </div>
 
-          <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
-            Aucun événement
-            <br />
-            <span className="text-or">trouvé.</span>
-          </Display>
+                <FeaturedEvent event={featuredEvent} />
+              </section>
+            )}
 
-          <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/50">
-            Essayez de modifier vos filtres ou votre recherche
-            pour découvrir d&apos;autres événements.
-          </p>
+            {!featuredEvent && (
+              <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
+                <Eyebrow className="justify-center">Aucun résultat</Eyebrow>
 
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
-          >
-            Réinitialiser les filtres
-          </button>
-        </section>
-      )}
+                <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
+                  Aucun événement
+                  <br />
+                  <span className="text-or">trouvé.</span>
+                </Display>
 
-      {septemberEvents.length > 0 && (
-        <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-          <div className="mb-14 flex items-end justify-between gap-8">
-            <SectionHeading eyebrow="02 / Calendar" title="Septembre" accent="2026." />
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/50">
+                  Essayez de modifier vos filtres ou votre recherche
+                  pour découvrir d&apos;autres événements.
+                </p>
 
-            <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
-              {septemberEvents.length} événement
-              {septemberEvents.length > 1 ? "s" : ""}
-            </span>
-          </div>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                >
+                  Réinitialiser les filtres
+                </button>
+              </section>
+            )}
 
-          <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-            {visibleSeptember.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
+            {septemberEvents.length > 0 && (
+              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+                <div className="mb-14 flex items-end justify-between gap-8">
+                  <SectionHeading eyebrow="02 / Calendar" title="Septembre" accent="2026." />
 
-          {septemberEvents.length > visibleCount && (
-            <div className="mt-14 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((current) => current + 3)}
-                className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
-              >
-                Voir plus d&apos;événements
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                    {septemberEvents.length} événement
+                    {septemberEvents.length > 1 ? "s" : ""}
+                  </span>
+                </div>
 
-                <ArrowRight
-                  size={15}
-                  strokeWidth={1.4}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </button>
-            </div>
-          )}
-        </section>
-      )}
+                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                  {visibleSeptember.map((event) => (
+                    <EventCard key={event.id} event={event} />
+                  ))}
+                </div>
 
-      {octoberEvents.length > 0 && (
-        <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-          <div className="mb-14 flex items-end justify-between gap-8">
-            <SectionHeading eyebrow="03 / Calendar" title="Octobre" accent="2026." />
+                {septemberEvents.length > visibleCount && (
+                  <div className="mt-14 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((current) => current + 3)}
+                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                    >
+                      Voir plus d&apos;événements
 
-            <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
-              {octoberEvents.length} événement
-              {octoberEvents.length > 1 ? "s" : ""}
-            </span>
-          </div>
+                      <ArrowRight
+                        size={15}
+                        strokeWidth={1.4}
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
 
-          <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-            {visibleOctober.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
+            {octoberEvents.length > 0 && (
+              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+                <div className="mb-14 flex items-end justify-between gap-8">
+                  <SectionHeading eyebrow="03 / Calendar" title="Octobre" accent="2026." />
 
-          {octoberEvents.length > visibleCount && (
-            <div className="mt-14 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((current) => current + 3)}
-                className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
-              >
-                Voir plus d&apos;événements
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                    {octoberEvents.length} événement
+                    {octoberEvents.length > 1 ? "s" : ""}
+                  </span>
+                </div>
 
-                <ArrowRight
-                  size={15}
-                  strokeWidth={1.4}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </button>
-            </div>
-          )}
-        </section>
-      )}
+                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                  {visibleOctober.map((event) => (
+                    <EventCard key={event.id} event={event} />
+                  ))}
+                </div>
+
+                {octoberEvents.length > visibleCount && (
+                  <div className="mt-14 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((current) => current + 3)}
+                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                    >
+                      Voir plus d&apos;événements
+
+                      <ArrowRight
+                        size={15}
+                        strokeWidth={1.4}
+                        className="transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
 
       <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">

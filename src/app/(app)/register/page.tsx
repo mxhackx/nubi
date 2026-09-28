@@ -4,6 +4,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, User } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { registerUser } from "@/lib/nubi/api";
 import { Display, Eyebrow, Glow } from "../components/nubi-ui";
 
 export default function RegisterPage() {
@@ -57,40 +58,13 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      /*
-       * Exemple de connexion avec ton Laravel backend.
-       *
-       * const response = await fetch(
-       *   `${process.env.NEXT_PUBLIC_API_URL}/api/register`,
-       *   {
-       *     method: "POST",
-       *     headers: {
-       *       "Content-Type": "application/json",
-       *     },
-       *     credentials: "include",
-       *     body: JSON.stringify({
-       *       first_name: form.firstName,
-       *       last_name: form.lastName,
-       *       email: form.email,
-       *       password: form.password,
-       *       password_confirmation:
-       *         form.passwordConfirmation,
-       *     }),
-       *   }
-       * );
-       *
-       * const data = await response.json();
-       *
-       * if (!response.ok) {
-       *   throw new Error(
-       *     data.message || "Une erreur est survenue."
-       *   );
-       * }
-       *
-       * window.location.href = "/account";
-       */
-
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      /* /api/auth/user/register crée le compte ET ouvre la session :
+         le visiteur arrive directement dans son espace. */
+      await registerUser({
+        name: `${form.firstName} ${form.lastName}`.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
 
       window.location.href = "/account";
     } catch (err) {

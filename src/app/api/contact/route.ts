@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 const CONTACT_STATUSES = [
   "NEW",

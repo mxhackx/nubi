@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowDown,
@@ -15,6 +16,17 @@ import {
 import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
 import { COLORS, CONTACT } from "@/lib/nubi/brand";
 import {
+  itemHref,
+  menuSections,
+  type MenuItem,
+  type MenuSection,
+} from "@/lib/nubi/menu";
+import {
+  fetchGallery,
+  fetchMenu,
+  type ApiGalleryAlbum,
+} from "@/lib/nubi/api";
+import {
   Cta,
   Display,
   Eyebrow,
@@ -24,32 +36,31 @@ import {
   UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
 
-const menuItems = [
-  {
-    name: "Grillades",
-    description:
-      "Viandes grillées, braisées et généreusement assaisonnées, pensées pour les longues nuits.",
-    price: "À partir de 8 000 FCFA",
-    image: NUBI_IMAGES.plats.brochettes,
-    color: COLORS.or,
-  },
-  {
-    name: "Pizzas",
-    description:
-      "Des pizzas généreuses, croustillantes et créatives à partager entre amis.",
-    price: "À partir de 7 000 FCFA",
-    image: NUBI_IMAGES.plats.pizzaReine,
-    color: COLORS.lumiere,
-  },
-  {
-    name: "Cocktails",
-    description:
-      "Des créations fraîches, colorées et explosives pour accompagner chaque soirée.",
-    price: "À partir de 5 000 FCFA",
-    image: NUBI_IMAGES.cocktailsNeon,
-    color: COLORS.ivoireEteint,
-  },
-];
+const MENU_LIMIT = 6;
+
+/* Repli local : les mêmes données que le seed, le temps de la réponse de
+   l'API (et si elle ne répond pas). Le prix n'est pas en base : aucune
+   ligne de prix n'est affichée. */
+const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
+  (section) => section.slug === "cocktails"
+);
+
+const FALLBACK_GALLERY: string[] = [...NIGHT_GALLERY];
+
+/* Rotation des couleurs des pastilles, comme sur la version statique. */
+const cardColors = [COLORS.or, COLORS.lumiere, COLORS.ivoireEteint];
+
+function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
+  return [...albums]
+    .sort((left, right) => left.position - right.position)
+    .flatMap((album) =>
+      [...album.images]
+        .sort((left, right) => left.position - right.position)
+        .map((image) => image.media?.url ?? "")
+    )
+    .filter(Boolean)
+    .slice(0, limit);
+}
 
 const pills = [
   { number: "01", label: "FOOD", color: COLORS.or },
@@ -141,6 +152,61 @@ function StrangeWord({
 }
 
 export default function NubiNightPage() {
+  const [carteSections, setCarteSections] = useState<MenuSection[] | null>(
+    null
+  );
+  const [gallery, setGallery] = useState<string[] | null>(null);
+  const [isCarteLoading, setIsCarteLoading] = useState(true);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchMenu("BOITE")
+      .then((sections) => {
+        if (!cancelled && sections.length > 0) {
+          setCarteSections(sections);
+        }
+      })
+      .catch(() => {
+        /* FALLBACK_SECTIONS prend le relais. */
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsCarteLoading(false);
+        }
+      });
+
+    fetchGallery("BOITE")
+      .then((albums) => {
+        const urls = albumUrls(albums, galleryCells.length);
+
+        if (!cancelled && urls.length > 0) {
+          setGallery(urls);
+        }
+      })
+      .catch(() => {
+        /* FALLBACK_GALLERY prend le relais. */
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsGalleryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const sections = carteSections ?? FALLBACK_SECTIONS;
+  const items: MenuItem[] = sections
+    .flatMap((section) => section.items)
+    .slice(0, MENU_LIMIT);
+  const images = gallery ?? FALLBACK_GALLERY;
+
+  const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
+
   return (
     <main className="bg-noir text-ivoire">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -441,10 +507,11 @@ export default function NubiNightPage() {
             />
 
             <div className="max-w-[350px]">
-              <p className="text-sm leading-7 text-ivoire/50">
-                Des plats généreux pour commencer la soirée et des cocktails
-                pour la prolonger.
-              </p>
+              {sections[0]?.intro ? (
+                <p className="text-sm leading-7 text-ivoire/50">
+                  {sections[0].intro}
+                </p>
+              ) : null}
 
               <UnderlineLink href="/carte" className="mt-7">
                 Voir la carte
@@ -453,62 +520,83 @@ export default function NubiNightPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {menuItems.map((item, index) => (
-              <motion.article
-                key={item.name}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{
-                  y: -12,
-                  rotate: index === 1 ? -1 : 1,
-                }}
-                className={`group relative overflow-hidden border border-ivoire/10 bg-noir transition-all duration-500 hover:border-or ${
-                  index === 1 ? "md:-translate-y-10" : ""
-                }`}
-              >
-                <Link href="/carte" className="block">
-                  <div className="relative aspect-[0.9] overflow-hidden">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                    />
+            {isCarteLoading
+              ? [0, 1, 2].map((row) => (
+                  <div
+                    key={row}
+                    className={`border border-ivoire/10 bg-noir ${
+                      row % 3 === 1 ? "md:-translate-y-10" : ""
+                    }`}
+                  >
+                    <div className="aspect-[0.9] animate-pulse bg-noir-profond" />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
+                    <div className="space-y-3 p-6">
+                      <span className="block h-3 w-2/3 animate-pulse bg-ivoire/10" />
 
-                    <div
-                      className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
-                      style={{ backgroundColor: item.color }}
-                    >
-                      0{index + 1}
-                    </div>
-
-                    <div className="absolute bottom-5 left-5 right-5">
-                      <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
-                        {item.name}
-                      </h3>
+                      <span className="block h-3 w-full animate-pulse bg-ivoire/10" />
                     </div>
                   </div>
+                ))
+              : items.map((item, index) => (
+                  <motion.article
+                    key={`${item.sectionSlug}-${item.slug}`}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: (index % 3) * 0.1 }}
+                    whileHover={{
+                      y: -12,
+                      rotate: index % 3 === 1 ? -1 : 1,
+                    }}
+                    className={`group relative overflow-hidden border border-ivoire/10 bg-noir transition-all duration-500 hover:border-or ${
+                      index % 3 === 1 ? "md:-translate-y-10" : ""
+                    }`}
+                  >
+                    <Link href={itemHref(item)} className="block">
+                      <div className="relative aspect-[0.9] overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        />
 
-                  <div className="p-6">
-                    <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
-                      {item.description}
-                    </p>
+                        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
 
-                    <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
-                      <span className="text-sm text-ivoire">{item.price}</span>
+                        <div
+                          className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
+                          style={{
+                            backgroundColor: cardColors[index % cardColors.length],
+                          }}
+                        >
+                          0{index + 1}
+                        </div>
 
-                      <ArrowUpRight
-                        size={20}
-                        className="text-ivoire/60 transition group-hover:rotate-45 group-hover:text-or"
-                      />
-                    </div>
-                  </div>
-                </Link>
-              </motion.article>
-            ))}
+                        <div className="absolute bottom-5 left-5 right-5">
+                          <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
+                            {item.name}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <div className="p-6">
+                        <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
+                          {item.description}
+                        </p>
+
+                        <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
+                          <span className="text-sm text-ivoire">
+                            {item.categoryLabel}
+                          </span>
+
+                          <ArrowUpRight
+                            size={20}
+                            className="text-ivoire/60 transition group-hover:rotate-45 group-hover:text-or"
+                          />
+                        </div>
+                      </div>
+                    </Link>
+                  </motion.article>
+                ))}
           </div>
         </div>
       </section>
@@ -580,18 +668,25 @@ export default function NubiNightPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-5">
-            {NIGHT_GALLERY.map((image, index) => (
-              <div
-                key={image}
-                className={`overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or ${galleryCells[index]}`}
-              >
-                <img
-                  src={image}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-700 hover:scale-105"
-                />
-              </div>
-            ))}
+            {isGalleryLoading
+              ? galleryCells.map((cellClasses, index) => (
+                  <div
+                    key={`skeleton-${index}`}
+                    className={`animate-pulse border border-ivoire/10 bg-noir-profond ${cellClasses}`}
+                  />
+                ))
+              : galleryCells.map((cellClasses, index) => (
+                  <div
+                    key={photo(index)}
+                    className={`overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or ${cellClasses}`}
+                  >
+                    <img
+                      src={photo(index)}
+                      alt=""
+                      className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                    />
+                  </div>
+                ))}
           </div>
         </div>
       </section>

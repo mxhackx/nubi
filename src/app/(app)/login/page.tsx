@@ -4,6 +4,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { logInUser } from "@/lib/nubi/api";
 import { Display, Eyebrow, Glow } from "../components/nubi-ui";
 
 export default function LoginPage() {
@@ -37,38 +38,12 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      /*
-       * Connexion Laravel
-       *
-       * Remplace le bloc temporaire ci-dessous par :
-       *
-       * const response = await fetch(
-       *   `${process.env.NEXT_PUBLIC_API_URL}/api/login`,
-       *   {
-       *     method: "POST",
-       *     headers: {
-       *       "Content-Type": "application/json",
-       *     },
-       *     credentials: "include",
-       *     body: JSON.stringify({
-       *       email: form.email,
-       *       password: form.password,
-       *     }),
-       *   }
-       * );
-       *
-       * const data = await response.json();
-       *
-       * if (!response.ok) {
-       *   throw new Error(
-       *     data.message || "Email ou mot de passe incorrect."
-       *   );
-       * }
-       *
-       * window.location.href = "/account";
-       */
-
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      /* Session ouverte par /api/auth/user/login sous forme de cookie :
+         la redirection vers /account la relit côté client. */
+      await logInUser({
+        email: form.email.trim(),
+        password: form.password,
+      });
 
       window.location.href = "/account";
     } catch (err) {

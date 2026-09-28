@@ -11,8 +11,19 @@ import {
   sendPasswordlessCode,
 } from "@/lib/email/send-passwordless-code";
 
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
+
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(`user-code:${clientIp(request)}`, {
+      limit: 3,
+      windowMs: 10 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const email =

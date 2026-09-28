@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Waves,
 } from "lucide-react";
 import { NUBI_IMAGES, TERRACE_GALLERY } from "@/lib/nubi/images";
+import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
 import {
   Display,
   Eyebrow,
@@ -17,6 +19,25 @@ import {
   SectionHeading,
   UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
+
+/* Le repli local (mêmes fichiers que le seed de la galerie) garde la
+   grille remplie tant que l'API ne répond pas. */
+const FALLBACK_GALLERY: string[] = [...TERRACE_GALLERY];
+
+function firstAlbumUrls(albums: ApiGalleryAlbum[]): string[] {
+  const [album] = [...albums].sort(
+    (left, right) => left.position - right.position
+  );
+
+  if (!album) {
+    return [];
+  }
+
+  return [...album.images]
+    .sort((left, right) => left.position - right.position)
+    .map((image) => image.media?.url ?? "")
+    .filter(Boolean);
+}
 
 const moments = [
   {
@@ -43,6 +64,38 @@ const moments = [
 ];
 
 export default function TerrassePage() {
+  const [gallery, setGallery] = useState<string[] | null>(null);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchGallery("TERRASSE")
+      .then((albums) => {
+        const urls = firstAlbumUrls(albums);
+
+        if (!cancelled && urls.length > 0) {
+          setGallery(urls);
+        }
+      })
+      .catch(() => {
+        /* FALLBACK_GALLERY prend le relais. */
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsGalleryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const images = gallery ?? FALLBACK_GALLERY;
+
+  const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
+
   return (
     <main className="bg-noir text-ivoire">
       <PageHero
@@ -116,12 +169,17 @@ export default function TerrassePage() {
           <div className="relative mx-auto max-w-[1500px] overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or">
             <div className="relative h-[65vh] min-h-[520px]">
               <Image
-                src={TERRACE_GALLERY[0]}
+                src={photo(0)}
                 alt="Table extérieure"
                 fill
                 sizes="100vw"
                 className="object-cover transition duration-1000 hover:scale-[1.025]"
               />
+
+              {/* Repli visuel le temps de la réponse de la galerie. */}
+              {isGalleryLoading ? (
+                <div className="absolute inset-0 animate-pulse bg-noir-profond" />
+              ) : null}
 
               <div className="absolute inset-0 bg-gradient-to-t from-noir/80 via-transparent to-noir/20" />
 
@@ -205,12 +263,16 @@ export default function TerrassePage() {
           <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-12">
             <div className="group relative h-[650px] overflow-hidden border border-ivoire/10 md:col-span-7">
               <Image
-                src={TERRACE_GALLERY[1]}
+                src={photo(1)}
                 alt="Moment sur la terrasse"
                 fill
                 sizes="60vw"
                 className="object-cover transition duration-1000 group-hover:scale-105"
               />
+
+              {isGalleryLoading ? (
+                <div className="absolute inset-0 animate-pulse bg-noir-profond" />
+              ) : null}
 
               <div className="absolute inset-0 bg-gradient-to-t from-vert/80 via-transparent to-noir/20" />
 

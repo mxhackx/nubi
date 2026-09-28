@@ -3,6 +3,12 @@ import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
 import { createUserSession } from "@/lib/auth/user-session";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
+import {
+  clearFailedLogins,
+  getLockout,
+  registerFailedLogin,
+} from "@/lib/security/login-lock";
 
 export async function POST(request: Request) {
   try {
@@ -25,6 +31,29 @@ export async function POST(request: Request) {
           message: "Email et mot de passe requis.",
         },
         { status: 400 }
+      );
+    }
+
+    const limited = rateLimit(`user-login:${clientIp(request)}`, {
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
+    const lockout = await getLockout("USER", email);
+
+    if (lockout.locked) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Compte temporairement verrouillé. Réessayez dans ${Math.ceil(
+            lockout.retryAfter / 60
+          )} minutes.`,
+        },
+        { status: 423 }
       );
     }
 
@@ -54,6 +83,8 @@ export async function POST(request: Request) {
     );
 
     if (!passwordValid) {
+      await registerFailedLogin("USER", email);
+
       return NextResponse.json(
         {
           success: false,
@@ -62,6 +93,8 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+
+    await clearFailedLogins("USER", user.id);
 
     await createUserSession({
       userId: user.id,

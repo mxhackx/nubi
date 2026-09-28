@@ -162,6 +162,7 @@ export async function PATCH(
       ingredients,
       preparation,
       note,
+      family,
       price,
       currency,
       mediaId,
@@ -274,6 +275,7 @@ export async function PATCH(
     let finalIngredients: string[] | undefined;
     let finalPreparation: string | null | undefined;
     let finalNote: string | null | undefined;
+    let finalFamily: string | null | undefined;
 
     if (details !== undefined) {
       const parsed = parseOptionalText(details, "Les détails du plat");
@@ -333,6 +335,21 @@ export async function PATCH(
       }
 
       finalNote = parsed.value;
+    }
+
+    if (family !== undefined) {
+      const parsed = parseOptionalText(family, "La famille", 120);
+
+      if (!parsed.ok) {
+        return NextResponse.json(
+          {
+            message: parsed.message,
+          },
+          { status: 400 }
+        );
+      }
+
+      finalFamily = parsed.value;
     }
 
     // --------------------------------------------------------
@@ -430,6 +447,10 @@ export async function PATCH(
 
         ...(finalNote !== undefined && {
           note: finalNote,
+        }),
+
+        ...(finalFamily !== undefined && {
+          family: finalFamily,
         }),
 
         ...(finalPrice !== undefined && {

@@ -23,13 +23,30 @@ import {
 import { useMemo, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
-import { Display, Eyebrow, Glow, UnderlineLink } from "../components/nubi-ui";
+import {
+  Cta,
+  Display,
+  Eyebrow,
+  Glow,
+  UnderlineLink,
+} from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT, HOURS, NAV } from "@/lib/nubi/brand";
+import {
+  createReservation,
+  type SpaceType as ReservationSpace,
+} from "@/lib/nubi/api";
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
 type SpaceType = "terrasse" | "gastro" | "boite";
+
+/* L'API enregistre l'espace avec les valeurs de l'enum côté serveur. */
+const SPACE_API_VALUES: Record<SpaceType, ReservationSpace> = {
+  terrasse: "TERRASSE",
+  gastro: "RESTAURANT",
+  boite: "BOITE",
+};
 
 interface GuestInfo {
   name: string;
@@ -129,6 +146,16 @@ const STEP_LABELS = [
   { id: 6, label: "Paiement" },
 ];
 
+/* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
+   calendrier choisi : toISOString() décalerait la date d'un jour selon
+   le fuseau du navigateur. */
+function toDateKey(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function StepHeading({
   number,
   title,
@@ -175,7 +202,8 @@ export default function BookPage() {
     notes: "",
   });
 
-  const [isStartingPayment, setIsStartingPayment] = useState(false);
+  const [isSubmittingReservation, setIsSubmittingReservation] =
+    useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [bookingReference, setBookingReference] = useState("");
 
@@ -334,72 +362,51 @@ export default function BookPage() {
     return true;
   }
 
-  function goToPaymentStep(event: React.FormEvent<HTMLFormElement>) {
+  function goToConfirmationStep(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!validateGuestInformation()) return;
 
-    setStep(5);
+    setStep(6);
   }
 
-  async function startPayment() {
+  async function submitReservation() {
     if (!selectedDate || !selectedSpace || !selectedTime) {
       setErrorMessage("Votre réservation est incomplète.");
       return;
     }
 
+    if (isSubmittingReservation || bookingReference) return;
+
     if (!validateGuestInformation()) return;
 
     setErrorMessage("");
-    setIsStartingPayment(true);
+    setIsSubmittingReservation(true);
 
     try {
-      const response = await fetch("/api/bookings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          date: selectedDate.toISOString().split("T")[0],
-          time: selectedTime,
-          space: selectedSpace,
-          guests,
-          name: guestInfo.name.trim(),
-          email: guestInfo.email.trim(),
-          telephone: guestInfo.telephone.trim(),
-          occasion: guestInfo.occasion || null,
-          notes: guestInfo.notes.trim() || null,
-        }),
+      const reservation = await createReservation({
+        date: toDateKey(selectedDate),
+        time: selectedTime,
+        space: SPACE_API_VALUES[selectedSpace],
+        guests,
+        name: guestInfo.name.trim(),
+        email: guestInfo.email.trim(),
+        telephone: guestInfo.telephone.trim(),
+        occasion: guestInfo.occasion.trim() || null,
+        notes: guestInfo.notes.trim() || null,
       });
 
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.message || "Impossible de créer votre réservation."
-        );
-      }
-
-      if (data?.bookingReference) {
-        setBookingReference(data.bookingReference);
-      }
-
-      if (!data?.paymentUrl) {
-        throw new Error("L'URL de paiement FedaPay est introuvable.");
-      }
-
-      window.location.href = data.paymentUrl;
+      setBookingReference(reservation.reference);
     } catch (error) {
-      console.error("Erreur paiement FedaPay :", error);
+      console.error("Erreur enregistrement réservation :", error);
 
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Une erreur est survenue lors du paiement."
+          : "Une erreur est survenue lors de l'enregistrement de votre réservation."
       );
 
-      setIsStartingPayment(false);
+      setIsSubmittingReservation(false);
     }
   }
 
@@ -420,7 +427,7 @@ export default function BookPage() {
 
     setBookingReference("");
     setErrorMessage("");
-    setIsStartingPayment(false);
+    setIsSubmittingReservation(false);
   }
 
   return (
@@ -785,7 +792,7 @@ export default function BookPage() {
                 />
 
                 <form
-                  onSubmit={goToPaymentStep}
+                  onSubmit={goToConfirmationStep}
                   className="max-w-2xl space-y-5"
                 >
                   <div>
@@ -911,13 +918,17 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* STEP 6 — PAIEMENT */}
+            {/* STEP 6 — CONFIRMATION */}
             {step === 6 && (
               <div>
                 <StepHeading
                   number="Étape 06"
                   title="Confirmez votre réservation"
-                  sub="Vérifiez les informations ci-dessous avant de procéder au paiement."
+                  sub={
+                    bookingReference
+                      ? "Votre réservation est enregistrée."
+                      : "Vérifiez les informations ci-dessous avant de confirmer votre réservation."
+                  }
                 />
 
                 <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
@@ -980,29 +991,62 @@ export default function BookPage() {
                   </div>
 
                   <div className="p-6">
-                    <button
-                      type="button"
-                      onClick={startPayment}
-                      disabled={isStartingPayment}
-                      className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isStartingPayment ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Préparation du paiement...
-                        </>
-                      ) : (
-                        <>
-                          Payer avec FedaPay
-                          <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
-                        </>
-                      )}
-                    </button>
+                    {bookingReference ? (
+                      <div className="rounded-xl border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/50">
+                          Référence de votre réservation
+                        </p>
 
-                    <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/40">
-                      Vous serez redirigé vers FedaPay pour effectuer votre
-                      paiement de manière sécurisée.
-                    </p>
+                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-or">
+                          {bookingReference}
+                        </p>
+
+                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/45">
+                          Conservez cette référence, elle vous sera demandée
+                          par l&apos;équipe NUBI. Vos réservations restent
+                          également visibles dans votre espace personnel.
+                        </p>
+
+                        <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
+                          <Cta href="/account">Voir mon compte</Cta>
+
+                          <button
+                            type="button"
+                            onClick={resetBooking}
+                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40 transition-colors hover:text-or"
+                          >
+                            Nouvelle réservation
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={submitReservation}
+                          disabled={isSubmittingReservation}
+                          className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isSubmittingReservation ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Enregistrement...
+                            </>
+                          ) : (
+                            <>
+                              Confirmer ma réservation
+                              <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+                            </>
+                          )}
+                        </button>
+
+                        <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/40">
+                          Votre réservation est enregistrée dès confirmation.
+                          La référence NUBI s&apos;affiche ici et dans votre
+                          espace personnel.
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

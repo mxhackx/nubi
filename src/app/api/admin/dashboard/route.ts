@@ -464,7 +464,7 @@ export async function GET() {
           title:
             `Nouvel avis de ${review.name}`,
           description:
-            `${review.rating}/5${
+            `${review.rating ? `${review.rating}/5` : "Sans note"}${
               review.space
                 ? ` · ${review.space.name}`
                 : ""

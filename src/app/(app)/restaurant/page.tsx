@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { Fragment, useEffect, useState } from "react";
+import { NUBI_IMAGES, TABLE_GALLERY } from "@/lib/nubi/images";
+import { itemHref, menuSections, type MenuSection } from "@/lib/nubi/menu";
+import {
+  fetchGallery,
+  fetchMenu,
+  type ApiGalleryAlbum,
+} from "@/lib/nubi/api";
 
 const dishes = [
   {
@@ -27,22 +34,91 @@ const dishes = [
   },
 ];
 
-const menu = [
-  {
-    title: "Menu découverte",
-    description:
-      "Une succession de créations imaginées autour des produits du moment.",
-    price: "À partir de 45 000 FCFA",
-  },
-  {
-    title: "Menu signature",
-    description:
-      "L'expérience complète de la maison, pensée comme un véritable voyage.",
-    price: "À partir de 65 000 FCFA",
-  },
-];
+/* Repli local : les mêmes données que le seed, le temps de la réponse
+   de l'API (et si elle ne répond pas). Aucune ligne inventée ici. */
+const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
+  (section) => section.slug === "la-table"
+);
+
+const FALLBACK_GALLERY: string[] = [...TABLE_GALLERY];
+
+function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
+  return [...albums]
+    .sort((left, right) => left.position - right.position)
+    .flatMap((album) =>
+      [...album.images]
+        .sort((left, right) => left.position - right.position)
+        .map((image) => image.media?.url ?? "")
+    )
+    .filter(Boolean)
+    .slice(0, limit);
+}
+
+/* La galerie est une suite de trios : une grande cellule + deux hautes. */
+const GALLERY_CHUNK = 3;
+
+function chunk(rows: string[], size: number) {
+  const groups: string[][] = [];
+
+  for (let start = 0; start < rows.length; start += size) {
+    const group = rows.slice(start, start + size);
+
+    groups.push(group.length === size ? group : []);
+  }
+
+  return groups.filter((group) => group.length > 0);
+}
 
 export default function GastronomicPage() {
+  const [sections, setSections] = useState<MenuSection[] | null>(null);
+  const [gallery, setGallery] = useState<string[] | null>(null);
+  const [isCarteLoading, setIsCarteLoading] = useState(true);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchMenu("RESTAURANT")
+      .then((payload) => {
+        if (!cancelled && payload.length > 0) {
+          setSections(payload);
+        }
+      })
+      .catch(() => {
+        /* FALLBACK_SECTIONS prend le relais. */
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsCarteLoading(false);
+        }
+      });
+
+    fetchGallery("RESTAURANT")
+      .then((albums) => {
+        const urls = albumUrls(albums, 6);
+
+        if (!cancelled && urls.length >= GALLERY_CHUNK) {
+          setGallery(urls);
+        }
+      })
+      .catch(() => {
+        /* FALLBACK_GALLERY prend le relais. */
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsGalleryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const carteSections = sections ?? FALLBACK_SECTIONS;
+  const carteItems = carteSections.flatMap((section) => section.items);
+  const galleryRows = chunk(gallery ?? FALLBACK_GALLERY, GALLERY_CHUNK);
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#1C1B1A] text-[#F5F3EE]">
       {/* =========================================================
@@ -266,44 +342,67 @@ export default function GastronomicPage() {
               La carte
             </h2>
 
-            <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-black/50">
-              Deux façons de découvrir l'univers culinaire de NUBI, imaginées
-              autour des produits disponibles et de la saison.
-            </p>
+            {carteSections[0]?.intro ? (
+              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-black/50">
+                {carteSections[0].intro}
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-20 divide-y divide-black/15 border-y border-black/15">
-            {menu.map((item, index) => (
-              <Link
-                href="/carte"
-                key={item.title}
-                className="group grid grid-cols-1 gap-8 py-10 transition md:grid-cols-[80px_1fr_auto] md:items-center"
-              >
-                <span className="text-[9px] tracking-[0.2em] text-[#7F3038]">
-                  0{index + 1}
-                </span>
+            {isCarteLoading
+              ? [0, 1, 2].map((row) => (
+                  <div
+                    key={row}
+                    className="grid grid-cols-1 gap-8 py-10 md:grid-cols-[80px_1fr_auto] md:items-center"
+                  >
+                    <span className="h-3 w-6 animate-pulse bg-black/10" />
 
-                <div>
-                  <h3 className="font-revolve text-[34px] md:text-[42px]">
-                    {item.title}
-                  </h3>
+                    <div>
+                      <span className="block h-9 w-2/3 max-w-[280px] animate-pulse bg-black/10" />
 
-                  <p className="mt-3 max-w-lg text-sm leading-6 text-black/50">
-                    {item.description}
-                  </p>
-                </div>
+                      <span className="mt-3 block h-4 w-3/4 max-w-[420px] animate-pulse bg-black/10" />
+                    </div>
 
-                <div className="flex items-center justify-between gap-10 md:block md:text-right">
-                  <span className="text-[10px] uppercase tracking-[0.15em] text-black/50">
-                    {item.price}
-                  </span>
+                    <span className="hidden h-4 w-4 animate-pulse bg-black/10 md:block" />
+                  </div>
+                ))
+              : carteItems.map((item, index) => (
+                  <Link
+                    href={itemHref(item)}
+                    key={`${item.sectionSlug}-${item.slug}`}
+                    className="group grid grid-cols-1 gap-8 py-10 transition md:grid-cols-[80px_1fr_auto] md:items-center"
+                  >
+                    <span className="text-[9px] tracking-[0.2em] text-[#7F3038]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
 
-                  <span className="ml-5 text-xl transition group-hover:translate-x-2">
-                    →
-                  </span>
-                </div>
-              </Link>
-            ))}
+                    <div>
+                      <h3 className="font-revolve text-[34px] md:text-[42px]">
+                        {item.name}
+                      </h3>
+
+                      <p className="mt-3 max-w-lg text-sm leading-6 text-black/50">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-10 md:block md:text-right">
+                      <span className="ml-5 text-xl transition group-hover:translate-x-2">
+                        →
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+          </div>
+
+          <div className="mt-14 flex justify-center">
+            <Link
+              href="/carte"
+              className="inline-flex h-14 items-center justify-center bg-[#1C1B1A] px-10 text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE] transition hover:bg-[#A9444E] hover:text-white"
+            >
+              Découvrir toute la carte
+            </Link>
           </div>
         </div>
       </section>
@@ -369,31 +468,41 @@ export default function GastronomicPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            <div className="h-[560px] overflow-hidden md:col-span-7">
-              <img
-                src={NUBI_IMAGES.evenementDecorFleurs}
-                alt=""
-                className="h-full w-full object-cover transition duration-1000 hover:scale-105"
-              />
-            </div>
+            {isGalleryLoading
+              ? [0].map((row) => (
+                  <Fragment key={row}>
+                    <div className="h-[560px] animate-pulse bg-white/10 md:col-span-7" />
 
-            <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
-              <div className="h-[270px] overflow-hidden">
-                <img
-                  src={NUBI_IMAGES.plats.brochettes}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-1000 hover:scale-105"
-                />
-              </div>
+                    <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
+                      <div className="h-[270px] animate-pulse bg-white/10" />
 
-              <div className="h-[270px] overflow-hidden">
-                <img
-                  src={NUBI_IMAGES.plateauFruitsDeMer}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-1000 hover:scale-105"
-                />
-              </div>
-            </div>
+                      <div className="h-[270px] animate-pulse bg-white/10" />
+                    </div>
+                  </Fragment>
+                ))
+              : galleryRows.map((row, rowIndex) => (
+                  <Fragment key={rowIndex}>
+                    <div className="h-[560px] overflow-hidden md:col-span-7">
+                      <img
+                        src={row[0]}
+                        alt=""
+                        className="h-full w-full object-cover transition duration-1000 hover:scale-105"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
+                      {row.slice(1).map((image) => (
+                        <div key={image} className="h-[270px] overflow-hidden">
+                          <img
+                            src={image}
+                            alt=""
+                            className="h-full w-full object-cover transition duration-1000 hover:scale-105"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </Fragment>
+                ))}
           </div>
         </div>
       </section>

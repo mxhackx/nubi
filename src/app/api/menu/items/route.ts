@@ -142,6 +142,7 @@ export async function POST(request: Request) {
       ingredients,
       preparation,
       note,
+      family,
       price,
       currency,
       mediaId,
@@ -251,6 +252,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const parsedFamily = parseOptionalText(family, "La famille", 120);
+
+    if (!parsedFamily.ok) {
+      return NextResponse.json(
+        {
+          message: parsedFamily.message,
+        },
+        { status: 400 }
+      );
+    }
+
     // --------------------------------------------------------
     // SECTION
     // --------------------------------------------------------
@@ -337,6 +349,8 @@ export async function POST(request: Request) {
         preparation: parsedPreparation.value,
 
         note: parsedNote.value,
+
+        family: parsedFamily.value,
 
         price: parsedPrice.value,
 

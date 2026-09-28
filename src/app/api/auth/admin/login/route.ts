@@ -3,6 +3,11 @@ import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
 import { createAdminSession } from "@/lib/auth/admin-session";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
+import {
+  getLockout,
+  registerFailedLogin,
+} from "@/lib/security/login-lock";
 
 export async function POST(request: Request) {
   try {
@@ -25,6 +30,29 @@ export async function POST(request: Request) {
           message: "Email et mot de passe requis.",
         },
         { status: 400 },
+      );
+    }
+
+    const limited = rateLimit(`admin-login:${clientIp(request)}`, {
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
+    const lockout = await getLockout("ADMIN", email);
+
+    if (lockout.locked) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Compte temporairement verrouillé. Réessayez dans ${Math.ceil(
+            lockout.retryAfter / 60
+          )} minutes.`,
+        },
+        { status: 423 }
       );
     }
 
@@ -54,10 +82,14 @@ export async function POST(request: Request) {
     );
 
     if (!passwordValid) {
+      const locked = await registerFailedLogin("ADMIN", email);
+
       return NextResponse.json(
         {
           success: false,
-          message: "Email ou mot de passe incorrect.",
+          message: locked
+            ? "Trop de tentatives : ce compte administrateur est verrouillé quinze minutes."
+            : "Email ou mot de passe incorrect.",
         },
         { status: 401 },
       );
@@ -69,6 +101,8 @@ export async function POST(request: Request) {
       },
       data: {
         lastLoginAt: new Date(),
+        failedLoginAttempts: 0,
+        lockedUntil: null,
       },
     });
 

@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import {
+  fetchNews,
+  fetchReviews,
+  fetchSpaces,
+  type ApiNews,
+  type ApiReview,
+  type ApiSpace,
+  type SpaceType,
+} from "@/lib/nubi/api";
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
@@ -21,87 +30,120 @@ const COLORS = {
 };
 
 /* =========================================================
-   WORLDS
+   WORLDS — libellés locaux, description et image depuis la base
 ========================================================= */
 
-const worlds = [
+const worldLabels: {
+  number: string;
+  type: SpaceType;
+  title: string;
+  subtitle: string;
+  href: string;
+  className: string;
+  fallbackImage: string;
+}[] = [
   {
     number: "01",
+    type: "RESTAURANT",
     title: "LA TABLE",
     subtitle: "GASTRONOMIE",
-    description:
-      "Une cuisine précise, instinctive et généreuse. Une expérience pensée autour de la matière, du goût et du détail.",
-    image:
-      NUBI_IMAGES.evenementGrandeTable,
     href: "/restaurant",
     className: "md:col-span-7",
+    fallbackImage: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "02",
+    type: "TERRASSE",
     title: "LA TERRASSE",
     subtitle: "AIR · LUMIÈRE · COCKTAILS",
-    description:
-      "Un espace ouvert entre végétation, lumière et mouvement. Un autre rythme, une autre manière de vivre NUBI.",
-    image:
-      NUBI_IMAGES.terrasseCabanesAlignees,
     href: "/terrasse",
     className: "md:col-span-5 md:mt-32",
+    fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
   },
   {
     number: "03",
+    type: "BOITE",
     title: "LA NUIT",
     subtitle: "MUSIC · ENERGY · MOVEMENT",
-    description:
-      "Lorsque la lumière disparaît, NUBI change de visage. Musique, silhouettes, lumière ambrée et énergie.",
-    image:
-      NUBI_IMAGES.salleNeonEscaliers,
     href: "/club",
     className: "md:col-span-8 md:ml-auto",
+    fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
   },
 ];
 
 /* =========================================================
-   EVENTS
+   RENDEZ-VOUS — les libellés de date suivent le fuseau du lieu
 ========================================================= */
 
-const events = [
-  {
-    date: "18",
-    month: "OCT",
-    title: "NUBI AFTER DARK",
-    category: "NIGHTLIFE",
-    description:
-      "Une nuit pensée autour de la musique, des cocktails et de l'énergie NUBI.",
-    image:
-      NUBI_IMAGES.soireeNeon4,
-  },
-  {
-    date: "25",
-    month: "OCT",
-    title: "NUBI LIVE",
-    category: "MUSIC",
-    description:
-      "Une soirée live entre performances, cuisine et cocktails.",
-    image:
-      NUBI_IMAGES.soireeBarHote,
-  },
-  {
-    date: "31",
-    month: "OCT",
-    title: "NUBI HALLOWEEN",
-    category: "SPECIAL NIGHT",
-    description:
-      "Une nuit hors du temps. Dress code, musique et expérience immersive.",
-    image:
-      NUBI_IMAGES.preOuvertureTapisRouge,
-  },
-];
+const TIME_ZONE = "Africa/Porto-Novo";
+
+const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+});
+
+const shortMonthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "short",
+});
+
+const publishedTime = (news: ApiNews) =>
+  news.publishedAt ? new Date(news.publishedAt).getTime() : 0;
+
+function toHomeEvent(news: ApiNews) {
+  const datedAt = news.eventStartAt ?? news.publishedAt;
+  const date = datedAt ? new Date(datedAt) : null;
+
+  return {
+    slug: news.slug,
+    date: date ? dayFormatter.format(date) : "",
+    month: date
+      ? shortMonthFormatter.format(date).replace(".", "").toUpperCase()
+      : "",
+    title: news.title.toUpperCase(),
+    category: (news.category ?? "").toUpperCase(),
+    description: news.excerpt ?? "",
+    image: news.image?.url ?? "",
+  };
+}
 
 /* =========================================================
    EVENTS SECTION
 ========================================================= */
 
 export function EventsSection() {
+  const [news, setNews] = useState<ApiNews[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchNews()
+      .then((result) => {
+        if (!cancelled) setNews(result);
+      })
+      .catch(() => {
+        if (!cancelled) setNews([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Les vedettes ouvrent le bal, puis les rendez-vous les plus récents. */
+  const upcomingEvents = useMemo(() => {
+    const sorted = [...(news ?? [])].sort(
+      (left, right) => publishedTime(right) - publishedTime(left)
+    );
+
+    return [
+      ...sorted.filter((item) => item.featured),
+      ...sorted.filter((item) => !item.featured),
+    ]
+      .slice(0, 3)
+      .map(toHomeEvent);
+  }, [news]);
+
   return (
     <section
       id="events"
@@ -175,7 +217,7 @@ export function EventsSection() {
             </p>
 
             <Link
-              href="/events"
+              href="/blog"
               className="
                 mt-7 inline-flex items-center gap-3
                 text-[10px] uppercase
@@ -197,10 +239,10 @@ export function EventsSection() {
 
         <div className="divide-y divide-[#F5F3EE]/[0.08] border-y border-[#F5F3EE]/[0.08]">
 
-          {events.map((event) => (
+          {upcomingEvents.map((event) => (
             <Link
-              href="/events"
-              key={event.title}
+              href={`/events/${event.slug}`}
+              key={event.slug}
               className="group block"
             >
               <article
@@ -236,6 +278,7 @@ export function EventsSection() {
 
                 {/* IMAGE */}
 
+                {event.image && (
                 <div className="relative hidden aspect-[16/9] overflow-hidden md:block">
 
                   <img
@@ -255,6 +298,7 @@ export function EventsSection() {
                   <div className="absolute inset-0 bg-[#1C1B1A]/20 transition-colors duration-500 group-hover:bg-[#1C1B1A]/5" />
 
                 </div>
+                )}
 
                 {/* TEXT */}
 
@@ -311,31 +355,39 @@ export function EventsSection() {
    AVIS
 ========================================================= */
 
-const testimonials = [
-  {
-    quote:
-      "Une atmosphère complètement différente de ce qu'on peut trouver à Cotonou. On vient pour dîner et finalement on reste toute la nuit.",
-    author: "Sarah A.",
-    type: "Visite · Restaurant",
-  },
-  {
-    quote:
-      "Le lieu change complètement entre le début de soirée et la nuit. L'ambiance est incroyable.",
-    author: "Kevin M.",
-    type: "Visite · Nightlife",
-  },
-  {
-    quote:
-      "La terrasse est magnifique, la cuisine est soignée et le service crée vraiment une expérience.",
-    author: "Mélanie D.",
-    type: "Visite · Terrasse",
-  },
-];
+function toTestimonial(review: ApiReview) {
+  return {
+    id: review.id,
+    quote: review.content,
+    author: review.name,
+    type: review.space?.name ? `Visite · ${review.space.name}` : "Visite",
+  };
+}
 
 export function ReviewsSection() {
+  const [testimonials, setTestimonials] = useState<
+    ReturnType<typeof toTestimonial>[] | null
+  >(null);
+
   const [activeReview, setActiveReview] = useState(0);
 
-  const review = testimonials[activeReview];
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchReviews()
+      .then((reviews) => {
+        if (!cancelled) setTestimonials(reviews.map(toTestimonial));
+      })
+      .catch(() => {
+        if (!cancelled) setTestimonials([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const review = testimonials?.[activeReview] ?? null;
 
   return (
     <section
@@ -419,6 +471,7 @@ export function ReviewsSection() {
 
         {/* QUOTE */}
 
+        {review && (
         <div className="mx-auto mt-20 max-w-5xl text-center md:mt-28">
 
           <div className="mb-10 font-serif text-7xl leading-none text-[#D4A44B]/60">
@@ -448,12 +501,13 @@ export function ReviewsSection() {
 
           </div>
         </div>
+        )}
 
         {/* NAVIGATION */}
 
         <div className="mt-16 flex items-center justify-center gap-3">
 
-          {testimonials.map((_, index) => (
+          {(testimonials ?? []).map((_, index) => (
             <button
               key={index}
               onClick={() => setActiveReview(index)}
@@ -492,6 +546,38 @@ export function ReviewsSection() {
 ========================================================= */
 
 export default function NubiHome() {
+  const [spaces, setSpaces] = useState<ApiSpace[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchSpaces()
+      .then((result) => {
+        if (!cancelled) setSpaces(result);
+      })
+      .catch(() => {
+        if (!cancelled) setSpaces([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const worldCards = useMemo(
+    () =>
+      worldLabels.map((label) => {
+        const space = spaces.find((item) => item.type === label.type);
+
+        return {
+          ...label,
+          description: space?.shortDescription ?? "",
+          image: space?.image?.url ?? label.fallbackImage,
+        };
+      }),
+    [spaces]
+  );
+
   return (
     <main className="overflow-x-hidden bg-[#1C1B1A] text-[#F5F3EE]">
 
@@ -831,7 +917,7 @@ export default function NubiHome() {
 
           <div className="grid gap-8 md:grid-cols-12">
 
-            {worlds.map((world) => (
+            {worldCards.map((world) => (
               <Link
                 href={world.href}
                 key={world.title}
@@ -885,9 +971,11 @@ export default function NubiHome() {
                         {world.title}
                       </h3>
 
+                      {world.description && (
                       <p className="mt-5 max-w-md text-xs leading-6 text-[#C8C3B9]/60">
                         {world.description}
                       </p>
+                      )}
 
                       <div
                         className="

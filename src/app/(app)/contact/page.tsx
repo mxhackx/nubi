@@ -20,6 +20,7 @@ import {
 } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { sendContactMessage } from "@/lib/nubi/api";
 
 interface Form {
   name: string;
@@ -70,30 +71,21 @@ export default function ContactPage() {
   async function sendContact(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (isSending) return;
+
     setErrorMessage("");
     setSuccessMessage("");
     setIsSending(true);
 
     try {
-      const result = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/contact`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(form),
-        }
-      );
-
-      const data = await result.json();
-
-      if (!result.ok) {
-        setErrorMessage(
-          data?.message || "Une erreur est survenue lors de l'envoi."
-        );
-        return;
-      }
+      /* /api/contact attend `phone` ; le formulaire, lui, affiche
+         « Téléphone ». La passerelle fait le rapprochement. */
+      await sendContactMessage({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.telephone.trim(),
+        message: form.message.trim(),
+      });
 
       setSuccessMessage("Votre message a bien été envoyé.");
 
@@ -103,9 +95,11 @@ export default function ContactPage() {
         email: "",
         message: "",
       });
-    } catch {
+    } catch (error) {
       setErrorMessage(
-        "Impossible de contacter le serveur. Veuillez réessayer."
+        error instanceof Error
+          ? error.message
+          : "Impossible de contacter le serveur. Veuillez réessayer."
       );
     } finally {
       setIsSending(false);

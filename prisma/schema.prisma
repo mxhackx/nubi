@@ -59,6 +59,12 @@ model News {
   excerpt String?
   content String
 
+  // Rubrique affichée sur « À la une » (Sunset, Live, Dining, Private, Special…)
+  category String?
+
+  // Mise en avant sur la home et la page À la une
+  featured Boolean @default(false)
+
   // Image principale
   imageId String? @unique
   image   Media?  @relation("NewsImage", fields: [imageId], references: [id], onDelete: SetNull)
@@ -94,8 +100,9 @@ model Review {
 
   name String
 
-  // Note de 1 à 5
-  rating Int
+  // Note de 1 à 5, facultative : un avis publié sans score
+  // (verbatim client) reste valable.
+  rating Int?
 
   title String?
   content String
@@ -301,6 +308,10 @@ model MenuItem {
   preparation String?
   note        String?
 
+  // Famille du produit dans sa section (Spritz, Mojitos, Braisés…).
+  // Sert d'accroche dans l'en-tête de la fiche.
+  family String?
+
   // Nullable : la carte imprimée reste la référence tant qu'un
   // prix n'a pas saisi par l'établissement.
   price Int?
@@ -490,6 +501,10 @@ model User {
   // Account
   isActive Boolean @default(true)
 
+  // Verrouillage temporaire après trop de mots de passe erronés
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
+
   // Relations
   reservations Reservation[]
 
@@ -526,6 +541,10 @@ model Admin {
 
   // Security
   lastLoginAt DateTime?
+
+  // Verrouillage temporaire après trop de mots de passe erronés
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
 
   // Media uploadés par cet admin
   uploadedMedia Media[] @relation("AdminUploadedMedia")
