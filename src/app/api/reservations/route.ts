@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 import { getOrCreateUser } from "@/lib/users/get-or-create-user";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
@@ -186,7 +187,7 @@ export async function GET(request: Request) {
     // DATE
     // --------------------------------------------------------
 
-    const where: any = {
+    const where: Prisma.ReservationWhereInput = {
       ...(status && {
         status,
       }),

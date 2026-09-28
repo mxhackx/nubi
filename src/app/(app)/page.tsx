@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowRight, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
@@ -31,7 +32,7 @@ const worlds = [
     description:
       "Une cuisine précise, instinctive et généreuse. Une expérience pensée autour de la matière, du goût et du détail.",
     image:
-      "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=2200&q=90",
+      NUBI_IMAGES.evenementGrandeTable,
     href: "/restaurant",
     className: "md:col-span-7",
   },
@@ -42,7 +43,7 @@ const worlds = [
     description:
       "Un espace ouvert entre végétation, lumière et mouvement. Un autre rythme, une autre manière de vivre NUBI.",
     image:
-      "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=2200&q=90",
+      NUBI_IMAGES.terrasseCabanesAlignees,
     href: "/terrasse",
     className: "md:col-span-5 md:mt-32",
   },
@@ -53,7 +54,7 @@ const worlds = [
     description:
       "Lorsque la lumière disparaît, NUBI change de visage. Musique, silhouettes, lumière ambrée et énergie.",
     image:
-      "https://images.unsplash.com/photo-1571266028243-d220c9c3b9d2?auto=format&fit=crop&w=2200&q=90",
+      NUBI_IMAGES.salleNeonEscaliers,
     href: "/club",
     className: "md:col-span-8 md:ml-auto",
   },
@@ -72,7 +73,7 @@ const events = [
     description:
       "Une nuit pensée autour de la musique, des cocktails et de l'énergie NUBI.",
     image:
-      "https://images.unsplash.com/photo-1571266028243-d220c9c3b9d2?auto=format&fit=crop&w=1800&q=85",
+      NUBI_IMAGES.soireeNeon4,
   },
   {
     date: "25",
@@ -82,7 +83,7 @@ const events = [
     description:
       "Une soirée live entre performances, cuisine et cocktails.",
     image:
-      "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1800&q=85",
+      NUBI_IMAGES.soireeBarHote,
   },
   {
     date: "31",
@@ -92,7 +93,7 @@ const events = [
     description:
       "Une nuit hors du temps. Dress code, musique et expérience immersive.",
     image:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1800&q=85",
+      NUBI_IMAGES.preOuvertureTapisRouge,
   },
 ];
 
@@ -491,8 +492,6 @@ export function ReviewsSection() {
 ========================================================= */
 
 export default function NubiHome() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <main className="overflow-x-hidden bg-[#1C1B1A] text-[#F5F3EE]">
 
@@ -512,94 +511,6 @@ export default function NubiHome() {
 
 
       {/* =========================================================
-          MOBILE MENU
-      ========================================================= */}
-
-      {menuOpen && (
-        <div
-          className="
-            fixed inset-0 z-40
-            flex flex-col
-            bg-[#1C1B1A]
-            px-7 pb-8 pt-32
-            min-[1100px]:hidden
-          "
-        >
-
-          {/* GREEN ATMOSPHERE */}
-
-          <div
-            className="
-              pointer-events-none absolute
-              right-[-120px] top-[20%]
-              h-[400px] w-[400px]
-              rounded-full
-              bg-[#18382D]/40
-              blur-[130px]
-            "
-          />
-
-          {/* GOLD LIGHT */}
-
-          <div
-            className="
-              pointer-events-none absolute
-              left-[-180px] bottom-[10%]
-              h-[350px] w-[350px]
-              rounded-full
-              bg-[#D4A44B]/[0.06]
-              blur-[120px]
-            "
-          />
-
-          <div className="relative flex flex-1 flex-col gap-8">
-
-            {[
-              ["Univers", "#worlds"],
-              ["NUBI", "#nubi"],
-              ["Événements", "#events"],
-              ["Avis", "#reviews"],
-              ["Contact", "#contact"],
-            ].map(([label, href]) => (
-              <Link
-                key={label}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className="
-                  font-revolve
-                  text-5xl
-                  text-[#F5F3EE]
-                  transition-colors
-                  hover:text-[#D4A44B]
-                "
-              >
-                {label}
-              </Link>
-            ))}
-
-          </div>
-
-          <Link
-            href="/reservation"
-            onClick={() => setMenuOpen(false)}
-            className="
-              relative
-              border border-[#D4A44B]
-              bg-[#D4A44B]
-              px-6 py-4
-              text-center
-              text-xs uppercase
-              tracking-[0.25em]
-              text-[#1C1B1A]
-            "
-          >
-            Réserver
-          </Link>
-
-        </div>
-      )}
-
-      {/* =========================================================
           HERO
       ========================================================= */}
 
@@ -610,7 +521,7 @@ export default function NubiHome() {
         <div className="absolute inset-0">
 
           <img
-            src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=2400&q=90"
+            src={NUBI_IMAGES.facadeNuitLarge}
             alt=""
             className="
               h-full w-full object-cover
@@ -1287,7 +1198,7 @@ export default function NubiHome() {
       <section className="relative h-[75vh] min-h-[550px] overflow-hidden bg-[#1C1B1A]">
 
         <img
-          src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2400&q=90"
+          src={NUBI_IMAGES.nuitIlluminee2}
           alt=""
           className="
             h-full w-full object-cover
@@ -1396,7 +1307,7 @@ export default function NubiHome() {
                 </p>
 
                 <Link
-                  href="/reservation"
+                  href="/book"
                   className="
                     group inline-flex items-center gap-5
                     border border-[#D4A44B]

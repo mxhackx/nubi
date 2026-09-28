@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
 const RESERVATION_SPACES = [
@@ -147,7 +148,7 @@ export async function PATCH(
 
     const body = await request.json();
 
-    const data: any = {};
+    const data: Prisma.ReservationUncheckedUpdateInput = {};
 
     // --------------------------------------------------------
     // DATE

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 
 const dishes = [
   {
@@ -8,21 +9,21 @@ const dishes = [
     title: "Le produit",
     text: "Des produits choisis avec précision, travaillés sans jamais masquer leur identité.",
     image:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1400&q=90",
+      NUBI_IMAGES.plats.poissonBraise,
   },
   {
     number: "02",
     title: "Le feu",
     text: "La cuisson comme langage. La braise, la flamme et la chaleur comme révélateurs.",
     image:
-      "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=90",
+      NUBI_IMAGES.plats.pouletGrille,
   },
   {
     number: "03",
     title: "Le temps",
     text: "Des assiettes pensées dans le détail, où chaque élément trouve naturellement sa place.",
     image:
-      "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=1400&q=90",
+      NUBI_IMAGES.plats.brochettes,
   },
 ];
 
@@ -43,7 +44,7 @@ const menu = [
 
 export default function GastronomicPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#090B0A] text-[#EDEAE3]">
+    <main className="min-h-screen overflow-hidden bg-[#1C1B1A] text-[#F5F3EE]">
       {/* =========================================================
           NAVIGATION
       ========================================================= */}
@@ -56,7 +57,7 @@ export default function GastronomicPage() {
       <section className="relative min-h-screen overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=2400&q=90"
+            src={NUBI_IMAGES.evenementGrandeTable}
             alt=""
             className="h-full w-full object-cover"
           />
@@ -66,7 +67,7 @@ export default function GastronomicPage() {
 
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/30 to-black/10" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090B0A] via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-transparent to-black/30" />
 
           {/* Red atmospheric glow */}
           <div className="absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full bg-[#5E1820]/20 blur-[140px]" />
@@ -96,8 +97,8 @@ export default function GastronomicPage() {
               </p>
 
               <Link
-                href="/reservation"
-                className="flex h-14 w-fit items-center justify-center bg-[#EDEAE3] px-8 text-[9px] uppercase tracking-[0.22em] text-[#090B0A] transition hover:bg-[#A9444E] hover:text-white"
+                href="/book"
+                className="flex h-14 w-fit items-center justify-center bg-[#F5F3EE] px-8 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
               >
                 Réserver une table
               </Link>
@@ -159,7 +160,7 @@ export default function GastronomicPage() {
           THREE PRINCIPLES
       ========================================================= */}
 
-      <section className="border-y border-white/10 bg-[#0D100F]">
+      <section className="border-y border-white/10 bg-[#141312]">
         <div className="grid grid-cols-1 md:grid-cols-3">
           {dishes.map((item, index) => (
             <div
@@ -174,7 +175,7 @@ export default function GastronomicPage() {
                 className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-55 group-hover:grayscale-0"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090B0A] via-[#090B0A]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/40 to-transparent" />
 
               <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
                 <span className="text-[9px] tracking-[0.25em] text-[#A9444E]">
@@ -205,7 +206,7 @@ export default function GastronomicPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-20">
             <div className="relative order-2 aspect-[4/5] overflow-hidden lg:order-1 lg:col-span-6">
               <img
-                src="https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=1500&q=90"
+                src={NUBI_IMAGES.plats.calamars}
                 alt=""
                 className="h-full w-full object-cover"
               />
@@ -252,7 +253,7 @@ export default function GastronomicPage() {
           MENU
       ========================================================= */}
 
-      <section className="relative overflow-hidden bg-[#E7E4DC] px-5 py-32 text-[#111311] md:px-10 md:py-40">
+      <section className="relative overflow-hidden bg-[#F5F3EE] px-5 py-32 text-[#1C1B1A] md:px-10 md:py-40">
         <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#A9444E]/10 blur-[120px]" />
 
         <div className="relative mx-auto max-w-[1100px]">
@@ -313,7 +314,7 @@ export default function GastronomicPage() {
 
       <section className="relative min-h-[800px] overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2200&q=90"
+          src={NUBI_IMAGES.salleLumiereBleue}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -370,7 +371,7 @@ export default function GastronomicPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             <div className="h-[560px] overflow-hidden md:col-span-7">
               <img
-                src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=90"
+                src={NUBI_IMAGES.evenementDecorFleurs}
                 alt=""
                 className="h-full w-full object-cover transition duration-1000 hover:scale-105"
               />
@@ -379,7 +380,7 @@ export default function GastronomicPage() {
             <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
               <div className="h-[270px] overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=1000&q=90"
+                  src={NUBI_IMAGES.plats.brochettes}
                   alt=""
                   className="h-full w-full object-cover transition duration-1000 hover:scale-105"
                 />
@@ -387,7 +388,7 @@ export default function GastronomicPage() {
 
               <div className="h-[270px] overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=90"
+                  src={NUBI_IMAGES.plateauFruitsDeMer}
                   alt=""
                   className="h-full w-full object-cover transition duration-1000 hover:scale-105"
                 />
@@ -401,7 +402,7 @@ export default function GastronomicPage() {
           RESERVATION
       ========================================================= */}
 
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#0D100F] px-5 py-32 md:px-10 md:py-44">
+      <section className="relative overflow-hidden border-t border-white/10 bg-[#141312] px-5 py-32 md:px-10 md:py-44">
         <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#681923]/20 blur-[150px]" />
 
         <div className="relative mx-auto max-w-[1000px] text-center">
@@ -421,8 +422,8 @@ export default function GastronomicPage() {
           </p>
 
           <Link
-            href="/reservation"
-            className="mt-10 inline-flex h-14 items-center justify-center bg-[#EDEAE3] px-10 text-[9px] uppercase tracking-[0.22em] text-[#090B0A] transition hover:bg-[#A9444E] hover:text-white"
+            href="/book"
+            className="mt-10 inline-flex h-14 items-center justify-center bg-[#F5F3EE] px-10 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
           >
             Réserver une table
           </Link>

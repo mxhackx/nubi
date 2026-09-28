@@ -1,16 +1,42 @@
 @import "tailwindcss";
 
+/* =========================================================
+   NUBI — TOKENS DE LA CHARTE GRAPHIQUE
+   Noir profond #1C1B1A · Blanc cassé #F5F3EE · Jaune lumière #F1C75B
+   Vert botanique #18382D · Or ambré #D4A44B
+   Rouge signature (restaurant) #A9444E
+========================================================= */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nubi-noir: #1c1b1a;
+  --nubi-noir-profond: #141312;
+  --nubi-ivoire: #f5f3ee;
+  --nubi-ivoire-eteint: #c8c3b9;
+  --nubi-or: #d4a44b;
+  --nubi-lumiere: #f1c75b;
+  --nubi-vert: #18382d;
+  --nubi-vert-profond: #10271f;
+  --nubi-rouge: #a9444e;
+  --nubi-rouge-profond: #5e1820;
+  --nubi-rouge-clair: #c15a65;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-noir: var(--nubi-noir);
+  --color-noir-profond: var(--nubi-noir-profond);
+  --color-ivoire: var(--nubi-ivoire);
+  --color-ivoire-eteint: var(--nubi-ivoire-eteint);
+  --color-or: var(--nubi-or);
+  --color-lumiere: var(--nubi-lumiere);
+  --color-vert: var(--nubi-vert);
+  --color-vert-profond: var(--nubi-vert-profond);
+  --color-rouge: var(--nubi-rouge);
+  --color-rouge-profond: var(--nubi-rouge-profond);
+  --color-rouge-clair: var(--nubi-rouge-clair);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-impact: var(--font-anton), var(--font-poppins), sans-serif;
 }
 
 html {
@@ -18,65 +44,50 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--nubi-noir);
+  color: var(--nubi-ivoire);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* NUBI palette: preserve the existing utility-based layouts while giving
-   every route the same warm, coastal visual language. */
-.text-neutral-950 {
-  color: #211c18 !important;
+/* Le display de la charte (Creators Type Wavy) est rendu par Revolve,
+   seule police signature disponible localement. */
+.font-revolve {
+  font-family: var(--font-display);
 }
 
-.text-neutral-700,
-.text-neutral-600 {
-  color: #695d53 !important;
+/* =========================================================
+   GRILLE ET ATMOSPHÈRE
+========================================================= */
+
+/* Largeur de colonne unique pour toutes les pages. */
+.nubi-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1500px;
+  padding-inline: 1.5rem;
 }
 
-.text-neutral-500,
-.text-neutral-400 {
-  color: #7f746b !important;
+@media (min-width: 768px) {
+  .nubi-shell {
+    padding-inline: 2.5rem;
+  }
 }
 
-.text-neutral-300 {
-  color: #b7aaa0 !important;
+@media (min-width: 1024px) {
+  .nubi-shell {
+    padding-inline: 4rem;
+  }
 }
 
-.bg-neutral-950 {
-  background-color: #211c18 !important;
-}
-
-.bg-neutral-50 {
-  background-color: #f5f7f7 !important;
-}
-
-.bg-neutral-100 {
-  background-color: #f1ebe3 !important;
-}
-
-.border-neutral-200 {
-  border-color: #ded8d0 !important;
-}
-
-.border-neutral-100 {
-  border-color: #d8c7b8 !important;
-}
-
-.border-neutral-950 {
-  border-color: #211c18 !important;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: #1f6f8b !important;
-  box-shadow: 0 0 0 1px #1f6f8b;
+/* Grain appliqué au-dessus de chaque page, calé sur la home. */
+.nubi-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: #171717;
-  color: #ffffff;
+  background: var(--nubi-or);
+  color: var(--nubi-noir);
 }
 
 button,
@@ -87,9 +98,17 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--nubi-or);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--nubi-or);
+}
+
 /* =========================================================
-   PHONE INPUT
-   ========================================================= */
+   CHAMP TÉLÉPHONE
+========================================================= */
 
 .phone-field {
   width: 100%;
@@ -98,8 +117,8 @@ textarea {
   display: flex;
   align-items: center;
 
-  background: #ffffff;
-  border: 1px solid rgb(229 229 229);
+  background: transparent;
+  border: 1px solid rgb(245 243 238 / 0.14);
   border-radius: 0.75rem;
 
   overflow: hidden;
@@ -109,7 +128,6 @@ textarea {
     box-shadow 150ms ease;
 }
 
-/* Conteneur principal */
 .phone-field .react-international-phone-input-container {
   width: 100%;
   height: 100%;
@@ -121,13 +139,12 @@ textarea {
   background: transparent !important;
 }
 
-/* Sélecteur du pays */
 .phone-field
   .react-international-phone-country-selector-button {
   height: 48px !important;
 
   border: 0 !important;
-  border-right: 1px solid rgb(229 229 229) !important;
+  border-right: 1px solid rgb(245 243 238 / 0.14) !important;
 
   border-radius: 0.75rem 0 0 0.75rem !important;
 
@@ -140,10 +157,9 @@ textarea {
 
 .phone-field
   .react-international-phone-country-selector-button:hover {
-  background: rgb(250 250 250) !important;
+  background: rgb(245 243 238 / 0.05) !important;
 }
 
-/* Input téléphone */
 .phone-field .react-international-phone-input {
   height: 48px !important;
   width: 100% !important;
@@ -156,7 +172,7 @@ textarea {
   padding-left: 0.75rem !important;
   padding-right: 1rem !important;
 
-  color: #171717 !important;
+  color: var(--nubi-ivoire) !important;
 
   font-size: 0.875rem !important;
 
@@ -166,7 +182,7 @@ textarea {
 
 .phone-field
   .react-international-phone-input::placeholder {
-  color: rgb(212 212 212) !important;
+  color: rgb(245 243 238 / 0.3) !important;
 }
 
 .phone-field
@@ -176,52 +192,52 @@ textarea {
   outline: none !important;
 }
 
-/* Focus global du champ */
 .phone-field:focus-within {
-  border-color: #171717;
-  box-shadow: 0 0 0 1px #171717;
+  border-color: var(--nubi-or);
+  box-shadow: 0 0 0 1px var(--nubi-or);
 }
 
-/* Dropdown */
 .phone-field
   .react-international-phone-country-selector-dropdown {
   margin-top: 0.5rem;
 
-  border: 1px solid rgb(229 229 229) !important;
+  border: 1px solid rgb(245 243 238 / 0.14) !important;
   border-radius: 0.75rem !important;
 
-  background: #ffffff !important;
+  background: var(--nubi-noir) !important;
 
   box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.08) !important;
+    0 10px 30px rgb(0 0 0 / 0.45) !important;
 
   overflow: hidden;
 }
 
-/* Recherche dans le dropdown si présente */
 .phone-field
   .react-international-phone-country-selector-dropdown
   input {
-  border: 1px solid rgb(229 229 229) !important;
+  color: var(--nubi-ivoire) !important;
+
+  border: 1px solid rgb(245 243 238 / 0.14) !important;
   border-radius: 0.5rem !important;
 }
 
-/* Pays dans le dropdown */
 .phone-field
   .react-international-phone-country-selector-dropdown
   li {
+  color: var(--nubi-ivoire) !important;
+
   transition: background-color 120ms ease;
 }
 
 .phone-field
   .react-international-phone-country-selector-dropdown
   li:hover {
-  background: rgb(250 250 250) !important;
+  background: rgb(245 243 238 / 0.05) !important;
 }
 
-.font-revolve {
-  font-family: "Revolve", sans-serif;
-}
+/* =========================================================
+   ANIMATIONS
+========================================================= */
 
 @keyframes nubi-disc-spin {
   from {
@@ -236,4 +252,31 @@ textarea {
 .nubi-disc {
   animation: nubi-disc-spin 32s linear infinite;
   will-change: transform;
+}
+
+@keyframes nubi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nubi-rise {
+  animation: nubi-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .nubi-disc,
+  .nubi-rise {
+    animation: none;
+  }
 }

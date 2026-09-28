@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { mediaProjection } from "@/lib/media/reference";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
@@ -167,7 +168,7 @@ export async function GET() {
           name: true,
           slug: true,
           type: true,
-          image: true,
+          image: mediaProjection,
           capacity: true,
           isActive: true,
 
@@ -339,7 +340,7 @@ export async function GET() {
           status: true,
           publishedAt: true,
           createdAt: true,
-          image: true,
+          image: mediaProjection,
 
           space: {
             select: {
@@ -560,7 +561,7 @@ export async function GET() {
             isActive:
               space.isActive,
 
-            counts: {
+            _count: {
               reservations:
                 space._count.reservations,
 

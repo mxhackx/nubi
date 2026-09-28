@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { mediaProjection } from "@/lib/media/reference";
 import { requireUser } from "@/lib/auth/require-user";
 
 interface RouteContext {
@@ -63,7 +64,7 @@ export async function GET(
               name: true,
               slug: true,
               type: true,
-              image: true,
+              image: mediaProjection,
             },
           },
         },

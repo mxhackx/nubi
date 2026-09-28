@@ -16,9 +16,11 @@ import {
   MapPin,
   InspectIcon as Instagram,
   ChevronDown,
+  Wine,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { CONTACT, HOURS } from "@/lib/nubi/brand";
 
 interface NavLink {
   name: string;
@@ -51,6 +53,11 @@ const mainNavLinks: NavLink[] = [
     icon: HomeIcon,
   },
   {
+    name: "La carte",
+    href: "/carte",
+    icon: Wine,
+  },
+  {
     name: "À la une",
     href: "/blog",
     icon: BookOpen,
@@ -67,8 +74,6 @@ const mainNavLinks: NavLink[] = [
   },
 ];
 
-const defaultAvatar =
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=85";
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
@@ -435,23 +440,24 @@ export function Header() {
               >
 
                 <span
-                  role="img"
-                  aria-label="Avatar du compte"
+                  aria-hidden="true"
                   className="
-                    h-8 w-8
-                    overflow-hidden
+                    flex h-8 w-8
+                    items-center
+                    justify-center
                     rounded-full
                     border border-[#F5F3EE]/15
                     bg-[#F5F3EE]/5
-                    bg-cover
-                    bg-center
+                    font-revolve
+                    text-[13px]
+                    text-[#F5F3EE]
                     transition-all duration-300
                     group-hover:border-[#D4A44B]/60
+                    group-hover:text-[#D4A44B]
                   "
-                  style={{
-                    backgroundImage: `url("${defaultAvatar}")`,
-                  }}
-                />
+                >
+                  N
+                </span>
 
                 <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-[#F5F3EE]">
                   Compte
@@ -522,13 +528,11 @@ export function Header() {
               `}
             >
               <span
-                role="img"
-                aria-label="Avatar du compte"
-                className="h-full w-full bg-cover bg-center"
-                style={{
-                  backgroundImage: `url("${defaultAvatar}")`,
-                }}
-              />
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center font-revolve text-[11px] text-[#F5F3EE]"
+              >
+                N
+              </span>
             </Link>
 
             {/* RESERVER */}
@@ -799,17 +803,20 @@ export function Header() {
               >
 
                 <span
+                  aria-hidden="true"
                   className="
-                    h-4 w-4
+                    flex h-4 w-4
                     shrink-0
+                    items-center
+                    justify-center
                     rounded-full
-                    bg-cover
-                    bg-center
+                    border border-[#F5F3EE]/20
+                    font-revolve
+                    text-[8px]
                   "
-                  style={{
-                    backgroundImage: `url("${defaultAvatar}")`,
-                  }}
-                />
+                >
+                  N
+                </span>
 
                 Compte
 
@@ -1034,7 +1041,7 @@ export function Footer() {
               </Link>
 
               <Link
-                href="/menu"
+                href="/carte"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
                 La carte
@@ -1079,23 +1086,13 @@ export function Footer() {
               "
             >
 
-              <span>
-                Mardi — Jeudi
-                <br />
-                18:00 — 01:00
-              </span>
-
-              <span>
-                Vendredi — Samedi
-                <br />
-                18:00 — 03:00
-              </span>
-
-              <span>
-                Dimanche
-                <br />
-                18:00 — 01:00
-              </span>
+              {HOURS.map((slot) => (
+                <span key={slot.days}>
+                  {slot.days}
+                  <br />
+                  {slot.time}
+                </span>
+              ))}
 
             </div>
           </div>
@@ -1162,7 +1159,7 @@ export function Footer() {
               </a>
 
               <a
-                href="https://instagram.com"
+                href={CONTACT.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram NUBI"

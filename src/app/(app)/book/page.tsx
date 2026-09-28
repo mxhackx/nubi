@@ -23,6 +23,9 @@ import {
 import { useMemo, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
+import { Display, Eyebrow, Glow, UnderlineLink } from "../components/nubi-ui";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { CONTACT, HOURS, NAV } from "@/lib/nubi/brand";
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -116,6 +119,39 @@ const OCCASIONS = [
   "Réunion",
   "Autre",
 ];
+
+const STEP_LABELS = [
+  { id: 1, label: "Date" },
+  { id: 2, label: "Espace" },
+  { id: 3, label: "Heure" },
+  { id: 4, label: "Invités" },
+  { id: 5, label: "Informations" },
+  { id: 6, label: "Paiement" },
+];
+
+function StepHeading({
+  number,
+  title,
+  sub,
+}: {
+  number: string;
+  title: string;
+  sub?: string;
+}) {
+  return (
+    <div className="mb-10">
+      <Eyebrow>{number}</Eyebrow>
+
+      <Display as="h1" className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">
+        {title}
+      </Display>
+
+      {sub && (
+        <p className="mt-4 max-w-xl text-sm leading-7 text-ivoire/50">{sub}</p>
+      )}
+    </div>
+  );
+}
 
 export default function BookPage() {
   const [step, setStep] = useState<Step>(1);
@@ -388,60 +424,54 @@ export default function BookPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5] text-[#111214]">
-      {/* HEADER */}
-      <header className="border-b border-black/10 bg-[#f7f7f5]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
-          <Link
-            href="/"
-            className="group flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em]"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span>Retour</span>
-          </Link>
+    <main className="bg-noir text-ivoire">
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-ivoire/10">
+        <img
+          src={NUBI_IMAGES.soireeTerrasseBar}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-30 saturate-[0.8]"
+        />
 
-          <div className="text-center">
-            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40">
-              Restaurant
-            </p>
+        <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
 
-            <p className="mt-1 text-sm font-medium tracking-[0.18em]">
-              RÉSERVATION
-            </p>
-          </div>
+        <Glow color="#D4A44B" opacity="14" size={460} className="-left-40 top-8" />
 
-          <div className="w-[60px]" />
+        <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
+          <Eyebrow rule>NUBI · Réservation</Eyebrow>
+
+          <h1 className="mt-7 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
+            Réservez
+            <br />
+            <span className="text-or">votre soirée.</span>
+          </h1>
+
+          <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
+            Une date, un univers, une heure. La terrasse, la table ou la
+            nuit — votre expérience NUBI se compose ici, à Cotonou.
+          </p>
         </div>
-      </header>
+      </section>
 
       {/* PROGRESS */}
-      <section className="border-b border-black/10 bg-white">
-        <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
+      <section className="border-b border-ivoire/10 bg-noir-profond">
+        <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
-            {[
-              { id: 1, label: "Date" },
-              { id: 2, label: "Espace" },
-              { id: 3, label: "Heure" },
-              { id: 4, label: "Invités" },
-              { id: 5, label: "Informations" },
-              { id: 6, label: "Paiement" },
-            ].map((item, index) => {
+            {STEP_LABELS.map((item, index) => {
               const active = step >= item.id;
               const current = step === item.id;
 
               return (
-                <div
-                  key={item.id}
-                  className="flex flex-1 items-center"
-                >
+                <div key={item.id} className="flex flex-1 items-center">
                   <div className="flex flex-col items-center">
                     <div
                       className={[
-                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-semibold transition",
+                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
-                          ? "border-[#111214] bg-[#111214] text-white"
-                          : "border-black/15 bg-white text-black/35",
-                        current ? "ring-4 ring-black/5" : "",
+                          ? "border-or bg-or text-noir"
+                          : "border-ivoire/15 bg-transparent text-ivoire/40",
+                        current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
                     >
                       {step > item.id ? (
@@ -454,7 +484,7 @@ export default function BookPage() {
                     <span
                       className={[
                         "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
-                        active ? "text-[#111214]" : "text-black/30",
+                        active ? "text-ivoire/70" : "text-ivoire/30",
                       ].join(" ")}
                     >
                       {item.label}
@@ -464,10 +494,8 @@ export default function BookPage() {
                   {index < 5 && (
                     <div
                       className={[
-                        "mx-2 h-px flex-1 transition",
-                        step > item.id
-                          ? "bg-[#111214]"
-                          : "bg-black/10",
+                        "mx-2 h-px flex-1 transition-colors duration-500",
+                        step > item.id ? "bg-or" : "bg-ivoire/10",
                       ].join(" ")}
                     />
                   )}
@@ -479,71 +507,56 @@ export default function BookPage() {
       </section>
 
       {/* CONTENT */}
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-16">
+      <div className="nubi-shell py-16 md:py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
           <section>
             {/* STEP 1 — DATE */}
             {step === 1 && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 01
-                  </p>
+                <StepHeading
+                  number="Étape 01"
+                  title="Choisissez votre date"
+                  sub="Sélectionnez le jour auquel vous souhaitez profiter de votre expérience."
+                />
 
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Choisissez votre date
-                  </h1>
-
-                  <p className="mt-4 max-w-xl text-sm leading-7 text-black/50">
-                    Sélectionnez le jour auquel vous souhaitez profiter de
-                    votre expérience.
-                  </p>
-                </div>
-
-                <div className="max-w-2xl border border-black/10 bg-white">
-                  <div className="flex items-center justify-between border-b border-black/10 px-5 py-5">
+                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
+                  <div className="flex items-center justify-between border-b border-ivoire/10 px-5 py-5">
                     <button
                       type="button"
                       onClick={() => changeMonth(-1)}
-                      className="flex h-9 w-9 items-center justify-center border border-black/10 transition hover:bg-black hover:text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
 
                     <div className="text-center">
-                      <p className="text-sm font-medium capitalize">
+                      <p className="text-sm capitalize text-ivoire">
                         {monthLabel}
                       </p>
 
-                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-black/30" />
+                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-or" />
                     </div>
 
                     <button
                       type="button"
                       onClick={() => changeMonth(1)}
-                      className="flex h-9 w-9 items-center justify-center border border-black/10 transition hover:bg-black hover:text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-7 border-b border-black/10">
-                    {[
-                      "Lun",
-                      "Mar",
-                      "Mer",
-                      "Jeu",
-                      "Ven",
-                      "Sam",
-                      "Dim",
-                    ].map((day) => (
-                      <div
-                        key={day}
-                        className="py-4 text-center text-[8px] font-semibold uppercase tracking-[0.15em] text-black/35"
-                      >
-                        {day}
-                      </div>
-                    ))}
+                  <div className="grid grid-cols-7 border-b border-ivoire/10">
+                    {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(
+                      (day) => (
+                        <div
+                          key={day}
+                          className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/40"
+                        >
+                          {day}
+                        </div>
+                      )
+                    )}
                   </div>
 
                   <div className="grid grid-cols-7">
@@ -552,7 +565,7 @@ export default function BookPage() {
                         return (
                           <div
                             key={`empty-${index}`}
-                            className="aspect-square border-b border-r border-black/5"
+                            className="aspect-square border-b border-r border-ivoire/5"
                           />
                         );
                       }
@@ -568,19 +581,19 @@ export default function BookPage() {
                           disabled={past}
                           onClick={() => selectDate(date)}
                           className={[
-                            "relative aspect-square border-b border-r border-black/5 text-sm transition",
+                            "relative aspect-square border-b border-r border-ivoire/5 text-sm transition-colors duration-300",
                             past
-                              ? "cursor-not-allowed text-black/15"
-                              : "hover:bg-[#111214] hover:text-white",
+                              ? "cursor-not-allowed text-ivoire/15"
+                              : "text-ivoire/70 hover:bg-lumiere hover:text-noir",
                             selected
-                              ? "bg-[#111214] text-white"
+                              ? "bg-or text-noir hover:bg-or hover:text-noir"
                               : "",
                           ].join(" ")}
                         >
                           {date.getDate()}
 
                           {isToday && !selected && (
-                            <span className="absolute bottom-3 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-black" />
+                            <span className="absolute bottom-3 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-or" />
                           )}
                         </button>
                       );
@@ -593,19 +606,11 @@ export default function BookPage() {
             {/* STEP 2 — ESPACE */}
             {step === 2 && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 02
-                  </p>
-
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Choisissez votre espace
-                  </h1>
-
-                  <p className="mt-4 text-sm text-black/50">
-                    {formattedDate}
-                  </p>
-                </div>
+                <StepHeading
+                  number="Étape 02"
+                  title="Choisissez votre espace"
+                  sub={formattedDate}
+                />
 
                 <div className="grid max-w-3xl gap-4 md:grid-cols-3">
                   {SPACE_OPTIONS.map((space) => {
@@ -618,32 +623,30 @@ export default function BookPage() {
                         type="button"
                         onClick={() => selectSpace(space.id)}
                         className={[
-                          "group relative flex min-h-[230px] flex-col justify-between border bg-white p-6 text-left transition",
+                          "group relative flex min-h-[230px] flex-col justify-between rounded-xl border p-6 text-left transition-colors duration-500",
                           selected
-                            ? "border-[#111214] bg-[#111214] text-white"
-                            : "border-black/10 hover:border-black/40",
+                            ? "border-or bg-or text-noir"
+                            : "border-ivoire/15 bg-transparent text-ivoire hover:border-or",
                         ].join(" ")}
                       >
                         <div
                           className={[
-                            "flex h-12 w-12 items-center justify-center border transition",
+                            "flex h-12 w-12 items-center justify-center rounded-lg border transition-colors duration-500",
                             selected
-                              ? "border-white/20 bg-white/10"
-                              : "border-black/10",
+                              ? "border-noir/20 bg-noir/10"
+                              : "border-ivoire/15",
                           ].join(" ")}
                         >
                           <Icon
                             className={[
                               "h-5 w-5",
-                              selected
-                                ? "text-white"
-                                : "text-black/40",
+                              selected ? "text-noir" : "text-ivoire/50",
                             ].join(" ")}
                           />
                         </div>
 
                         <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.2em]">
+                          <p className="text-[9px] uppercase tracking-[0.2em]">
                             {space.label}
                           </p>
 
@@ -651,8 +654,8 @@ export default function BookPage() {
                             className={[
                               "mt-3 text-xs leading-6",
                               selected
-                                ? "text-white/60"
-                                : "text-black/45",
+                                ? "text-noir/60"
+                                : "text-ivoire/45",
                             ].join(" ")}
                           >
                             {space.description}
@@ -667,10 +670,8 @@ export default function BookPage() {
 
                         <ArrowRight
                           className={[
-                            "absolute bottom-6 right-6 h-4 w-4 transition-transform group-hover:translate-x-1",
-                            selected
-                              ? "text-white"
-                              : "text-black/25",
+                            "absolute bottom-6 right-6 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1",
+                            selected ? "text-noir" : "text-ivoire/25",
                           ].join(" ")}
                         />
                       </button>
@@ -683,19 +684,11 @@ export default function BookPage() {
             {/* STEP 3 — HEURE */}
             {step === 3 && selectedSpace && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 03
-                  </p>
-
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Choisissez votre heure
-                  </h1>
-
-                  <p className="mt-4 text-sm text-black/50">
-                    {formattedDate} · {selectedSpaceData?.label}
-                  </p>
-                </div>
+                <StepHeading
+                  number="Étape 03"
+                  title="Choisissez votre heure"
+                  sub={`${formattedDate} · ${selectedSpaceData?.label}`}
+                />
 
                 <div className="grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
                   {availableTimeSlots.map((time) => (
@@ -703,9 +696,9 @@ export default function BookPage() {
                       key={time}
                       type="button"
                       onClick={() => selectTime(time)}
-                      className="group flex items-center justify-center gap-3 border border-black/10 bg-white px-5 py-5 text-sm transition hover:border-[#111214] hover:bg-[#111214] hover:text-white"
+                      className="group flex items-center justify-center gap-3 rounded-xl border border-ivoire/15 px-5 py-5 text-sm text-ivoire/70 transition-colors duration-300 hover:border-lumiere hover:bg-lumiere hover:text-noir"
                     >
-                      <Clock3 className="h-4 w-4 text-black/30 transition group-hover:text-white" />
+                      <Clock3 className="h-4 w-4 text-ivoire/35 transition-colors group-hover:text-noir" />
 
                       {time}
                     </button>
@@ -717,50 +710,39 @@ export default function BookPage() {
             {/* STEP 4 — INVITÉS */}
             {step === 4 && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 04
-                  </p>
+                <StepHeading
+                  number="Étape 04"
+                  title="Combien serez-vous ?"
+                  sub={`${formattedDate} · ${selectedSpaceData?.label} · ${selectedTime}`}
+                />
 
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Combien serez-vous ?
-                  </h1>
-
-                  <p className="mt-4 text-sm text-black/50">
-                    {formattedDate} · {selectedSpaceData?.label} ·{" "}
-                    {selectedTime}
-                  </p>
-                </div>
-
-                <div className="max-w-2xl border border-black/10 bg-white p-6 md:p-10">
+                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond p-6 md:p-10">
                   <div className="flex flex-col items-center justify-center py-8">
-                    <div className="flex h-16 w-16 items-center justify-center border border-black/10">
-                      <Users className="h-7 w-7 text-black/35" />
+                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-ivoire/15">
+                      <Users className="h-7 w-7 text-or" />
                     </div>
 
-                    <p className="mt-6 text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
                       Nombre de personnes
                     </p>
 
-                    <p className="mt-2 text-xs text-black/40">
+                    <p className="mt-2 text-xs text-ivoire/40">
                       Maximum 8 personnes
                     </p>
 
-                    <div className="mt-8 flex items-center border border-black/10">
+                    <div className="mt-8 flex items-center rounded-xl border border-ivoire/15">
                       <button
                         type="button"
                         disabled={guests <= 1}
                         onClick={() =>
-                          setGuests((value) =>
-                            Math.max(1, value - 1)
-                          )
+                          setGuests((value) => Math.max(1, value - 1))
                         }
-                        className="flex h-12 w-12 items-center justify-center transition hover:bg-black hover:text-white disabled:opacity-20"
+                        className="flex h-12 w-12 items-center justify-center rounded-l-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
 
-                      <span className="flex h-12 w-16 items-center justify-center border-x border-black/10 text-base">
+                      <span className="flex h-12 w-16 items-center justify-center border-x border-ivoire/10 text-base text-ivoire">
                         {guests}
                       </span>
 
@@ -768,11 +750,9 @@ export default function BookPage() {
                         type="button"
                         disabled={guests >= 8}
                         onClick={() =>
-                          setGuests((value) =>
-                            Math.min(8, value + 1)
-                          )
+                          setGuests((value) => Math.min(8, value + 1))
                         }
-                        className="flex h-12 w-12 items-center justify-center transition hover:bg-black hover:text-white disabled:opacity-20"
+                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -785,11 +765,11 @@ export default function BookPage() {
                       setErrorMessage("");
                       setStep(5);
                     }}
-                    className="group mt-8 flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
+                    className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
                     Continuer
 
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                   </button>
                 </div>
               </div>
@@ -798,28 +778,18 @@ export default function BookPage() {
             {/* STEP 5 — INFORMATIONS */}
             {step === 5 && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 05
-                  </p>
-
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Vos informations
-                  </h1>
-
-                  <p className="mt-4 text-sm leading-7 text-black/50">
-                    Ces informations nous permettront de vous contacter
-                    concernant votre réservation.
-                  </p>
-                </div>
+                <StepHeading
+                  number="Étape 05"
+                  title="Vos informations"
+                  sub="Ces informations nous permettront de vous contacter concernant votre réservation."
+                />
 
                 <form
                   onSubmit={goToPaymentStep}
                   className="max-w-2xl space-y-5"
                 >
-                  {/* NOM */}
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
                       Nom complet
                     </label>
 
@@ -830,124 +800,112 @@ export default function BookPage() {
                         updateGuestInfo("name", event.target.value)
                       }
                       placeholder="Votre nom"
-                      className="h-14 w-full border border-black/10 bg-white px-4 text-sm outline-none transition placeholder:text-black/25 focus:border-black"
+                      className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
                   </div>
 
-                  {/* EMAIL */}
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
                       Adresse email
                     </label>
 
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-black/30" />
+                      <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ivoire/30" />
 
                       <input
                         type="email"
                         value={guestInfo.email}
                         onChange={(event) =>
-                          updateGuestInfo(
-                            "email",
-                            event.target.value
-                          )
+                          updateGuestInfo("email", event.target.value)
                         }
                         placeholder="vous@exemple.com"
-                        className="h-14 w-full border border-black/10 bg-white pl-11 pr-4 text-sm outline-none transition placeholder:text-black/25 focus:border-black"
+                        className="w-full rounded-xl border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                       />
                     </div>
                   </div>
 
-                  {/* TELEPHONE */}
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
                       Numéro de téléphone
                     </label>
 
-                    <div className="phone-input-wrapper">
-                      <PhoneInput
-                        defaultCountry="bj"
-                        value={guestInfo.telephone}
-                        onChange={(phone) =>
-                          updateGuestInfo("telephone", phone)
-                        }
-                        inputProps={{
-                          name: "telephone",
-                          autoComplete: "tel",
-                          placeholder: "01 90 00 00 00",
-                        }}
-                        className="w-full"
-                        inputClassName="!h-14 !w-full !border-0 !bg-transparent !pl-3 !pr-4 !text-sm !text-[#111214] !outline-none"
-                        countrySelectorStyleProps={{
-                          buttonClassName:
-                            "!h-14 !border-0 !border-r !border-black/10 !bg-transparent !px-4 hover:!bg-black/[0.03]",
-                          buttonContentWrapperClassName:
-                            "!gap-2",
-                        }}
-                        hideDropdown={false}
-                      />
+                    <div className="relative">
+                      <div className="phone-field">
+                        <PhoneInput
+                          defaultCountry="bj"
+                          value={guestInfo.telephone}
+                          onChange={(phone) =>
+                            updateGuestInfo("telephone", phone)
+                          }
+                          inputProps={{
+                            name: "telephone",
+                            autoComplete: "tel",
+                            placeholder: "01 90 00 00 00",
+                          }}
+                          className="w-full"
+                          hideDropdown={false}
+                        />
+                      </div>
 
-                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/20" />
+                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivoire/20" />
                     </div>
 
-                    <p className="mt-2 text-[10px] text-black/35">
+                    <p className="mt-2 text-[10px] text-ivoire/40">
                       Sélectionnez votre pays puis renseignez votre numéro.
                     </p>
                   </div>
 
-                  {/* OCCASION */}
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
                       Occasion
                     </label>
 
                     <select
                       value={guestInfo.occasion}
                       onChange={(event) =>
-                        updateGuestInfo(
-                          "occasion",
-                          event.target.value
-                        )
+                        updateGuestInfo("occasion", event.target.value)
                       }
-                      className="h-14 w-full appearance-none border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-black"
+                      className="w-full appearance-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
                     >
-                      <option value="">Sélectionner une occasion</option>
+                      <option value="" className="bg-noir text-ivoire">
+                        Sélectionner une occasion
+                      </option>
 
                       {OCCASIONS.map((occasion) => (
-                        <option key={occasion} value={occasion}>
+                        <option
+                          key={occasion}
+                          value={occasion}
+                          className="bg-noir text-ivoire"
+                        >
                           {occasion}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                  {/* NOTES */}
                   <div>
-                    <label className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em]">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
                       Notes
                     </label>
 
                     <textarea
                       value={guestInfo.notes}
                       onChange={(event) =>
-                        updateGuestInfo(
-                          "notes",
-                          event.target.value
-                        )
+                        updateGuestInfo("notes", event.target.value)
                       }
                       placeholder="Une demande particulière ?"
                       rows={5}
-                      className="w-full resize-none border border-black/10 bg-white px-4 py-4 text-sm outline-none transition placeholder:text-black/25 focus:border-black"
+                      className="w-full resize-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="group flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054]"
+                    className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
                     Vérifier ma réservation
 
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                   </button>
                 </form>
               </div>
@@ -956,75 +914,65 @@ export default function BookPage() {
             {/* STEP 6 — PAIEMENT */}
             {step === 6 && (
               <div>
-                <div className="mb-10">
-                  <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.25em] text-black/40">
-                    Étape 06
-                  </p>
+                <StepHeading
+                  number="Étape 06"
+                  title="Confirmez votre réservation"
+                  sub="Vérifiez les informations ci-dessous avant de procéder au paiement."
+                />
 
-                  <h1 className="text-3xl font-light tracking-[-0.03em] md:text-5xl">
-                    Confirmez votre réservation
-                  </h1>
-
-                  <p className="mt-4 max-w-xl text-sm leading-7 text-black/50">
-                    Vérifiez les informations ci-dessous avant de procéder
-                    au paiement.
-                  </p>
-                </div>
-
-                <div className="max-w-2xl border border-black/10 bg-white">
-                  <div className="divide-y divide-black/5">
+                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
+                  <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-black/50">
-                        <CalendarDays className="h-4 w-4" />
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <CalendarDays className="h-4 w-4 text-or" />
                         Date
                       </span>
 
-                      <span className="text-xs font-medium capitalize">
+                      <span className="text-xs capitalize text-ivoire">
                         {formattedDate}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-black/50">
-                        <Building2 className="h-4 w-4" />
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Building2 className="h-4 w-4 text-or" />
                         Espace
                       </span>
 
-                      <span className="text-xs font-medium">
+                      <span className="text-xs text-ivoire">
                         {selectedSpaceData?.label}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-black/50">
-                        <Clock3 className="h-4 w-4" />
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Clock3 className="h-4 w-4 text-or" />
                         Heure
                       </span>
 
-                      <span className="text-xs font-medium">
+                      <span className="text-xs text-ivoire">
                         {selectedTime}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-black/50">
-                        <Users className="h-4 w-4" />
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Users className="h-4 w-4 text-or" />
                         Invités
                       </span>
 
-                      <span className="text-xs font-medium">
-                        {guests}{" "}
-                        {guests > 1 ? "personnes" : "personne"}
+                      <span className="text-xs text-ivoire">
+                        {guests} {guests > 1 ? "personnes" : "personne"}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#fafafa] px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-black/50">
-                        <CreditCard className="h-4 w-4" />
+                    <div className="flex items-center justify-between bg-ivoire/5 px-6 py-5">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <CreditCard className="h-4 w-4 text-or" />
                         Acompte
                       </span>
 
-                      <span className="text-sm font-semibold">
+                      <span className="text-sm text-or">
                         {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
                         {CURRENCY}
                       </span>
@@ -1036,7 +984,7 @@ export default function BookPage() {
                       type="button"
                       onClick={startPayment}
                       disabled={isStartingPayment}
-                      className="group flex w-full items-center justify-center gap-3 bg-[#111214] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#344054] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isStartingPayment ? (
                         <>
@@ -1046,12 +994,12 @@ export default function BookPage() {
                       ) : (
                         <>
                           Payer avec FedaPay
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                          <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                         </>
                       )}
                     </button>
 
-                    <p className="mt-4 text-center text-[10px] leading-5 text-black/35">
+                    <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/40">
                       Vous serez redirigé vers FedaPay pour effectuer votre
                       paiement de manière sécurisée.
                     </p>
@@ -1062,7 +1010,7 @@ export default function BookPage() {
 
             {/* ERROR */}
             {errorMessage && (
-              <div className="mt-6 max-w-2xl border border-red-200 bg-red-50 px-4 py-4 text-xs text-red-700">
+              <div className="mt-6 max-w-2xl rounded-xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-xs text-lumiere">
                 {errorMessage}
               </div>
             )}
@@ -1072,7 +1020,7 @@ export default function BookPage() {
               <button
                 type="button"
                 onClick={goBack}
-                className="mt-8 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-black/40 transition hover:text-black"
+                className="mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/40 transition-colors hover:text-or"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Étape précédente
@@ -1083,28 +1031,28 @@ export default function BookPage() {
           {/* SUMMARY */}
           {step < 6 && (
             <aside>
-              <div className="sticky top-8 border border-black/10 bg-white">
-                <div className="border-b border-black/10 px-6 py-5">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-black/40">
+              <div className="sticky top-8 rounded-xl border border-ivoire/15 bg-noir-profond">
+                <div className="border-b border-ivoire/10 px-6 py-5">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/45">
                     Votre réservation
                   </p>
 
-                  <p className="mt-2 text-sm font-medium tracking-[0.12em]">
-                    RÉCAPITULATIF
+                  <p className="mt-1 font-revolve text-lg leading-none text-or">
+                    Récapitulatif
                   </p>
                 </div>
 
-                <div className="divide-y divide-black/5">
+                <div className="divide-y divide-ivoire/5">
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <CalendarDays className="mt-0.5 h-4 w-4 text-black/30" />
+                      <CalendarDays className="mt-0.5 h-4 w-4 text-or/70" />
 
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
                           Date
                         </p>
 
-                        <p className="mt-1 text-xs capitalize">
+                        <p className="mt-1 text-xs capitalize text-ivoire/80">
                           {formattedDate || "Non sélectionnée"}
                         </p>
                       </div>
@@ -1113,16 +1061,15 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Building2 className="mt-0.5 h-4 w-4 text-black/30" />
+                      <Building2 className="mt-0.5 h-4 w-4 text-or/70" />
 
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
                           Espace
                         </p>
 
-                        <p className="mt-1 text-xs">
-                          {selectedSpaceData?.label ||
-                            "Non sélectionné"}
+                        <p className="mt-1 text-xs text-ivoire/80">
+                          {selectedSpaceData?.label || "Non sélectionné"}
                         </p>
                       </div>
                     </div>
@@ -1130,14 +1077,14 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Clock3 className="mt-0.5 h-4 w-4 text-black/30" />
+                      <Clock3 className="mt-0.5 h-4 w-4 text-or/70" />
 
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
                           Heure
                         </p>
 
-                        <p className="mt-1 text-xs">
+                        <p className="mt-1 text-xs text-ivoire/80">
                           {selectedTime || "Non sélectionnée"}
                         </p>
                       </div>
@@ -1146,28 +1093,27 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Users className="mt-0.5 h-4 w-4 text-black/30" />
+                      <Users className="mt-0.5 h-4 w-4 text-or/70" />
 
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
                           Invités
                         </p>
 
-                        <p className="mt-1 text-xs">
-                          {guests}{" "}
-                          {guests > 1 ? "personnes" : "personne"}
+                        <p className="mt-1 text-xs text-ivoire/80">
+                          {guests} {guests > 1 ? "personnes" : "personne"}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-[#fafafa] px-6 py-5">
+                  <div className="bg-ivoire/5 px-6 py-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-black/40">
+                      <span className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
                         Acompte
                       </span>
 
-                      <span className="text-sm font-semibold">
+                      <span className="text-sm text-or">
                         {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
                         {CURRENCY}
                       </span>
@@ -1180,83 +1126,108 @@ export default function BookPage() {
         </div>
       </div>
 
-      {/* PHONE INPUT OVERRIDES */}
-      <style jsx global>{`
-        .phone-input-wrapper {
-          position: relative;
-          width: 100%;
-          height: 56px;
-          display: flex;
-          align-items: center;
-          border: 1px solid rgba(0, 0, 0, 0.1);
-          background: white;
-          transition:
-            border-color 180ms ease,
-            box-shadow 180ms ease;
-        }
+      {/* CONTACT — horaires et coordonnées */}
+      <section className="border-t border-ivoire/10 bg-noir-profond">
+        <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <Eyebrow rule>NUBI · Cotonou</Eyebrow>
 
-        .phone-input-wrapper:focus-within {
-          border-color: #111214;
-          box-shadow: 0 0 0 1px #111214;
-        }
+            <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
+              Une question
+              <br />
+              <span className="text-or">avant de réserver ?</span>
+            </Display>
 
-        .phone-input-wrapper .react-international-phone-input-container {
-          width: 100%;
-          height: 56px;
-          display: flex;
-        }
+            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/50">
+              {CONTACT.address.district} · {CONTACT.address.street},{" "}
+              {CONTACT.address.city}, {CONTACT.address.country}. L&apos;équipe
+              NUBI vous répond du mardi au dimanche.
+            </p>
 
-        .phone-input-wrapper
-          .react-international-phone-country-selector {
-          height: 56px;
-        }
+            <div className="mt-9 flex flex-col items-start gap-6">
+              <UnderlineLink href="/contact">Écrire à l&apos;équipe</UnderlineLink>
 
-        .phone-input-wrapper
-          .react-international-phone-country-selector-button {
-          height: 56px !important;
-          min-width: 78px;
-          border: 0 !important;
-          border-right: 1px solid rgba(0, 0, 0, 0.1) !important;
-          background: transparent !important;
-          border-radius: 0 !important;
-        }
+              <UnderlineLink href="/carte">Découvrir la carte</UnderlineLink>
+            </div>
+          </div>
 
-        .phone-input-wrapper
-          .react-international-phone-country-selector-button:hover {
-          background: rgba(0, 0, 0, 0.025) !important;
-        }
+          <div className="lg:col-span-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+              Horaires
+            </p>
 
-        .phone-input-wrapper .react-international-phone-input {
-          height: 56px !important;
-          flex: 1;
-          width: 100%;
-          border: 0 !important;
-          border-radius: 0 !important;
-          background: transparent !important;
-          box-shadow: none !important;
-          font-size: 14px;
-          color: #111214;
-          outline: none !important;
-        }
+            <div className="mt-5 border-t border-ivoire/10">
+              {HOURS.map((hour) => (
+                <div
+                  key={hour.days}
+                  className="flex items-center justify-between border-b border-ivoire/10 py-3.5"
+                >
+                  <span className="text-[13px] text-ivoire/50">
+                    {hour.days}
+                  </span>
 
-        .phone-input-wrapper
-          .react-international-phone-input::placeholder {
-          color: rgba(0, 0, 0, 0.25);
-        }
+                  <span
+                    className={
+                      hour.time === "Fermé"
+                        ? "text-[13px] text-ivoire/30"
+                        : "text-[13px] text-or"
+                    }
+                  >
+                    {hour.time}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-        .phone-input-wrapper
-          .react-international-phone-country-selector-dropdown {
-          z-index: 50;
-          border: 1px solid rgba(0, 0, 0, 0.1);
-          border-radius: 0;
-          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
-        }
+          <div className="lg:col-span-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+              Coordonnées
+            </p>
 
-        .phone-input-wrapper
-          .react-international-phone-country-selector-dropdown__list-item {
-          font-size: 12px;
-        }
-      `}</style>
+            <div className="mt-5 space-y-4">
+              <a
+                href={`tel:${CONTACT.phoneDial}`}
+                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+              >
+                {CONTACT.phoneDisplay}
+              </a>
+
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+              >
+                {CONTACT.email}
+              </a>
+
+              <a
+                href={CONTACT.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+              >
+                Instagram
+              </a>
+            </div>
+
+            <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+              Nos univers
+            </p>
+
+            <div className="mt-4 flex flex-col gap-2">
+              {NAV.experiences.map((experience) => (
+                <Link
+                  key={experience.href}
+                  href={experience.href}
+                  className="w-fit text-sm text-ivoire/60 transition-colors hover:text-or"
+                >
+                  {experience.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

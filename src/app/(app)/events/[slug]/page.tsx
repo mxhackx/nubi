@@ -1,14 +1,19 @@
 import Link from "next/link";
-import Image from "next/image";
-import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
   Clock3,
   MapPin,
-  Ticket,
 } from "lucide-react";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import {
+  Display,
+  Eyebrow,
+  PageHero,
+  ReserveBanner,
+  SectionHeading,
+} from "../../components/nubi-ui";
 
 interface Event {
   slug: string;
@@ -40,12 +45,9 @@ const events: Event[] = [
     time: "17:00 — 23:00",
     location: "NUBI · Cotonou",
     price: "Entrée libre",
-    heroImage:
-      "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.soireeTerrasseBar,
+    sideImageLeft: NUBI_IMAGES.preOuvertureTerrasse2,
+    sideImageRight: NUBI_IMAGES.soireeCocktailTerrasse,
     description: [
       "Chaque semaine, NUBI ralentit le temps lorsque le soleil commence à disparaître. La terrasse se remplit, les premiers cocktails arrivent et la musique accompagne progressivement le changement de lumière.",
       "NUBI Sunset est pensé comme un moment de transition : un rendez-vous entre la fin de journée et le début de la nuit, entre une table, quelques verres et une programmation musicale qui évolue au fil des heures.",
@@ -64,12 +66,9 @@ const events: Event[] = [
     time: "19:00 — 00:00",
     location: "NUBI · Cotonou",
     price: "Entrée libre",
-    heroImage:
-      "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.soireeBarHote,
+    sideImageLeft: NUBI_IMAGES.soireeNeon2,
+    sideImageRight: NUBI_IMAGES.cocktailsNeon,
     description: [
       "NUBI Live réunit musique et gastronomie dans une atmosphère pensée pour prendre son temps. La programmation laisse une place centrale aux artistes et aux rencontres.",
       "Installez-vous autour d'une table, commandez quelques assiettes à partager et laissez la soirée évoluer au rythme du live.",
@@ -88,12 +87,9 @@ const events: Event[] = [
     time: "12:00 — 22:00",
     location: "NUBI · Cotonou",
     price: "Sur réservation",
-    heroImage:
-      "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.evenementGrandeTable,
+    sideImageLeft: NUBI_IMAGES.evenementTableFleurs,
+    sideImageRight: NUBI_IMAGES.evenementDecorFleurs,
     description: [
       "Le dimanche chez NUBI se construit autour de la table. Une journée pour manger, discuter, écouter de la musique et prendre le temps de rester encore un peu.",
       "Sunday Table propose une expérience plus lente, avec une sélection de plats à partager et une carte pensée pour accompagner toute l'après-midi.",
@@ -112,12 +108,9 @@ const events: Event[] = [
     time: "21:00 — 02:00",
     location: "NUBI · Cotonou",
     price: "Entrée libre",
-    heroImage:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1571266028243-d220c9c3b0c5?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.soireeNeon4,
+    sideImageLeft: NUBI_IMAGES.soireeNeon5,
+    sideImageRight: NUBI_IMAGES.preOuverturePose2,
     description: [
       "À la tombée de la nuit, NUBI entre dans une autre dimension. Les lumières changent, la musique prend plus de place et la terrasse devient le point de départ d'une longue soirée.",
       "After Dark rassemble DJ set, cocktails et énergie nocturne dans un format qui se prolonge jusqu'aux dernières heures.",
@@ -136,12 +129,9 @@ const events: Event[] = [
     time: "19:30 — 00:00",
     location: "NUBI · Cotonou",
     price: "Entrée libre",
-    heroImage:
-      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.soireeNeon3,
+    sideImageLeft: NUBI_IMAGES.soireeRobeNoire,
+    sideImageRight: NUBI_IMAGES.soireeBarHote2,
     description: [
       "NUBI Sessions met la musique au centre de la soirée. Des artistes, des univers et des formats différents se succèdent dans l'atmosphère particulière du lieu.",
       "La programmation est volontairement proche du public, avec une place importante laissée à l'ambiance et aux échanges.",
@@ -160,12 +150,9 @@ const events: Event[] = [
     time: "11:00 — 18:00",
     location: "NUBI · Cotonou",
     price: "Sur réservation",
-    heroImage:
-      "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=2200&q=90",
-    sideImageLeft:
-      "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=1000&q=85",
-    sideImageRight:
-      "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1000&q=85",
+    heroImage: NUBI_IMAGES.preOuvertureTerrasse3,
+    sideImageLeft: NUBI_IMAGES.preOuverturePose3,
+    sideImageRight: NUBI_IMAGES.cocktailRose,
     description: [
       "Le brunch NUBI est une invitation à ralentir. Une grande table, une cuisine généreuse et l'atmosphère tropicale du lieu pour commencer le dimanche autrement.",
       "La matinée se prolonge naturellement vers l'après-midi, entre assiettes, boissons fraîches et musique.",
@@ -197,321 +184,191 @@ export default async function EventPage({
     events[(eventIndex + 1) % events.length];
 
   return (
-    <main className="min-h-screen bg-[#f5f5f3] text-black">
+    <main className="min-h-screen bg-noir text-ivoire">
+      <PageHero
+        image={event.heroImage}
+        eyebrow={`${event.category} · ${event.date}`}
+        title={event.title}
+        lead={event.subtitle}
+        cta="Réserver une table"
+        ctaHref="/book"
+        footer={
+          <>
+            <Link
+              href="/events"
+              className="flex items-center gap-2 transition-colors hover:text-or"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Tous les événements
+            </Link>
 
-      {/* =====================================================
-          TOP IMAGE
-      ===================================================== */}
+            <span>{event.time}</span>
+            <span>{event.price}</span>
+          </>
+        }
+      />
 
-      <section className="relative h-[58vh] min-h-[440px] max-h-[720px] overflow-hidden bg-black">
-        <Image
-          src={event.heroImage}
-          alt={event.title}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
-
-        {/* BACK */}
-
-        <Link
-          href="/events"
-          className="absolute left-5 top-5 z-10 flex items-center gap-2 border border-white/25 bg-black/25 px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:left-8 sm:top-8"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Événements
-        </Link>
-
-        {/* DATE */}
-
-        <div className="absolute right-5 top-5 z-10 flex flex-col items-center bg-white px-4 py-3 text-black sm:right-8 sm:top-8">
-          <span className="text-2xl font-semibold leading-none tracking-[-0.05em]">
-            {event.day}
-          </span>
-
-          <span className="mt-1 text-[8px] font-bold tracking-[0.2em]">
-            {event.month}
-          </span>
+      <section className="nubi-shell border-b border-ivoire/10 py-24 md:py-32">
+        <div className="mb-16">
+          <SectionHeading
+            eyebrow={`${event.day} ${event.month} · ${event.category}`}
+            title="L'expérience"
+            accent="NUBI."
+          />
         </div>
 
-        {/* HERO CONTENT */}
+        <div className="grid items-center gap-10 md:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+          <div className="relative aspect-[4/5] overflow-hidden bg-noir-profond md:aspect-auto md:h-[430px]">
+            <img
+              src={event.sideImageLeft}
+              alt=""
+              className="h-full w-full object-cover saturate-[0.85] brightness-[0.85]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
+          </div>
 
-        <div className="absolute bottom-0 left-0 right-0">
-          <div className="mx-auto max-w-[1500px] px-5 pb-8 sm:px-8 md:px-10 md:pb-10">
+          <div className="max-w-2xl">
+            <Eyebrow rule className="mb-8">
+              Le moment
+            </Eyebrow>
 
-            <div className="flex items-center gap-3">
-              <span className="bg-white px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.18em] text-black">
-                {event.category}
+            <p className="text-sm leading-7 text-ivoire/50">
+              {event.description[0]}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-16 grid items-center gap-10 md:mt-20 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
+          <div className="order-2 max-w-2xl md:order-1">
+            <Eyebrow rule className="mb-8">
+              L&apos;ambiance
+            </Eyebrow>
+
+            <p className="text-sm leading-7 text-ivoire/50">
+              {event.description[1]}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivoire/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
+              <span className="flex items-center gap-3 text-or">
+                <MapPin size={14} />
+                {event.location}
               </span>
 
-              <span className="text-[9px] uppercase tracking-[0.15em] text-white/60">
+              <span className="flex items-center gap-3 text-or">
+                <CalendarDays size={14} />
                 {event.date}
               </span>
             </div>
-
-            <h1 className="mt-4 max-w-5xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] text-white sm:text-6xl md:text-8xl">
-              {event.title}
-            </h1>
-
           </div>
+
+          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-noir-profond md:order-2 md:aspect-auto md:h-[430px]">
+            <img
+              src={event.sideImageRight}
+              alt=""
+              className="h-full w-full object-cover saturate-[0.85] brightness-[0.85]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
+          </div>
+        </div>
+
+        <div className="mx-auto mt-20 max-w-3xl border-t border-ivoire/10 pt-10 text-center">
+          <p className="text-sm leading-7 text-ivoire/50">
+            {event.description[2]}
+          </p>
         </div>
       </section>
 
-      {/* =====================================================
-          INTRO / SUBTITLE
-      ===================================================== */}
-
-      <section className="border-b border-black/10 bg-white px-5 py-8 sm:px-8 md:px-10 md:py-10">
-        <div className="mx-auto grid max-w-[1200px] gap-8 md:grid-cols-[1.5fr_1fr] md:items-center">
-
-          <h2 className="max-w-3xl text-2xl font-medium leading-[1.1] tracking-[-0.04em] sm:text-3xl md:text-4xl">
-            {event.subtitle}
-          </h2>
-
-          <div className="grid grid-cols-2 border-l border-black/10 pl-6">
-
-            <div>
-              <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-black/30">
-                Horaires
-              </p>
-
-              <p className="mt-2 flex items-center gap-2 text-sm font-medium">
-                <Clock3 className="h-3.5 w-3.5 text-black/40" />
-                {event.time}
-              </p>
-            </div>
-
-            <div className="border-l border-black/10 pl-5">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-black/30">
-                Accès
-              </p>
-
-              <p className="mt-2 text-sm font-medium">
-                {event.price}
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          MAIN STORY
-      ===================================================== */}
-
-      <section className="px-5 py-12 sm:px-8 md:px-10 md:py-16">
-        <div className="mx-auto max-w-[1250px]">
-
-          {/* BLOCK 1 */}
-
-          <div className="grid items-center gap-8 md:grid-cols-[0.72fr_1.28fr] lg:gap-14">
-
-            <div className="relative h-[330px] overflow-hidden sm:h-[430px]">
-              <Image
-                src={event.sideImageLeft}
-                alt=""
-                fill
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="max-w-2xl">
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-px w-8 bg-black/30" />
-
-                <span className="text-[9px] font-semibold uppercase tracking-[0.25em] text-black/35">
-                  L&apos;expérience
-                </span>
-              </div>
-
-              <p className="text-lg leading-8 text-black/65 sm:text-xl sm:leading-9">
-                {event.description[0]}
-              </p>
-            </div>
-
-          </div>
-
-          {/* BLOCK 2 */}
-
-          <div className="my-12 grid items-center gap-8 md:grid-cols-[1.28fr_0.72fr] lg:my-16 lg:gap-14">
-
-            <div className="order-2 max-w-2xl md:order-1">
-              <p className="text-lg leading-8 text-black/65 sm:text-xl sm:leading-9">
-                {event.description[1]}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-black/10 pt-5 text-[10px] uppercase tracking-[0.12em] text-black/40">
-                <span className="flex items-center gap-2">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {event.location}
-                </span>
-
-                <span className="flex items-center gap-2">
-                  <CalendarDays className="h-3.5 w-3.5" />
-                  {event.date}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative order-1 h-[330px] overflow-hidden sm:h-[430px] md:order-2">
-              <Image
-                src={event.sideImageRight}
-                alt=""
-                fill
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-
-          </div>
-
-          {/* FINAL TEXT */}
-
-          <div className="mx-auto max-w-3xl border-t border-black/10 pt-8 text-center">
-            <p className="text-base leading-7 text-black/50 sm:text-lg sm:leading-8">
-              {event.description[2]}
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      {/* =====================================================
-          EVENT INFO
-      ===================================================== */}
-
-      <section className="border-y border-black/10 bg-white px-5 py-8 sm:px-8 md:px-10">
-        <div className="mx-auto grid max-w-[1100px] divide-y divide-black/10 border border-black/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-
-          <div className="p-5 sm:p-6">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-black/30">
+      <section className="nubi-shell border-b border-ivoire/10 py-16">
+        <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-6">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
               Date
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <CalendarDays className="h-4 w-4 text-black/40" />
+              <CalendarDays className="h-4 w-4 text-or" />
 
-              <span className="text-sm font-medium">
-                {event.date}
-              </span>
+              <span className="text-sm text-ivoire">{event.date}</span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-black/30">
+          <div className="p-6">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
               Horaires
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <Clock3 className="h-4 w-4 text-black/40" />
+              <Clock3 className="h-4 w-4 text-or" />
 
-              <span className="text-sm font-medium">
-                {event.time}
-              </span>
+              <span className="text-sm text-ivoire">{event.time}</span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-black/30">
+          <div className="p-6">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
               Lieu
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-black/40" />
+              <MapPin className="h-4 w-4 text-or" />
 
-              <span className="text-sm font-medium">
-                {event.location}
-              </span>
+              <span className="text-sm text-ivoire">{event.location}</span>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* =====================================================
-          SMALL CTA
-      ===================================================== */}
-
-      <section className="bg-[#080808] px-5 py-10 text-white sm:px-8 md:px-10">
-        <div className="mx-auto flex max-w-[1100px] flex-col justify-between gap-7 sm:flex-row sm:items-center">
-
-          <div>
-            <p className="text-[8px] font-semibold uppercase tracking-[0.25em] text-white/30">
-              {event.date}
-            </p>
-
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.045em] sm:text-3xl">
-              On se retrouve chez NUBI.
-            </h2>
-          </div>
-
-          <Link
-            href="/book"
-            className="group flex h-11 w-fit items-center gap-3 bg-white px-5 text-[9px] font-semibold uppercase tracking-[0.14em] text-black transition-colors hover:bg-white/85"
-          >
-            Réserver une table
-
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-          </Link>
-
-        </div>
-      </section>
-
-      {/* =====================================================
-          PREVIOUS / NEXT
-      ===================================================== */}
-
-      <section className="border-b border-black/10 bg-white px-5 py-6 sm:px-8 md:px-10">
-        <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4">
-
+      <section className="nubi-shell border-b border-ivoire/10 py-10">
+        <div className="flex items-center justify-between gap-6">
           <Link
             href={`/events/${previousEvent.slug}`}
-            className="group flex min-w-0 items-center gap-3"
+            className="group flex min-w-0 items-center gap-4"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0 text-black/30 transition-transform group-hover:-translate-x-1" />
+            <ArrowLeft className="h-4 w-4 shrink-0 text-ivoire/35 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-or" />
 
             <div className="min-w-0">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.18em] text-black/30">
+              <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
                 Précédent
               </p>
 
-              <p className="mt-1 truncate text-sm font-medium">
+              <Display as="h3" className="mt-1 truncate text-xl leading-tight">
                 {previousEvent.title}
-              </p>
+              </Display>
             </div>
           </Link>
 
           <Link
             href="/events"
-            className="hidden items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-black/35 transition-colors hover:text-black sm:flex"
+            className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/40 transition-colors hover:text-or sm:flex"
           >
             Tous les événements
           </Link>
 
           <Link
             href={`/events/${nextEvent.slug}`}
-            className="group flex min-w-0 items-center gap-3 text-right"
+            className="group flex min-w-0 items-center gap-4 text-right"
           >
             <div className="min-w-0">
-              <p className="text-[8px] font-semibold uppercase tracking-[0.18em] text-black/30">
+              <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
                 Suivant
               </p>
 
-              <p className="mt-1 truncate text-sm font-medium">
+              <Display as="h3" className="mt-1 truncate text-xl leading-tight">
                 {nextEvent.title}
-              </p>
+              </Display>
             </div>
 
-            <ArrowRight className="h-4 w-4 shrink-0 text-black/30 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-ivoire/35 transition-all duration-500 group-hover:translate-x-1 group-hover:text-or" />
           </Link>
-
         </div>
       </section>
 
+      <ReserveBanner
+        eyebrow={`NUBI · ${event.date}`}
+        title="On se retrouve"
+        accent="chez NUBI."
+        lead={event.subtitle}
+      />
     </main>
   );
 }

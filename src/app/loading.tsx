@@ -13,37 +13,52 @@ export default function LoadingPage() {
 
   return (
     <main
-      className={`flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#173C32] transition-opacity duration-700 ${
+      className={`flex min-h-screen w-full flex-col items-center justify-center gap-10 overflow-hidden bg-noir transition-opacity duration-700 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
+      <div className="relative flex items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="absolute h-40 w-40 animate-pulse rounded-full bg-or/15 blur-[60px]"
+        />
+
+        <img
+          src="/logo.png"
+          alt="NUBI"
+          className="relative h-16 w-16 animate-pulse object-contain md:h-20 md:w-20"
+        />
+      </div>
+
       <div className="relative">
-        {/* NUBI */}
-        <span className="font-revolve block select-none text-[clamp(4rem,12vw,9rem)] leading-none tracking-tight text-[#0D2922]">
+        <span className="font-revolve block select-none text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em] text-ivoire/15">
           NUBI
         </span>
 
-        {/* Lumière dans le tracé */}
         <span
-          className="font-revolve nubi-light-text pointer-events-none absolute inset-0 block select-none text-[clamp(4rem,12vw,9rem)] leading-none tracking-tight"
+          className="font-revolve nubi-light-text pointer-events-none absolute inset-0 block select-none text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em]"
           aria-hidden="true"
         >
           NUBI
         </span>
       </div>
 
+      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-or">
+        Chargement
+      </p>
+
       <style jsx>{`
         .nubi-light-text {
-          color: #c4b5fd;
+          color: #f1c75b;
 
-          text-shadow: 0 0 16px rgba(168, 85, 247, 0.75);
+          text-shadow: 0 0 18px rgba(212, 164, 75, 0.65);
 
           -webkit-mask-image: linear-gradient(
             90deg,
             transparent 0%,
             transparent 44%,
-            #000 49%,
-            #000 51%,
+            #f5f3ee 49%,
+            #f5f3ee 51%,
             transparent 56%,
             transparent 100%
           );
@@ -52,8 +67,8 @@ export default function LoadingPage() {
             90deg,
             transparent 0%,
             transparent 44%,
-            #000 49%,
-            #000 51%,
+            #f5f3ee 49%,
+            #f5f3ee 51%,
             transparent 56%,
             transparent 100%
           );
