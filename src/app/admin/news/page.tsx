@@ -11,6 +11,9 @@ import {
   Search,
 } from "lucide-react";
 
+/* Liste admin alimentée par la base à chaque requête. */
+export const dynamic = "force-dynamic";
+
 const statusConfig = {
   PUBLISHED: {
     label: "Publié",
@@ -24,8 +27,8 @@ const statusConfig = {
   },
   ARCHIVED: {
     label: "Archivé",
-    dot: "bg-[#A77A25]",
-    className: "bg-[#FFF5DC] text-[#8A651B]",
+    dot: "bg-[#A27820]",
+    className: "bg-[#FFF5DC] text-[#A27820]",
   },
 } as const;
 
@@ -120,7 +123,7 @@ export default async function AdminNewsPage() {
 
         <Link
           href="/admin/news/new"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#10100F] px-5 text-[12px] font-semibold text-white transition hover:bg-black"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#141312] px-5 text-[12px] font-semibold text-white transition hover:bg-black"
         >
           <Plus size={16} strokeWidth={1.8} />
           Nouvelle actualité
@@ -189,7 +192,7 @@ export default async function AdminNewsPage() {
         <div className="flex gap-2 overflow-x-auto">
           <button
             type="button"
-            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#10100F] px-4 text-[11px] font-semibold text-white"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white"
           >
             Tous
 
@@ -243,7 +246,7 @@ export default async function AdminNewsPage() {
 
             <Link
               href="/admin/news/new"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#10100F] px-4 text-[11px] font-semibold text-white"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white"
             >
               <Plus size={14} />
               Nouvelle actualité
@@ -321,7 +324,7 @@ export default async function AdminNewsPage() {
 
                     <Link
                       href={`/admin/news/${item.id}`}
-                      className="mt-3 block w-fit text-[17px] font-semibold tracking-[-0.02em] transition group-hover:text-[#7A5D1D]"
+                      className="mt-3 block w-fit text-[17px] font-semibold tracking-[-0.02em] transition group-hover:text-[#A27820]"
                     >
                       {item.title}
                     </Link>

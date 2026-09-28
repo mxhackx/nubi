@@ -2,28 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { FedaPay, Transaction } from "fedapay";
 import { prisma } from "@/lib/prisma";
 
-const secretKey = process.env.FEDAPAY_SECRET_KEY;
-
 const environment =
   process.env.FEDAPAY_ENVIRONMENT === "live"
     ? "live"
     : "sandbox";
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+/* La configuration est lue à la requête : un build sans clés FedaPay
+   doit rester possible, l'encaissement n'étant qu'une route parmi d'autres. */
+function configureFedaPay() {
+  const secretKey = process.env.FEDAPAY_SECRET_KEY;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
-if (!secretKey) {
-  throw new Error("FEDAPAY_SECRET_KEY is not configured");
+  if (!secretKey) {
+    throw new Error("FEDAPAY_SECRET_KEY is not configured");
+  }
+
+  if (!appUrl) {
+    throw new Error("NEXT_PUBLIC_APP_URL is not configured");
+  }
+
+  FedaPay.setApiKey(secretKey);
+  FedaPay.setEnvironment(environment);
+
+  return { appUrl, secretKey };
 }
-
-if (!appUrl) {
-  throw new Error("NEXT_PUBLIC_APP_URL is not configured");
-}
-
-FedaPay.setApiKey(secretKey);
-FedaPay.setEnvironment(environment);
 
 export async function POST(req: NextRequest) {
   try {
+    const { appUrl, secretKey } = configureFedaPay();
+
     const body = await req.json();
 
     const {

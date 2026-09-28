@@ -2,27 +2,31 @@ import { NextRequest, NextResponse } from "next/server";
 import { FedaPay, Transaction } from "fedapay";
 import { prisma } from "@/lib/prisma";
 
-const secretKey =
-  process.env.FEDAPAY_SECRET_KEY;
-
 const environment =
   process.env.FEDAPAY_ENVIRONMENT === "live"
     ? "live"
     : "sandbox";
 
-if (!secretKey) {
-  throw new Error(
-    "FEDAPAY_SECRET_KEY is not configured"
-  );
-}
+/* Clé lue à la requête : un build sans FedaPay doit rester possible. */
+function configureFedaPay() {
+  const secretKey = process.env.FEDAPAY_SECRET_KEY;
 
-FedaPay.setApiKey(secretKey);
-FedaPay.setEnvironment(environment);
+  if (!secretKey) {
+    throw new Error(
+      "FEDAPAY_SECRET_KEY is not configured"
+    );
+  }
+
+  FedaPay.setApiKey(secretKey);
+  FedaPay.setEnvironment(environment);
+}
 
 export async function POST(
   req: NextRequest
 ) {
   try {
+    configureFedaPay();
+
     /*
      * ---------------------------------------------------------
      * RÉCUPÉRATION DU PAYLOAD

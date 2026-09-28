@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
       <div className="px-5 py-8 sm:px-7 lg:px-10">
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="max-w-md text-center">
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#171716] text-white">
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1B1A] text-white">
               <XCircle
                 size={20}
                 strokeWidth={1.5}
@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
               onClick={() =>
                 loadDashboard()
               }
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#171716] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
             >
               <RefreshCw
                 size={14}
@@ -300,7 +300,7 @@ export default function AdminDashboardPage() {
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#171716] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
               Bonjour.
             </h1>
 
@@ -432,7 +432,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/activity"
-              className="inline-flex items-center gap-2 text-[11px] font-medium text-[#80611D] transition hover:text-black"
+              className="inline-flex items-center gap-2 text-[11px] font-medium text-[#A27820] transition hover:text-black"
             >
               Voir l'activité
               <ArrowRight size={13} />
@@ -483,7 +483,7 @@ export default function AdminDashboardPage() {
               SPACES
           ------------------------------------------------ */}
 
-          <section className="rounded-[18px] border border-black/[0.07] bg-[#171716] text-white">
+          <section className="rounded-[18px] border border-black/[0.07] bg-[#1C1B1A] text-white">
             <div className="border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-start justify-between">
                 <div>
@@ -862,7 +862,7 @@ function ReservationRow({
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#171716] text-[10px] font-medium text-white">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C1B1A] text-[10px] font-medium text-white">
           {getInitials(
             reservation.name
           )}
@@ -1015,7 +1015,7 @@ function QuickAction({
       href={href}
       className="group flex items-center gap-4 rounded-[14px] border border-black/[0.07] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-black/[0.13] hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/[0.045] text-black/55 transition group-hover:bg-[#171716] group-hover:text-[#D4A44B]">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/[0.045] text-black/55 transition group-hover:bg-[#1C1B1A] group-hover:text-[#D4A44B]">
         <Icon
           size={16}
           strokeWidth={1.5}
@@ -1103,7 +1103,7 @@ function StatusBadge({
     PENDING: {
       label: "En attente",
       className:
-        "bg-[#D4A44B]/10 text-[#8C681E]",
+        "bg-[#D4A44B]/10 text-[#A27820]",
     },
 
     CONFIRMED: {
@@ -1212,7 +1212,7 @@ function DashboardSkeleton() {
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.65fr_0.8fr]">
           <div className="h-[480px] rounded-[18px] bg-white" />
 
-          <div className="h-[480px] rounded-[18px] bg-[#171716]" />
+          <div className="h-[480px] rounded-[18px] bg-[#1C1B1A]" />
         </div>
       </div>
     </div>
