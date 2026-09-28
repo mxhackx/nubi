@@ -254,7 +254,8 @@ export function UnderlineLink({
 }) {
   const tones = {
     or: "hover:border-or hover:text-or",
-    rouge: "hover:border-rouge hover:text-rouge",
+    /* #A9444E tombe à 2,97 sur noir ; seule sa variante claire s'y lit. */
+    rouge: "hover:border-rouge-clair hover:text-rouge-clair",
   };
 
   return (

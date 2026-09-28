@@ -307,7 +307,7 @@ export default function AdminMenusPage() {
         <div className="mx-auto w-full max-w-[900px]">
           <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
             <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
-              La carte n'a pas pu être chargée
+              La carte n’a pas pu être chargée
             </h1>
 
             <p className="mt-2 max-w-md text-[13px] leading-6 text-black/45">

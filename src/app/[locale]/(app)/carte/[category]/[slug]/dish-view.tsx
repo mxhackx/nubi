@@ -39,10 +39,14 @@ export default function DishView({
         title={item.name}
         lead={item.description}
         tone="lumiere"
+        cta="Réserver une table"
+        ctaHref="/book"
+        secondary="Voir la carte"
+        secondaryHref="/carte"
         footer={
           <>
             <Link
-              href={`/carte/${section.slug}`}
+              href="/carte"
               className="text-ivoire/60 transition-colors duration-300 hover:text-or"
             >
               ← {section.title}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  CalendarPlus,
   HomeIcon,
   Mail,
   Menu,
@@ -68,10 +67,21 @@ const mainNavLinks: NavLink[] = [
     icon: Mail,
   },
   {
-    name: "À propos de nous",
+    name: "À propos",
     href: "/about",
     icon: MapPin,
   },
+];
+
+/* Le sommaire mobile est un index de revue : les trois univers restent
+   dépliés, un accordéon aurait l'aspect d'une application. */
+const mobileIndex: { label: string; href: string; children?: NavLink[] }[] = [
+  { label: "Accueil", href: "/" },
+  { label: "L'expérience", href: "", children: experienceLinks },
+  { label: "La carte", href: "/carte" },
+  { label: "À la une", href: "/blog" },
+  { label: "Contact", href: "/contact" },
+  { label: "À propos", href: "/about" },
 ];
 
 
@@ -95,7 +105,6 @@ const yellow = "#F1C75B";
 export function Header() {
   const [open, setOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileExpOpen, setMobileExpOpen] = useState(false);
 
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -116,6 +125,25 @@ export function Header() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  /* Le sommaire occupe tout l'écran : la page ne doit plus défiler dessous. */
+  useEffect(() => {
+    if (!open) return;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   const isExperienceActive = experienceLinks.some(
     (link) => link.href === pathname
@@ -242,7 +270,7 @@ export function Header() {
                     }
                   `}
                 >
-                  L'Expérience
+                  L&apos;Expérience
 
                   <ChevronDown
                     className={`
@@ -585,273 +613,162 @@ export function Header() {
         </div>
 
         {/* =========================================================
-            MOBILE MENU
-        ========================================================= */}
+            MOBILE MENU — sommaire éditorial plein écran
+        ========================================================== */}
 
         {open && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sommaire du site"
             className="
-              absolute
-              left-3 right-3
-              top-[calc(100%+0.5rem)]
+              absolute inset-x-0 top-full
+              flex min-h-[calc(100vh-88px)] flex-col
               overflow-hidden
-              border
-              border-[#F5F3EE]/10
-              bg-[#1C1B1A]/98
+              border-t border-[#F5F3EE]/10
+              bg-[#141312]
               text-[#F5F3EE]
-              shadow-[0_30px_100px_rgba(0,0,0,0.45)]
-              backdrop-blur-2xl
               min-[1200px]:hidden
             "
           >
-
             {/* ATMOSPHERE */}
 
-            <div
-              className="
-                pointer-events-none
-                absolute
-                right-[-150px]
-                top-[-100px]
-                h-[400px]
-                w-[400px]
-                rounded-full
-                bg-[#18382D]/40
-                blur-[130px]
-              "
-            />
+            <div className="pointer-events-none absolute right-[-150px] top-[-120px] h-[420px] w-[420px] rounded-full bg-[#18382D]/50 blur-[130px]" />
+            <div className="pointer-events-none absolute bottom-[-160px] left-[-180px] h-[380px] w-[380px] rounded-full bg-[#D4A44B]/[0.08] blur-[120px]" />
 
-            <div
-              className="
-                pointer-events-none
-                absolute
-                left-[-180px]
-                bottom-[-150px]
-                h-[350px]
-                w-[350px]
-                rounded-full
-                bg-[#D4A44B]/[0.06]
-                blur-[120px]
-              "
-            />
+            <div className="relative flex flex-1 flex-col overflow-y-auto px-6 pb-8 pt-6">
 
-            <div className="relative p-3">
+              <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-[#D4A44B]">
+                Sommaire
+              </span>
 
-              {/* MENU LABEL */}
-
-              <div className="px-4 pb-4 pt-3">
-
-                <span className="text-[8px] uppercase tracking-[0.35em] text-[#D4A44B]">
-                  Navigation
-                </span>
-
-              </div>
-
-              {/* ACCUEIL */}
-
-              <Link
-                href="/"
-                onClick={() => setOpen(false)}
-                className={`
-                  flex items-center gap-4
-                  px-4 py-4
-                  text-[11px]
-                  uppercase
-                  tracking-[0.15em]
-                  transition-all duration-300
-                  ${
-                    pathname === "/"
-                      ? "bg-[#18382D] text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
-                  }
-                `}
-              >
-                <HomeIcon className="h-4 w-4" />
-
-                Accueil
-              </Link>
-
-              {/* EXPERIENCE */}
-
-              <div className="my-1 border-y border-[#F5F3EE]/[0.07]">
-
-                <button
-                  type="button"
-                  onClick={() => setMobileExpOpen(!mobileExpOpen)}
-                  className="
-                    flex w-full
-                    items-center justify-between
-                    px-4 py-4
-                    text-[11px]
-                    uppercase
-                    tracking-[0.15em]
-                    text-[#C8C3B9]/65
-                    transition-colors
-                    hover:text-[#F5F3EE]
-                  "
-                >
-                  <span className="flex items-center gap-4">
-                    L'Expérience
-                  </span>
-
-                  <ChevronDown
-                    className={`
-                      h-4 w-4
-                      transition-transform duration-300
-                      ${
-                        mobileExpOpen
-                          ? "rotate-180 text-[#D4A44B]"
-                          : ""
-                      }
-                    `}
-                  />
-
-                </button>
-
-                {mobileExpOpen && (
-                  <div className="bg-[#10271F] px-2 py-2">
-
-                    {experienceLinks.map(
-                      ({ name, href, icon: Icon }) => {
-
-                        const active = pathname === href;
-
-                        return (
-                          <Link
-                            key={href}
-                            href={href}
-                            onClick={() => setOpen(false)}
-                            className={`
-                              flex items-center gap-3
-                              px-3 py-3
-                              text-[10px]
-                              uppercase
-                              tracking-[0.1em]
-                              transition-all duration-300
-                              ${
-                                active
-                                  ? "text-[#D4A44B]"
-                                  : "text-[#C8C3B9]/55 hover:text-[#F5F3EE]"
-                              }
-                            `}
-                          >
-                            <Icon className="h-4 w-4" />
-
-                            {name}
-                          </Link>
-                        );
-                      }
-                    )}
-
-                  </div>
-                )}
-
-              </div>
-
-              {/* AUTRES LIENS */}
-
-              {mainNavLinks.slice(1).map(
-                ({ name, href, icon: Icon }) => {
-
-                  const active = pathname === href;
+              <nav className="mt-5">
+                {mobileIndex.map((entry, index) => {
+                  const number = String(index + 1).padStart(2, "0");
+                  const active =
+                    entry.href === pathname ||
+                    (entry.children ?? []).some((c) => c.href === pathname);
 
                   return (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setOpen(false)}
-                      className={`
-                        flex items-center gap-4
-                        px-4 py-4
-                        text-[11px]
-                        uppercase
-                        tracking-[0.15em]
-                        transition-all duration-300
-                        ${
-                          active
-                            ? "bg-[#18382D] text-[#F5F3EE]"
-                            : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
-                        }
-                      `}
+                    <div
+                      key={entry.label}
+                      className="nubi-rise border-t border-[#F5F3EE]/[0.08]"
+                      style={{ animationDelay: `${index * 45 + 60}ms` }}
                     >
-                      <Icon className="h-4 w-4" />
+                      <div className="flex items-baseline gap-5 py-4">
+                        <span
+                          className={`shrink-0 text-[9px] tracking-[0.2em] tabular-nums ${
+                            active ? "text-[#D4A44B]" : "text-[#C8C3B9]/35"
+                          }`}
+                        >
+                          {number}
+                        </span>
 
-                      {name}
-                    </Link>
+                        {entry.href ? (
+                          <Link
+                            href={entry.href}
+                            onClick={() => setOpen(false)}
+                            className={`font-revolve text-[26px] leading-none tracking-[-0.01em] transition-colors duration-300 ${
+                              active
+                                ? "text-[#F5F3EE]"
+                                : "text-[#C8C3B9]/70 hover:text-[#F5F3EE]"
+                            }`}
+                          >
+                            {entry.label}
+                          </Link>
+                        ) : (
+                          <span
+                            className={`font-revolve text-[26px] leading-none tracking-[-0.01em] ${
+                              active ? "text-[#F5F3EE]" : "text-[#C8C3B9]/70"
+                            }`}
+                          >
+                            {entry.label}
+                          </span>
+                        )}
+                      </div>
+
+                      {entry.children && (
+                        <ul className="mb-5 ml-[41px] space-y-3 border-l border-[#F5F3EE]/[0.08] pl-5">
+                          {entry.children.map((child) => {
+                            const childActive = pathname === child.href;
+
+                            return (
+                              <li key={child.href}>
+                                <Link
+                                  href={child.href}
+                                  onClick={() => setOpen(false)}
+                                  className={`flex items-baseline gap-3 text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${
+                                    childActive
+                                      ? "text-[#D4A44B]"
+                                      : "text-[#C8C3B9]/55 hover:text-[#F5F3EE]"
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`h-px w-4 shrink-0 ${
+                                      childActive
+                                        ? "bg-[#D4A44B]"
+                                        : "bg-[#F5F3EE]/25"
+                                    }`}
+                                  />
+                                  {child.name}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
                   );
-                }
-              )}
+                })}
+              </nav>
 
-              {/* ACCOUNT */}
+              {/* COLOPHON */}
 
-              <Link
-                href="/account"
-                onClick={() => setOpen(false)}
-                className={`
-                  flex items-center gap-4
-                  px-4 py-4
-                  text-[11px]
-                  uppercase
-                  tracking-[0.15em]
-                  transition-all duration-300
-                  ${
-                    pathname === "/account"
-                      ? "bg-[#18382D] text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
-                  }
-                `}
+              <div
+                className="nubi-rise mt-auto border-t border-[#F5F3EE]/[0.08] pt-6"
+                style={{ animationDelay: "420ms" }}
               >
+                <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
+                  <Link
+                    href="/account"
+                    onClick={() => setOpen(false)}
+                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
+                  >
+                    Mon compte
+                  </Link>
 
-                <span
-                  aria-hidden="true"
-                  className="
-                    flex h-4 w-4
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-full
-                    border border-[#F5F3EE]/20
-                    font-revolve
-                    text-[8px]
-                  "
+                  <a
+                    href={`mailto:${CONTACT.email}`}
+                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
+                  >
+                    {CONTACT.email}
+                  </a>
+
+                  <a
+                    href={CONTACT.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
+                  >
+                    Instagram
+                  </a>
+                </div>
+
+                <p className="mt-5 text-[10px] leading-6 tracking-[0.06em] text-[#C8C3B9]/40">
+                  {CONTACT.address.city} · {CONTACT.address.country} —{" "}
+                  {HOURS[1].days} {HOURS[1].time}
+                </p>
+
+                <Link
+                  href="/book"
+                  onClick={() => setOpen(false)}
+                  className="group mt-6 flex items-center justify-between border border-[#D4A44B]/45 px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-[#D4A44B] transition-colors duration-300 hover:border-[#D4A44B] hover:bg-[#D4A44B] hover:text-[#1C1B1A]"
                 >
-                  N
-                </span>
-
-                Compte
-
-              </Link>
-
-              {/* RESERVATION */}
-
-              <Link
-                href="/book"
-                onClick={() => setOpen(false)}
-                className="
-                  mt-2
-                  flex items-center justify-between
-                  bg-[#D4A44B]
-                  px-4 py-4
-                  text-[10px]
-                  font-semibold
-                  uppercase
-                  tracking-[0.16em]
-                  text-[#1C1B1A]
-                  transition-colors
-                  hover:bg-[#F1C75B]
-                "
-              >
-                <span className="flex items-center gap-3">
-
-                  <CalendarPlus className="h-4 w-4" />
-
                   Réserver une table
-
-                </span>
-
-                <ArrowRight className="h-4 w-4" />
-
-              </Link>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </div>
 
             </div>
           </div>
@@ -1003,7 +920,7 @@ export function Footer() {
                 text-[#D4A44B]
               "
             >
-              L'expérience
+              L&apos;expérience
             </h2>
 
             <div

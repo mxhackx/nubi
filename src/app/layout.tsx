@@ -12,10 +12,22 @@ export const metadata: Metadata = {
     "NUBI est une expérience nocturne premium à Cotonou : gastronomie, cocktails signatures et vie nocturne dans un univers élégant et immersif.",
 };
 
+/* Le TTF local est un export incomplet : 132 glyphes sur 235 sont vides, dont
+   tous les accented latins (é è à ç ô î û É È) ainsi que « » et ·. Leur entrée
+   cmap existe pourtant, donc sans unicode-range le navigateur puise dans ces
+   contours nus et le caractère disparaît au lieu de tomber sur Poppins. */
 const revolve = localFont({
   src: "../../public/revolve.ttf",
   variable: "--font-revolve",
   display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0020-007E, U+00AD, U+00B0, U+2013-2014, U+2018-2019, U+201C-201D, U+2044, U+2212, U+2215",
+    },
+  ],
 });
 
 const poppins = Poppins({

@@ -260,6 +260,8 @@ export default function EventPage({
         lead={event.subtitle}
         cta="Réserver une table"
         ctaHref="/book"
+        secondary="Tous les événements"
+        secondaryHref="/blog"
         footer={
           <>
             <Link

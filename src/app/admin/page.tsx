@@ -846,7 +846,7 @@ function ReservationRow({
 }) {
   return (
     <Link
-      href={`/admin/reservations/${reservation.id}`}
+      href="/admin/reservations"
       className="group flex items-center gap-4 px-6 py-4 transition hover:bg-black/[0.018]"
     >
       <div className="hidden w-[75px] shrink-0 sm:block">

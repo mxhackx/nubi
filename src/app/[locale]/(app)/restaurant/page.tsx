@@ -203,7 +203,7 @@ export default function GastronomicPage() {
         <div className="relative mx-auto max-w-[1200px]">
           <div className="grid grid-cols-1 gap-20 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
-              <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
                 Notre cuisine
               </p>
 
@@ -254,7 +254,7 @@ export default function GastronomicPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/40 to-transparent" />
 
               <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[9px] tracking-[0.25em] text-[#A9444E]">
+                <span className="text-[9px] tracking-[0.25em] text-[#C15A65]">
                   [{item.number}]
                 </span>
 
@@ -295,7 +295,7 @@ export default function GastronomicPage() {
             </div>
 
             <div className="flex flex-col justify-center lg:order-2 lg:col-span-6">
-              <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
                 L'assiette
               </p>
 
@@ -450,7 +450,7 @@ export default function GastronomicPage() {
         <div className="mx-auto max-w-[1300px]">
           <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
                 L'univers NUBI
               </p>
 
@@ -515,7 +515,7 @@ export default function GastronomicPage() {
         <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#681923]/20 blur-[150px]" />
 
         <div className="relative mx-auto max-w-[1000px] text-center">
-          <p className="text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+          <p className="text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
             NUBI Gastronomique
           </p>
 

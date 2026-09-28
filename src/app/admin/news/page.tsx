@@ -323,7 +323,7 @@ export default async function AdminNewsPage() {
                     </div>
 
                     <Link
-                      href={`/admin/news/${item.id}`}
+                      href={`/admin/news/${item.slug}`}
                       className="mt-3 block w-fit text-[17px] font-semibold tracking-[-0.02em] transition group-hover:text-[#A27820]"
                     >
                       {item.title}
@@ -409,7 +409,7 @@ export default async function AdminNewsPage() {
                 {/* Mobile */}
                 <div className="mt-4 flex items-center justify-between lg:hidden">
                   <Link
-                    href={`/admin/news/${item.id}`}
+                    href={`/admin/news/${item.slug}`}
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/50 transition hover:text-black"
                   >
                     Modifier

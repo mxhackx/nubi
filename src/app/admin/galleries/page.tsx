@@ -168,13 +168,8 @@ export default function AdminGalleriesPage() {
   }, []);
 
   useEffect(() => {
-    /* Sans espace connu, le filtre par type resterait muet. */
-    if (spaceFilter !== "all" && spaces.length === 0) {
-      return;
-    }
-
     void load();
-  }, [load, spaceFilter]);
+  }, [load]);
 
   async function patchAlbum(
     album: GalleryAlbumRow,
@@ -258,7 +253,7 @@ export default function AdminGalleriesPage() {
       <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
         <div className="mx-auto flex min-h-[50vh] w-full max-w-[900px] flex-col items-center justify-center text-center">
           <h1 className="text-[22px] font-semibold tracking-[-0.03em]">
-            Les galeries n'ont pas pu être chargées
+            Les galeries n’ont pas pu être chargées
           </h1>
 
           <p className="mt-2 max-w-md text-[13px] leading-6 text-black/45">
@@ -598,7 +593,7 @@ export default function AdminGalleriesPage() {
 
               <p className="mt-2 text-[11px] leading-5 text-black/40">
                 Un album masqué ne se liste plus côté public : il
-                réapparaît ici dès qu'il porte au moins une image.
+                réapparaît ici dès qu’il porte au moins une image.
               </p>
             </div>
 
@@ -678,21 +673,21 @@ export default function AdminGalleriesPage() {
           </section>
         )}
 
-        <AlbumDialog
-          open={dialog.open}
-          album={dialog.album}
-          spaces={spaces}
-          albums={albums}
-          onClose={() =>
-            setDialog({ open: false, album: null })
-          }
-          onSaved={(message) => {
-            setDialog({ open: false, album: null });
+        {dialog.open && (
+          <AlbumDialog
+            open={dialog.open}
+            album={dialog.album}
+            spaces={spaces}
+            albums={albums}
+            onClose={() => setDialog({ open: false, album: null })}
+            onSaved={(message) => {
+              setDialog({ open: false, album: null });
 
-            flash.setSuccess(message);
-            void load();
-          }}
-        />
+              flash.setSuccess(message);
+              void load();
+            }}
+          />
+        )}
 
         <ConfirmDialog
           open={confirm !== null}
@@ -704,7 +699,7 @@ export default function AdminGalleriesPage() {
                 Les fichiers liés à «&nbsp;
                 {confirm.title}
                 &nbsp;» seront supprimés avec lui. Pour garder les
-                visuels sans les publier, masquez l'album à la
+                visuels sans les publier, masquez l’album à la
                 place.
               </Notice>
             ) : null

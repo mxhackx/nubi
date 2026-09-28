@@ -913,23 +913,25 @@ export default function AlbumWorkspace({
             DIALOGUES
         ------------------------------------------------------ */}
 
-        <AlbumDialog
-          open={dialogOpen}
-          album={album}
-          spaces={spaces}
-          albums={[album]}
-          onClose={() => setDialogOpen(false)}
-          onSaved={(message, updated) => {
-            setDialogOpen(false);
+        {dialogOpen && (
+          <AlbumDialog
+            open={dialogOpen}
+            album={album}
+            spaces={spaces}
+            albums={[album]}
+            onClose={() => setDialogOpen(false)}
+            onSaved={(message, updated) => {
+              setDialogOpen(false);
 
-            if (updated) {
-              setAlbum(updated);
-            }
+              if (updated) {
+                setAlbum(updated);
+              }
 
-            flash.setSuccess(message);
-            void load();
-          }}
-        />
+              flash.setSuccess(message);
+              void load();
+            }}
+          />
+        )}
 
         <ConfirmDialog
           open={confirm !== null}

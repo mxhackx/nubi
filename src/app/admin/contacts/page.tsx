@@ -273,8 +273,8 @@ export default function AdminContactsPage() {
   const [query, setQuery] = useState("");
 
   /* L'effet de chargement ne pose aucun état de façon synchrone : le
-     squelette tient à `loaded`, les états de chargement se déclarent
-     dans les gestionnaires d'événement. */
+     squelette tient à `loaded`, les états se déclarent dans les
+     gestionnaires et dans les callbacks de la promesse. */
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -295,54 +295,57 @@ export default function AdminContactsPage() {
      pas de marqueur `read` ou `archived` séparé. On lance deux appels —
      la liste filtrée par le serveur et la boîte entière — pour que les
      compteurs décrivent tout le courrier même quand un filtre est posé. */
-  const load = useCallback(async () => {
-    try {
-      const path =
-        statusFilter === "all"
-          ? "/api/contact"
-          : `/api/contact?status=${statusFilter}`;
+  const load = useCallback(() => {
+    const path =
+      statusFilter === "all"
+        ? "/api/contact"
+        : `/api/contact?status=${statusFilter}`;
 
-      const payload = await adminFetch<ContactsPayload>(path);
-      const rows = payload.contacts ?? [];
+    const rowsRequest = adminFetch<ContactsPayload>(path);
 
-      let full = rows;
+    const inboxRequest =
+      statusFilter === "all"
+        ? null
+        : adminFetch<ContactsPayload>("/api/contact");
 
-      if (statusFilter !== "all") {
-        const allPayload =
-          await adminFetch<ContactsPayload>("/api/contact");
+    return Promise.all([rowsRequest, inboxRequest])
+      .then(([filtered, whole]) => {
+        const rows = filtered.contacts ?? [];
+        const full = whole?.contacts ?? rows;
 
-        full = allPayload.contacts ?? rows;
-      }
+        setLoadError(null);
+        setContacts(rows);
+        setInbox(full);
 
-      setLoadError(null);
-      setContacts(rows);
-      setInbox(full);
+        /* La sélection suit les lignes chargées : un message qui
+           quitte le filtre en cours referme la fenêtre. */
+        setSelected((current) => {
+          if (!current) {
+            return null;
+          }
 
-      /* La sélection suit les lignes chargées : un message qui
-         quitte le filtre en cours referme la fenêtre. */
-      setSelected((current) => {
-        if (!current) {
-          return null;
-        }
-
-        return rows.find((row) => row.id === current.id) ?? null;
+          return rows.find((row) => row.id === current.id) ?? null;
+        });
+      })
+      .catch((error) => setLoadError(errorMessage(error)))
+      .finally(() => {
+        setLoaded(true);
+        setRefreshing(false);
       });
-    } catch (error) {
-      setLoadError(errorMessage(error));
-    } finally {
-      setLoaded(true);
-      setRefreshing(false);
-    }
   }, [statusFilter]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  /* Actualiser : le fil du bouton se lance ici, dans le gestionnaire. */
   function refresh() {
     setRefreshing(true);
     void load();
+  }
+
+  function filterByStatus(status: "all" | ContactStatus) {
+    setLoaded(false);
+    setStatusFilter(status);
   }
 
   /* ----------------------------------------------------------
@@ -405,7 +408,7 @@ export default function AdminContactsPage() {
 
       setConfirm(null);
       setSelected(null);
-      await load("refresh");
+      await load();
     } catch (error) {
       flash.setError(errorMessage(error));
     } finally {
@@ -480,10 +483,13 @@ export default function AdminContactsPage() {
 
           <button
             type="button"
-            onClick={() => void load("initial")}
+            onClick={refresh}
             className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-noir px-5 text-[11px] font-semibold text-ivoire"
           >
-            <RefreshCw size={14} />
+            <RefreshCw
+              size={14}
+              className={refreshing ? "animate-spin" : ""}
+            />
             Réessayer
           </button>
         </div>
@@ -514,11 +520,13 @@ export default function AdminContactsPage() {
           actions={
             <AdminButton
               variant="outline"
-              onClick={() => void load("refresh")}
+              onClick={refresh}
             >
               <RefreshCw
                 size={15}
-                className={refreshing ? "animate-spin" : ""}
+                className={
+                  refreshing || loading ? "animate-spin" : ""
+                }
               />
               Actualiser
             </AdminButton>
@@ -560,7 +568,7 @@ export default function AdminContactsPage() {
               <StatusPill
                 key={filter.value}
                 active={statusFilter === filter.value}
-                onClick={() => setStatusFilter(filter.value)}
+                onClick={() => filterByStatus(filter.value)}
                 label={filter.label}
                 count={counts[filter.value]}
               />
@@ -620,12 +628,14 @@ export default function AdminContactsPage() {
                 <AdminButton
                   variant="outline"
                   size="sm"
-                  onClick={() => void load("refresh")}
+                  onClick={refresh}
                 >
                   <RefreshCw
                     size={14}
                     className={
-                      refreshing ? "animate-spin" : ""
+                      refreshing || loading
+                        ? "animate-spin"
+                        : ""
                     }
                   />
                   Vérifier à nouveau
@@ -649,7 +659,7 @@ export default function AdminContactsPage() {
                   size="sm"
                   onClick={() => {
                     setQuery("");
-                    setStatusFilter("all");
+                    filterByStatus("all");
                   }}
                 >
                   Tout afficher

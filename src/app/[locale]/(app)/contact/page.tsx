@@ -116,10 +116,12 @@ export default function ContactPage() {
         lead="Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue."
         cta="Réserver une table"
         ctaHref="/book"
+        secondary="Voir la carte"
+        secondaryHref="/carte"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
-            <span className="hidden md:block">Togbin · Cotonou</span>
+            <span className="hidden md:block">Cotonou</span>
           </>
         }
       />

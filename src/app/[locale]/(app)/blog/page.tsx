@@ -476,10 +476,12 @@ export default function EventsPage() {
         lead="Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI."
         cta="Réserver une table"
         ctaHref="/book"
+        secondary="Voir la carte"
+        secondaryHref="/carte"
         footer={
           <>
             <span>Septembre — Octobre 2026</span>
-            <span>Togbin · Cotonou</span>
+            <span>Cotonou</span>
           </>
         }
       />
