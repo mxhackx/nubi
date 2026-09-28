@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,14 +15,8 @@ import {
   Utensils,
   X,
 } from "lucide-react";
-import {
-  adminFetch,
-  errorMessage,
-} from "@/app/admin/components/admin-api";
-import {
-  AdminButton,
-  IconButton,
-} from "@/app/admin/components/admin-fields";
+import { adminFetch, errorMessage } from "@/app/admin/components/admin-api";
+import { AdminButton, IconButton } from "@/app/admin/components/admin-fields";
 import {
   Chip,
   ConfirmDialog,
@@ -52,14 +41,22 @@ import {
 type SectionsPayload = { sections: MenuSectionRow[] };
 type SpacesPayload = { spaces: SpaceRow[] };
 
+/* Les sections s'filtrent par identifiant d'espace. */
+function sectionsPath(spaceFilter: string) {
+  return spaceFilter === "all"
+    ? "/api/menu/sections"
+    : `/api/menu/sections?spaceId=${spaceFilter}`;
+}
+
 export default function AdminMenusPage() {
   const [spaces, setSpaces] = useState<SpaceRow[]>([]);
   const [sections, setSections] = useState<MenuSectionRow[]>([]);
 
   const [spaceFilter, setSpaceFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [selectedSectionId, setSelectedSectionId] =
-    useState<string | null>(null);
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
+    null,
+  );
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -94,34 +91,25 @@ export default function AdminMenusPage() {
 
   /* ----------------------------------------------------------
       CHARGEMENT
+
+      L'état n'est posé qu'après la réponse : l'effet se contente
+      de lancer la requête, les boutons posent les drapeaux.
   ---------------------------------------------------------- */
 
   const loadSections = useCallback(
-    async (mode: "initial" | "refresh" = "initial") => {
-      if (mode === "refresh") {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-
-      setLoadError(null);
-
-      try {
-        const path =
-          spaceFilter === "all"
-            ? "/api/menu/sections"
-            : `/api/menu/sections?spaceId=${spaceFilter}`;
-
-        const payload = await adminFetch<SectionsPayload>(path);
-
-        setSections(payload.sections ?? []);
-      } catch (error) {
-        setLoadError(errorMessage(error));
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
+    () =>
+      adminFetch<SectionsPayload>(sectionsPath(spaceFilter))
+        .then((payload) => {
+          setSections(payload.sections ?? []);
+          setLoadError(null);
+        })
+        .catch((error) => {
+          setLoadError(errorMessage(error));
+        })
+        .finally(() => {
+          setLoading(false);
+          setRefreshing(false);
+        }),
     [spaceFilter]
   );
 
@@ -132,36 +120,31 @@ export default function AdminMenusPage() {
   }, []);
 
   useEffect(() => {
-    void loadSections("initial");
+    void loadSections();
   }, [loadSections]);
 
-  /* La sélection suit les sections chargées. */
-  useEffect(() => {
-    if (sections.length === 0) {
-      setSelectedSectionId(null);
-      return;
-    }
+  function refresh() {
+    setRefreshing(true);
+    void loadSections();
+  }
 
-    setSelectedSectionId((current) =>
-      current && sections.some((row) => row.id === current)
-        ? current
-        : sections[0].id
-    );
-  }, [sections]);
+  function filterBySpace(spaceId: string) {
+    setSpaceFilter(spaceId);
+    setLoading(true);
+    setQuery("");
+  }
 
+  /* La section retenue : celle choisie, sinon la première. */
   const selectedSection =
-    sections.find((row) => row.id === selectedSectionId) ??
-    null;
+    sections.find((row) => row.id === selectedSectionId) ?? sections[0] ?? null;
 
   const visibleItems = selectedSection
-    ? selectedSection.items.filter((item) =>
-        itemMatchesQuery(item, query)
-      )
+    ? selectedSection.items.filter((item) => itemMatchesQuery(item, query))
     : [];
 
   const allItems = useMemo(
     () => sections.flatMap((section) => section.items),
-    [sections]
+    [sections],
   );
 
   const otherMatches = useMemo(() => {
@@ -170,15 +153,14 @@ export default function AdminMenusPage() {
     }
 
     return sections
-      .filter((section) => section.id !== selectedSectionId)
+      .filter((section) => section.id !== selectedSection?.id)
       .map((section) => ({
         section,
-        count: section.items.filter((item) =>
-          itemMatchesQuery(item, query)
-        ).length,
+        count: section.items.filter((item) => itemMatchesQuery(item, query))
+          .length,
       }))
       .filter((entry) => entry.count > 0);
-  }, [query, sections, selectedSectionId]);
+  }, [query, sections, selectedSection]);
 
   /* ----------------------------------------------------------
       MUTATIONS
@@ -187,7 +169,7 @@ export default function AdminMenusPage() {
   async function patchSection(
     id: string,
     body: Record<string, unknown>,
-    successText: string
+    successText: string,
   ) {
     setBusyId(`section-${id}`);
 
@@ -197,7 +179,7 @@ export default function AdminMenusPage() {
         body,
       });
 
-      await loadSections("refresh");
+      await loadSections();
       flash.setSuccess(successText);
     } catch (error) {
       flash.setError(errorMessage(error));
@@ -209,7 +191,7 @@ export default function AdminMenusPage() {
   async function patchItem(
     id: string,
     body: Record<string, unknown>,
-    successText: string
+    successText: string,
   ) {
     setBusyId(`item-${id}`);
 
@@ -219,7 +201,7 @@ export default function AdminMenusPage() {
         body,
       });
 
-      await loadSections("refresh");
+      await loadSections();
       flash.setSuccess(successText);
     } catch (error) {
       flash.setError(errorMessage(error));
@@ -234,7 +216,7 @@ export default function AdminMenusPage() {
     kind: "section" | "item",
     list: { id: string; position: number }[],
     id: string,
-    direction: -1 | 1
+    direction: -1 | 1,
   ) {
     const index = list.findIndex((row) => row.id === id);
     const target = index + direction;
@@ -246,8 +228,7 @@ export default function AdminMenusPage() {
     const current = list[index];
     const neighbour = list[target];
 
-    const equalPositions =
-      current.position === neighbour.position;
+    const equalPositions = current.position === neighbour.position;
 
     const route = (rowId: string) =>
       kind === "section"
@@ -260,9 +241,7 @@ export default function AdminMenusPage() {
       await adminFetch(route(current.id), {
         method: "PATCH",
         body: {
-          position: equalPositions
-            ? target
-            : neighbour.position,
+          position: equalPositions ? target : neighbour.position,
         },
       });
 
@@ -273,7 +252,7 @@ export default function AdminMenusPage() {
         },
       });
 
-      await loadSections("refresh");
+      await loadSections();
       flash.setSuccess("Ordre mis à jour.");
     } catch (error) {
       flash.setError(errorMessage(error));
@@ -291,28 +270,22 @@ export default function AdminMenusPage() {
 
     try {
       if (confirm.kind === "section") {
-        await adminFetch(
-          `/api/menu/sections/${confirm.section.id}`,
-          { method: "DELETE" }
-        );
+        await adminFetch(`/api/menu/sections/${confirm.section.id}`, {
+          method: "DELETE",
+        });
 
         setSelectedSectionId(null);
-        flash.setSuccess(
-          `Section « ${confirm.section.title} » supprimée.`
-        );
+        flash.setSuccess(`Section « ${confirm.section.title} » supprimée.`);
       } else {
-        await adminFetch(
-          `/api/menu/items/${confirm.item.id}`,
-          { method: "DELETE" }
-        );
+        await adminFetch(`/api/menu/items/${confirm.item.id}`, {
+          method: "DELETE",
+        });
 
-        flash.setSuccess(
-          `« ${confirm.item.name} » retiré de la carte.`
-        );
+        flash.setSuccess(`« ${confirm.item.name} » retiré de la carte.`);
       }
 
       setConfirm(null);
-      await loadSections("refresh");
+      await loadSections();
     } catch (error) {
       flash.setError(errorMessage(error));
     } finally {
@@ -343,7 +316,10 @@ export default function AdminMenusPage() {
 
             <button
               type="button"
-              onClick={() => void loadSections("initial")}
+              onClick={() => {
+                setLoading(true);
+                void loadSections();
+              }}
               className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-5 text-[11px] font-semibold text-white"
             >
               <RefreshCw size={14} />
@@ -361,10 +337,7 @@ export default function AdminMenusPage() {
         <PageHeader
           eyebrow={
             <>
-              <Utensils
-                size={13}
-                strokeWidth={1.7}
-              />
+              <Utensils size={13} strokeWidth={1.7} />
 
               <span>Administration</span>
 
@@ -377,15 +350,10 @@ export default function AdminMenusPage() {
           description="Chapitres et plats servis au NUBI. Le prix en ligne reste optionnel : tant qu'aucun montant n'est saisi, c'est la carte imprimée qui fait foi."
           actions={
             <>
-              <AdminButton
-                variant="outline"
-                onClick={() => void loadSections("refresh")}
-              >
+              <AdminButton variant="outline" onClick={refresh}>
                 <RefreshCw
                   size={15}
-                  className={
-                    refreshing ? "animate-spin" : ""
-                  }
+                  className={refreshing ? "animate-spin" : ""}
                 />
                 Actualiser
               </AdminButton>
@@ -437,9 +405,7 @@ export default function AdminMenusPage() {
             },
             {
               label: "Sans prix en ligne",
-              value: allItems.filter(
-                (row) => row.price === null
-              ).length,
+              value: allItems.filter((row) => row.price === null).length,
               detail: "carte imprimée comme référence",
             },
             {
@@ -458,7 +424,7 @@ export default function AdminMenusPage() {
           <div className="flex gap-2 overflow-x-auto">
             <SpacePill
               active={spaceFilter === "all"}
-              onClick={() => setSpaceFilter("all")}
+              onClick={() => filterBySpace("all")}
               label="Tous les espaces"
               count={sections.length}
             />
@@ -467,11 +433,9 @@ export default function AdminMenusPage() {
               <SpacePill
                 key={space.id}
                 active={spaceFilter === space.id}
-                onClick={() => setSpaceFilter(space.id)}
+                onClick={() => filterBySpace(space.id)}
                 label={space.name}
-                count={
-                  space._count?.menuSections ?? undefined
-                }
+                count={space._count?.menuSections ?? undefined}
               />
             ))}
           </div>
@@ -486,9 +450,7 @@ export default function AdminMenusPage() {
             <input
               type="search"
               value={query}
-              onChange={(event) =>
-                setQuery(event.target.value)
-              }
+              onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un plat, une famille…"
               className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
             />
@@ -508,10 +470,7 @@ export default function AdminMenusPage() {
 
         {flash.flash && (
           <div className="mt-5">
-            <Notice
-              tone={flash.flash.tone}
-              onDismiss={flash.clear}
-            >
+            <Notice tone={flash.flash.tone} onDismiss={flash.clear}>
               {flash.flash.text}
             </Notice>
           </div>
@@ -585,10 +544,8 @@ export default function AdminMenusPage() {
 
               <div className="divide-y divide-black/[0.06]">
                 {sections.map((section, index) => {
-                  const active =
-                    section.id === selectedSectionId;
-                  const busy =
-                    busyId === `section-${section.id}`;
+                  const active = section.id === selectedSection?.id;
+                  const busy = busyId === `section-${section.id}`;
 
                   return (
                     <div
@@ -624,18 +581,13 @@ export default function AdminMenusPage() {
                             </p>
 
                             <p className="mt-1 text-[10px] text-black/35">
-                              {section.space.name} ·{" "}
-                              {section.items.length} plat
-                              {section.items.length > 1
-                                ? "s"
-                                : ""}
+                              {section.space.name} · {section.items.length} plat
+                              {section.items.length > 1 ? "s" : ""}
                             </p>
                           </div>
 
                           {!section.isActive && (
-                            <Chip tone="muted">
-                              Masquée
-                            </Chip>
+                            <Chip tone="muted">Masquée</Chip>
                           )}
 
                           {busy && (
@@ -650,43 +602,22 @@ export default function AdminMenusPage() {
                       <div className="flex items-center gap-1.5 px-5 pb-4">
                         <IconButton
                           label="Monter la section"
-                          disabled={
-                            index === 0 || busy
-                          }
+                          disabled={index === 0 || busy}
                           onClick={() =>
-                            void reorder(
-                              "section",
-                              sections,
-                              section.id,
-                              -1
-                            )
+                            void reorder("section", sections, section.id, -1)
                           }
                         >
-                          <ArrowUp
-                            size={14}
-                            strokeWidth={1.7}
-                          />
+                          <ArrowUp size={14} strokeWidth={1.7} />
                         </IconButton>
 
                         <IconButton
                           label="Descendre la section"
-                          disabled={
-                            index ===
-                              sections.length - 1 || busy
-                          }
+                          disabled={index === sections.length - 1 || busy}
                           onClick={() =>
-                            void reorder(
-                              "section",
-                              sections,
-                              section.id,
-                              1
-                            )
+                            void reorder("section", sections, section.id, 1)
                           }
                         >
-                          <ArrowDown
-                            size={14}
-                            strokeWidth={1.7}
-                          />
+                          <ArrowDown size={14} strokeWidth={1.7} />
                         </IconButton>
 
                         <IconButton
@@ -704,17 +635,14 @@ export default function AdminMenusPage() {
                               },
                               section.isActive
                                 ? `Section « ${section.title} » masquée.`
-                                : `Section « ${section.title} » publiée.`
+                                : `Section « ${section.title} » publiée.`,
                             )
                           }
                         >
                           {section.isActive ? (
                             <Eye size={14} strokeWidth={1.7} />
                           ) : (
-                            <EyeOff
-                              size={14}
-                              strokeWidth={1.7}
-                            />
+                            <EyeOff size={14} strokeWidth={1.7} />
                           )}
                         </IconButton>
 
@@ -729,10 +657,7 @@ export default function AdminMenusPage() {
                             })
                           }
                         >
-                          <Pencil
-                            size={14}
-                            strokeWidth={1.7}
-                          />
+                          <Pencil size={14} strokeWidth={1.7} />
                         </IconButton>
 
                         <IconButton
@@ -746,10 +671,7 @@ export default function AdminMenusPage() {
                             })
                           }
                         >
-                          <Trash2
-                            size={14}
-                            strokeWidth={1.7}
-                          />
+                          <Trash2 size={14} strokeWidth={1.7} />
                         </IconButton>
                       </div>
                     </div>
@@ -768,8 +690,7 @@ export default function AdminMenusPage() {
                   </p>
 
                   <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.02em]">
-                    {selectedSection?.title ??
-                      "Choisir une section"}
+                    {selectedSection?.title ?? "Choisir une section"}
                   </h2>
 
                   {selectedSection?.subtitle && (
@@ -846,15 +767,12 @@ export default function AdminMenusPage() {
                           key={entry.section.id}
                           type="button"
                           onClick={() => {
-                            setSelectedSectionId(
-                              entry.section.id
-                            );
+                            setSelectedSectionId(entry.section.id);
                             setQuery("");
                           }}
                           className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-[11px] font-medium text-black/55 transition hover:border-black/20 hover:text-black"
                         >
-                          {entry.section.title} ·{" "}
-                          {entry.count}
+                          {entry.section.title} · {entry.count}
                         </button>
                       ))}
                     </div>
@@ -863,28 +781,20 @@ export default function AdminMenusPage() {
               ) : (
                 <div className="divide-y divide-black/[0.06]">
                   {visibleItems.map((item) => {
-                    const index =
-                      selectedSection.items.findIndex(
-                        (row) => row.id === item.id
-                      );
-
-                    const busy =
-                      busyId === `item-${item.id}`;
-
-                    const price = formatOnlinePrice(
-                      item.price,
-                      item.currency
+                    const index = selectedSection.items.findIndex(
+                      (row) => row.id === item.id,
                     );
+
+                    const busy = busyId === `item-${item.id}`;
+
+                    const price = formatOnlinePrice(item.price, item.currency);
 
                     return (
                       <article
                         key={item.id}
                         className="flex flex-col gap-4 px-6 py-5 transition hover:bg-black/[0.012] sm:flex-row sm:items-center"
                       >
-                        <Thumbnail
-                          media={item.image}
-                          alt={item.name}
-                        />
+                        <Thumbnail media={item.image} alt={item.name} />
 
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -893,15 +803,11 @@ export default function AdminMenusPage() {
                             </h3>
 
                             {item.family && (
-                              <Chip tone="gold">
-                                {item.family}
-                              </Chip>
+                              <Chip tone="gold">{item.family}</Chip>
                             )}
 
                             {!item.isAvailable && (
-                              <Chip tone="muted">
-                                Non servi
-                              </Chip>
+                              <Chip tone="muted">Non servi</Chip>
                             )}
 
                             {busy && (
@@ -918,23 +824,17 @@ export default function AdminMenusPage() {
 
                           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-black/35">
                             <span>
-                              /carte/{selectedSection.slug}/
-                              {item.slug}
+                              /carte/{selectedSection.slug}/{item.slug}
                             </span>
 
                             {item.ingredients.length > 0 && (
                               <span>
-                                {item.ingredients.length}{" "}
-                                ingrédient
-                                {item.ingredients.length > 1
-                                  ? "s"
-                                  : ""}
+                                {item.ingredients.length} ingrédient
+                                {item.ingredients.length > 1 ? "s" : ""}
                               </span>
                             )}
 
-                            <span>
-                              position {item.position}
-                            </span>
+                            <span>position {item.position}</span>
                           </div>
                         </div>
 
@@ -966,36 +866,28 @@ export default function AdminMenusPage() {
                                 "item",
                                 selectedSection.items,
                                 item.id,
-                                -1
+                                -1,
                               )
                             }
                           >
-                            <ArrowUp
-                              size={14}
-                              strokeWidth={1.7}
-                            />
+                            <ArrowUp size={14} strokeWidth={1.7} />
                           </IconButton>
 
                           <IconButton
                             label="Descendre le plat"
                             disabled={
-                              index ===
-                                selectedSection.items.length -
-                                  1 || busy
+                              index === selectedSection.items.length - 1 || busy
                             }
                             onClick={() =>
                               void reorder(
                                 "item",
                                 selectedSection.items,
                                 item.id,
-                                1
+                                1,
                               )
                             }
                           >
-                            <ArrowDown
-                              size={14}
-                              strokeWidth={1.7}
-                            />
+                            <ArrowDown size={14} strokeWidth={1.7} />
                           </IconButton>
 
                           <IconButton
@@ -1004,35 +896,24 @@ export default function AdminMenusPage() {
                                 ? "Marquer comme non servi"
                                 : "Marquer comme servi"
                             }
-                            tone={
-                              item.isAvailable
-                                ? "default"
-                                : "gold"
-                            }
+                            tone={item.isAvailable ? "default" : "gold"}
                             disabled={busy}
                             onClick={() =>
                               void patchItem(
                                 item.id,
                                 {
-                                  isAvailable:
-                                    !item.isAvailable,
+                                  isAvailable: !item.isAvailable,
                                 },
                                 item.isAvailable
                                   ? `« ${item.name} » n'est plus marqué disponible.`
-                                  : `« ${item.name} » est de nouveau servi.`
+                                  : `« ${item.name} » est de nouveau servi.`,
                               )
                             }
                           >
                             {item.isAvailable ? (
-                              <Eye
-                                size={14}
-                                strokeWidth={1.7}
-                              />
+                              <Eye size={14} strokeWidth={1.7} />
                             ) : (
-                              <EyeOff
-                                size={14}
-                                strokeWidth={1.7}
-                              />
+                              <EyeOff size={14} strokeWidth={1.7} />
                             )}
                           </IconButton>
 
@@ -1047,10 +928,7 @@ export default function AdminMenusPage() {
                               })
                             }
                           >
-                            <Pencil
-                              size={14}
-                              strokeWidth={1.7}
-                            />
+                            <Pencil size={14} strokeWidth={1.7} />
                           </IconButton>
 
                           <IconButton
@@ -1064,10 +942,7 @@ export default function AdminMenusPage() {
                               })
                             }
                           >
-                            <Trash2
-                              size={14}
-                              strokeWidth={1.7}
-                            />
+                            <Trash2 size={14} strokeWidth={1.7} />
                           </IconButton>
                         </div>
                       </article>
@@ -1083,49 +958,53 @@ export default function AdminMenusPage() {
             DIALOGUES
         ------------------------------------------------------ */}
 
-        <SectionDialog
-          open={sectionDialog.open}
-          section={sectionDialog.section}
-          spaces={spaces}
-          sections={sections}
-          onClose={() =>
-            setSectionDialog({
-              open: false,
-              section: null,
-            })
-          }
-          onSaved={(message) => {
-            setSectionDialog({
-              open: false,
-              section: null,
-            });
+        {sectionDialog.open && (
+          <SectionDialog
+            open={sectionDialog.open}
+            section={sectionDialog.section}
+            spaces={spaces}
+            sections={sections}
+            onClose={() =>
+              setSectionDialog({
+                open: false,
+                section: null,
+              })
+            }
+            onSaved={(message) => {
+              setSectionDialog({
+                open: false,
+                section: null,
+              });
 
-            flash.setSuccess(message);
-            void loadSections("refresh");
-          }}
-        />
+              flash.setSuccess(message);
+              void loadSections();
+            }}
+          />
+        )}
 
-        <ItemDialog
-          open={itemDialog.open}
-          item={itemDialog.item}
-          sections={sections}
-          families={familyOptions(sections)}
-          onClose={() =>
-            setItemDialog({
-              open: false,
-              item: null,
-            })
-          }
-          onSaved={(message) => {
-            setItemDialog({
-              open: false,
-              item: null,
-            });
+        {itemDialog.open && (
+          <ItemDialog
+            open={itemDialog.open}
+            item={itemDialog.item}
+            sections={sections}
+            families={familyOptions(sections)}
+            onClose={() =>
+              setItemDialog({
+                open: false,
+                item: null,
+              })
+            }
+            onSaved={(message) => {
+              setItemDialog({
+                open: false,
+                item: null,
+              });
 
-            flash.setSuccess(message);
-            void loadSections("refresh");
-          }}
-        />
+              flash.setSuccess(message);
+              void loadSections();
+            }}
+          />
+        )}
 
         <ConfirmDialog
           open={confirm !== null}
@@ -1143,25 +1022,17 @@ export default function AdminMenusPage() {
             confirm?.kind === "section" ? (
               <Notice tone="error">
                 {confirm.section.items.length} plat
-                {confirm.section.items.length > 1 ? "s" : ""}{" "}
-                disparaîtra
-                {confirm.section.items.length > 1
-                  ? "ront"
-                  : "ît"}{" "}
-                avec «&nbsp;{confirm.section.title}&nbsp;».
-                Pour retirer la section sans perdre les plats,
-                masquez-la plutôt.
+                {confirm.section.items.length > 1 ? "s" : ""} disparaîtra
+                {confirm.section.items.length > 1 ? "ront" : "ît"} avec «&nbsp;
+                {confirm.section.title}&nbsp;». Pour retirer la section sans
+                perdre les plats, masquez-la plutôt.
               </Notice>
             ) : confirm?.kind === "item" ? (
               <div className="rounded-[12px] border border-black/[0.08] bg-white px-4 py-3">
-                <p className="text-[12px] font-semibold">
-                  {confirm.item.name}
-                </p>
+                <p className="text-[12px] font-semibold">{confirm.item.name}</p>
 
                 <p className="mt-1 text-[11px] text-black/40">
-                  {confirm.item.family
-                    ? `${confirm.item.family} · `
-                    : ""}
+                  {confirm.item.family ? `${confirm.item.family} · ` : ""}
                   {selectedSection?.title ?? "section"}
                 </p>
               </div>
@@ -1204,11 +1075,7 @@ function SpacePill({
       {label}
 
       {typeof count === "number" && (
-        <span
-          className={
-            active ? "text-white/45" : "text-black/30"
-          }
-        >
+        <span className={active ? "text-white/45" : "text-black/30"}>
           {count}
         </span>
       )}
@@ -1233,10 +1100,7 @@ function MenusSkeleton() {
         <div className="mt-9 grid gap-7 xl:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
           <div className="space-y-3">
             {[1, 2, 3].map((row) => (
-              <div
-                key={row}
-                className="h-[96px] rounded-[18px] bg-white"
-              />
+              <div key={row} className="h-[96px] rounded-[18px] bg-white" />
             ))}
           </div>
 

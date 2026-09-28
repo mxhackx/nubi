@@ -106,10 +106,12 @@ export default function TerrassePage() {
         lead="Une terrasse ouverte sur la lumière, l'air marin et les longues journées de Cotonou."
         cta="Réserver une table"
         ctaHref="/book"
+        secondary="Voir la carte"
+        secondaryHref="/carte"
         tone="lumiere"
         footer={
           <>
-            <span>Route des Pêches · Togbin</span>
+            <span>Cotonou</span>
             <span className="hidden items-center gap-3 md:flex">
               Découvrir
               <ArrowDown className="h-3 w-3" />
@@ -122,7 +124,9 @@ export default function TerrassePage() {
         <div className="nubi-shell">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
             <div className="lg:col-span-4">
-              <Eyebrow rule>L&apos;esprit de la terrasse</Eyebrow>
+              <Eyebrow tone="vert" surface="clair" rule>
+                L&apos;esprit de la terrasse
+              </Eyebrow>
 
               <div className="mt-8 h-px w-16 bg-noir/20" />
 
@@ -131,7 +135,7 @@ export default function TerrassePage() {
               </p>
 
               <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
-                <span className="text-or">01</span>
+                <span className="text-vert">01</span>
                 <span className="mx-3 text-noir/30">/</span>
                 <span className="text-noir/50">Terrasse</span>
               </div>

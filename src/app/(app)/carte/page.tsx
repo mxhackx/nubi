@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 
 import {
   Eyebrow,
@@ -74,6 +74,8 @@ function headingFor(section: MenuSection) {
   );
 }
 
+/* Les puces vivent sur le vert botanique de la barre de filtres :
+   la lumière #F1C75B y porte plus loin que l'or, qui s'y éteint. */
 function Chip({
   active,
   children,
@@ -90,8 +92,8 @@ function Chip({
       aria-pressed={active}
       className={`border px-4 py-2.5 text-[9px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${
         active
-          ? "border-or bg-or text-noir"
-          : "border-ivoire/15 text-ivoire/55 hover:border-or hover:text-or"
+          ? "border-lumiere bg-lumiere text-noir"
+          : "border-ivoire/20 text-ivoire/65 hover:border-lumiere hover:text-lumiere"
       }`}
     >
       {children}
@@ -208,9 +210,11 @@ export default function CartePage() {
         lead="Dix-sept cocktails signatures, une cuisine de produits et de partage. La carte complète est remise sur place."
         cta="Réserver une table"
         ctaHref="/book"
+        secondary="Nos trois univers"
+        secondaryHref="#univers"
         footer={
           <>
-            <span>Togbin · Route des Pêches · Cotonou</span>
+            <span>Cotonou</span>
             <span className="hidden md:block">Service jusqu'à 03:00</span>
           </>
         }
@@ -220,9 +224,13 @@ export default function CartePage() {
           FILTRES
       ========================================================= */}
 
-      <div className="sticky top-[88px] z-40 border-y border-ivoire/10 bg-noir/95 backdrop-blur-xl">
+      <div className="sticky top-[88px] z-40 border-y border-ivoire/10 bg-vert/95 backdrop-blur-xl">
         <div className="nubi-shell flex flex-col gap-6 py-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
+              Univers
+            </span>
+
             <Chip active={space === "tout"} onClick={() => pickSpace("tout")}>
               Toute la carte
             </Chip>
@@ -238,15 +246,16 @@ export default function CartePage() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-3 border border-ivoire/15 px-4 py-3 transition-colors duration-500 focus-within:border-or lg:w-[300px]">
-            <Search size={13} className="shrink-0 text-ivoire/40" />
+          <label className="flex w-full items-center gap-3 border border-ivoire/20 px-4 py-3 transition-colors duration-500 focus-within:border-lumiere lg:w-[300px]">
+            <Search size={13} className="shrink-0 text-ivoire/50" />
 
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher une référence"
-              className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-ivoire/35"
+              aria-label="Rechercher une référence sur la carte"
+              className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-ivoire/40"
             />
           </label>
         </div>
@@ -254,7 +263,7 @@ export default function CartePage() {
         {families.length > 1 && (
           <div className="border-t border-ivoire/10">
             <div className="nubi-shell flex flex-wrap items-center gap-2 py-4">
-              <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+              <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
                 Famille
               </span>
 
@@ -359,42 +368,56 @@ export default function CartePage() {
 
       {/* =========================================================
           LES TROIS UNIVERS
+
+          Fond ivoire : la page respire après les visuels sombres,
+          et le texte passe en noir plutôt qu'en or, illisible sur
+          clair.
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+      <section
+        id="univers"
+        className="bg-ivoire px-6 py-28 text-noir md:px-10 md:py-36"
+      >
         <div className="nubi-shell">
-          <Eyebrow className="mb-8">Trois façons de vivre NUBI</Eyebrow>
+          <Eyebrow tone="vert" rule className="mb-8">
+            Trois façons de vivre NUBI
+          </Eyebrow>
 
-          <div className="grid grid-cols-1 gap-px bg-ivoire/10 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {univers.map((item) => (
               <Link
                 key={item.number}
                 href={item.href}
-                className="group relative min-h-[420px] overflow-hidden bg-noir"
+                className="group flex flex-col border border-noir/12 bg-ivoire transition-colors duration-500 hover:border-noir/30"
               >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
-                />
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04]"
+                  />
+                </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-transparent" />
-
-                <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
-                  <span className="text-[10px] tracking-[0.25em] text-or">
-                    [{item.number}]
-                  </span>
-
+                <div className="flex flex-1 flex-col justify-between gap-6 p-7 md:p-8">
                   <div>
-                    <h3 className="font-revolve text-4xl leading-none text-ivoire md:text-5xl">
+                    <span className="text-[10px] tracking-[0.25em] text-vert">
+                      [{item.number}]
+                    </span>
+
+                    <h3 className="mt-4 font-revolve text-4xl leading-none text-noir md:text-5xl">
                       {item.name}
                     </h3>
 
-                    <p className="mt-4 max-w-xs text-sm leading-7 text-ivoire/50">
+                    <p className="mt-4 max-w-xs text-sm leading-7 text-noir/60">
                       {item.text}
                     </p>
                   </div>
+
+                  <span className="inline-flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir/45 transition-colors duration-500 group-hover:text-vert">
+                    Découvrir
+                    <ArrowRight size={13} />
+                  </span>
                 </div>
               </Link>
             ))}
@@ -407,6 +430,7 @@ export default function CartePage() {
         title="Table"
         accent="réservée."
         lead="Choisissez votre univers, nous nous occupons du reste."
+        secondary={{ label: "Écrire à NUBI", href: "/contact" }}
       />
     </main>
   );

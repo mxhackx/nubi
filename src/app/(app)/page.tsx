@@ -682,7 +682,7 @@ export default function NubiHome() {
               <span className="h-px w-12 bg-[#D4A44B]" />
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-[#F5F3EE]/55">
-                Togbin · Route des Pêches · Bénin
+                Cotonou · Bénin
               </span>
 
             </div>
@@ -1316,7 +1316,7 @@ export default function NubiHome() {
           <div>
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#F5F3EE]/55">
-              Togbin · Cotonou
+              Cotonou
             </span>
 
             <h2
@@ -1366,7 +1366,7 @@ export default function NubiHome() {
           <div className="border-t border-[#F5F3EE]/[0.08] pt-12 md:pt-16">
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
-              Your next experience
+              Votre prochaine soirée
             </span>
 
             <div className="mt-10 flex flex-col justify-between gap-14 md:flex-row md:items-end">
@@ -1394,32 +1394,62 @@ export default function NubiHome() {
                   La table, la terrasse ou la nuit.
                 </p>
 
-                <Link
-                  href="/book"
-                  className="
-                    group inline-flex items-center gap-5
-                    border border-[#D4A44B]
-                    bg-[#D4A44B]
-                    px-7 py-5
-                    text-[10px] uppercase
-                    tracking-[0.25em]
-                    text-[#1C1B1A]
-                    transition-all
-                    hover:border-[#F1C75B]
-                    hover:bg-[#F1C75B]
-                  "
-                >
-                  Réserver
+                <div className="flex flex-wrap gap-4">
 
-                  <ArrowUpRight
-                    size={16}
+                  <Link
+                    href="/book"
                     className="
-                      transition-transform
-                      group-hover:translate-x-1
-                      group-hover:-translate-y-1
+                      group inline-flex items-center gap-5
+                      border border-[#D4A44B]
+                      bg-[#D4A44B]
+                      px-7 py-5
+                      text-[10px] uppercase
+                      tracking-[0.25em]
+                      text-[#1C1B1A]
+                      transition-all
+                      hover:border-[#F1C75B]
+                      hover:bg-[#F1C75B]
                     "
-                  />
-                </Link>
+                  >
+                    Réserver
+
+                    <ArrowUpRight
+                      size={16}
+                      className="
+                        transition-transform
+                        group-hover:translate-x-1
+                        group-hover:-translate-y-1
+                      "
+                    />
+                  </Link>
+
+                  <Link
+                    href="/carte"
+                    className="
+                      group inline-flex items-center gap-5
+                      border border-[#F5F3EE]/25
+                      px-7 py-5
+                      text-[10px] uppercase
+                      tracking-[0.25em]
+                      text-[#F5F3EE]
+                      transition-all
+                      hover:border-[#D4A44B]
+                      hover:text-[#D4A44B]
+                    "
+                  >
+                    Voir la carte
+
+                    <ArrowUpRight
+                      size={16}
+                      className="
+                        transition-transform
+                        group-hover:translate-x-1
+                        group-hover:-translate-y-1
+                      "
+                    />
+                  </Link>
+
+                </div>
 
               </div>
 

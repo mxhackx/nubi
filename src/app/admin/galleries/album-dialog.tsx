@@ -48,34 +48,22 @@ export function AlbumDialog({
   onClose: () => void;
   onSaved: (message: string, album?: GalleryAlbumRow) => void;
 }) {
-  const [draft, setDraft] = useState<AlbumDraft | null>(null);
+  /* Fenêtre montée à l'ouverture : le brouillon se initialise une
+     seule fois, à partir de l'album affiché ou d'un album vide. */
+  const [draft, setDraft] = useState<AlbumDraft>(() =>
+    album
+      ? albumDraftFromRow(album)
+      : emptyAlbumDraft(
+          spaces[0]?.id ?? "",
+          nextPosition(albums)
+        )
+  );
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    setErrors({});
-    setFormError(null);
-    setSubmitting(false);
-
-    if (album) {
-      setDraft(albumDraftFromRow(album));
-      return;
-    }
-
-    setDraft(
-      emptyAlbumDraft(
-        spaces[0]?.id ?? "",
-        nextPosition(albums)
-      )
-    );
-  }, [open, album, spaces, albums]);
-
-  if (!open || !draft) {
+  if (!open) {
     return null;
   }
 
@@ -83,13 +71,11 @@ export function AlbumDialog({
     key: K,
     value: AlbumDraft[K]
   ) {
-    setDraft((current) =>
-      current ? { ...current, [key]: value } : current
-    );
+    setDraft((current) => ({ ...current, [key]: value }));
   }
 
   async function submit() {
-    const nextErrors = validateAlbumDraft(draft!);
+    const nextErrors = validateAlbumDraft(draft);
 
     setErrors(nextErrors);
 
@@ -100,8 +86,8 @@ export function AlbumDialog({
     setSubmitting(true);
     setFormError(null);
 
-    const payload = buildAlbumPayload(draft!);
-    const previousMediaId = draft!.previousMediaId;
+    const payload = buildAlbumPayload(draft);
+    const previousMediaId = draft.previousMediaId;
 
     try {
       if (draft!.id) {

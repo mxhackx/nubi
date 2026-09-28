@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
+  CtaPair,
   Display,
   Eyebrow,
   Glow,
@@ -45,6 +46,8 @@ export default function AboutPage() {
         lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
         cta="Réserver"
         ctaHref="/book"
+        secondary="Voir la carte"
+        secondaryHref="/carte"
         tone="or"
         footer={
           <>
@@ -56,18 +59,21 @@ export default function AboutPage() {
         }
       />
 
-      <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#18382D" opacity="30" className="-left-32 top-10" />
-        <Glow color="#D4A44B" opacity="12" className="-right-24 bottom-0" />
-
+      {/* Le manifeste passe sur ivoire : après le hero sombre, le blanc
+          cassé de la charte remet de l'air et rend le texte plus rapide
+          à lire. Les accents y sont verts, l'or n'y lit pas. */}
+      <section className="relative overflow-hidden bg-ivoire py-28 text-noir md:py-40">
         <div className="nubi-shell relative">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="or" rule>
+              <Eyebrow tone="vert" surface="clair" rule>
                 L&apos;esprit NUBI
               </Eyebrow>
 
-              <Display className="mt-8 text-[clamp(2.2rem,5.2vw,4.6rem)]">
+              <Display
+                surface="clair"
+                className="mt-8 text-[clamp(2.2rem,5.2vw,4.6rem)]"
+              >
                 NUBI est né d&apos;une idée simple : créer un endroit où
                 les choses se rencontrent naturellement.
               </Display>
@@ -75,17 +81,24 @@ export default function AboutPage() {
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-sm leading-7 text-ivoire/50">
+                <p className="text-sm leading-7 text-noir/65">
                   La cuisine rencontre la musique. Le jour rencontre la
                   nuit. Les traditions rencontrent les nouvelles façons de
                   créer, de partager et de vivre.
                 </p>
 
-                <p className="mt-6 text-sm leading-7 text-ivoire/50">
+                <p className="mt-6 text-sm leading-7 text-noir/65">
                   Chaque détail de NUBI est pensé pour créer une expérience
                   cohérente, de l&apos;assiette à l&apos;espace, de
                   l&apos;accueil à l&apos;atmosphère.
                 </p>
+
+                <CtaPair
+                  className="mt-10"
+                  surface="clair"
+                  primary={{ label: "Réserver", href: "/book" }}
+                  secondary={{ label: "Voir la carte", href: "/carte" }}
+                />
               </div>
             </div>
           </div>

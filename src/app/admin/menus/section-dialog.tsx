@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   MediaSummary,
@@ -46,36 +46,22 @@ export function SectionDialog({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [draft, setDraft] = useState<SectionDraft | null>(null);
+  /* Le parent monte cette fenêtre à l'ouverture et la démonte à la
+     fermeture : le brouillon s'initialise donc une seule fois. */
+  const [draft, setDraft] = useState<SectionDraft>(() =>
+    section
+      ? sectionDraftFromRow(section)
+      : emptySectionDraft(
+          spaces[0]?.id ?? "",
+          nextPosition(sections)
+        )
+  );
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    setErrors({});
-    setFormError(null);
-    setSubmitting(false);
-
-    if (section) {
-      setDraft(sectionDraftFromRow(section));
-      return;
-    }
-
-    const spaceId = spaces[0]?.id ?? "";
-
-    setDraft(
-      emptySectionDraft(
-        spaceId,
-        nextPosition(sections)
-      )
-    );
-  }, [open, section, spaces, sections]);
-
-  if (!open || !draft) {
+  if (!open) {
     return null;
   }
 
@@ -85,13 +71,11 @@ export function SectionDialog({
     key: K,
     value: SectionDraft[K]
   ) {
-    setDraft((current) =>
-      current ? { ...current, [key]: value } : current
-    );
+    setDraft((current) => ({ ...current, [key]: value }));
   }
 
   async function submit() {
-    const nextErrors = validateSectionDraft(draft!);
+    const nextErrors = validateSectionDraft(draft);
 
     setErrors(nextErrors);
 
@@ -102,12 +86,12 @@ export function SectionDialog({
     setSubmitting(true);
     setFormError(null);
 
-    const payload = buildSectionPayload(draft!);
-    const previousMediaId = draft!.previousMediaId;
+    const payload = buildSectionPayload(draft);
+    const previousMediaId = draft.previousMediaId;
 
     try {
-      if (draft!.id) {
-        await adminFetch(`/api/menu/sections/${draft!.id}`, {
+      if (draft.id) {
+        await adminFetch(`/api/menu/sections/${draft.id}`, {
           method: "PATCH",
           body: payload,
         });
@@ -115,7 +99,7 @@ export function SectionDialog({
         /* L'emplacement n'accepte qu'une Media : l'ancienne est libérée. */
         if (
           previousMediaId &&
-          previousMediaId !== draft!.mediaId
+          previousMediaId !== draft.mediaId
         ) {
           await deleteMedia(previousMediaId);
         }

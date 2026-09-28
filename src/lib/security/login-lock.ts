@@ -66,19 +66,29 @@ export async function registerFailedLogin(
     return false;
   }
 
-  const alreadyLocked =
-    account.lockedUntil !== null &&
-    account.lockedUntil.getTime() > Date.now();
+  const now = Date.now();
 
-  const attempts = alreadyLocked
-    ? account.failedLoginAttempts
-    : account.failedLoginAttempts + 1;
+  const lockedUntil = account.lockedUntil?.getTime() ?? 0;
+  const alreadyLocked = lockedUntil > now;
+
+  /* Pendant un gel en cours, un échec de plus ne change rien : le compteur
+     est figé, on attend l'expiration. */
+  if (alreadyLocked) {
+    return false;
+  }
+
+  /* Un gel expiré repart à zéro : sans ça, le premier mot de passe erroné
+     qui suit reconduirait immédiatement quinze minutes de blocage. */
+  const attempts =
+    account.lockedUntil === null
+      ? account.failedLoginAttempts + 1
+      : 1;
+
+  const shouldLock = attempts >= MAX_LOGIN_ATTEMPTS;
 
   const data = {
     failedLoginAttempts: attempts,
-    ...(attempts >= MAX_LOGIN_ATTEMPTS && !alreadyLocked
-      ? { lockedUntil: new Date(Date.now() + LOCK_DURATION_MS) }
-      : {}),
+    lockedUntil: shouldLock ? new Date(now + LOCK_DURATION_MS) : null,
   };
 
   if (target === "ADMIN") {
@@ -87,7 +97,7 @@ export async function registerFailedLogin(
     await prisma.user.update({ where: { id: account.id }, data });
   }
 
-  return attempts >= MAX_LOGIN_ATTEMPTS && !alreadyLocked;
+  return shouldLock;
 }
 
 export async function clearFailedLogins(target: Target, id: string) {

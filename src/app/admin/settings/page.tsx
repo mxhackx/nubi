@@ -21,6 +21,7 @@ import {
   FormEvent,
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -130,6 +131,24 @@ export default function AdminSettingsPage() {
     spaces.find((space) => space.id === selectedId) ??
     null;
 
+  /* La sélection est conservée à travers les rechargements ;
+     un ref évite de recréer la fonction de chargement. */
+  const selectedIdRef = useRef<string | null>(null);
+
+  /* --------------------------------------------------------
+     SÉLECTION D'UN UNIVERS — le formulaire repart de la fiche
+  -------------------------------------------------------- */
+
+  function selectSpace(space: Space | null) {
+    const id = space?.id ?? null;
+
+    selectedIdRef.current = id;
+
+    setSelectedId(id);
+    setForm(space ? spaceToForm(space) : null);
+    setFeedback(null);
+  }
+
   /* --------------------------------------------------------
      CHARGEMENT — GET /api/spaces
   -------------------------------------------------------- */
@@ -165,15 +184,14 @@ export default function AdminSettingsPage() {
 
         setSpaces(loaded);
 
-        setSelectedId((current) => {
-          const stillThere = loaded.some(
-            (space) => space.id === current
-          );
+        /* On conserve la sélection courante si l'espace est
+           toujours présent, sinon on ouvre le premier. */
+        const preserved =
+          loaded.find(
+            (space) => space.id === selectedIdRef.current
+          ) ?? loaded[0] ?? null;
 
-          if (stillThere) return current;
-
-          return loaded[0]?.id ?? null;
-        });
+        selectSpace(preserved);
       } catch (cause) {
         setLoadError(
           cause instanceof Error
@@ -191,20 +209,6 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     loadSpaces();
   }, [loadSpaces]);
-
-  /* --------------------------------------------------------
-     LE FORMATEUR SUIVIT L'ESPACE SÉLECTIONNÉ
-  -------------------------------------------------------- */
-
-  useEffect(() => {
-    if (!selectedSpace) {
-      setForm(null);
-      return;
-    }
-
-    setForm(spaceToForm(selectedSpace));
-    setFeedback(null);
-  }, [selectedSpace]);
 
   const isDirty =
     !!selectedSpace &&
@@ -293,6 +297,10 @@ export default function AdminSettingsPage() {
           )
           .sort((a, b) => a.position - b.position)
       );
+
+      /* Le formulaire repart de la fiche enregistrée :
+         plus rien n'est en attente. */
+      setForm(spaceToForm(updated));
 
       setFeedback({
         kind: "success",
@@ -509,7 +517,7 @@ export default function AdminSettingsPage() {
                   <button
                     key={space.id}
                     type="button"
-                    onClick={() => setSelectedId(space.id)}
+                    onClick={() => selectSpace(space)}
                     className={`overflow-hidden rounded-[18px] border bg-white text-left transition ${
                       active
                         ? "border-[#D4A44B]/50 shadow-[0_10px_30px_rgba(0,0,0,0.05)]"

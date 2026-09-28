@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import {
   MediaSummary,
@@ -50,36 +50,26 @@ export function ItemDialog({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [draft, setDraft] = useState<ItemDraft | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    setErrors({});
-    setFormError(null);
-    setSubmitting(false);
-
+  /* Fenêtre montée à l'ouverture : le brouillon part du plat affiché,
+     ou d'un plat vide dans la première section. */
+  const [draft, setDraft] = useState<ItemDraft>(() => {
     if (item) {
-      setDraft(itemDraftFromRow(item));
-      return;
+      return itemDraftFromRow(item);
     }
 
     const section = sections[0];
 
-    setDraft(
-      emptyItemDraft(
-        section?.id ?? "",
-        nextPosition(section?.items ?? [])
-      )
+    return emptyItemDraft(
+      section?.id ?? "",
+      nextPosition(section?.items ?? [])
     );
-  }, [open, item, sections]);
+  });
 
-  if (!open || !draft) {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!open) {
     return null;
   }
 
@@ -95,7 +85,7 @@ export function ItemDialog({
   }
 
   async function submit() {
-    const nextErrors = validateItemDraft(draft!);
+    const nextErrors = validateItemDraft(draft);
 
     setErrors(nextErrors);
 
@@ -103,7 +93,7 @@ export function ItemDialog({
       return;
     }
 
-    if (!draft!.sectionId) {
+    if (!draft.sectionId) {
       setFormError("Choisissez la section qui accueille ce plat.");
       return;
     }
@@ -111,19 +101,19 @@ export function ItemDialog({
     setSubmitting(true);
     setFormError(null);
 
-    const payload = buildItemPayload(draft!);
-    const previousMediaId = draft!.previousMediaId;
+    const payload = buildItemPayload(draft);
+    const previousMediaId = draft.previousMediaId;
 
     try {
-      if (draft!.id) {
-        await adminFetch(`/api/menu/items/${draft!.id}`, {
+      if (draft.id) {
+        await adminFetch(`/api/menu/items/${draft.id}`, {
           method: "PATCH",
           body: payload,
         });
 
         if (
           previousMediaId &&
-          previousMediaId !== draft!.mediaId
+          previousMediaId !== draft.mediaId
         ) {
           await deleteMedia(previousMediaId);
         }
