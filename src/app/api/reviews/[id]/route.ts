@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const REVIEW_STATUSES = [
   "PENDING",
@@ -30,6 +36,7 @@ export async function GET(
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -70,6 +77,12 @@ export async function PATCH(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 
@@ -96,7 +109,7 @@ export async function PATCH(
       rating?: number;
       title?: string | null;
       content?: string;
-      image?: string | null;
+      imageId?: string | null;
       spaceId?: string | null;
       status?: ReviewStatus;
       publishedAt?: Date | null;
@@ -193,23 +206,20 @@ export async function PATCH(
     // IMAGE
     // --------------------------------------------------------
 
-    if (body.image !== undefined) {
+    if (body.mediaId !== undefined) {
       if (
-        body.image !== null &&
-        typeof body.image !== "string"
+        body.mediaId !== null &&
+        typeof body.mediaId !== "string"
       ) {
         return NextResponse.json(
           {
-            message: "image est invalide",
+            message: "mediaId est invalide",
           },
           { status: 400 }
         );
       }
 
-      data.image =
-        body.image === null
-          ? null
-          : body.image.trim();
+      data.imageId = await resolveMediaId(body.mediaId);
     }
 
     // --------------------------------------------------------
@@ -311,6 +321,7 @@ export async function PATCH(
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -322,6 +333,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la modification de l'avis :",
       error
@@ -343,6 +357,12 @@ export async function DELETE(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 

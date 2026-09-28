@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const CONTACT_STATUSES = [
   "NEW",
@@ -21,6 +22,12 @@ export async function GET(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 
@@ -67,6 +74,12 @@ export async function PATCH(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 
@@ -222,6 +235,12 @@ export async function DELETE(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 

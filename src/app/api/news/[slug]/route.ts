@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -22,27 +28,6 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
-}
-
-function validateImageUrl(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value);
-
-    if (
-      url.protocol !== "http:" &&
-      url.protocol !== "https:"
-    ) {
-      return null;
-    }
-
-    return url.toString();
-  } catch {
-    return null;
-  }
 }
 
 function isStatus(value: unknown): value is Status {
@@ -69,6 +54,7 @@ export async function GET(
       },
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -110,6 +96,12 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { slug } = await params;
     const body = await req.json();
@@ -117,7 +109,7 @@ export async function PATCH(
     const {
       title,
       content,
-      image,
+      mediaId,
       excerpt,
       eventStartAt,
       eventEndAt,
@@ -194,24 +186,6 @@ export async function PATCH(
       return NextResponse.json(
         {
           message: "Le statut donné est incorrect",
-        },
-        { status: 400 }
-      );
-    }
-
-    // --------------------------------------------------------
-    // IMAGE
-    // --------------------------------------------------------
-
-    if (
-      image !== undefined &&
-      image !== null &&
-      image !== "" &&
-      !validateImageUrl(image)
-    ) {
-      return NextResponse.json(
-        {
-          message: "L'URL de l'image est incorrecte",
         },
         { status: 400 }
       );
@@ -415,11 +389,8 @@ export async function PATCH(
           content: content.trim(),
         }),
 
-        ...(image !== undefined && {
-          image:
-            image === null || image === ""
-              ? null
-              : validateImageUrl(image),
+        ...(mediaId !== undefined && {
+          imageId: await resolveMediaId(mediaId),
         }),
 
         ...(excerpt !== undefined && {
@@ -465,6 +436,7 @@ export async function PATCH(
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -476,6 +448,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la modification de l'actualité :",
       error
@@ -498,6 +473,12 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { slug } = await params;
 

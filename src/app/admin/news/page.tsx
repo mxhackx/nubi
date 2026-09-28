@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { mediaProjection } from "@/lib/media/reference";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -71,6 +72,7 @@ export default async function AdminNewsPage() {
     ],
     include: {
       space: true,
+      image: mediaProjection,
     },
   });
 
@@ -269,9 +271,9 @@ export default async function AdminNewsPage() {
                 <div className="grid gap-5 lg:grid-cols-[110px_minmax(0,1fr)_220px_120px_42px] lg:items-center">
                   {/* Image */}
                   <div className="relative h-[76px] w-[110px] overflow-hidden rounded-xl bg-black/[0.04]">
-                    {item.image ? (
+                    {item.image?.url ? (
                       <img
-                        src={item.image}
+                        src={item.image.url}
                         alt={item.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                       />

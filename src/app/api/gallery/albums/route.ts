@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const SPACE_TYPES = [
   "TERRASSE",
@@ -57,6 +63,7 @@ export async function GET(request: Request) {
 
       include: {
         space: true,
+        coverImage: mediaProjection,
 
         images: {
           where: {
@@ -64,6 +71,10 @@ export async function GET(request: Request) {
           },
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            media: mediaProjection,
           },
         },
       },
@@ -92,6 +103,12 @@ export async function GET(request: Request) {
 
 // POST /api/gallery/albums
 export async function POST(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await request.json();
 
@@ -103,11 +120,6 @@ export async function POST(request: Request) {
     const description =
       typeof body.description === "string"
         ? body.description.trim()
-        : null;
-
-    const coverImage =
-      typeof body.coverImage === "string"
-        ? body.coverImage.trim()
         : null;
 
     const spaceId =
@@ -197,14 +209,19 @@ export async function POST(request: Request) {
         title,
         slug,
         description,
-        coverImage,
+        coverImageId: await resolveMediaId(body.mediaId),
         position,
         isActive,
         spaceId,
       },
       include: {
         space: true,
-        images: true,
+        coverImage: mediaProjection,
+        images: {
+          include: {
+            media: mediaProjection,
+          },
+        },
       },
     });
 
@@ -216,6 +233,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création de l'album :",
       error

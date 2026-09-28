@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 function createSlug(value: string): string {
   return value
@@ -92,6 +98,8 @@ export async function GET(request: Request) {
       ],
 
       include: {
+        image: mediaProjection,
+
         section: {
           include: {
             space: true,
@@ -123,6 +131,12 @@ export async function GET(request: Request) {
 
 // POST /api/menu/items
 export async function POST(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await request.json();
 
@@ -132,7 +146,7 @@ export async function POST(request: Request) {
       details,
       price,
       currency,
-      image,
+      mediaId,
       sectionId,
       isAvailable,
       position,
@@ -283,11 +297,7 @@ export async function POST(request: Request) {
             ? currency.trim().toUpperCase()
             : "XOF",
 
-        image:
-          typeof image === "string" &&
-          image.trim()
-            ? image.trim()
-            : null,
+        imageId: await resolveMediaId(mediaId),
 
         sectionId,
 
@@ -300,6 +310,8 @@ export async function POST(request: Request) {
       },
 
       include: {
+        image: mediaProjection,
+
         section: {
           include: {
             space: true,
@@ -316,6 +328,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création du plat :",
       error

@@ -1,5 +1,6 @@
 export * from "./auth";
 export * from "./contact";
+export * from "./error";
 export * from "./gallery";
 export * from "./media";
 export * from "./menu";

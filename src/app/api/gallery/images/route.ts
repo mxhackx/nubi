@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 // GET /api/gallery/images
 // GET /api/gallery/images?albumId=xxx
@@ -22,6 +28,8 @@ export async function GET(request: Request) {
       },
 
       include: {
+        media: mediaProjection,
+
         album: {
           include: {
             space: true,
@@ -53,13 +61,14 @@ export async function GET(request: Request) {
 
 // POST /api/gallery/images
 export async function POST(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await request.json();
-
-    const image =
-      typeof body.image === "string"
-        ? body.image.trim()
-        : "";
 
     const alt =
       typeof body.alt === "string"
@@ -86,10 +95,10 @@ export async function POST(request: Request) {
         ? Boolean(body.isActive)
         : true;
 
-    if (!image || !albumId) {
+    if (!body.mediaId || !albumId) {
       return NextResponse.json(
         {
-          message: "image et albumId sont obligatoires",
+          message: "mediaId et albumId sont obligatoires",
         },
         { status: 400 }
       );
@@ -123,7 +132,7 @@ export async function POST(request: Request) {
     const galleryImage =
       await prisma.galleryImage.create({
         data: {
-          image,
+          mediaId: await resolveMediaId(body.mediaId),
           alt,
           caption,
           position,
@@ -132,6 +141,8 @@ export async function POST(request: Request) {
         },
 
         include: {
+          media: mediaProjection,
+
           album: {
             include: {
               space: true,
@@ -148,6 +159,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de l'ajout de l'image :",
       error

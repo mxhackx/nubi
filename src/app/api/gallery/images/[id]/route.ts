@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 // GET /api/gallery/images/[id]
 export async function GET(
@@ -16,6 +22,8 @@ export async function GET(
         id,
       },
       include: {
+        media: mediaProjection,
+
         album: {
           include: {
             space: true,
@@ -61,6 +69,12 @@ export async function PATCH(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 
@@ -83,7 +97,7 @@ export async function PATCH(
     const body = await request.json();
 
     const data: {
-      image?: string;
+      mediaId?: string | null;
       alt?: string | null;
       caption?: string | null;
       position?: number;
@@ -91,20 +105,21 @@ export async function PATCH(
       albumId?: string;
     } = {};
 
-    if (body.image !== undefined) {
+    if (body.mediaId !== undefined) {
       if (
-        typeof body.image !== "string" ||
-        !body.image.trim()
+        body.mediaId !== null &&
+        (typeof body.mediaId !== "string" ||
+          !body.mediaId.trim())
       ) {
         return NextResponse.json(
           {
-            message: "image est invalide",
+            message: "mediaId est invalide",
           },
           { status: 400 }
         );
       }
 
-      data.image = body.image.trim();
+      data.mediaId = await resolveMediaId(body.mediaId);
     }
 
     if (body.alt !== undefined) {
@@ -202,6 +217,8 @@ export async function PATCH(
       },
       data,
       include: {
+        media: mediaProjection,
+
         album: {
           include: {
             space: true,
@@ -218,6 +235,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la modification de l'image :",
       error
@@ -239,6 +259,12 @@ export async function DELETE(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 

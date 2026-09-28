@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -22,27 +28,6 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
-}
-
-function validateImageUrl(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value);
-
-    if (
-      url.protocol !== "http:" &&
-      url.protocol !== "https:"
-    ) {
-      return null;
-    }
-
-    return url.toString();
-  } catch {
-    return null;
-  }
 }
 
 async function generateSlug(
@@ -88,13 +73,19 @@ async function generateSlug(
 // ============================================================
 
 export async function POST(req: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await req.json();
 
     const {
       title,
       content,
-      image,
+      mediaId,
       excerpt,
       eventStartAt,
       eventEndAt,
@@ -136,24 +127,6 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           message: "Le statut donné est incorrect",
-        },
-        { status: 400 }
-      );
-    }
-
-    // --------------------------------------------------------
-    // IMAGE
-    // --------------------------------------------------------
-
-    if (
-      image !== undefined &&
-      image !== null &&
-      image !== "" &&
-      !validateImageUrl(image)
-    ) {
-      return NextResponse.json(
-        {
-          message: "L'URL de l'image est incorrecte",
         },
         { status: 400 }
       );
@@ -252,11 +225,7 @@ export async function POST(req: Request) {
             ? excerpt.trim()
             : null,
 
-        image:
-          image &&
-          typeof image === "string"
-            ? validateImageUrl(image)
-            : null,
+        imageId: await resolveMediaId(mediaId),
 
         eventStartAt: startAt,
         eventEndAt: endAt,
@@ -280,6 +249,7 @@ export async function POST(req: Request) {
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -291,6 +261,9 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création de l'actualité :",
       error
@@ -322,6 +295,7 @@ export async function GET() {
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 

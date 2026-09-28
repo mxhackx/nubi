@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 export async function POST(
   _request: Request,
@@ -7,6 +8,12 @@ export async function POST(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 

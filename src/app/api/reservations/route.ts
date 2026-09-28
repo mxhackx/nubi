@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/users/get-or-create-user";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const RESERVATION_SPACES = [
   "TERRASSE",
@@ -83,6 +84,12 @@ function generateReference() {
 // Exemple :
 // /api/reservations?status=CONFIRMED&space=RESTAURANT
 export async function GET(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { searchParams } = new URL(request.url);
 

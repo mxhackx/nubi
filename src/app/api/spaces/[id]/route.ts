@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const SPACE_TYPES = ["TERRASSE", "RESTAURANT", "BOITE"] as const;
 
@@ -67,6 +73,7 @@ export async function GET(
         id,
       },
       include: {
+        image: mediaProjection,
         _count: {
           select: {
             reservations: true,
@@ -117,6 +124,12 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await params;
 
@@ -143,7 +156,7 @@ export async function PATCH(
       type,
       description,
       shortDescription,
-      image,
+      mediaId,
       location,
       capacity,
       position,
@@ -338,8 +351,8 @@ export async function PATCH(
             cleanOptionalString(shortDescription),
         }),
 
-        ...(image !== undefined && {
-          image: cleanOptionalString(image),
+        ...(mediaId !== undefined && {
+          imageId: await resolveMediaId(mediaId),
         }),
 
         ...(location !== undefined && {
@@ -360,6 +373,7 @@ export async function PATCH(
       },
 
       include: {
+        image: mediaProjection,
         _count: {
           select: {
             reservations: true,
@@ -380,6 +394,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la mise à jour de l'espace :",
       error
@@ -402,6 +419,12 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await params;
 
@@ -410,6 +433,7 @@ export async function DELETE(
         id,
       },
       include: {
+        image: mediaProjection,
         _count: {
           select: {
             reservations: true,

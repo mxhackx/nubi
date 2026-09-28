@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
 
 const REVIEW_STATUSES = [
   "PENDING",
@@ -107,6 +112,7 @@ export async function GET(request: Request) {
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -153,20 +159,10 @@ export async function POST(request: Request) {
         ? body.content.trim()
         : "";
 
-    const image =
-      typeof body.image === "string"
-        ? body.image.trim()
-        : null;
-
     const spaceId =
       typeof body.spaceId === "string"
         ? body.spaceId.trim()
         : null;
-
-    const statusValue =
-      typeof body.status === "string"
-        ? body.status.toUpperCase()
-        : "PENDING";
 
     // --------------------------------------------------------
     // VALIDATION
@@ -196,16 +192,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isReviewStatus(statusValue)) {
-      return NextResponse.json(
-        {
-          message: "Statut invalide",
-          allowedStatuses: REVIEW_STATUSES,
-        },
-        { status: 400 }
-      );
-    }
-
     // --------------------------------------------------------
     // SPACE
     // --------------------------------------------------------
@@ -228,16 +214,9 @@ export async function POST(request: Request) {
     }
 
     // --------------------------------------------------------
-    // PUBLISHED AT
-    // --------------------------------------------------------
-
-    const publishedAt =
-      statusValue === "PUBLISHED"
-        ? new Date()
-        : null;
-
-    // --------------------------------------------------------
     // CREATE
+    //
+    // Un avis public est toujours en attente de modération.
     // --------------------------------------------------------
 
     const review = await prisma.review.create({
@@ -246,14 +225,15 @@ export async function POST(request: Request) {
         rating,
         title,
         content,
-        image,
+        imageId: await resolveMediaId(body.mediaId),
         spaceId,
-        status: statusValue,
-        publishedAt,
+        status: "PENDING",
+        publishedAt: null,
       },
 
       include: {
         space: true,
+        image: mediaProjection,
       },
     });
 
@@ -265,6 +245,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création de l'avis :",
       error

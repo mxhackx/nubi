@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 function generateSlug(value: string) {
   return value
@@ -26,9 +32,14 @@ export async function GET(
       },
       include: {
         space: true,
+        coverImage: mediaProjection,
         images: {
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            media: mediaProjection,
           },
         },
       },
@@ -71,6 +82,12 @@ export async function PATCH(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 
@@ -96,7 +113,7 @@ export async function PATCH(
       title?: string;
       slug?: string;
       description?: string | null;
-      coverImage?: string | null;
+      coverImageId?: string | null;
       position?: number;
       isActive?: boolean;
       spaceId?: string;
@@ -137,23 +154,20 @@ export async function PATCH(
           : body.description.trim();
     }
 
-    if (body.coverImage !== undefined) {
+    if (body.mediaId !== undefined) {
       if (
-        body.coverImage !== null &&
-        typeof body.coverImage !== "string"
+        body.mediaId !== null &&
+        typeof body.mediaId !== "string"
       ) {
         return NextResponse.json(
           {
-            message: "coverImage est invalide",
+            message: "mediaId est invalide",
           },
           { status: 400 }
         );
       }
 
-      data.coverImage =
-        body.coverImage === null
-          ? null
-          : body.coverImage.trim();
+      data.coverImageId = await resolveMediaId(body.mediaId);
     }
 
     if (body.position !== undefined) {
@@ -277,9 +291,14 @@ export async function PATCH(
       data,
       include: {
         space: true,
+        coverImage: mediaProjection,
         images: {
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            media: mediaProjection,
           },
         },
       },
@@ -293,6 +312,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la modification de l'album :",
       error
@@ -314,6 +336,12 @@ export async function DELETE(
     params: Promise<{ id: string }>;
   }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await context.params;
 

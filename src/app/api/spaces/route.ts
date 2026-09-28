@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const SPACE_TYPES = ["TERRASSE", "RESTAURANT", "BOITE"] as const;
 
@@ -59,6 +65,7 @@ export async function GET() {
         position: "asc",
       },
       include: {
+        image: mediaProjection,
         _count: {
           select: {
             reservations: true,
@@ -97,6 +104,12 @@ export async function GET() {
 // ============================================================
 
 export async function POST(req: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await req.json();
 
@@ -106,7 +119,7 @@ export async function POST(req: Request) {
       type,
       description,
       shortDescription,
-      image,
+      mediaId,
       location,
       capacity,
       position,
@@ -217,7 +230,7 @@ export async function POST(req: Request) {
         description: cleanString(description),
         shortDescription: cleanString(shortDescription),
 
-        image: cleanString(image),
+        imageId: await resolveMediaId(mediaId),
         location: cleanString(location),
 
         capacity: parsedCapacity,
@@ -227,6 +240,10 @@ export async function POST(req: Request) {
           typeof isActive === "boolean"
             ? isActive
             : true,
+      },
+
+      include: {
+        image: mediaProjection,
       },
     });
 
@@ -238,6 +255,9 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création de l'espace :",
       error

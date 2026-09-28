@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 const CONTACT_STATUSES = [
   "NEW",
@@ -17,6 +18,12 @@ function isContactStatus(value: string): value is ContactStatus {
 // GET /api/contact
 // GET /api/contact?status=NEW
 export async function GET(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { searchParams } = new URL(request.url);
 

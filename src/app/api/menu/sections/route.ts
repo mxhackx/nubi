@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 function createSlug(value: string): string {
   return value
@@ -75,10 +81,15 @@ export async function GET(request: Request) {
 
       include: {
         space: true,
+        image: mediaProjection,
 
         items: {
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            image: mediaProjection,
           },
         },
       },
@@ -107,6 +118,12 @@ export async function GET(request: Request) {
 
 // POST /api/menu/sections
 export async function POST(request: Request) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const body = await request.json();
 
@@ -114,7 +131,7 @@ export async function POST(request: Request) {
       title,
       subtitle,
       number,
-      image,
+      mediaId,
       position,
       isActive,
       spaceId,
@@ -235,11 +252,7 @@ export async function POST(request: Request) {
             ? number.trim()
             : null,
 
-        image:
-          typeof image === "string" &&
-          image.trim()
-            ? image.trim()
-            : null,
+        imageId: await resolveMediaId(mediaId),
 
         position: finalPosition,
 
@@ -253,10 +266,15 @@ export async function POST(request: Request) {
 
       include: {
         space: true,
+        image: mediaProjection,
 
         items: {
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            image: mediaProjection,
           },
         },
       },
@@ -270,6 +288,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la création de la section :",
       error

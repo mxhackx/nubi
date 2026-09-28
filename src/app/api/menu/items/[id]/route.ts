@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  handleMediaError,
+  mediaProjection,
+  resolveMediaId,
+} from "@/lib/media/reference";
+import { requireAdmin } from "@/lib/auth/require-admin";
 
 function createSlug(value: string): string {
   return value
@@ -84,6 +90,8 @@ export async function GET(
       },
 
       include: {
+        image: mediaProjection,
+
         section: {
           include: {
             space: true,
@@ -127,6 +135,12 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -152,7 +166,7 @@ export async function PATCH(
       details,
       price,
       currency,
-      image,
+      mediaId,
       sectionId,
       isAvailable,
       position,
@@ -356,12 +370,8 @@ export async function PATCH(
               : existing.currency,
         }),
 
-        ...(image !== undefined && {
-          image:
-            typeof image === "string" &&
-            image.trim()
-              ? image.trim()
-              : null,
+        ...(mediaId !== undefined && {
+          imageId: await resolveMediaId(mediaId),
         }),
 
         ...(sectionId !== undefined && {
@@ -378,6 +388,8 @@ export async function PATCH(
       },
 
       include: {
+        image: mediaProjection,
+
         section: {
           include: {
             space: true,
@@ -394,6 +406,9 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
+    const invalidMedia = handleMediaError(error);
+    if (invalidMedia) return invalidMedia;
+
     console.error(
       "Erreur lors de la modification du plat :",
       error
@@ -413,6 +428,12 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { response } = await requireAdmin();
+
+  if (response) {
+    return response;
+  }
+
   try {
     const { id } = await params;
 

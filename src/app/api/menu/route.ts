@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { mediaProjection } from "@/lib/media/reference";
 
 const SPACE_TYPES = [
   "TERRASSE",
@@ -92,6 +93,7 @@ export async function GET(request: Request) {
 
       include: {
         space: true,
+        image: mediaProjection,
 
         items: {
           where:
@@ -103,6 +105,10 @@ export async function GET(request: Request) {
 
           orderBy: {
             position: "asc",
+          },
+
+          include: {
+            image: mediaProjection,
           },
         },
       },
