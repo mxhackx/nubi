@@ -62,7 +62,14 @@ export type ApiMenuSection = {
   items: ApiMenuItem[];
 };
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status = 0
+  ) {
+    super(message);
+  }
+}
 
 function errorMessage(payload: unknown, path: string, status: number) {
   const message = (payload as { message?: string } | null)?.message;
@@ -96,7 +103,7 @@ async function apiSend<T>(path: string, method?: string, body?: unknown): Promis
   const { status, payload } = await apiRequest(path, method, body);
 
   if (status < 200 || status > 299) {
-    throw new ApiError(errorMessage(payload, path, status));
+    throw new ApiError(errorMessage(payload, path, status), status);
   }
 
   return payload as T;
@@ -124,7 +131,7 @@ async function apiGetIfAuthorized<T>(path: string): Promise<T | null> {
   }
 
   if (status < 200 || status > 299) {
-    throw new ApiError(errorMessage(payload, path, status));
+    throw new ApiError(errorMessage(payload, path, status), status);
   }
 
   return payload as T;
@@ -145,6 +152,8 @@ export function toMenuSections(
       number: section.number ?? String(section.position).padStart(2, "0"),
       intro: section.intro ?? "",
       image: section.image?.url ?? "",
+      spaceSlug: section.space?.slug ?? section.slug,
+      spaceLabel: section.space?.name ?? section.title,
       items: section.items
         .filter((item) => includeUnavailable || item.isAvailable)
         .sort((left, right) => left.position - right.position)

@@ -5,6 +5,8 @@ import {
   mediaProjection,
   resolveMediaId,
 } from "@/lib/media/reference";
+import { getAdminSession } from "@/lib/auth/admin-session";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 const REVIEW_STATUSES = [
   "PENDING",
@@ -44,6 +46,16 @@ export async function GET(request: Request) {
     let spaceType: SpaceType | undefined;
 
     // --------------------------------------------------------
+    // STATUT VISIBLE
+    //
+    // Un visiteur ne doit jamais lire les avis en attente de
+    // modération : hors session admin, la liste est forcée à
+    // PUBLISHED, quel que soit le `status` demandé.
+    // --------------------------------------------------------
+
+    const isAdmin = (await getAdminSession()) !== null;
+
+    // --------------------------------------------------------
     // STATUS
     // --------------------------------------------------------
 
@@ -61,6 +73,10 @@ export async function GET(request: Request) {
       }
 
       status = normalizedStatus;
+    }
+
+    if (!isAdmin) {
+      status = "PUBLISHED";
     }
 
     // --------------------------------------------------------
@@ -140,6 +156,15 @@ export async function GET(request: Request) {
 // POST /api/reviews
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(`review:${clientIp(request)}`, {
+      limit: 3,
+      windowMs: 60 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const name =

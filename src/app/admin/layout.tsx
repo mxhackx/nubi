@@ -9,6 +9,7 @@ import {
   FileText,
   GalleryHorizontal,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   Settings,
@@ -125,6 +126,40 @@ export default function AdminLayout({
     };
   }, [mobileOpen]);
 
+  /*
+   * L'identité affichée en bas du châssas vient de la session :
+   * c'est aussi ce qui signale qu'une session a été perdue.
+   */
+  const [account, setAccount] = useState<{
+    name: string;
+    email: string;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/admin/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (payload?.success && payload.admin) {
+          setAccount({
+            name: payload.admin.name,
+            email: payload.admin.email,
+          });
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function signOut() {
+    await fetch("/api/auth/admin/logout", { method: "POST" });
+
+    window.location.href = "/admin/login";
+  }
+
+  /* La page de connexion se passe de châssis admin. */
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#1C1B1A]">
       {/* =====================================================
@@ -207,23 +242,28 @@ export default function AdminLayout({
           <div className="rounded-[14px] bg-white/[0.045] p-3">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D4A44B] text-[13px] font-medium text-[#1C1B1A]">
-                N
+                {(account?.name || "N").charAt(0).toUpperCase()}
               </div>
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium text-white">
-                  Administration
+                  {account?.name || "Administration"}
                 </p>
 
                 <p className="mt-0.5 truncate text-[11px] text-white/40">
-                  NUBI
+                  {account?.email || "NUBI"}
                 </p>
               </div>
 
-              <ChevronDown
-                size={15}
-                className="text-white/30"
-              />
+              <button
+                type="button"
+                onClick={signOut}
+                title="Se déconnecter"
+                aria-label="Se déconnecter"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/35 transition-colors duration-300 hover:bg-white/[0.07] hover:text-[#D4A44B]"
+              >
+                <LogOut size={15} />
+              </button>
             </div>
           </div>
         </div>

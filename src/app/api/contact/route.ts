@@ -84,6 +84,15 @@ export async function GET(request: Request) {
 // POST /api/contact
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(`contact:${clientIp(request)}`, {
+      limit: 5,
+      windowMs: 10 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const name =

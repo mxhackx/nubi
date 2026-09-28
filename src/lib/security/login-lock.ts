@@ -15,22 +15,33 @@ const LOCK_DURATION_MS = 15 * 60 * 1000;
 
 type Target = "ADMIN" | "USER";
 
-function where(email: string) {
-  return { email: email.toLowerCase() };
-}
+type Account = {
+  id: string;
+  failedLoginAttempts: number;
+  lockedUntil: Date | null;
+};
 
-function model(target: Target) {
-  return target === "ADMIN" ? prisma.admin : prisma.user;
+/* Les deux modèles exposent les mêmes colonnes de sécurité mais pas la même
+   signature Prisma : on choisit le modèle appelant, jamais un délégué
+   générique. */
+async function findAccount(target: Target, email: string): Promise<Account | null> {
+  const where = { email: email.toLowerCase() };
+  const select = {
+    id: true,
+    failedLoginAttempts: true,
+    lockedUntil: true,
+  };
+
+  return target === "ADMIN"
+    ? prisma.admin.findUnique({ where, select })
+    : prisma.user.findUnique({ where, select });
 }
 
 export async function getLockout(
   target: Target,
   email: string
 ): Promise<{ locked: boolean; retryAfter: number }> {
-  const account = await model(target).findUnique({
-    where: where(email),
-    select: { lockedUntil: true },
-  });
+  const account = await findAccount(target, email);
 
   const lockedUntil = account?.lockedUntil;
 
@@ -49,10 +60,7 @@ export async function registerFailedLogin(
   target: Target,
   email: string
 ) {
-  const account = await model(target).findUnique({
-    where: where(email),
-    select: { id: true, failedLoginAttempts: true, lockedUntil: true },
-  });
+  const account = await findAccount(target, email);
 
   if (!account) {
     return false;
@@ -66,25 +74,28 @@ export async function registerFailedLogin(
     ? account.failedLoginAttempts
     : account.failedLoginAttempts + 1;
 
-  await model(target).update({
-    where: { id: account.id },
-    data: {
-      failedLoginAttempts: attempts,
-      ...(attempts >= MAX_LOGIN_ATTEMPTS && !alreadyLocked
-        ? { lockedUntil: new Date(Date.now() + LOCK_DURATION_MS) }
-        : {}),
-    },
-  });
+  const data = {
+    failedLoginAttempts: attempts,
+    ...(attempts >= MAX_LOGIN_ATTEMPTS && !alreadyLocked
+      ? { lockedUntil: new Date(Date.now() + LOCK_DURATION_MS) }
+      : {}),
+  };
+
+  if (target === "ADMIN") {
+    await prisma.admin.update({ where: { id: account.id }, data });
+  } else {
+    await prisma.user.update({ where: { id: account.id }, data });
+  }
 
   return attempts >= MAX_LOGIN_ATTEMPTS && !alreadyLocked;
 }
 
-export async function clearFailedLogins(
-  target: Target,
-  id: string
-) {
-  await model(target).update({
-    where: { id },
-    data: { failedLoginAttempts: 0, lockedUntil: null },
-  });
+export async function clearFailedLogins(target: Target, id: string) {
+  const data = { failedLoginAttempts: 0, lockedUntil: null };
+
+  if (target === "ADMIN") {
+    await prisma.admin.update({ where: { id }, data });
+  } else {
+    await prisma.user.update({ where: { id }, data });
+  }
 }

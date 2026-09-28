@@ -42,6 +42,10 @@ export type MenuSection = {
   number: string;
   intro: string;
   image: string;
+  /* L'espace rattaché porte les onglets de la carte : plusieurs sections
+     peuvent appartenir au même espace, on filtre donc sur son identifiant. */
+  spaceSlug: string;
+  spaceLabel: string;
   items: MenuItem[];
 };
 
@@ -402,6 +406,8 @@ export const menuSections: MenuSection[] = [
     intro:
       "Dix-sept recettes préparées à la commande par notre bar, de l'apéritif sur la terrasse jusqu'à la fermeture de la nuit.",
     image: NUBI_IMAGES.cocktailsNeon,
+    spaceSlug: "nuit",
+    spaceLabel: "La nuit",
     items: withSection("cocktails", "01", cocktails),
   },
   {
@@ -412,6 +418,8 @@ export const menuSections: MenuSection[] = [
     intro:
       "Une cuisine généreuse qui se commande au milieu de la table : braisés au feu de bois, grillades, pizzas et fruits de mer.",
     image: NUBI_IMAGES.evenementGrandeTable,
+    spaceSlug: "restaurant",
+    spaceLabel: "La table",
     items: withSection("la-table", "02", dishes),
   },
 ];

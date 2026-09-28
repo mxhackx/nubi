@@ -186,7 +186,7 @@ export default function EventPage({
         const message =
           reason instanceof Error ? reason.message : "Erreur inattendue.";
 
-        if (reason instanceof ApiError && message.includes("introuvable")) {
+        if (reason instanceof ApiError && reason.status === 404) {
           setMissing(true);
           return;
         }

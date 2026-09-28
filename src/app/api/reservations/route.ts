@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getOrCreateUser } from "@/lib/users/get-or-create-user";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 const RESERVATION_SPACES = [
   "TERRASSE",
@@ -309,6 +310,15 @@ export async function GET(request: Request) {
 // POST /api/reservations
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(`reservation:${clientIp(request)}`, {
+      limit: 8,
+      windowMs: 60 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const dateValue =

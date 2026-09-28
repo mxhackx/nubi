@@ -1,11 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 
-import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading } from "../components/nubi-ui";
+import {
+  Eyebrow,
+  Glow,
+  PageHero,
+  ReserveBanner,
+  SectionHeading,
+} from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { itemHref, type MenuItem } from "@/lib/nubi/menu";
-import { findSectionIn, useCarte } from "./use-carte";
+import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
+import { useCarte } from "./use-carte";
 
 /* Les prix ne sont pas publiés en ligne : la carte complète est
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
@@ -34,6 +42,62 @@ const univers = [
     image: NUBI_IMAGES.salleNeonEscaliers,
   },
 ];
+
+/* Titres écrits pour la page. Une section que l'administration ajouterait
+   retombe sur son propre intitulé, sans casser la mise en page. */
+const headings: Record<
+  string,
+  { eyebrow: string; title: string; accent: string; lead: string }
+> = {
+  cocktails: {
+    eyebrow: "Bar",
+    title: "Cocktails",
+    accent: "signatures.",
+    lead: "Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides.",
+  },
+  "la-table": {
+    eyebrow: "Cuisine",
+    title: "À partager,",
+    accent: "sans compter.",
+    lead: "Braisés, grillés et fritures : une cuisine généreuse qui se commande au milieu de la table.",
+  },
+};
+
+function headingFor(section: MenuSection) {
+  return (
+    headings[section.slug] ?? {
+      eyebrow: section.spaceLabel,
+      title: section.title,
+      accent: "",
+      lead: section.intro,
+    }
+  );
+}
+
+function Chip({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean;
+  children: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`border px-4 py-2.5 text-[9px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${
+        active
+          ? "border-or bg-or text-noir"
+          : "border-ivoire/15 text-ivoire/55 hover:border-or hover:text-or"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 
 function CardList({ items }: { items: MenuItem[] }) {
   return (
@@ -72,8 +136,67 @@ function CardList({ items }: { items: MenuItem[] }) {
 
 export default function CartePage() {
   const sections = useCarte();
-  const cocktails = findSectionIn(sections, "cocktails");
-  const table = findSectionIn(sections, "la-table");
+
+  const [space, setSpace] = useState("tout");
+  const [family, setFamily] = useState("tout");
+  const [query, setQuery] = useState("");
+
+  const spaces = useMemo(() => {
+    const bySlug = new Map<string, string>();
+
+    for (const section of sections) {
+      bySlug.set(section.spaceSlug, section.spaceLabel);
+    }
+
+    return [...bySlug].map(([slug, label]) => ({ slug, label }));
+  }, [sections]);
+
+  /* Les familles proposées suivent l'espace choisi : on ne peut pas
+     filtrer sur une référence qui vient d'être masquée. */
+  const families = useMemo(() => {
+    const pool =
+      space === "tout"
+        ? sections
+        : sections.filter((section) => section.spaceSlug === space);
+
+    return [
+      ...new Set(pool.flatMap((section) => section.items.map((item) => item.categoryLabel))),
+    ].sort((left, right) => left.localeCompare(right, "fr"));
+  }, [sections, space]);
+
+  const visible = useMemo(() => {
+    const term = query.trim().toLowerCase();
+
+    return sections
+      .filter((section) => space === "tout" || section.spaceSlug === space)
+      .map((section) => ({
+        ...section,
+        items: section.items.filter((item) => {
+          if (family !== "tout" && item.categoryLabel !== family) {
+            return false;
+          }
+
+          if (!term) {
+            return true;
+          }
+
+          return (
+            item.name.toLowerCase().includes(term) ||
+            item.description.toLowerCase().includes(term)
+          );
+        }),
+      }))
+      .filter((section) => section.items.length > 0);
+  }, [sections, space, family, query]);
+
+  const total = visible.reduce((count, section) => count + section.items.length, 0);
+
+  const filtered = space !== "tout" || family !== "tout" || query.trim() !== "";
+
+  function pickSpace(slug: string) {
+    setSpace(slug);
+    setFamily("tout");
+  }
 
   return (
     <main className="bg-noir text-ivoire">
@@ -94,62 +217,145 @@ export default function CartePage() {
       />
 
       {/* =========================================================
-          COCKTAILS
+          FILTRES
       ========================================================= */}
 
-      <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <Glow color="#18382D" opacity="30" className="-left-40 top-24" />
+      <div className="sticky top-[88px] z-40 border-y border-ivoire/10 bg-noir/95 backdrop-blur-xl">
+        <div className="nubi-shell flex flex-col gap-6 py-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <Chip active={space === "tout"} onClick={() => pickSpace("tout")}>
+              Toute la carte
+            </Chip>
 
-        <div className="nubi-shell relative">
-          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Bar"
-              title="Cocktails"
-              accent="signatures."
-              lead="Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides."
-            />
-
-            {cocktails && (
-              <Cta href={`/carte/${cocktails.slug}`} variant="outline">
-                Toute la section
-              </Cta>
-            )}
+            {spaces.map((entry) => (
+              <Chip
+                key={entry.slug}
+                active={space === entry.slug}
+                onClick={() => pickSpace(entry.slug)}
+              >
+                {entry.label}
+              </Chip>
+            ))}
           </div>
 
-          {cocktails && <CardList items={cocktails.items} />}
-        </div>
-      </section>
+          <label className="flex w-full items-center gap-3 border border-ivoire/15 px-4 py-3 transition-colors duration-500 focus-within:border-or lg:w-[300px]">
+            <Search size={13} className="shrink-0 text-ivoire/40" />
 
-      {/* =========================================================
-          PLATS
-      ========================================================= */}
-
-      <section className="border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell">
-          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Cuisine"
-              title="À partager,"
-              accent="sans compter."
-              lead="Braisés, grillés et fritures : une cuisine généreuse qui se commande au milieu de la table."
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Rechercher une référence"
+              className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-ivoire/35"
             />
+          </label>
+        </div>
 
-            <div className="flex flex-wrap gap-4">
-              {table && (
-                <Cta href={`/carte/${table.slug}`} variant="outline">
-                  Toute la section
-                </Cta>
-              )}
+        {families.length > 1 && (
+          <div className="border-t border-ivoire/10">
+            <div className="nubi-shell flex flex-wrap items-center gap-2 py-4">
+              <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+                Famille
+              </span>
 
-              <Cta href="/restaurant" variant="ghost">
-                L'univers restaurant
-              </Cta>
+              <Chip
+                active={family === "tout"}
+                onClick={() => setFamily("tout")}
+              >
+                Toutes
+              </Chip>
+
+              {families.map((entry) => (
+                <Chip
+                  key={entry}
+                  active={family === entry}
+                  onClick={() => setFamily(entry)}
+                >
+                  {entry}
+                </Chip>
+              ))}
             </div>
           </div>
+        )}
+      </div>
 
-          {table && <CardList items={table.items} />}
+      {/* =========================================================
+          RÉSULTATS
+      ========================================================= */}
+
+      {filtered && (
+        <div className="nubi-shell flex items-center justify-between py-8">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
+            {total} référence{total > 1 ? "s" : ""}
+          </p>
+
+          {total === 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSpace("tout");
+                setFamily("tout");
+                setQuery("");
+              }}
+              className="text-[10px] uppercase tracking-[0.25em] text-or"
+            >
+              Réinitialiser
+            </button>
+          )}
         </div>
-      </section>
+      )}
+
+      {visible.map((section, index) => {
+        const heading = headingFor(section);
+
+        return (
+          <section
+            key={section.slug}
+            className={
+              index > 0
+                ? "border-t border-ivoire/10 px-6 py-24 md:px-10 md:py-32"
+                : "px-6 py-24 md:px-10 md:py-32"
+            }
+          >
+            {index === 0 && (
+              <Glow
+                color="#18382D"
+                opacity="30"
+                className="-left-40 top-24"
+              />
+            )}
+
+            <div className="nubi-shell relative">
+              <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+                <SectionHeading
+                  eyebrow={heading.eyebrow}
+                  title={heading.title}
+                  accent={heading.accent}
+                  lead={heading.lead}
+                />
+
+                <p className="max-w-xs text-sm leading-7 text-ivoire/45">
+                  {section.subtitle} · {section.items.length} références.
+                </p>
+              </div>
+
+              <CardList items={section.items} />
+            </div>
+          </section>
+        );
+      })}
+
+      {total === 0 && (
+        <section className="px-6 py-24 md:px-10 md:py-32">
+          <div className="nubi-shell">
+            <p className="border border-ivoire/15 px-6 py-8 text-sm leading-7 text-ivoire/55">
+              Aucune référence ne correspond à cette combinaison. La carte
+              complète est remise en salle — et nos équipes se feront un
+              plaisir de vous conseiller.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* =========================================================
           LES TROIS UNIVERS
