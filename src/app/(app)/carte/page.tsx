@@ -1,46 +1,12 @@
-"use client";
+import Link from "next/link";
 
 import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { findSection, itemHref, type MenuItem } from "@/lib/nubi/menu";
 
-/* Les noms reprennent les cartes réellement servies au NUBI.
-   Les prix ne sont pas publiés en ligne : la carte complète est
-   remise sur place, et l'admin les renseigne dans Menu/MenuItem. */
-
-const cocktails = [
-  { name: "Dragon Kiss", note: "Gin, fruits rouges, coco", image: NUBI_IMAGES.cocktails.dragonKiss },
-  { name: "Nubi Vibes", note: "Notre signature maison", image: NUBI_IMAGES.cocktails.nubiVibes },
-  { name: "Tentation", note: "Vanille, agrumes, épices douces", image: NUBI_IMAGES.cocktails.tentation },
-  { name: "Passion Royale", note: "Fruit de la passion, champagne", image: NUBI_IMAGES.cocktails.passionRoyale },
-  { name: "Aperol Spritz", note: "Aperol, prosecco, orange", image: NUBI_IMAGES.cocktails.aperolSpritz },
-  { name: "Passion Spritz", note: "Passion, spritz, menthe", image: NUBI_IMAGES.cocktails.passionSpritz },
-  { name: "St-Germain Spritz", note: "Elderflower, agrumes", image: NUBI_IMAGES.cocktails.stGermainSpritz },
-  { name: "Pornstar Martini", note: "Vanille, passion, prosecco", image: NUBI_IMAGES.cocktails.pornstarMartini },
-  { name: "Margarita", note: "Tequila, citron vert, sel", image: NUBI_IMAGES.cocktails.margarita },
-  { name: "Mojito Kiwi", note: "Rhum, kiwi, menthe fraîche", image: NUBI_IMAGES.cocktails.mojitoKiwi },
-  { name: "Mojito Myrtille", note: "Rhum, myrtille, menthe", image: NUBI_IMAGES.cocktails.mojitoMyrtille },
-  { name: "Mojito Passion", note: "Rhum, passion, menthe", image: NUBI_IMAGES.cocktails.mojitoPassion },
-  { name: "Mojito Pitaya", note: "Rhum, pitaya, menthe", image: NUBI_IMAGES.cocktails.mojitoPitaya },
-  { name: "Bourbon Sour Vanille", note: "Bourbon, citron, vanille", image: NUBI_IMAGES.cocktails.bourbonSourVanille },
-  { name: "Long Island Ice Tea", note: "Les cinq spiritueux, cola", image: NUBI_IMAGES.cocktails.longIslandIceTea },
-  { name: "Strawberry Sunset", note: "Fraise, bulles, citron vert", image: NUBI_IMAGES.cocktails.strawberrySunset },
-  { name: "Fresh Up", note: "Agrumes, menthe, concombre", image: NUBI_IMAGES.cocktails.freshUp },
-];
-
-const dishes = [
-  { name: "Poisson braisé", note: "Sauce maison, riz et attiéké", image: NUBI_IMAGES.plats.poissonBraise },
-  { name: "Calamars à l'ail et au persil", note: "Citron confit, huile d'olive", image: NUBI_IMAGES.plats.calamars },
-  { name: "Neems poulets", note: "Roulés croustillants, sauce piment doux", image: NUBI_IMAGES.plats.neemsPoulets },
-  { name: "Pizza Reine", note: "Tomate, mozzarella, champignons, poulet", image: NUBI_IMAGES.plats.pizzaReine },
-  { name: "Poulet grillé & sauces", note: "Marinade NUBI, sauces au choix", image: NUBI_IMAGES.plats.pouletGrille },
-  { name: "Brochettes & sauces", note: "Viande marinée, oignons grillés", image: NUBI_IMAGES.plats.brochettes },
-  { name: "Ailes de poulet", note: "Laquées, sésame et citron vert", image: NUBI_IMAGES.plats.ailesPoulet },
-  { name: "Burger NUBI & frites", note: "Steak haché, cheddar, sauce maison", image: NUBI_IMAGES.plats.burgerFrites },
-  { name: "Fruits de mer, deux sauces", note: "Gambas, calamars, sauce cocktail", image: NUBI_IMAGES.plats.fruitsDeMer },
-  { name: "Bowl riz & poke", note: "Riz vinaigré, légumes croquants", image: NUBI_IMAGES.plats.bowlRiz },
-  { name: "Bowl végétaux", note: "Légumes de saison, graines", image: NUBI_IMAGES.plats.bowlLegumes },
-  { name: "Pizza garnie", note: "Garniture généreuse, pâte fine", image: NUBI_IMAGES.plats.pizzaGarnie },
-];
+/* Les prix ne sont pas publiés en ligne : la carte complète est
+   remise sur place, et l'admin les renseigne dans Menu/MenuItem.
+   Chaque visuel mène à la fiche du produit. */
 
 const univers = [
   {
@@ -66,16 +32,13 @@ const univers = [
   },
 ];
 
-function CardList({
-  items,
-}: {
-  items: { name: string; note: string; image: string }[];
-}) {
+function CardList({ items }: { items: MenuItem[] }) {
   return (
     <div className="grid grid-cols-2 gap-px border-y border-ivoire/10 bg-ivoire/10 md:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
-        <article
-          key={item.name}
+        <Link
+          key={item.slug}
+          href={itemHref(item)}
           className="group relative overflow-hidden bg-noir"
         >
           <div className="aspect-[3/4] overflow-hidden">
@@ -95,16 +58,19 @@ function CardList({
             </h3>
 
             <p className="mt-2 text-[11px] leading-5 text-ivoire/45">
-              {item.note}
+              {item.description}
             </p>
           </div>
-        </article>
+        </Link>
       ))}
     </div>
   );
 }
 
 export default function CartePage() {
+  const cocktails = findSection("cocktails");
+  const table = findSection("la-table");
+
   return (
     <main className="bg-noir text-ivoire">
       <PageHero
@@ -139,13 +105,14 @@ export default function CartePage() {
               lead="Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides."
             />
 
-            <p className="max-w-xs text-sm leading-7 text-ivoire/45">
-              Chaque cocktail est préparé à la commande par notre bar, sur la
-              terrasse comme à l'étage.
-            </p>
+            {cocktails && (
+              <Cta href={`/carte/${cocktails.slug}`} variant="outline">
+                Toute la section
+              </Cta>
+            )}
           </div>
 
-          <CardList items={cocktails} />
+          {cocktails && <CardList items={cocktails.items} />}
         </div>
       </section>
 
@@ -163,12 +130,20 @@ export default function CartePage() {
               lead="Braisés, grillés et fritures : une cuisine généreuse qui se commande au milieu de la table."
             />
 
-            <Cta href="/restaurant" variant="outline">
-              L'univers restaurant
-            </Cta>
+            <div className="flex flex-wrap gap-4">
+              {table && (
+                <Cta href={`/carte/${table.slug}`} variant="outline">
+                  Toute la section
+                </Cta>
+              )}
+
+              <Cta href="/restaurant" variant="ghost">
+                L'univers restaurant
+              </Cta>
+            </div>
           </div>
 
-          <CardList items={dishes} />
+          {table && <CardList items={table.items} />}
         </div>
       </section>
 
@@ -182,7 +157,7 @@ export default function CartePage() {
 
           <div className="grid grid-cols-1 gap-px bg-ivoire/10 md:grid-cols-3">
             {univers.map((item) => (
-              <a
+              <Link
                 key={item.number}
                 href={item.href}
                 className="group relative min-h-[420px] overflow-hidden bg-noir"
@@ -211,7 +186,7 @@ export default function CartePage() {
                     </p>
                   </div>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </div>

@@ -157,6 +157,7 @@ export async function PATCH(
       title,
       subtitle,
       number,
+      intro,
       mediaId,
       position,
       isActive,
@@ -308,6 +309,13 @@ export async function PATCH(
             typeof number === "string" &&
             number.trim()
               ? number.trim()
+              : null,
+        }),
+
+        ...(intro !== undefined && {
+          intro:
+            typeof intro === "string" && intro.trim()
+              ? intro.trim()
               : null,
         }),
 

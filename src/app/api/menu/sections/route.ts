@@ -131,6 +131,7 @@ export async function POST(request: Request) {
       title,
       subtitle,
       number,
+      intro,
       mediaId,
       position,
       isActive,
@@ -250,6 +251,11 @@ export async function POST(request: Request) {
           typeof number === "string" &&
           number.trim()
             ? number.trim()
+            : null,
+
+        intro:
+          typeof intro === "string" && intro.trim()
+            ? intro.trim()
             : null,
 
         imageId: await resolveMediaId(mediaId),

@@ -261,6 +261,9 @@ model MenuSection {
   subtitle String?
   number String?
 
+  // Phrase d'accroche affichée en haut de la section
+  intro String?
+
   // Image de la section
   imageId String? @unique
   image   Media?  @relation("MenuSectionImage", fields: [imageId], references: [id], onDelete: SetNull)
@@ -293,7 +296,14 @@ model MenuItem {
   description String
   details String?
 
-  price Int
+  // Composition et lecture de la fiche produit
+  ingredients String[] @default([])
+  preparation String?
+  note        String?
+
+  // Nullable : la carte imprimée reste la référence tant qu'un
+  // prix n'a pas saisi par l'établissement.
+  price Int?
   currency String @default("XOF")
 
   // Image du plat / produit

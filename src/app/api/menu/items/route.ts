@@ -6,6 +6,11 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import {
+  parseIngredients,
+  parseOptionalPrice,
+  parseOptionalText,
+} from "@/lib/menu/input";
 
 function createSlug(value: string): string {
   return value
@@ -15,16 +20,6 @@ function createSlug(value: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function parsePrice(value: unknown): number | null {
-  const price = Number(value);
-
-  if (!Number.isInteger(price) || price < 0) {
-    return null;
-  }
-
-  return price;
 }
 
 function parsePosition(value: unknown): number | null {
@@ -144,6 +139,9 @@ export async function POST(request: Request) {
       name,
       description,
       details,
+      ingredients,
+      preparation,
+      note,
       price,
       currency,
       mediaId,
@@ -192,13 +190,62 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsedPrice = parsePrice(price);
+    const parsedPrice = parseOptionalPrice(price);
 
-    if (parsedPrice === null) {
+    if (!parsedPrice.ok) {
       return NextResponse.json(
         {
-          message:
-            "Le prix doit être un entier positif ou nul",
+          message: parsedPrice.message,
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsedDetails = parseOptionalText(
+      details,
+      "Les détails du plat"
+    );
+
+    if (!parsedDetails.ok) {
+      return NextResponse.json(
+        {
+          message: parsedDetails.message,
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsedIngredients = parseIngredients(ingredients);
+
+    if (!parsedIngredients.ok) {
+      return NextResponse.json(
+        {
+          message: parsedIngredients.message,
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsedPreparation = parseOptionalText(
+      preparation,
+      "La préparation"
+    );
+
+    if (!parsedPreparation.ok) {
+      return NextResponse.json(
+        {
+          message: parsedPreparation.message,
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsedNote = parseOptionalText(note, "La note", 500);
+
+    if (!parsedNote.ok) {
+      return NextResponse.json(
+        {
+          message: parsedNote.message,
         },
         { status: 400 }
       );
@@ -283,13 +330,15 @@ export async function POST(request: Request) {
 
         description: description.trim(),
 
-        details:
-          typeof details === "string" &&
-          details.trim()
-            ? details.trim()
-            : null,
+        details: parsedDetails.value,
 
-        price: parsedPrice,
+        ingredients: parsedIngredients.value,
+
+        preparation: parsedPreparation.value,
+
+        note: parsedNote.value,
+
+        price: parsedPrice.value,
 
         currency:
           typeof currency === "string" &&

@@ -28,9 +28,15 @@ export const createMenuSectionSchema = z.object({
     .optional(),
 
   number: z
-    .number()
-    .int()
-    .min(0)
+    .string()
+    .trim()
+    .max(10)
+    .optional(),
+
+  intro: z
+    .string()
+    .trim()
+    .max(2000)
     .optional(),
 
   mediaId: optionalMediaIdSchema,
@@ -83,10 +89,30 @@ export const createMenuItemSchema = z.object({
     .max(2000)
     .optional(),
 
+  ingredients: z
+    .array(z.string().trim().min(1).max(120))
+    .max(40)
+    .optional(),
+
+  preparation: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional(),
+
+  note: z
+    .string()
+    .trim()
+    .max(500)
+    .optional(),
+
+  // Absent tant que l'établissement n'a pas saisi de montant.
   price: z
     .number()
     .int()
-    .nonnegative(),
+    .nonnegative()
+    .nullable()
+    .optional(),
 
   currency: z
     .string()

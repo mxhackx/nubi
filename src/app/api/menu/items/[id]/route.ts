@@ -6,6 +6,11 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import {
+  parseIngredients,
+  parseOptionalPrice,
+  parseOptionalText,
+} from "@/lib/menu/input";
 
 function createSlug(value: string): string {
   return value
@@ -15,16 +20,6 @@ function createSlug(value: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function parsePrice(value: unknown): number | null {
-  const price = Number(value);
-
-  if (!Number.isInteger(price) || price < 0) {
-    return null;
-  }
-
-  return price;
 }
 
 function parsePosition(value: unknown): number | null {
@@ -164,6 +159,9 @@ export async function PATCH(
       name,
       description,
       details,
+      ingredients,
+      preparation,
+      note,
       price,
       currency,
       mediaId,
@@ -251,22 +249,90 @@ export async function PATCH(
     // PRICE
     // --------------------------------------------------------
 
-    let finalPrice: number | undefined;
+    let finalPrice: number | null | undefined;
 
     if (price !== undefined) {
-      const parsedPrice = parsePrice(price);
+      const parsedPrice = parseOptionalPrice(price);
 
-      if (parsedPrice === null) {
+      if (!parsedPrice.ok) {
         return NextResponse.json(
           {
-            message:
-              "Le prix doit être un entier positif ou nul",
+            message: parsedPrice.message,
           },
           { status: 400 }
         );
       }
 
-      finalPrice = parsedPrice;
+      finalPrice = parsedPrice.value;
+    }
+
+    // --------------------------------------------------------
+    // FICHE PRODUIT
+    // --------------------------------------------------------
+
+    let finalDetails: string | null | undefined;
+    let finalIngredients: string[] | undefined;
+    let finalPreparation: string | null | undefined;
+    let finalNote: string | null | undefined;
+
+    if (details !== undefined) {
+      const parsed = parseOptionalText(details, "Les détails du plat");
+
+      if (!parsed.ok) {
+        return NextResponse.json(
+          {
+            message: parsed.message,
+          },
+          { status: 400 }
+        );
+      }
+
+      finalDetails = parsed.value;
+    }
+
+    if (ingredients !== undefined) {
+      const parsed = parseIngredients(ingredients);
+
+      if (!parsed.ok) {
+        return NextResponse.json(
+          {
+            message: parsed.message,
+          },
+          { status: 400 }
+        );
+      }
+
+      finalIngredients = parsed.value;
+    }
+
+    if (preparation !== undefined) {
+      const parsed = parseOptionalText(preparation, "La préparation");
+
+      if (!parsed.ok) {
+        return NextResponse.json(
+          {
+            message: parsed.message,
+          },
+          { status: 400 }
+        );
+      }
+
+      finalPreparation = parsed.value;
+    }
+
+    if (note !== undefined) {
+      const parsed = parseOptionalText(note, "La note", 500);
+
+      if (!parsed.ok) {
+        return NextResponse.json(
+          {
+            message: parsed.message,
+          },
+          { status: 400 }
+        );
+      }
+
+      finalNote = parsed.value;
     }
 
     // --------------------------------------------------------
@@ -350,12 +416,20 @@ export async function PATCH(
           description: description.trim(),
         }),
 
-        ...(details !== undefined && {
-          details:
-            typeof details === "string" &&
-            details.trim()
-              ? details.trim()
-              : null,
+        ...(finalDetails !== undefined && {
+          details: finalDetails,
+        }),
+
+        ...(finalIngredients !== undefined && {
+          ingredients: finalIngredients,
+        }),
+
+        ...(finalPreparation !== undefined && {
+          preparation: finalPreparation,
+        }),
+
+        ...(finalNote !== undefined && {
+          note: finalNote,
         }),
 
         ...(finalPrice !== undefined && {
