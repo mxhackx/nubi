@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  optionalMediaIdSchema,
+  nullableMediaIdSchema,
+} from "./media";
+
 export const createReviewSchema = z.object({
   name: z
     .string()
@@ -25,11 +30,7 @@ export const createReviewSchema = z.object({
     .min(1)
     .max(5000),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  mediaId: optionalMediaIdSchema,
 
   spaceId: z
     .string()
@@ -68,12 +69,7 @@ export const updateReviewSchema = z.object({
     .max(5000)
     .optional(),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .nullable()
-    .optional(),
+  mediaId: nullableMediaIdSchema,
 
   spaceId: z
     .string()
@@ -82,11 +78,13 @@ export const updateReviewSchema = z.object({
     .nullable()
     .optional(),
 
-  status: z.enum([
-    "PENDING",
-    "PUBLISHED",
-    "HIDDEN",
-  ]).optional(),
+  status: z
+    .enum([
+      "PENDING",
+      "PUBLISHED",
+      "HIDDEN",
+    ])
+    .optional(),
 });
 
 export const publishReviewSchema = z.object({

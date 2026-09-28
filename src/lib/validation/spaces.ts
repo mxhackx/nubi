@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  optionalMediaIdSchema,
+} from "./media";
+
 const spaceTypeSchema = z.enum([
   "TERRASSE",
   "RESTAURANT",
@@ -31,11 +35,7 @@ export const createSpaceSchema = z.object({
     .max(2000)
     .optional(),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  mediaId: optionalMediaIdSchema,
 
   location: z
     .string()
@@ -62,4 +62,3 @@ export const createSpaceSchema = z.object({
 
 export const updateSpaceSchema =
   createSpaceSchema.partial();
-  

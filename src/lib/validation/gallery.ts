@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  optionalMediaIdSchema,
+} from "./media";
+
 export const createGalleryAlbumSchema = z.object({
   slug: z
     .string()
@@ -23,11 +27,7 @@ export const createGalleryAlbumSchema = z.object({
     .max(1000)
     .optional(),
 
-  coverImage: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  coverMediaId: optionalMediaIdSchema,
 
   position: z
     .number()
@@ -49,10 +49,10 @@ export const updateGalleryAlbumSchema =
   createGalleryAlbumSchema.partial();
 
 export const createGalleryImageSchema = z.object({
-  image: z
+  mediaId: z
     .string()
     .trim()
-    .url(),
+    .min(1, "Média requis."),
 
   alt: z
     .string()

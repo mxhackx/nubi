@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  optionalMediaIdSchema,
+} from "./media";
+
 const newsStatusSchema = z.enum([
   "DRAFT",
   "PUBLISHED",
@@ -34,11 +38,7 @@ export const createNewsSchema = z.object({
     .trim()
     .min(1),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  mediaId: optionalMediaIdSchema,
 
   eventStartAt: z
     .coerce

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  optionalMediaIdSchema,
+} from "./media";
+
 export const createMenuSectionSchema = z.object({
   slug: z
     .string()
@@ -29,11 +33,7 @@ export const createMenuSectionSchema = z.object({
     .min(0)
     .optional(),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  mediaId: optionalMediaIdSchema,
 
   position: z
     .number()
@@ -94,11 +94,7 @@ export const createMenuItemSchema = z.object({
     .length(3)
     .default("XOF"),
 
-  image: z
-    .string()
-    .trim()
-    .url()
-    .optional(),
+  mediaId: optionalMediaIdSchema,
 
   sectionId: z
     .string()

@@ -1,5 +1,5 @@
 // This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// learn more about it: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client"
@@ -58,7 +58,10 @@ model News {
 
   excerpt String?
   content String
-  image   String?
+
+  // Image principale
+  imageId String? @unique
+  image   Media?  @relation("NewsImage", fields: [imageId], references: [id], onDelete: SetNull)
 
   eventStartAt DateTime?
   eventEndAt   DateTime?
@@ -97,10 +100,12 @@ model Review {
   title String?
   content String
 
-  image String?
+  // Photo éventuelle du client / avis
+  imageId String? @unique
+  image   Media?  @relation("ReviewImage", fields: [imageId], references: [id], onDelete: SetNull)
 
   spaceId String?
-  space Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
+  space   Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
 
   status ReviewStatus @default(PENDING)
 
@@ -136,7 +141,9 @@ model Space {
   description String?
   shortDescription String?
 
-  image String?
+  // Image principale de l'espace
+  imageId String? @unique
+  image   Media?  @relation("SpaceImage", fields: [imageId], references: [id], onDelete: SetNull)
 
   location String?
   capacity Int?
@@ -254,7 +261,9 @@ model MenuSection {
   subtitle String?
   number String?
 
-  image String?
+  // Image de la section
+  imageId String? @unique
+  image   Media?  @relation("MenuSectionImage", fields: [imageId], references: [id], onDelete: SetNull)
 
   position Int @default(0)
 
@@ -287,7 +296,9 @@ model MenuItem {
   price Int
   currency String @default("XOF")
 
-  image String?
+  // Image du plat / produit
+  imageId String? @unique
+  image   Media?  @relation("MenuItemImage", fields: [imageId], references: [id], onDelete: SetNull)
 
   sectionId String
   section MenuSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
@@ -316,7 +327,9 @@ model GalleryAlbum {
   title String
   description String?
 
-  coverImage String?
+  // Image de couverture
+  coverImageId String? @unique
+  coverImage   Media?  @relation("GalleryAlbumCover", fields: [coverImageId], references: [id], onDelete: SetNull)
 
   position Int @default(0)
 
@@ -340,7 +353,10 @@ model GalleryAlbum {
 model GalleryImage {
   id String @id @default(cuid())
 
-  image String
+  // Fichier réellement stocké dans Media
+  mediaId String? @unique
+  media   Media?  @relation("GalleryImageMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+
   alt String?
   caption String?
 
@@ -357,6 +373,82 @@ model GalleryImage {
   @@index([albumId])
   @@index([albumId, position])
   @@index([isActive])
+}
+
+
+// ============================================================
+// MEDIA / UPLOADS
+// ============================================================
+
+enum MediaType {
+  IMAGE
+}
+
+model Media {
+  id String @id @default(cuid())
+
+  // ==========================================================
+  // VERCEL BLOB
+  // ==========================================================
+
+  // URL publique du fichier
+  url String
+
+  // Chemin interne dans le Blob Store
+  // Exemple :
+  // nubi/news/mon-evenement/photo.webp
+  pathname String @unique
+
+  // ==========================================================
+  // FICHIER
+  // ==========================================================
+
+  filename String
+  mimeType String
+  size Int
+
+  // ==========================================================
+  // METADONNEES IMAGE
+  // ==========================================================
+
+  width  Int?
+  height Int?
+
+  // Texte alternatif
+  alt String?
+
+  // ==========================================================
+  // TYPE
+  // ==========================================================
+
+  type MediaType @default(IMAGE)
+
+  // ==========================================================
+  // ADMIN QUI A EFFECTUE L'UPLOAD
+  // ==========================================================
+
+  uploadedById String?
+
+  uploadedBy Admin? @relation("AdminUploadedMedia", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  // ==========================================================
+  // RESSOURCES NUBI
+  // ==========================================================
+
+  news         News?         @relation("NewsImage")
+  review       Review?       @relation("ReviewImage")
+  space        Space?        @relation("SpaceImage")
+  menuSection  MenuSection?  @relation("MenuSectionImage")
+  menuItem     MenuItem?     @relation("MenuItemImage")
+  galleryAlbum GalleryAlbum? @relation("GalleryAlbumCover")
+  galleryImage GalleryImage? @relation("GalleryImageMedia")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([uploadedById])
+  @@index([type])
+  @@index([createdAt])
 }
 
 
@@ -424,6 +516,9 @@ model Admin {
 
   // Security
   lastLoginAt DateTime?
+
+  // Media uploadés par cet admin
+  uploadedMedia Media[] @relation("AdminUploadedMedia")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
