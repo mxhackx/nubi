@@ -1,13 +1,15 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
-import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { logInUser } from "@/lib/nubi/api";
-import { Display, Eyebrow, Glow } from "../components/nubi-ui";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import { Display, Eyebrow, Glow } from "@/components/nubi-ui";
 
 export default function LoginPage() {
+  const { t, path } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -31,7 +33,7 @@ export default function LoginPage() {
     setError("");
 
     if (!form.email || !form.password) {
-      setError("Veuillez remplir tous les champs.");
+      setError(t.auth.shared.missingFields);
       return;
     }
 
@@ -45,10 +47,10 @@ export default function LoginPage() {
         password: form.password,
       });
 
-      window.location.href = "/account";
+      window.location.href = path("/account");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Une erreur est survenue."
+        err instanceof Error ? err.message : t.auth.shared.genericError
       );
     } finally {
       setLoading(false);
@@ -61,7 +63,7 @@ export default function LoginPage() {
         <section className="relative overflow-hidden bg-noir-profond">
           <img
             src={NUBI_IMAGES.cocktailsEnMain}
-            alt="Cocktails au comptoir NUBI"
+            alt={t.auth.login.imageAlt}
             className="absolute inset-0 h-full w-full object-cover saturate-[0.8] brightness-[0.72]"
           />
 
@@ -73,26 +75,24 @@ export default function LoginPage() {
           <div className="relative z-10 flex min-h-[46vh] flex-col justify-end px-6 pb-12 md:px-10 lg:min-h-full lg:justify-center lg:px-14 lg:pb-0 xl:px-20">
             <div className="max-w-xl">
               <Eyebrow tone="or" rule className="mb-8">
-                NUBI · Espace personnel
+                {t.auth.login.heroEyebrow}
               </Eyebrow>
 
               <Display className="text-[clamp(2.6rem,6.4vw,5rem)]">
-                Retrouvez
+                {t.auth.login.heroTitleOne}
                 <br />
-                votre table,
+                {t.auth.login.heroTitleTwo}
                 <br />
-                <span className="text-ivoire/25">votre nuit.</span>
+                <span className="text-ivoire/25">{t.auth.login.heroTitleAccent}</span>
               </Display>
 
               <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">
-                Connectez-vous pour retrouver vos réservations, suivre vos
-                paiements et prolonger votre expérience chez NUBI, entre la
-                table et la piste.
+                {t.auth.login.heroLead}
               </p>
 
               <div className="mt-10 flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
                 <span className="h-px w-10 bg-or" />
-                <span>Togbin · Route des Pêches · Cotonou</span>
+                <span>{t.auth.login.heroAddress}</span>
               </div>
             </div>
           </div>
@@ -100,29 +100,29 @@ export default function LoginPage() {
 
         <section className="flex items-center justify-center px-5 py-12 md:px-8 lg:py-20">
           <div className="w-full max-w-[520px] border border-ivoire/10 bg-noir-profond p-6 sm:p-8">
-            <Eyebrow tone="lumiere">Bon retour</Eyebrow>
+            <Eyebrow tone="lumiere">{t.auth.login.eyebrow}</Eyebrow>
 
             <Display as="h1" className="mt-6 text-[clamp(2.2rem,5vw,3.2rem)]">
-              Se connecter
+              {t.auth.login.title}
             </Display>
 
             <p className="mt-5 text-sm leading-7 text-ivoire/50">
-              Accédez à vos réservations et à votre espace personnel NUBI.
+              {t.auth.login.lead}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-9 space-y-5">
-              <Field label="Adresse email" icon={<Mail size={15} />}>
+              <Field label={t.auth.shared.labelEmail} icon={<Mail size={15} />}>
                 <input
                   type="email"
                   value={form.email}
                   onChange={(event) => updateField("email", event.target.value)}
-                  placeholder="vous@exemple.com"
+                  placeholder={t.auth.shared.emailPlaceholder}
                   autoComplete="email"
                   className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                 />
               </Field>
 
-              <Field label="Mot de passe" icon={<LockKeyhole size={15} />}>
+              <Field label={t.auth.shared.labelPassword} icon={<LockKeyhole size={15} />}>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -130,7 +130,7 @@ export default function LoginPage() {
                     onChange={(event) =>
                       updateField("password", event.target.value)
                     }
-                    placeholder="Votre mot de passe"
+                    placeholder={t.auth.login.passwordPlaceholder}
                     autoComplete="current-password"
                     className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
@@ -141,8 +141,8 @@ export default function LoginPage() {
                     className="absolute right-0 top-0 flex h-full w-12 items-center justify-center text-ivoire/35 transition-colors hover:text-or"
                     aria-label={
                       showPassword
-                        ? "Masquer le mot de passe"
-                        : "Afficher le mot de passe"
+                        ? t.auth.shared.hidePasswordAria
+                        : t.auth.shared.showPasswordAria
                     }
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -155,7 +155,7 @@ export default function LoginPage() {
                   href="/contact"
                   className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
                 >
-                  Mot de passe oublié ?
+                  {t.auth.login.forgotPassword}
                 </Link>
               </div>
 
@@ -170,7 +170,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="group flex h-14 w-full items-center justify-between bg-or px-5 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:bg-ivoire/15 disabled:text-ivoire/40"
               >
-                <span>{loading ? "Connexion..." : "Se connecter"}</span>
+                <span>{loading ? t.auth.login.submitting : t.auth.login.submit}</span>
 
                 {!loading && (
                   <ArrowRight
@@ -183,12 +183,12 @@ export default function LoginPage() {
 
             <div className="mt-8 border-t border-ivoire/10 pt-6">
               <p className="text-sm leading-7 text-ivoire/50">
-                Vous n&apos;avez pas encore de compte ?{" "}
+                {t.auth.login.noAccount}{" "}
                 <Link
                   href="/register"
                   className="text-[10px] uppercase tracking-[0.25em] text-or transition-colors hover:text-lumiere"
                 >
-                  Créer un compte
+                  {t.auth.shared.registerLink}
                 </Link>
               </p>
             </div>

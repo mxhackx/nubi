@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
   fetchNews,
@@ -30,14 +31,12 @@ const COLORS = {
 };
 
 /* =========================================================
-   WORLDS — libellés locaux, description et image depuis la base
+   WORLDS — libellés dans le dictionnaire, description et image depuis la base
 ========================================================= */
 
 const worldLabels: {
   number: string;
   type: SpaceType;
-  title: string;
-  subtitle: string;
   href: string;
   className: string;
   fallbackImage: string;
@@ -45,8 +44,6 @@ const worldLabels: {
   {
     number: "01",
     type: "RESTAURANT",
-    title: "LA TABLE",
-    subtitle: "GASTRONOMIE",
     href: "/restaurant",
     className: "md:col-span-7",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
@@ -54,8 +51,6 @@ const worldLabels: {
   {
     number: "02",
     type: "TERRASSE",
-    title: "LA TERRASSE",
-    subtitle: "AIR · LUMIÈRE · COCKTAILS",
     href: "/terrasse",
     className: "md:col-span-5 md:mt-32",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
@@ -63,8 +58,6 @@ const worldLabels: {
   {
     number: "03",
     type: "BOITE",
-    title: "LA NUIT",
-    subtitle: "MUSIC · ENERGY · MOVEMENT",
     href: "/club",
     className: "md:col-span-8 md:ml-auto",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
@@ -112,6 +105,7 @@ function toHomeEvent(news: ApiNews) {
 ========================================================= */
 
 export function EventsSection() {
+  const { t } = useI18n();
   const [news, setNews] = useState<ApiNews[] | null>(null);
 
   useEffect(() => {
@@ -189,7 +183,7 @@ export function EventsSection() {
           <div className="md:col-span-7">
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
-              04 / Events
+              {t.home.eventsEyebrow}
             </span>
 
             <h2
@@ -200,10 +194,10 @@ export function EventsSection() {
                 lg:text-[8rem]
               "
             >
-              WHAT'S
+              {t.home.eventsTitle}
               <br />
               <span className="text-[#F5F3EE]/20">
-                HAPPENING.
+                {t.home.eventsTitleAccent}
               </span>
             </h2>
 
@@ -212,8 +206,7 @@ export function EventsSection() {
           <div className="md:col-span-4 md:col-start-9">
 
             <p className="max-w-sm text-sm leading-7 text-[#C8C3B9]/65">
-              Des nuits particulières, des artistes, des performances
-              et des rendez-vous qui donnent un autre rythme à NUBI.
+              {t.home.eventsLead}
             </p>
 
             <Link
@@ -227,7 +220,7 @@ export function EventsSection() {
                 hover:text-[#D4A44B]
               "
             >
-              Tous les événements
+              {t.home.eventsAll}
 
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -360,11 +353,12 @@ function toTestimonial(review: ApiReview) {
     id: review.id,
     quote: review.content,
     author: review.name,
-    type: review.space?.name ? `Visite · ${review.space.name}` : "Visite",
+    spaceName: review.space?.name ?? null,
   };
 }
 
 export function ReviewsSection() {
+  const { t } = useI18n();
   const [testimonials, setTestimonials] = useState<
     ReturnType<typeof toTestimonial>[] | null
   >(null);
@@ -449,7 +443,7 @@ export function ReviewsSection() {
         <div className="text-center">
 
           <span className="text-[10px] uppercase tracking-[0.4em] text-[#F1C75B]">
-            05 / NUBI
+            {t.home.reviewsEyebrow}
           </span>
 
           <h2
@@ -460,10 +454,10 @@ export function ReviewsSection() {
               lg:text-[8rem]
             "
           >
-            THEY
+            {t.home.reviewsTitle}
             <br />
             <span className="text-[#F5F3EE]/20">
-              FELT IT.
+              {t.home.reviewsTitleAccent}
             </span>
           </h2>
 
@@ -496,7 +490,12 @@ export function ReviewsSection() {
             </p>
 
             <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-[#F5F3EE]/35">
-              {review.type}
+              {review.spaceName
+                ? t.home.reviewsVisitSpace.replace(
+                    "{space}",
+                    review.spaceName
+                  )
+                : t.home.reviewsVisit}
             </p>
 
           </div>
@@ -511,7 +510,10 @@ export function ReviewsSection() {
             <button
               key={index}
               onClick={() => setActiveReview(index)}
-              aria-label={`Avis ${index + 1}`}
+              aria-label={t.home.reviewsAria.replace(
+                "{n}",
+                String(index + 1)
+              )}
               className={`
                 h-px transition-all duration-500
                 ${
@@ -530,8 +532,7 @@ export function ReviewsSection() {
         <div className="mt-20 flex justify-center">
 
           <p className="max-w-md text-center text-xs leading-6 text-[#F5F3EE]/35">
-            Une expérience se raconte rarement en quelques mots.
-            Merci à celles et ceux qui viennent vivre NUBI.
+            {t.home.reviewsNote}
           </p>
 
         </div>
@@ -546,6 +547,7 @@ export function ReviewsSection() {
 ========================================================= */
 
 export default function NubiHome() {
+  const { t } = useI18n();
   const [spaces, setSpaces] = useState<ApiSpace[]>([]);
 
   useEffect(() => {
@@ -566,16 +568,18 @@ export default function NubiHome() {
 
   const worldCards = useMemo(
     () =>
-      worldLabels.map((label) => {
+      worldLabels.map((label, index) => {
         const space = spaces.find((item) => item.type === label.type);
 
         return {
           ...label,
+          title: t.home.worldTitles[index],
+          subtitle: t.home.worldSubtitles[index],
           description: space?.shortDescription ?? "",
           image: space?.image?.url ?? label.fallbackImage,
         };
       }),
-    [spaces]
+    [spaces, t]
   );
 
   return (
@@ -682,7 +686,7 @@ export default function NubiHome() {
               <span className="h-px w-12 bg-[#D4A44B]" />
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-[#F5F3EE]/55">
-                Cotonou · Bénin
+                {t.home.heroLocation}
               </span>
 
             </div>
@@ -697,19 +701,19 @@ export default function NubiHome() {
                 md:text-[22vw]
               "
             >
-              NUBI
+              {t.home.heroBrand}
             </h1>
 
             <div className="mt-12 max-w-xl md:ml-[8vw]">
 
               <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A44B]">
-                Urban · Gastronomy · Nightlife
+                {t.home.heroKicker}
               </p>
 
               <p className="mt-6 text-base leading-8 text-[#C8C3B9]/70 md:text-lg">
-                Un lieu qui change avec la lumière.
+                {t.home.heroLine1}
                 <br />
-                Trois univers, une même expérience.
+                {t.home.heroLine2}
               </p>
 
             </div>
@@ -726,11 +730,11 @@ export default function NubiHome() {
                 md:block
               "
             >
-              Gastronomie
+              {t.home.heroGastronomy}
               <br />
-              Terrasse
+              {t.home.heroTerrace}
               <br />
-              Nightlife
+              {t.home.heroNightlife}
             </div>
 
             <a
@@ -742,7 +746,7 @@ export default function NubiHome() {
                 text-[#C8C3B9]
               "
             >
-              Explorer
+              {t.home.heroExplore}
 
               <span
                 className="
@@ -811,7 +815,7 @@ export default function NubiHome() {
             <div className="md:col-span-3">
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-[#D4A44B]">
-                00 / NUBI
+                {t.home.introEyebrow}
               </span>
 
             </div>
@@ -827,10 +831,10 @@ export default function NubiHome() {
                   lg:text-[7rem]
                 "
               >
-                THREE WORLDS.
+                {t.home.introTitle}
                 <br />
                 <span className="text-[#1C1B1A]/20">
-                  ONE EXPERIENCE.
+                  {t.home.introTitleAccent}
                 </span>
               </h2>
 
@@ -842,10 +846,7 @@ export default function NubiHome() {
                   md:text-lg
                 "
               >
-                NUBI est un espace qui refuse de rester immobile.
-                La table, la terrasse et la nuit possèdent chacun leur
-                propre rythme. Trois expériences différentes réunies
-                par une même identité.
+                {t.home.introLead}
               </p>
 
             </div>
@@ -889,7 +890,7 @@ export default function NubiHome() {
             <div>
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-[#D4A44B]">
-                The experiences
+                {t.home.worldsEyebrow}
               </span>
 
               <h2
@@ -899,18 +900,17 @@ export default function NubiHome() {
                   md:text-7xl
                 "
               >
-                ENTER
+                {t.home.worldsTitle}
                 <br />
                 <span className="text-[#F5F3EE]/25">
-                  NUBI.
+                  {t.home.worldsTitleAccent}
                 </span>
               </h2>
 
             </div>
 
             <p className="max-w-sm text-xs leading-7 text-[#C8C3B9]/50">
-              Trois espaces. Trois atmosphères.
-              Une destination qui ne ressemble à aucune autre.
+              {t.home.worldsLead}
             </p>
 
           </div>
@@ -987,7 +987,7 @@ export default function NubiHome() {
                           group-hover:text-[#D4A44B]
                         "
                       >
-                        Découvrir
+                        {t.home.worldsDiscover}
 
                         <ArrowUpRight
                           size={14}
@@ -1079,7 +1079,7 @@ export default function NubiHome() {
           <div>
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
-              NUBI / 01
+              {t.home.statementEyebrow}
             </span>
 
             <h2
@@ -1090,13 +1090,13 @@ export default function NubiHome() {
                 lg:text-[10rem]
               "
             >
-              FEEL
+              {t.home.statementLine1}
               <br />
               <span className="text-[#F5F3EE]/20">
-                THE
+                {t.home.statementLine2}
               </span>
               <br />
-              NIGHT.
+              {t.home.statementLine3}
             </h2>
 
           </div>
@@ -1150,7 +1150,7 @@ export default function NubiHome() {
             <div className="md:col-span-3">
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-[#F5F3EE]/45">
-                After dark
+                {t.home.nightEyebrow}
               </span>
 
             </div>
@@ -1165,19 +1165,17 @@ export default function NubiHome() {
                   lg:text-[8rem]
                 "
               >
-                WHEN THE
+                {t.home.nightLine1}
                 <br />
-                LIGHT
+                {t.home.nightLine2}
                 <br />
                 <span className="text-[#D4A44B]">
-                  CHANGES.
+                  {t.home.nightLine3}
                 </span>
               </h2>
 
               <p className="mt-12 max-w-xl text-sm leading-7 text-[#F5F3EE]/60 md:text-base">
-                Quand la nuit tombe, l'énergie monte.
-                Musique, lumière, cocktails et silhouettes se mélangent
-                pour créer une autre version de NUBI.
+                {t.home.nightLead}
               </p>
 
               <Link
@@ -1195,7 +1193,7 @@ export default function NubiHome() {
                   hover:text-[#1C1B1A]
                 "
               >
-                Découvrir la nuit
+                {t.home.nightCta}
 
                 <ArrowUpRight size={15} />
               </Link>
@@ -1249,7 +1247,7 @@ export default function NubiHome() {
           <div className="max-w-4xl">
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
-              The NUBI instinct
+              {t.home.instinctEyebrow}
             </span>
 
             <h2
@@ -1260,18 +1258,15 @@ export default function NubiHome() {
                 lg:text-[8rem]
               "
             >
-              NOT MADE
+              {t.home.instinctLine1}
               <br />
               <span className="text-[#18382D]">
-                TO FIT IN.
+                {t.home.instinctLine2}
               </span>
             </h2>
 
             <p className="mt-10 max-w-xl text-sm leading-8 text-[#1C1B1A]/55 md:text-base">
-              Une identité brute, élégante et imprévisible.
-              NUBI ne cherche pas à ressembler aux autres.
-              Il crée son propre rythme entre gastronomie,
-              lumière, musique et mouvement.
+              {t.home.instinctLead}
             </p>
 
           </div>
@@ -1316,7 +1311,7 @@ export default function NubiHome() {
           <div>
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#F5F3EE]/55">
-              Cotonou
+              {t.home.finalEyebrow}
             </span>
 
             <h2
@@ -1327,7 +1322,7 @@ export default function NubiHome() {
                 md:text-[10rem]
               "
             >
-              NUBI
+              {t.home.finalBrand}
             </h2>
 
           </div>
@@ -1366,7 +1361,7 @@ export default function NubiHome() {
           <div className="border-t border-[#F5F3EE]/[0.08] pt-12 md:pt-16">
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
-              Votre prochaine soirée
+              {t.home.ctaEyebrow}
             </span>
 
             <div className="mt-10 flex flex-col justify-between gap-14 md:flex-row md:items-end">
@@ -1380,18 +1375,17 @@ export default function NubiHome() {
                   lg:text-[9rem]
                 "
               >
-                ENTER
+                {t.home.ctaTitle}
                 <br />
                 <span className="text-[#F5F3EE]/20">
-                  NUBI.
+                  {t.home.ctaTitleAccent}
                 </span>
               </h2>
 
               <div>
 
                 <p className="mb-7 max-w-sm text-sm leading-7 text-[#C8C3B9]/50">
-                  Choisissez votre univers.
-                  La table, la terrasse ou la nuit.
+                  {t.home.ctaLead}
                 </p>
 
                 <div className="flex flex-wrap gap-4">
@@ -1411,7 +1405,7 @@ export default function NubiHome() {
                       hover:bg-[#F1C75B]
                     "
                   >
-                    Réserver
+                    {t.home.ctaBook}
 
                     <ArrowUpRight
                       size={16}
@@ -1437,7 +1431,7 @@ export default function NubiHome() {
                       hover:text-[#D4A44B]
                     "
                   >
-                    Voir la carte
+                    {t.home.ctaCarte}
 
                     <ArrowUpRight
                       size={16}

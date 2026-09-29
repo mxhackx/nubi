@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import type { Locale } from "@/lib/nubi/i18n/config";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,7 +21,7 @@ import {
   PageHero,
   ReserveBanner,
   SectionHeading,
-} from "../components/nubi-ui";
+} from "@/components/nubi-ui";
 
 /* -------------------------------------------------------------------------- */
 /*                              EVENTS DATA                                   */
@@ -31,39 +33,44 @@ import {
 
 const TIME_ZONE = "Africa/Porto-Novo";
 
-const fullDateFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+/* Les formats Intl suivent la langue ouverte ; le fuseau, lui, ne change
+   jamais. */
+function createFormatters(locale: Locale) {
+  const tag = locale === "en" ? "en-US" : "fr-FR";
 
-const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-});
+  return {
+    fullDate: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+    day: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      day: "numeric",
+    }),
+    monthNumber: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      month: "numeric",
+    }),
+    month: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      month: "long",
+    }),
+    weekday: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      weekday: "long",
+    }),
+    time: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  };
+}
 
-const monthNumberFormatter = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  month: "numeric",
-});
-
-const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  month: "long",
-});
-
-const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  weekday: "long",
-});
-
-const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+type EventFormatters = ReturnType<typeof createFormatters>;
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1);
@@ -85,7 +92,7 @@ type EventItem = {
   featured: boolean;
 };
 
-function toEventItem(news: ApiNews): EventItem {
+function toEventItem(news: ApiNews, formatters: EventFormatters): EventItem {
   const datedAt = news.eventStartAt ?? news.publishedAt;
   const date = datedAt ? new Date(datedAt) : null;
   const startsAt = news.eventStartAt ? new Date(news.eventStartAt) : null;
@@ -97,15 +104,15 @@ function toEventItem(news: ApiNews): EventItem {
     id: news.id,
     slug: news.slug,
     title: news.title,
-    date: date ? fullDateFormat.format(date).toUpperCase() : "",
-    day: date ? dayFormatter.format(date) : "",
-    month: date ? Number(monthNumberFormatter.format(date)) : 0,
-    monthLabel: date ? capitalize(monthFormatter.format(date)) : "",
-    weekday: date ? capitalize(weekdayFormatter.format(date)) : "",
+    date: date ? formatters.fullDate.format(date).toUpperCase() : "",
+    day: date ? formatters.day.format(date) : "",
+    month: date ? Number(formatters.monthNumber.format(date)) : 0,
+    monthLabel: date ? capitalize(formatters.month.format(date)) : "",
+    weekday: date ? capitalize(formatters.weekday.format(date)) : "",
     time: startsAt
       ? endsAt
-        ? `${timeFormatter.format(startsAt)} — ${timeFormatter.format(endsAt)}`
-        : timeFormatter.format(startsAt)
+        ? `${formatters.time.format(startsAt)} — ${formatters.time.format(endsAt)}`
+        : formatters.time.format(startsAt)
       : "",
     category: category.toLowerCase(),
     categoryLabel: category,
@@ -114,36 +121,6 @@ function toEventItem(news: ApiNews): EventItem {
     featured: news.featured,
   };
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                CATEGORIES                                  */
-/* -------------------------------------------------------------------------- */
-
-const categoryFilters = [
-  { value: "all", label: "Toutes les catégories" },
-  { value: "sunset", label: "Sunset" },
-  { value: "live", label: "Live" },
-  { value: "dining", label: "Dining" },
-  { value: "private", label: "Private" },
-  { value: "special", label: "Special" },
-];
-
-const monthFilters = [
-  { value: "all", label: "Tous les mois" },
-  { value: "9", label: "Septembre 2026" },
-  { value: "10", label: "Octobre 2026" },
-];
-
-const weekdayFilters = [
-  { value: "all", label: "Tous les jours" },
-  { value: "Lundi", label: "Lundi" },
-  { value: "Mardi", label: "Mardi" },
-  { value: "Mercredi", label: "Mercredi" },
-  { value: "Jeudi", label: "Jeudi" },
-  { value: "Vendredi", label: "Vendredi" },
-  { value: "Samedi", label: "Samedi" },
-  { value: "Dimanche", label: "Dimanche" },
-];
 
 /* -------------------------------------------------------------------------- */
 /*                                EVENT CARD                                  */
@@ -205,6 +182,8 @@ function EventCard({ event }: { event: EventItem }) {
 /* -------------------------------------------------------------------------- */
 
 function FeaturedEvent({ event }: { event: EventItem }) {
+  const { t } = useI18n();
+
   return (
     <Link href={`/events/${event.slug}`} className="group block">
       <article className="grid overflow-hidden border border-ivoire/10 bg-noir-profond lg:grid-cols-[1.5fr_1fr]">
@@ -233,7 +212,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
         <div className="flex flex-col justify-between p-8 sm:p-10 lg:p-12">
           <div>
             <div className="mb-10 flex items-center justify-between">
-              <Eyebrow>À la une</Eyebrow>
+              <Eyebrow>{t.news.featuredTitle}</Eyebrow>
 
               <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
                 {event.categoryLabel}
@@ -253,7 +232,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
             <div>
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
                 <Clock3 size={13} className="text-or" />
-                Horaires
+                {t.news.featuredHours}
               </p>
 
               <p className="mt-2 text-sm text-ivoire">{event.time}</p>
@@ -364,6 +343,38 @@ function EventsError({ message }: { message: string }) {
 /* -------------------------------------------------------------------------- */
 
 export default function EventsPage() {
+  const { locale, t } = useI18n();
+
+  const formatters = useMemo(() => createFormatters(locale), [locale]);
+
+  const categoryFilters = [
+    { value: "all", label: t.news.filterAllCategories },
+    { value: "sunset", label: t.news.categorySunset },
+    { value: "live", label: t.news.categoryLive },
+    { value: "dining", label: t.news.categoryDining },
+    { value: "private", label: t.news.categoryPrivate },
+    { value: "special", label: t.news.categorySpecial },
+  ];
+
+  const monthFilters = [
+    { value: "all", label: t.news.filterAllMonths },
+    { value: "9", label: t.news.monthSeptember },
+    { value: "10", label: t.news.monthOctober },
+  ];
+
+  const weekdayFilters = [
+    { value: "all", label: t.news.filterAllDays },
+    ...t.news.weekdays.map((day) => ({ value: day, label: day })),
+  ];
+
+  const universeTypes = [
+    { label: t.news.categoryDining, value: "dining" },
+    { label: t.news.categoryLive, value: "live" },
+    { label: t.news.categorySunset, value: "sunset" },
+    { label: t.news.categoryPrivate, value: "private" },
+    { label: t.news.categorySpecial, value: "special" },
+  ];
+
   const [eventItems, setEventItems] = useState<EventItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -379,14 +390,15 @@ export default function EventsPage() {
 
     fetchNews()
       .then((news) => {
-        if (!cancelled) setEventItems(news.map(toEventItem));
+        if (!cancelled)
+          setEventItems(news.map((item) => toEventItem(item, formatters)));
       })
       .catch((reason: unknown) => {
         if (!cancelled) {
           setError(
             reason instanceof Error
               ? reason.message
-              : "Impossible de charger les événements du moment."
+              : t.news.loadError
           );
         }
       });
@@ -394,7 +406,7 @@ export default function EventsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [formatters, t]);
 
   const filteredEvents = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -470,18 +482,18 @@ export default function EventsPage() {
     <main className="min-h-screen bg-noir text-ivoire">
       <PageHero
         image={heroImage}
-        eyebrow="NUBI · Événements"
-        title="Les rendez-vous"
-        accent="NUBI."
-        lead="Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI."
-        cta="Réserver une table"
+        eyebrow={t.news.heroEyebrow}
+        title={t.news.heroTitle}
+        accent={t.news.heroAccent}
+        lead={t.news.heroLead}
+        cta={t.news.heroCta}
         ctaHref="/book"
-        secondary="Voir la carte"
+        secondary={t.news.heroSecondary}
         secondaryHref="/carte"
         footer={
           <>
-            <span>Septembre — Octobre 2026</span>
-            <span>Cotonou</span>
+            <span>{t.news.heroFooterPeriod}</span>
+            <span>{t.news.heroFooterCity}</span>
           </>
         }
       />
@@ -502,7 +514,7 @@ export default function EventsPage() {
                 setSearch(e.target.value);
                 setVisibleCount(3);
               }}
-              placeholder="Rechercher un événement"
+              placeholder={t.news.searchPlaceholder}
               className="h-12 w-full border border-ivoire/15 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
             />
 
@@ -548,9 +560,10 @@ export default function EventsPage() {
         {hasActiveFilters && (
           <div className="nubi-shell flex items-center justify-between border-t border-ivoire/10 py-4">
             <p className="text-xs text-ivoire/50">
-              {filteredEvents.length} événement
-              {filteredEvents.length > 1 ? "s" : ""} trouvé
-              {filteredEvents.length > 1 ? "s" : ""}
+              {(filteredEvents.length > 1
+                ? t.news.foundOther
+                : t.news.foundOne
+              ).replace("{n}", String(filteredEvents.length))}
             </p>
 
             <button
@@ -558,7 +571,7 @@ export default function EventsPage() {
               onClick={resetFilters}
               className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-lumiere"
             >
-              Réinitialiser
+              {t.news.reset}
             </button>
           </div>
         )}
@@ -575,9 +588,9 @@ export default function EventsPage() {
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-12">
                   <SectionHeading
-                    eyebrow="01 / Sélection"
-                    title="À la une"
-                    accent="."
+                    eyebrow={t.news.featuredEyebrow}
+                    title={t.news.featuredTitle}
+                    accent={t.news.featuredAccent}
                   />
                 </div>
 
@@ -587,17 +600,16 @@ export default function EventsPage() {
 
             {!featuredEvent && (
               <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
-                <Eyebrow className="justify-center">Aucun résultat</Eyebrow>
+                <Eyebrow className="justify-center">{t.news.emptyEyebrow}</Eyebrow>
 
                 <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
-                  Aucun événement
+                  {t.news.emptyLine1}
                   <br />
-                  <span className="text-or">trouvé.</span>
+                  <span className="text-or">{t.news.emptyLine2}</span>
                 </Display>
 
                 <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/50">
-                  Essayez de modifier vos filtres ou votre recherche
-                  pour découvrir d&apos;autres événements.
+                  {t.news.emptyLead}
                 </p>
 
                 <button
@@ -605,7 +617,7 @@ export default function EventsPage() {
                   onClick={resetFilters}
                   className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
                 >
-                  Réinitialiser les filtres
+                  {t.news.emptyReset}
                 </button>
               </section>
             )}
@@ -613,11 +625,17 @@ export default function EventsPage() {
             {septemberEvents.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="02 / Calendar" title="Septembre" accent="2026." />
+                  <SectionHeading
+                    eyebrow={t.news.septemberEyebrow}
+                    title={t.news.septemberTitle}
+                    accent={t.news.septemberAccent}
+                  />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
-                    {septemberEvents.length} événement
-                    {septemberEvents.length > 1 ? "s" : ""}
+                    {(septemberEvents.length > 1
+                      ? t.news.monthCountOther
+                      : t.news.monthCountOne
+                    ).replace("{n}", String(septemberEvents.length))}
                   </span>
                 </div>
 
@@ -634,7 +652,7 @@ export default function EventsPage() {
                       onClick={() => setVisibleCount((current) => current + 3)}
                       className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
                     >
-                      Voir plus d&apos;événements
+                      {t.news.loadMore}
 
                       <ArrowRight
                         size={15}
@@ -650,11 +668,17 @@ export default function EventsPage() {
             {octoberEvents.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="03 / Calendar" title="Octobre" accent="2026." />
+                  <SectionHeading
+                    eyebrow={t.news.octoberEyebrow}
+                    title={t.news.octoberTitle}
+                    accent={t.news.octoberAccent}
+                  />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
-                    {octoberEvents.length} événement
-                    {octoberEvents.length > 1 ? "s" : ""}
+                    {(octoberEvents.length > 1
+                      ? t.news.monthCountOther
+                      : t.news.monthCountOne
+                    ).replace("{n}", String(octoberEvents.length))}
                   </span>
                 </div>
 
@@ -671,7 +695,7 @@ export default function EventsPage() {
                       onClick={() => setVisibleCount((current) => current + 3)}
                       className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
                     >
-                      Voir plus d&apos;événements
+                      {t.news.loadMore}
 
                       <ArrowRight
                         size={15}
@@ -689,20 +713,14 @@ export default function EventsPage() {
       <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">
           <SectionHeading
-            eyebrow="04 / Univers"
-            title="Types"
-            accent="d'événements."
-            lead="Des expériences pensées autour de la table, de la musique, du mouvement et de la nuit."
+            eyebrow={t.news.typesEyebrow}
+            title={t.news.typesTitle}
+            accent={t.news.typesAccent}
+            lead={t.news.typesLead}
           />
 
           <div className="grid border-t border-ivoire/10">
-            {[
-              { label: "Dining", value: "dining" },
-              { label: "Live", value: "live" },
-              { label: "Sunset", value: "sunset" },
-              { label: "Private", value: "private" },
-              { label: "Special", value: "special" },
-            ].map((item, index) => (
+            {universeTypes.map((item, index) => (
               <button
                 key={item.value}
                 type="button"
@@ -738,10 +756,10 @@ export default function EventsPage() {
       </section>
 
       <ReserveBanner
-        eyebrow="NUBI · Événements"
-        title="Votre prochaine"
-        accent="expérience."
-        lead="Réservez votre table et profitez pleinement de votre prochaine soirée au NUBI."
+        eyebrow={t.news.bannerEyebrow}
+        title={t.news.bannerTitle}
+        accent={t.news.bannerAccent}
+        lead={t.news.bannerLead}
       />
     </main>
   );

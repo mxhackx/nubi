@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { Anton, Poppins } from "next/font/google";
+import { resolveLocale, LOCALE_HEADER } from "@/lib/nubi/i18n/config";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nubi.bj"),
   title: {
     default: "NUBI — Bar · Restaurant · Nightlife à Cotonou",
     template: "%s · NUBI",
@@ -44,14 +47,18 @@ const anton = Anton({
   display: "swap",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  /* La langue est posée par le middleware : le layout racine est le seul
+     à tenir la balise <html>, et il ne voit pas les params de [locale]. */
+  const locale = resolveLocale((await headers()).get(LOCALE_HEADER));
+
   return (
     <html
-      lang="fr"
+      lang={locale}
       data-scroll-behavior="smooth"
       className={`${revolve.variable} ${poppins.variable} ${anton.variable}`}
     >

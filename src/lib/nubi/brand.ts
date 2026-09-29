@@ -51,6 +51,14 @@ export const COLORS = {
   rouge: "#A9444E",
   rougeProfond: "#5E1820",
   rougeClair: "#C15A65",
+  /* Accents d'univers : ciel pour la terrasse, violet pour la boîte.
+     Clair = texte sur fond sombre, profond = texte sur ivoire et halos. */
+  ciel: "#6FA6C0",
+  cielClair: "#A8CFE3",
+  cielProfond: "#1F4658",
+  violet: "#7C5FB8",
+  violetClair: "#A78BE0",
+  violetProfond: "#3B2560",
 } as const;
 
 export const NAV = {

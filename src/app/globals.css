@@ -5,6 +5,10 @@
    Noir profond #1C1B1A · Blanc cassé #F5F3EE · Jaune lumière #F1C75B
    Vert botanique #18382D · Or ambré #D4A44B
    Rouge signature (restaurant) #A9444E
+
+   Chaque univers porte ensuite son propre accent, décliné comme le rouge
+   en trois valeurs (médium, clair pour les fonds sombres, profond pour
+   les fonds clairs) : bleu ciel pour la terrasse, violet pour la boîte.
 ========================================================= */
 
 :root {
@@ -19,6 +23,12 @@
   --nubi-rouge: #a9444e;
   --nubi-rouge-profond: #5e1820;
   --nubi-rouge-clair: #c15a65;
+  --nubi-ciel: #6fa6c0;
+  --nubi-ciel-clair: #a8cfe3;
+  --nubi-ciel-profond: #1f4658;
+  --nubi-violet: #7c5fb8;
+  --nubi-violet-clair: #a78be0;
+  --nubi-violet-profond: #3b2560;
 }
 
 @theme inline {
@@ -33,6 +43,12 @@
   --color-rouge: var(--nubi-rouge);
   --color-rouge-profond: var(--nubi-rouge-profond);
   --color-rouge-clair: var(--nubi-rouge-clair);
+  --color-ciel: var(--nubi-ciel);
+  --color-ciel-clair: var(--nubi-ciel-clair);
+  --color-ciel-profond: var(--nubi-ciel-profond);
+  --color-violet: var(--nubi-violet);
+  --color-violet-clair: var(--nubi-violet-clair);
+  --color-violet-profond: var(--nubi-violet-profond);
 
   --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;

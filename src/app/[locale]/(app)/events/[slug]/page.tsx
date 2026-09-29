@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { use, useEffect, useState } from "react";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import type { Locale } from "@/lib/nubi/i18n/config";
+import { use, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,7 +25,7 @@ import {
   PageHero,
   ReserveBanner,
   SectionHeading,
-} from "../../components/nubi-ui";
+} from "@/components/nubi-ui";
 
 /* -------------------------------------------------------------------------- */
 /*                              EVENT DETAIL                                  */
@@ -31,29 +33,36 @@ import {
 
 const TIME_ZONE = "Africa/Porto-Novo";
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+/* Les formats Intl suivent la langue ouverte ; le fuseau, lui, ne change
+   jamais. */
+function createFormatters(locale: Locale) {
+  const tag = locale === "en" ? "en-US" : "fr-FR";
 
-const dayFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-});
+  return {
+    date: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+    day: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      day: "numeric",
+    }),
+    shortMonth: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      month: "short",
+    }),
+    time: new Intl.DateTimeFormat(tag, {
+      timeZone: TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  };
+}
 
-const shortMonthFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  month: "short",
-});
-
-const timeFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+type DetailFormatters = ReturnType<typeof createFormatters>;
 
 type EventDetail = {
   slug: string;
@@ -85,7 +94,7 @@ function slugOffset(slug: string) {
     .reduce((total, character) => total + character.charCodeAt(0), 0);
 }
 
-function toEventDetail(news: ApiNews): EventDetail {
+function toEventDetail(news: ApiNews, formatters: DetailFormatters): EventDetail {
   const datedAt = news.eventStartAt ?? news.publishedAt;
   const date = datedAt ? new Date(datedAt) : null;
   const startsAt = news.eventStartAt ? new Date(news.eventStartAt) : null;
@@ -99,15 +108,15 @@ function toEventDetail(news: ApiNews): EventDetail {
     title: news.title,
     subtitle: news.excerpt ?? "",
     category: news.category ?? "",
-    date: date ? dateFormat.format(date) : "",
-    day: date ? dayFormat.format(date) : "",
+    date: date ? formatters.date.format(date) : "",
+    day: date ? formatters.day.format(date) : "",
     month: date
-      ? shortMonthFormat.format(date).replace(".", "").toUpperCase()
+      ? formatters.shortMonth.format(date).replace(".", "").toUpperCase()
       : "",
     time: startsAt
       ? endsAt
-        ? `${timeFormat.format(startsAt)} — ${timeFormat.format(endsAt)}`
-        : timeFormat.format(startsAt)
+        ? `${formatters.time.format(startsAt)} — ${formatters.time.format(endsAt)}`
+        : formatters.time.format(startsAt)
       : "",
     location: CONTACT.address.full,
     heroImage:
@@ -167,6 +176,9 @@ export default function EventPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const { locale, t } = useI18n();
+
+  const formatters = useMemo(() => createFormatters(locale), [locale]);
 
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [related, setRelated] = useState<ApiNews[]>([]);
@@ -178,13 +190,12 @@ export default function EventPage({
 
     fetchNewsBySlug(slug)
       .then((news) => {
-        if (!cancelled) setEvent(toEventDetail(news));
+        if (!cancelled) setEvent(toEventDetail(news, formatters));
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
 
-        const message =
-          reason instanceof Error ? reason.message : "Erreur inattendue.";
+        const message = reason instanceof Error ? reason.message : t.event.loadError;
 
         if (reason instanceof ApiError && reason.status === 404) {
           setMissing(true);
@@ -205,21 +216,21 @@ export default function EventPage({
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, formatters, t]);
 
   if (missing) {
     return (
       <main className="min-h-screen bg-noir text-ivoire">
         <section className="nubi-shell py-24">
-          <Eyebrow className="mb-8">NUBI · À la une</Eyebrow>
+          <Eyebrow className="mb-8">{t.event.pastEyebrow}</Eyebrow>
 
           <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em]">
-            Ce rendez-vous est <span className="text-or">passé.</span>
+            {t.event.pastTitleBefore}{" "}
+            <span className="text-or">{t.event.pastTitleAccent}</span>
           </h1>
 
           <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/50">
-            Cette actualité n&apos;est plus publiée. Tous les rendez-vous du
-            NUBI restent visibles sur la page à la une.
+            {t.event.pastLead}
           </p>
 
           <Link
@@ -227,7 +238,7 @@ export default function EventPage({
             className="mt-10 inline-flex items-center gap-3 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-or hover:text-or"
           >
             <ArrowLeft size={14} />
-            Toutes les actualités
+            {t.event.pastCta}
           </Link>
         </section>
       </main>
@@ -258,9 +269,9 @@ export default function EventPage({
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}
-        cta="Réserver une table"
+        cta={t.event.heroCta}
         ctaHref="/book"
-        secondary="Tous les événements"
+        secondary={t.event.allEvents}
         secondaryHref="/blog"
         footer={
           <>
@@ -269,7 +280,7 @@ export default function EventPage({
               className="flex items-center gap-2 transition-colors hover:text-or"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Tous les événements
+              {t.event.allEvents}
             </Link>
 
             <span>{event.time}</span>
@@ -281,8 +292,8 @@ export default function EventPage({
         <div className="mb-16">
           <SectionHeading
             eyebrow={`${event.day} ${event.month} · ${event.category}`}
-            title="L'expérience"
-            accent="NUBI."
+            title={t.event.experienceTitle}
+            accent={t.event.experienceAccent}
           />
         </div>
 
@@ -298,7 +309,7 @@ export default function EventPage({
 
           <div className="max-w-2xl">
             <Eyebrow rule className="mb-8">
-              Le moment
+              {t.event.momentEyebrow}
             </Eyebrow>
 
             <p className="text-sm leading-7 text-ivoire/50">
@@ -310,7 +321,7 @@ export default function EventPage({
         <div className="mt-16 grid items-center gap-10 md:mt-20 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
           <div className="order-2 max-w-2xl md:order-1">
             <Eyebrow rule className="mb-8">
-              L&apos;ambiance
+              {t.event.moodEyebrow}
             </Eyebrow>
 
             <p className="text-sm leading-7 text-ivoire/50">
@@ -358,7 +369,7 @@ export default function EventPage({
         <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-6">
             <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
-              Date
+              {t.event.dateLabel}
             </p>
 
             <div className="mt-3 flex items-center gap-3">
@@ -370,7 +381,7 @@ export default function EventPage({
 
           <div className="p-6">
             <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
-              Horaires
+              {t.event.hoursLabel}
             </p>
 
             <div className="mt-3 flex items-center gap-3">
@@ -382,7 +393,7 @@ export default function EventPage({
 
           <div className="p-6">
             <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
-              Lieu
+              {t.event.placeLabel}
             </p>
 
             <div className="mt-3 flex items-center gap-3">
@@ -405,7 +416,7 @@ export default function EventPage({
 
               <div className="min-w-0">
                 <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
-                  Précédent
+                  {t.event.previousLabel}
                 </p>
 
                 <Display as="h3" className="mt-1 truncate text-xl leading-tight">
@@ -418,7 +429,7 @@ export default function EventPage({
               href="/events"
               className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/40 transition-colors hover:text-or sm:flex"
             >
-              Tous les événements
+              {t.event.allEvents}
             </Link>
 
             <Link
@@ -427,7 +438,7 @@ export default function EventPage({
             >
               <div className="min-w-0">
                 <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
-                  Suivant
+                  {t.event.nextLabel}
                 </p>
 
                 <Display as="h3" className="mt-1 truncate text-xl leading-tight">
@@ -443,8 +454,8 @@ export default function EventPage({
 
       <ReserveBanner
         eyebrow={`NUBI · ${event.date}`}
-        title="On se retrouve"
-        accent="chez NUBI."
+        title={t.event.bannerTitle}
+        accent={t.event.bannerAccent}
         lead={event.subtitle}
       />
     </main>

@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
 import {
   CtaPair,
   Display,
@@ -12,49 +13,49 @@ import {
   PageHero,
   ReserveBanner,
   UnderlineLink,
-} from "../components/nubi-ui";
-
-const principles = [
-  {
-    number: "01",
-    title: "Cuisine",
-    text: "Des assiettes pensées pour être découvertes, partagées et appréciées ensemble, au fil des produits et des saisons.",
-    image: NUBI_IMAGES.plateauFruitsDeMer,
-  },
-  {
-    number: "02",
-    title: "Musique",
-    text: "Des rendez-vous et des sélections qui donnent au lieu son rythme, du premier verre jusqu'au bout de la nuit.",
-    image: NUBI_IMAGES.soireeNeon4,
-  },
-  {
-    number: "03",
-    title: "Rencontre",
-    text: "Un espace ouvert où les gens viennent manger, écouter, découvrir et se retrouver, sans jamais se croiser par hasard.",
-    image: NUBI_IMAGES.evenementDecorFleurs,
-  },
-];
+} from "@/components/nubi-ui";
 
 export default function AboutPage() {
+  const { t } = useI18n();
+
+  const principles = [
+    {
+      number: "01",
+      title: t.about.principle1Title,
+      text: t.about.principle1Text,
+      image: NUBI_IMAGES.plateauFruitsDeMer,
+    },
+    {
+      number: "02",
+      title: t.about.principle2Title,
+      text: t.about.principle2Text,
+      image: NUBI_IMAGES.soireeNeon4,
+    },
+    {
+      number: "03",
+      title: t.about.principle3Title,
+      text: t.about.principle3Text,
+      image: NUBI_IMAGES.evenementDecorFleurs,
+    },
+  ];
+
   return (
     <main className="bg-noir text-ivoire">
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
-        eyebrow="NUBI · À propos"
-        title="Un lieu."
-        accent="Une culture."
-        lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
-        cta="Réserver"
+        eyebrow={t.about.heroEyebrow}
+        title={t.about.heroTitle}
+        accent={t.about.heroAccent}
+        lead={t.about.heroLead}
+        cta={t.nav.reserve}
         ctaHref="/book"
-        secondary="Voir la carte"
+        secondary={t.ui.viewCarte}
         secondaryHref="/carte"
         tone="or"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
-            <span className="hidden md:inline">
-              Bar · Restaurant · Nightlife
-            </span>
+            <span className="hidden md:inline">{t.about.heroTagline}</span>
           </>
         }
       />
@@ -67,37 +68,32 @@ export default function AboutPage() {
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <Eyebrow tone="vert" surface="clair" rule>
-                L&apos;esprit NUBI
+                {t.about.manifestoEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
                 className="mt-8 text-[clamp(2.2rem,5.2vw,4.6rem)]"
               >
-                NUBI est né d&apos;une idée simple : créer un endroit où
-                les choses se rencontrent naturellement.
+                {t.about.manifestoTitle}
               </Display>
             </div>
 
             <div className="flex items-end lg:col-span-5">
               <div>
                 <p className="text-sm leading-7 text-noir/65">
-                  La cuisine rencontre la musique. Le jour rencontre la
-                  nuit. Les traditions rencontrent les nouvelles façons de
-                  créer, de partager et de vivre.
+                  {t.about.manifestoParagraphOne}
                 </p>
 
                 <p className="mt-6 text-sm leading-7 text-noir/65">
-                  Chaque détail de NUBI est pensé pour créer une expérience
-                  cohérente, de l&apos;assiette à l&apos;espace, de
-                  l&apos;accueil à l&apos;atmosphère.
+                  {t.about.manifestoParagraphTwo}
                 </p>
 
                 <CtaPair
                   className="mt-10"
                   surface="clair"
-                  primary={{ label: "Réserver", href: "/book" }}
-                  secondary={{ label: "Voir la carte", href: "/carte" }}
+                  primary={{ label: t.nav.reserve, href: "/book" }}
+                  secondary={{ label: t.ui.viewCarte, href: "/carte" }}
                 />
               </div>
             </div>
@@ -150,7 +146,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/5] overflow-hidden">
               <img
                 src={NUBI_IMAGES.comptoirService}
-                alt="La cuisine de NUBI"
+                alt={t.about.cuisineAlt}
                 className="h-full w-full object-cover saturate-[0.85] transition duration-1000 hover:scale-105"
               />
 
@@ -163,28 +159,25 @@ export default function AboutPage() {
 
             <div>
               <Eyebrow tone="or" rule className="mb-8">
-                Une culture vivante
+                {t.about.cuisineEyebrow}
               </Eyebrow>
 
               <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                Une cuisine
+                {t.about.cuisineTitle}
                 <br />
-                <span className="text-or">qui évolue.</span>
+                <span className="text-or">{t.about.cuisineAccent}</span>
               </Display>
 
               <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
-                NUBI imagine une cuisine libre, généreuse et contemporaine,
-                inspirée par son environnement, ses produits et les personnes
-                qui la font vivre.
+                {t.about.cuisineParagraphOne}
               </p>
 
               <p className="mt-5 max-w-md text-sm leading-7 text-ivoire/50">
-                La carte évolue au fil des envies, des saisons et des
-                expériences que nous voulons partager.
+                {t.about.cuisineParagraphTwo}
               </p>
 
               <UnderlineLink href="/carte" className="mt-10">
-                Découvrir la carte
+                {t.about.cuisineLink}
               </UnderlineLink>
             </div>
           </div>
@@ -206,23 +199,21 @@ export default function AboutPage() {
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <Eyebrow tone="or" rule className="mb-8">
-                Le lieu
+                {t.about.placeEyebrow}
               </Eyebrow>
 
               <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                Retrouvez-nous
+                {t.about.placeTitle}
                 <br />
-                <span className="text-or">à Cotonou.</span>
+                <span className="text-or">{t.about.placeAccent}</span>
               </Display>
 
               <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">
-                Le lieu a été imaginé comme un espace vivant, capable
-                d&apos;accueillir aussi bien un dîner qu&apos;une soirée,
-                une rencontre ou un événement privé.
+                {t.about.placeLead}
               </p>
 
               <UnderlineLink href="/contact" className="mt-10">
-                Nous trouver
+                {t.about.placeLink}
               </UnderlineLink>
             </div>
 
@@ -243,7 +234,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="mt-8 divide-y divide-ivoire/10 border-y border-ivoire/10">
-                  {HOURS.map((row) => (
+                  {t.ui.hours.map((row, index) => (
                     <div
                       key={row.days}
                       className="flex items-center justify-between py-3.5 text-[10px] uppercase tracking-[0.2em]"
@@ -252,7 +243,7 @@ export default function AboutPage() {
 
                       <span
                         className={
-                          row.time === "Fermé"
+                          index === t.ui.hours.length - 1
                             ? "text-ivoire/30"
                             : "text-or"
                         }
@@ -276,11 +267,11 @@ export default function AboutPage() {
           >
             <div>
               <p className="text-[10px] uppercase tracking-[0.25em] text-or">
-                Découvrez
+                {t.about.eventsEyebrow}
               </p>
 
               <p className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.9] tracking-[-0.02em]">
-                Les événements NUBI
+                {t.about.eventsTitle}
               </p>
             </div>
 
@@ -295,10 +286,10 @@ export default function AboutPage() {
       </section>
 
       <ReserveBanner
-        eyebrow="NUBI · À propos"
-        title="Venez vivre"
-        accent="l'expérience."
-        lead="Une table, un verre, une soirée ou simplement l'envie de découvrir NUBI."
+        eyebrow={t.about.heroEyebrow}
+        title={t.about.bannerTitle}
+        accent={t.about.bannerAccent}
+        lead={t.about.bannerLead}
         tone="or"
       />
     </main>

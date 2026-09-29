@@ -19,71 +19,16 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT } from "@/lib/nubi/brand";
+import { LOCALES, localePath, stripLocale} from "@/lib/nubi/i18n/config";
+import { NubiLink } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 
 interface NavLink {
   name: string;
   href: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
-
-const experienceLinks: NavLink[] = [
-  {
-    name: "Restaurant Gastronomique",
-    href: "/restaurant",
-    icon: Utensils,
-  },
-  {
-    name: "Terrasse",
-    href: "/terrasse",
-    icon: Sun,
-  },
-  {
-    name: "Boîte de nuit",
-    href: "/club",
-    icon: Music2,
-  },
-];
-
-const mainNavLinks: NavLink[] = [
-  {
-    name: "Accueil",
-    href: "/",
-    icon: HomeIcon,
-  },
-  {
-    name: "La carte",
-    href: "/carte",
-    icon: Wine,
-  },
-  {
-    name: "À la une",
-    href: "/blog",
-    icon: BookOpen,
-  },
-  {
-    name: "Contact",
-    href: "/contact",
-    icon: Mail,
-  },
-  {
-    name: "À propos",
-    href: "/about",
-    icon: MapPin,
-  },
-];
-
-/* Le sommaire mobile est un index de revue : les trois univers restent
-   dépliés, un accordéon aurait l'aspect d'une application. */
-const mobileIndex: { label: string; href: string; children?: NavLink[] }[] = [
-  { label: "Accueil", href: "/" },
-  { label: "L'expérience", href: "", children: experienceLinks },
-  { label: "La carte", href: "/carte" },
-  { label: "À la une", href: "/blog" },
-  { label: "Contact", href: "/contact" },
-  { label: "À propos", href: "/about" },
-];
-
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
@@ -107,7 +52,33 @@ export function Header() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const pathname = usePathname();
+  const { t, path } = useI18n();
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const experienceLinks: NavLink[] = [
+    { name: t.nav.restaurant, href: "/restaurant", icon: Utensils },
+    { name: t.nav.terrasse, href: "/terrasse", icon: Sun },
+    { name: t.nav.club, href: "/club", icon: Music2 },
+  ];
+
+  const mainNavLinks: NavLink[] = [
+    { name: t.nav.home, href: "/", icon: HomeIcon },
+    { name: t.nav.carte, href: "/carte", icon: Wine },
+    { name: t.nav.news, href: "/blog", icon: BookOpen },
+    { name: t.nav.contact, href: "/contact", icon: Mail },
+    { name: t.nav.about, href: "/about", icon: MapPin },
+  ];
+
+  /* Le sommaire mobile est un index de revue : les trois univers restent
+     dépliés, un accordéon aurait l'aspect d'une application. */
+  const mobileIndex: { label: string; href: string; children?: NavLink[] }[] = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.experienceIndex, href: "", children: experienceLinks },
+    { label: t.nav.carte, href: "/carte" },
+    { label: t.nav.news, href: "/blog" },
+    { label: t.nav.contact, href: "/contact" },
+    { label: t.nav.about, href: "/about" },
+  ];
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -146,7 +117,7 @@ export function Header() {
   }, [open]);
 
   const isExperienceActive = experienceLinks.some(
-    (link) => link.href === pathname
+    (link) => path(link.href) === pathname
   );
 
   return (
@@ -177,9 +148,9 @@ export function Header() {
               LOGO
           ===================================================== */}
 
-          <Link
+          <NubiLink
             href="/"
-            aria-label="NUBI — accueil"
+            aria-label={t.nav.logoAria}
             className="group flex shrink-0 items-center"
           >
             <Image
@@ -196,7 +167,7 @@ export function Header() {
                 group-hover:opacity-70
               "
             />
-          </Link>
+          </NubiLink>
 
           {/* =====================================================
               DESKTOP
@@ -208,7 +179,7 @@ export function Header() {
 
               {/* ACCUEIL */}
 
-              <Link
+              <NubiLink
                 href="/"
                 className={`
                   group relative
@@ -219,13 +190,13 @@ export function Header() {
                   tracking-[0.2em]
                   transition-colors duration-300
                   ${
-                    pathname === "/"
+                    pathname === path("/")
                       ? "text-[#F5F3EE]"
                       : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
                   }
                 `}
               >
-                Accueil
+                {t.nav.home}
 
                 <span
                   className={`
@@ -236,13 +207,13 @@ export function Header() {
                     bg-[#D4A44B]
                     transition-all duration-300
                     ${
-                      pathname === "/"
+                      pathname === path("/")
                         ? "w-full"
                         : "w-0 group-hover:w-full"
                     }
                   `}
                 />
-              </Link>
+              </NubiLink>
 
               {/* =================================================
                   EXPERIENCE
@@ -270,7 +241,7 @@ export function Header() {
                     }
                   `}
                 >
-                  L&apos;Expérience
+                  {t.nav.experience}
 
                   <ChevronDown
                     className={`
@@ -324,7 +295,7 @@ export function Header() {
                     <div className="px-4 pb-3 pt-3">
 
                       <span className="text-[8px] uppercase tracking-[0.3em] text-[#D4A44B]">
-                        Les univers NUBI
+                        {t.nav.universes}
                       </span>
 
                     </div>
@@ -333,10 +304,10 @@ export function Header() {
 
                     {experienceLinks.map(
                       ({ name, href, icon: Icon }) => {
-                        const active = pathname === href;
+                        const active = pathname === path(href);
 
                         return (
-                          <Link
+                          <NubiLink
                             key={href}
                             href={href}
                             onClick={() => setDropdownOpen(false)}
@@ -382,7 +353,7 @@ export function Header() {
                               "
                             />
 
-                          </Link>
+                          </NubiLink>
                         );
                       }
                     )}
@@ -397,10 +368,10 @@ export function Header() {
 
               {mainNavLinks.slice(1).map(({ name, href }) => {
 
-                const active = pathname === href;
+                const active = pathname === path(href);
 
                 return (
-                  <Link
+                  <NubiLink
                     key={href}
                     href={href}
                     aria-current={active ? "page" : undefined}
@@ -436,7 +407,7 @@ export function Header() {
                         }
                       `}
                     />
-                  </Link>
+                  </NubiLink>
                 );
               })}
 
@@ -448,11 +419,13 @@ export function Header() {
 
             <div className="ml-1 flex items-center gap-5">
 
+              <LanguageSwitcher />
+
               {/* COMPTE */}
 
-              <Link
+              <NubiLink
                 href="/account"
-                aria-label="Mon compte"
+                aria-label={t.nav.accountAria}
                 className={`
                   group
                   flex items-center gap-3
@@ -460,7 +433,7 @@ export function Header() {
                   pl-5
                   transition-all duration-300
                   ${
-                    pathname === "/account"
+                    pathname === path("/account")
                       ? "text-[#F5F3EE]"
                       : "text-[#C8C3B9]/60"
                   }
@@ -488,14 +461,14 @@ export function Header() {
                 </span>
 
                 <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-[#F5F3EE]">
-                  Compte
+                  {t.nav.accountLabel}
                 </span>
 
-              </Link>
+              </NubiLink>
 
               {/* RESERVER */}
 
-              <Link
+              <NubiLink
                 href="/book"
                 className="
                   group
@@ -524,7 +497,7 @@ export function Header() {
                     group-hover:translate-x-1
                   "
                 />
-              </Link>
+              </NubiLink>
 
             </div>
           </div>
@@ -535,11 +508,13 @@ export function Header() {
 
           <div className="ml-auto flex items-center gap-3 min-[1200px]:hidden">
 
+            <LanguageSwitcher compact />
+
             {/* COMPTE */}
 
-            <Link
+            <NubiLink
               href="/account"
-              aria-label="Mon compte"
+              aria-label={t.nav.accountAria}
               className={`
                 flex h-9 w-9
                 items-center justify-center
@@ -549,7 +524,7 @@ export function Header() {
                 border-[#F5F3EE]/15
                 bg-[#F5F3EE]/5
                 ${
-                  pathname === "/account"
+                  pathname === path("/account")
                     ? "ring-1 ring-[#D4A44B]"
                     : ""
                 }
@@ -561,11 +536,11 @@ export function Header() {
               >
                 N
               </span>
-            </Link>
+            </NubiLink>
 
             {/* RESERVER */}
 
-            <Link
+            <NubiLink
               href="/book"
               className="
                 border
@@ -581,15 +556,15 @@ export function Header() {
                 hover:bg-[#F1C75B]
               "
             >
-              Réserver
-            </Link>
+              {t.nav.reserve}
+            </NubiLink>
 
             {/* MENU */}
 
             <button
               type="button"
               onClick={() => setOpen(!open)}
-              aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={open}
               className="
                 border
@@ -620,7 +595,7 @@ export function Header() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Sommaire du site"
+            aria-label={t.nav.summaryAria}
             className="
               absolute inset-x-0 top-full
               flex min-h-[calc(100vh-88px)] flex-col
@@ -639,15 +614,15 @@ export function Header() {
             <div className="relative flex flex-1 flex-col overflow-y-auto px-6 pb-8 pt-6">
 
               <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-[#D4A44B]">
-                Sommaire
+                {t.nav.summary}
               </span>
 
               <nav className="mt-5">
                 {mobileIndex.map((entry, index) => {
                   const number = String(index + 1).padStart(2, "0");
                   const active =
-                    entry.href === pathname ||
-                    (entry.children ?? []).some((c) => c.href === pathname);
+                    path(entry.href) === pathname ||
+                    (entry.children ?? []).some((c) => path(c.href) === pathname);
 
                   return (
                     <div
@@ -665,7 +640,7 @@ export function Header() {
                         </span>
 
                         {entry.href ? (
-                          <Link
+                          <NubiLink
                             href={entry.href}
                             onClick={() => setOpen(false)}
                             className={`font-revolve text-[26px] leading-none tracking-[-0.01em] transition-colors duration-300 ${
@@ -675,7 +650,7 @@ export function Header() {
                             }`}
                           >
                             {entry.label}
-                          </Link>
+                          </NubiLink>
                         ) : (
                           <span
                             className={`font-revolve text-[26px] leading-none tracking-[-0.01em] ${
@@ -690,11 +665,11 @@ export function Header() {
                       {entry.children && (
                         <ul className="mb-5 ml-[41px] space-y-3 border-l border-[#F5F3EE]/[0.08] pl-5">
                           {entry.children.map((child) => {
-                            const childActive = pathname === child.href;
+                            const childActive = pathname === path(child.href);
 
                             return (
                               <li key={child.href}>
-                                <Link
+                                <NubiLink
                                   href={child.href}
                                   onClick={() => setOpen(false)}
                                   className={`flex items-baseline gap-3 text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${
@@ -712,7 +687,7 @@ export function Header() {
                                     }`}
                                   />
                                   {child.name}
-                                </Link>
+                                </NubiLink>
                               </li>
                             );
                           })}
@@ -730,13 +705,13 @@ export function Header() {
                 style={{ animationDelay: "420ms" }}
               >
                 <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
-                  <Link
+                  <NubiLink
                     href="/account"
                     onClick={() => setOpen(false)}
                     className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
                   >
-                    Mon compte
-                  </Link>
+                    {t.nav.accountLink}
+                  </NubiLink>
 
                   <a
                     href={`mailto:${CONTACT.email}`}
@@ -751,23 +726,23 @@ export function Header() {
                     rel="noreferrer"
                     className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
                   >
-                    Instagram
+                    {t.footer.instagram}
                   </a>
                 </div>
 
                 <p className="mt-5 text-[10px] leading-6 tracking-[0.06em] text-[#C8C3B9]/40">
                   {CONTACT.address.city} · {CONTACT.address.country} —{" "}
-                  {HOURS[1].days} {HOURS[1].time}
+                  {t.ui.hours[1].days} {t.ui.hours[1].time}
                 </p>
 
-                <Link
+                <NubiLink
                   href="/book"
                   onClick={() => setOpen(false)}
                   className="group mt-6 flex items-center justify-between border border-[#D4A44B]/45 px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-[#D4A44B] transition-colors duration-300 hover:border-[#D4A44B] hover:bg-[#D4A44B] hover:text-[#1C1B1A]"
                 >
-                  Réserver une table
+                  {t.nav.reserveTable}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
+                </NubiLink>
               </div>
 
             </div>
@@ -779,10 +754,59 @@ export function Header() {
 }
 
 /* =========================================================
+   SÉLECTEUR DE LANGUE
+========================================================= */
+
+/* Deux capitales et un filet : un menu déroulant ou une pille glissante
+   ferait application. Le lien vise la même page dans l'autre langue. */
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { t, locale } = useI18n();
+  const pathname = usePathname();
+  const bare = stripLocale(pathname);
+
+  return (
+    <div
+      role="group"
+      aria-label={t.lang.switcherAria}
+      className={`flex items-center ${compact ? "gap-2" : "gap-2.5"}`}
+    >
+      {LOCALES.map((code, index) => {
+        const active = code === locale;
+
+        return (
+          <span key={code} className="flex items-center gap-2.5">
+            {index > 0 && (
+              <span
+                aria-hidden="true"
+                className="h-3 w-px bg-[#F5F3EE]/12"
+              />
+            )}
+
+            <Link
+              href={localePath(code, bare)}
+              aria-current={active ? "true" : undefined}
+              className={`text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300 ${
+                active
+                  ? "border-b border-[#D4A44B]/60 pb-0.5 text-[#D4A44B]"
+                  : "text-[#C8C3B9]/45 hover:text-[#F5F3EE]"
+              }`}
+            >
+              {code.toUpperCase()}
+            </Link>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/* =========================================================
    FOOTER
 ========================================================= */
 
 export function Footer() {
+  const { t } = useI18n();
+
   return (
     <footer
       className="
@@ -852,7 +876,7 @@ export function Footer() {
 
           <div className="lg:pr-16">
 
-            <Link
+            <NubiLink
               href="/"
               className="
                 inline-block
@@ -870,7 +894,7 @@ export function Footer() {
                   brightness-0 invert
                 "
               />
-            </Link>
+            </NubiLink>
 
             <p
               className="
@@ -881,9 +905,7 @@ export function Footer() {
                 text-[#C8C3B9]/60
               "
             >
-              NUBI est un lieu où la gastronomie,
-              la convivialité et la nuit se rencontrent
-              à Togbin, sur la Route des Pêches.
+              {t.footer.tagline}
             </p>
 
             <div
@@ -899,7 +921,7 @@ export function Footer() {
             >
               <MapPin className="h-4 w-4 text-[#D4A44B]" />
 
-              Togbin · Route des Pêches
+              {t.footer.addressLine}
 
             </div>
 
@@ -920,7 +942,7 @@ export function Footer() {
                 text-[#D4A44B]
               "
             >
-              L&apos;expérience
+              {t.footer.experienceTitle}
             </h2>
 
             <div
@@ -936,40 +958,40 @@ export function Footer() {
               "
             >
 
-              <Link
+              <NubiLink
                 href="/restaurant"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                Restaurant
-              </Link>
+                {t.nav.restaurantShort}
+              </NubiLink>
 
-              <Link
+              <NubiLink
                 href="/terrasse"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                Terrasse
-              </Link>
+                {t.nav.terrasse}
+              </NubiLink>
 
-              <Link
+              <NubiLink
                 href="/club"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                Club
-              </Link>
+                {t.nav.clubShort}
+              </NubiLink>
 
-              <Link
+              <NubiLink
                 href="/carte"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                La carte
-              </Link>
+                {t.nav.carte}
+              </NubiLink>
 
-              <Link
+              <NubiLink
                 href="/blog"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                À la une
-              </Link>
+                {t.nav.news}
+              </NubiLink>
 
             </div>
           </div>
@@ -989,7 +1011,7 @@ export function Footer() {
                 text-[#D4A44B]
               "
             >
-              Informations
+              {t.footer.infoTitle}
             </h2>
 
             <div
@@ -1003,7 +1025,7 @@ export function Footer() {
               "
             >
 
-              {HOURS.map((slot) => (
+              {t.ui.hours.map((slot) => (
                 <span key={slot.days}>
                   {slot.days}
                   <br />
@@ -1029,7 +1051,7 @@ export function Footer() {
                 text-[#D4A44B]
               "
             >
-              Nous trouver
+              {t.footer.findTitle}
             </h2>
 
             <div
@@ -1049,12 +1071,12 @@ export function Footer() {
                 +229 01 67 21 03 32
               </a>
 
-              <Link
+              <NubiLink
                 href="/contact"
                 className="transition-colors hover:text-[#F5F3EE]"
               >
-                Nous contacter
-              </Link>
+                {t.footer.contactLink}
+              </NubiLink>
 
               <a
                 href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
@@ -1069,9 +1091,9 @@ export function Footer() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A44B]" />
 
                 <span>
-                  Route des Pêches
+                  {t.footer.streetLine}
                   <br />
-                  Togbin, Cotonou
+                  {t.footer.cityLine}
                 </span>
               </a>
 
@@ -1079,7 +1101,7 @@ export function Footer() {
                 href={CONTACT.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram NUBI"
+                aria-label={t.footer.instagramAria}
                 className="
                   mt-2
                   inline-flex
@@ -1091,7 +1113,7 @@ export function Footer() {
               >
                 <Instagram className="h-4 w-4 text-[#D4A44B]" />
 
-                Instagram
+                {t.footer.instagram}
               </a>
 
             </div>
@@ -1126,7 +1148,7 @@ export function Footer() {
                 text-[#D4A44B]
               "
             >
-              Votre prochaine expérience
+              {t.footer.ctaEyebrow}
             </p>
 
             <h2
@@ -1141,21 +1163,21 @@ export function Footer() {
                 md:text-7xl
               "
             >
-              Une table.
+              {t.footer.ctaOne}
               <br />
 
               <span className="text-[#F5F3EE]/25">
-                Une soirée.
+                {t.footer.ctaTwo}
               </span>
 
               <br />
 
-              Un souvenir.
+              {t.footer.ctaThree}
             </h2>
 
           </div>
 
-          <Link
+          <NubiLink
             href="/book"
             className="
               group
@@ -1177,7 +1199,7 @@ export function Footer() {
               hover:bg-[#F1C75B]
             "
           >
-            Réserver une table
+            {t.nav.reserveTable}
 
             <ArrowRight
               className="
@@ -1186,7 +1208,7 @@ export function Footer() {
                 group-hover:translate-x-1
               "
             />
-          </Link>
+          </NubiLink>
 
         </div>
 
@@ -1209,19 +1231,19 @@ export function Footer() {
         >
 
           <span>
-            © 2026 NUBI Bar & Restaurant. Tous droits réservés.
+            {t.footer.rights}
           </span>
 
           <div className="flex items-center gap-7">
 
-            <Link
+            <NubiLink
               href="/contact"
               className="transition-colors hover:text-[#F5F3EE]"
             >
-              Contact
-            </Link>
+              {t.nav.contact}
+            </NubiLink>
 
-            <Link
+            <NubiLink
               href="/book"
               className="
                 flex items-center gap-2
@@ -1230,10 +1252,10 @@ export function Footer() {
                 hover:text-[#F1C75B]
               "
             >
-              Réserver
+              {t.nav.reserve}
 
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </NubiLink>
 
           </div>
 

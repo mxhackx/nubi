@@ -17,9 +17,10 @@ import {
   ReserveBanner,
   SectionHeading,
   UnderlineLink,
-} from "../components/nubi-ui";
+} from "@/components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT } from "@/lib/nubi/brand";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { sendContactMessage } from "@/lib/nubi/api";
 
 interface Form {
@@ -29,27 +30,6 @@ interface Form {
   message: string;
 }
 
-const details = [
-  {
-    icon: MapPin,
-    label: "Nous trouver",
-    title: `${CONTACT.address.city}, ${CONTACT.address.country}`,
-    description: `${CONTACT.address.district} · ${CONTACT.address.street}`,
-  },
-  {
-    icon: Phone,
-    label: "Nous appeler",
-    title: CONTACT.phoneDisplay,
-    description: "Du mardi au dimanche",
-  },
-  {
-    icon: Mail,
-    label: "Nous écrire",
-    title: CONTACT.email,
-    description: "Nous répondons rapidement",
-  },
-] as const;
-
 const inputClasses =
   "w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or";
 
@@ -57,6 +37,8 @@ const labelClasses =
   "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
 
 export default function ContactPage() {
+  const { t } = useI18n();
+
   const [form, setForm] = useState<Form>({
     name: "",
     telephone: "",
@@ -67,6 +49,27 @@ export default function ContactPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+
+  const details = [
+    {
+      icon: MapPin,
+      label: t.contact.findLabel,
+      title: `${CONTACT.address.city}, ${CONTACT.address.country}`,
+      description: `${CONTACT.address.district} · ${CONTACT.address.street}`,
+    },
+    {
+      icon: Phone,
+      label: t.contact.callLabel,
+      title: CONTACT.phoneDisplay,
+      description: t.contact.callNote,
+    },
+    {
+      icon: Mail,
+      label: t.contact.writeLabel,
+      title: CONTACT.email,
+      description: t.contact.writeNote,
+    },
+  ];
 
   async function sendContact(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -87,7 +90,7 @@ export default function ContactPage() {
         message: form.message.trim(),
       });
 
-      setSuccessMessage("Votre message a bien été envoyé.");
+      setSuccessMessage(t.contact.success);
 
       setForm({
         name: "",
@@ -97,9 +100,7 @@ export default function ContactPage() {
       });
     } catch (error) {
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Impossible de contacter le serveur. Veuillez réessayer."
+        error instanceof Error ? error.message : t.contact.error
       );
     } finally {
       setIsSending(false);
@@ -110,18 +111,18 @@ export default function ContactPage() {
     <main className="bg-noir text-ivoire">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
-        eyebrow="Contact · NUBI"
-        title="Parlons"
-        accent="ensemble."
-        lead="Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue."
-        cta="Réserver une table"
+        eyebrow={t.contact.heroEyebrow}
+        title={t.contact.heroTitle}
+        accent={t.contact.heroAccent}
+        lead={t.contact.heroLead}
+        cta={t.ui.reserveTable}
         ctaHref="/book"
-        secondary="Voir la carte"
+        secondary={t.ui.viewCarte}
         secondaryHref="/carte"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
-            <span className="hidden md:block">Cotonou</span>
+            <span className="hidden md:block">{t.contact.heroLocation}</span>
           </>
         }
       />
@@ -131,15 +132,14 @@ export default function ContactPage() {
         <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <SectionHeading
-              eyebrow="Informations"
-              title="Tout ce qu'il faut"
-              accent="pour nous trouver."
+              eyebrow={t.contact.infoEyebrow}
+              title={t.contact.infoTitle}
+              accent={t.contact.infoAccent}
             />
           </div>
 
           <p className="max-w-sm text-sm leading-7 text-ivoire/50 md:col-span-5">
-            Trois façons de rejoindre NUBI — sur place, par téléphone ou par
-            message. Nous répondons à toutes les demandes.
+            {t.contact.infoLead}
           </p>
         </div>
 
@@ -185,14 +185,14 @@ export default function ContactPage() {
 
             <div>
               <p className="text-[10px] uppercase tracking-[0.22em] text-ivoire/45">
-                Horaires d&apos;ouverture
+                {t.contact.hoursLabel}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-                {HOURS.map((hour) => (
+                {t.ui.hours.map((hour, index) => (
                   <p key={hour.days} className="text-xs text-ivoire/55">
                     {hour.days}{" "}
-                    <span className={hour.time === "Fermé" ? "text-ivoire/30" : "text-or"}>
+                    <span className={index === t.ui.hours.length - 1 ? "text-ivoire/30" : "text-or"}>
                       {hour.time}
                     </span>
                   </p>
@@ -201,14 +201,17 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <UnderlineLink href="/book">Réserver une table</UnderlineLink>
+          <UnderlineLink href="/book">{t.ui.reserveTable}</UnderlineLink>
         </div>
       </section>
 
       {/* CARTE */}
       <section className="nubi-shell py-28 md:py-40">
         <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading eyebrow="Localisation" title="Nous trouver." />
+          <SectionHeading
+            eyebrow={t.contact.mapEyebrow}
+            title={t.contact.mapTitle}
+          />
 
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
@@ -216,7 +219,7 @@ export default function ContactPage() {
             rel="noopener noreferrer"
             className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
           >
-            Ouvrir dans Google Maps
+            {t.contact.mapLink}
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
@@ -224,7 +227,7 @@ export default function ContactPage() {
         <div className="relative overflow-hidden rounded-xl border border-ivoire/15">
           <div className="relative h-[390px] sm:h-[520px]">
             <iframe
-              title="NUBI — Cotonou, Bénin"
+              title={t.contact.mapFrameTitle}
               src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
               className="absolute inset-0 h-full w-full border-0 opacity-80 grayscale-[0.85] contrast-[0.95]"
               loading="lazy"
@@ -262,27 +265,25 @@ export default function ContactPage() {
       <section className="border-t border-ivoire/10 bg-noir-profond">
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
-            <Eyebrow rule>Message</Eyebrow>
+            <Eyebrow rule>{t.contact.messageEyebrow}</Eyebrow>
 
             <h2 className="mt-6 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
-              Une question ?
+              {t.contact.messageTitle}
               <br />
-              <span className="text-or">Écrivez-nous.</span>
+              <span className="text-or">{t.contact.messageAccent}</span>
             </h2>
 
             <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/50">
-              Une demande particulière, un événement privé ou une question
-              concernant NUBI ? Laissez-nous un message, l&apos;équipe vous
-              répond.
+              {t.contact.messageLead}
             </p>
 
             <div className="mt-12 border-t border-ivoire/10 pt-6">
               <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
-                Pour une réservation
+                {t.contact.bookingCaption}
               </p>
 
               <UnderlineLink href="/book" className="mt-4">
-                Réserver directement
+                {t.contact.bookingLink}
               </UnderlineLink>
             </div>
           </div>
@@ -291,13 +292,13 @@ export default function ContactPage() {
             <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
               <div>
                 <label htmlFor="name" className={labelClasses}>
-                  Nom
+                  {t.contact.nameLabel}
                 </label>
 
                 <input
                   id="name"
                   type="text"
-                  placeholder="Votre nom"
+                  placeholder={t.contact.namePlaceholder}
                   value={form.name}
                   onChange={(e) =>
                     setForm({
@@ -312,7 +313,7 @@ export default function ContactPage() {
 
               <div>
                 <label htmlFor="telephone" className={labelClasses}>
-                  Téléphone
+                  {t.contact.phoneLabel}
                 </label>
 
                 <div className="phone-field">
@@ -330,25 +331,25 @@ export default function ContactPage() {
                       name: "telephone",
                       autoComplete: "tel",
                       required: true,
-                      placeholder: "01 90 00 00 00",
+                      placeholder: t.contact.phonePlaceholder,
                     }}
                   />
                 </div>
 
                 <p className="mt-2 text-[10px] text-ivoire/40">
-                  Sélectionnez votre pays puis saisissez votre numéro.
+                  {t.contact.phoneHelper}
                 </p>
               </div>
 
               <div className="sm:col-span-2">
                 <label htmlFor="email" className={labelClasses}>
-                  Adresse email
+                  {t.contact.emailLabel}
                 </label>
 
                 <input
                   id="email"
                   type="email"
-                  placeholder="vous@exemple.com"
+                  placeholder={t.contact.emailPlaceholder}
                   value={form.email}
                   onChange={(e) =>
                     setForm({
@@ -363,12 +364,12 @@ export default function ContactPage() {
 
               <div className="sm:col-span-2">
                 <label htmlFor="message" className={labelClasses}>
-                  Votre message
+                  {t.contact.messageLabel}
                 </label>
 
                 <textarea
                   id="message"
-                  placeholder="Écrivez votre message..."
+                  placeholder={t.contact.messagePlaceholder}
                   value={form.message}
                   onChange={(e) =>
                     setForm({
@@ -397,7 +398,7 @@ export default function ContactPage() {
 
             <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xs text-[10px] leading-5 text-ivoire/40">
-                Votre demande sera transmise directement à l&apos;équipe NUBI.
+                {t.contact.formNote}
               </p>
 
               <button
@@ -407,7 +408,7 @@ export default function ContactPage() {
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 
-                {isSending ? "Envoi..." : "Envoyer le message"}
+                {isSending ? t.contact.submitting : t.contact.submit}
               </button>
             </div>
           </form>
@@ -415,9 +416,9 @@ export default function ContactPage() {
       </section>
 
       <ReserveBanner
-        title="À bientôt"
-        accent="chez NUBI."
-        lead="La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Togbin."
+        title={t.contact.bannerTitle}
+        accent={t.contact.bannerAccent}
+        lead={t.contact.bannerLead}
       />
     </main>
   );

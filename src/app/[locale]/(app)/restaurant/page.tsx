@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { Fragment, useEffect, useState } from "react";
 import { NUBI_IMAGES, TABLE_GALLERY } from "@/lib/nubi/images";
 import { itemHref, menuSections, type MenuSection } from "@/lib/nubi/menu";
@@ -9,30 +10,6 @@ import {
   fetchMenu,
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
-
-const dishes = [
-  {
-    number: "01",
-    title: "Le produit",
-    text: "Des produits choisis avec précision, travaillés sans jamais masquer leur identité.",
-    image:
-      NUBI_IMAGES.plats.poissonBraise,
-  },
-  {
-    number: "02",
-    title: "Le feu",
-    text: "La cuisson comme langage. La braise, la flamme et la chaleur comme révélateurs.",
-    image:
-      NUBI_IMAGES.plats.pouletGrille,
-  },
-  {
-    number: "03",
-    title: "Le temps",
-    text: "Des assiettes pensées dans le détail, où chaque élément trouve naturellement sa place.",
-    image:
-      NUBI_IMAGES.plats.brochettes,
-  },
-];
 
 /* Repli local : les mêmes données que le seed, le temps de la réponse
    de l'API (et si elle ne répond pas). Aucune ligne inventée ici. */
@@ -70,6 +47,8 @@ function chunk(rows: string[], size: number) {
 }
 
 export default function GastronomicPage() {
+  const { t } = useI18n();
+
   const [sections, setSections] = useState<MenuSection[] | null>(null);
   const [gallery, setGallery] = useState<string[] | null>(null);
   const [isCarteLoading, setIsCarteLoading] = useState(true);
@@ -119,6 +98,27 @@ export default function GastronomicPage() {
   const carteItems = carteSections.flatMap((section) => section.items);
   const galleryRows = chunk(gallery ?? FALLBACK_GALLERY, GALLERY_CHUNK);
 
+  const dishes = [
+    {
+      number: "01",
+      title: t.restaurant.principle1Title,
+      text: t.restaurant.principle1Text,
+      image: NUBI_IMAGES.plats.poissonBraise,
+    },
+    {
+      number: "02",
+      title: t.restaurant.principle2Title,
+      text: t.restaurant.principle2Text,
+      image: NUBI_IMAGES.plats.pouletGrille,
+    },
+    {
+      number: "03",
+      title: t.restaurant.principle3Title,
+      text: t.restaurant.principle3Text,
+      image: NUBI_IMAGES.plats.brochettes,
+    },
+  ];
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#1C1B1A] text-[#F5F3EE]">
       {/* =========================================================
@@ -155,39 +155,37 @@ export default function GastronomicPage() {
               <span className="h-px w-14 bg-[#9D3C45]" />
 
               <span className="text-[9px] uppercase tracking-[0.3em] text-white/60">
-                NUBI · Restaurant gastronomique
+                {t.restaurant.heroEyebrow}
               </span>
             </div>
 
             <h1 className="font-revolve text-[76px] leading-[0.82] tracking-[-0.035em] text-white sm:text-[100px] md:text-[150px] lg:text-[190px]">
-              L'art
+              {t.restaurant.heroTitle}
               <br />
-              <span className="text-[#A9444E]">de la table.</span>
+              <span className="text-[#A9444E]">{t.restaurant.heroAccent}</span>
             </h1>
 
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               <p className="max-w-md text-[14px] leading-7 text-white/60">
-                Une cuisine contemporaine où le produit, le feu et le temps
-                composent une expérience pensée jusque dans les moindres
-                détails.
+                {t.restaurant.heroLead}
               </p>
 
               <Link
                 href="/book"
                 className="flex h-14 w-fit items-center justify-center bg-[#F5F3EE] px-8 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
               >
-                Réserver une table
+                {t.ui.reserveTable}
               </Link>
             </div>
           </div>
 
           <div className="mt-16 flex items-end justify-between border-t border-white/10 pt-5">
             <span className="text-[8px] uppercase tracking-[0.25em] text-white/35">
-              Togbin · Route des Pêches · Bénin
+              {t.restaurant.heroAddress}
             </span>
 
             <span className="hidden text-[8px] uppercase tracking-[0.25em] text-white/35 md:block">
-              Scroll to discover
+              {t.restaurant.heroScroll}
             </span>
           </div>
         </div>
@@ -204,27 +202,26 @@ export default function GastronomicPage() {
           <div className="grid grid-cols-1 gap-20 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
               <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-                Notre cuisine
+                {t.restaurant.manifestoEyebrow}
               </p>
 
               <h2 className="font-revolve text-[55px] leading-[0.9] tracking-[-0.025em] md:text-[88px]">
-                La nature
+                {t.restaurant.manifestoTitle}
                 <br />
-                <span className="text-[#A9444E]">comme origine.</span>
+                <span className="text-[#A9444E]">
+                  {t.restaurant.manifestoAccent}
+                </span>
               </h2>
             </div>
 
             <div className="flex items-end lg:col-span-5">
               <div>
                 <p className="text-[15px] leading-8 text-white/55">
-                  NUBI imagine une cuisine qui ne cherche pas à en faire trop.
-                  Elle observe le produit, respecte son caractère et construit
-                  autour de lui.
+                  {t.restaurant.manifestoLeadOne}
                 </p>
 
                 <p className="mt-6 text-[15px] leading-8 text-white/55">
-                  Une cuisine vivante, précise et profondément attachée à son
-                  environnement.
+                  {t.restaurant.manifestoLeadTwo}
                 </p>
               </div>
             </div>
@@ -290,34 +287,32 @@ export default function GastronomicPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
               <span className="absolute bottom-6 left-6 text-[8px] uppercase tracking-[0.25em] text-white/60">
-                Une création NUBI
+                {t.restaurant.dishTag}
               </span>
             </div>
 
             <div className="flex flex-col justify-center lg:order-2 lg:col-span-6">
               <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-                L'assiette
+                {t.restaurant.dishEyebrow}
               </p>
 
               <h2 className="font-revolve text-[58px] leading-[0.9] md:text-[90px]">
-                Chaque
+                {t.restaurant.dishTitleOne}
                 <br />
-                détail
+                {t.restaurant.dishTitleTwo}
                 <br />
-                <span className="text-[#A9444E]">compte.</span>
+                <span className="text-[#A9444E]">{t.restaurant.dishAccent}</span>
               </h2>
 
               <p className="mt-9 max-w-md text-[15px] leading-8 text-white/55">
-                Une assiette NUBI se construit comme une composition. Texture,
-                température, acidité, profondeur et contraste trouvent leur
-                équilibre autour du produit.
+                {t.restaurant.dishLead}
               </p>
 
               <Link
                 href="/carte"
                 className="mt-9 flex w-fit items-center gap-5 border-b border-white/20 pb-3 text-[9px] uppercase tracking-[0.22em] text-white transition hover:border-[#A9444E] hover:text-[#A9444E]"
               >
-                Découvrir la carte
+                {t.restaurant.dishCarteLink}
                 <span>↗</span>
               </Link>
             </div>
@@ -335,11 +330,11 @@ export default function GastronomicPage() {
         <div className="relative mx-auto max-w-[1100px]">
           <div className="text-center">
             <p className="text-[9px] uppercase tracking-[0.3em] text-[#7F3038]">
-              L'expérience
+              {t.restaurant.carteEyebrow}
             </p>
 
             <h2 className="mt-6 font-revolve text-[58px] leading-none md:text-[90px]">
-              La carte
+              {t.restaurant.carteTitle}
             </h2>
 
             {carteSections[0]?.intro ? (
@@ -401,7 +396,7 @@ export default function GastronomicPage() {
               href="/carte"
               className="inline-flex h-14 items-center justify-center bg-[#1C1B1A] px-10 text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE] transition hover:bg-[#A9444E] hover:text-white"
             >
-              Découvrir toute la carte
+              {t.restaurant.carteFullLink}
             </Link>
           </div>
         </div>
@@ -424,19 +419,17 @@ export default function GastronomicPage() {
         <div className="relative z-10 mx-auto flex min-h-[800px] max-w-[1500px] items-end px-5 pb-16 md:px-10 md:pb-20">
           <div className="max-w-3xl">
             <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-              Le lieu
+              {t.restaurant.placeEyebrow}
             </p>
 
             <h2 className="font-revolve text-[58px] leading-[0.88] md:text-[100px]">
-              Une salle
+              {t.restaurant.placeTitle}
               <br />
-              <span className="text-[#A9444E]">hors du temps.</span>
+              <span className="text-[#A9444E]">{t.restaurant.placeAccent}</span>
             </h2>
 
             <p className="mt-8 max-w-xl text-[15px] leading-8 text-white/55">
-              Matières brutes, lumière tamisée et architecture ouverte sur la
-              nature. Le restaurant a été pensé comme un écrin pour laisser la
-              cuisine occuper le premier rôle.
+              {t.restaurant.placeLead}
             </p>
           </div>
         </div>
@@ -451,19 +444,20 @@ export default function GastronomicPage() {
           <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-                L'univers NUBI
+                {t.restaurant.galleryEyebrow}
               </p>
 
               <h2 className="font-revolve text-[55px] leading-none md:text-[82px]">
-                Matière.
+                {t.restaurant.galleryTitle}
                 <br />
-                <span className="text-[#A9444E]">Lumière.</span>
+                <span className="text-[#A9444E]">
+                  {t.restaurant.galleryAccent}
+                </span>
               </h2>
             </div>
 
             <p className="max-w-sm text-sm leading-7 text-white/45">
-              Une expérience où l'espace, la cuisine et la lumière racontent
-              la même histoire.
+              {t.restaurant.galleryLead}
             </p>
           </div>
 
@@ -516,25 +510,24 @@ export default function GastronomicPage() {
 
         <div className="relative mx-auto max-w-[1000px] text-center">
           <p className="text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-            NUBI Gastronomique
+            {t.restaurant.reserveEyebrow}
           </p>
 
           <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px]">
-            Prenez
+            {t.restaurant.reserveTitle}
             <br />
-            <span className="text-[#A9444E]">place.</span>
+            <span className="text-[#A9444E]">{t.restaurant.reserveAccent}</span>
           </h2>
 
           <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-white/45">
-            Pour un dîner à deux, une célébration ou simplement l'envie de
-            découvrir NUBI autrement.
+            {t.restaurant.reserveLead}
           </p>
 
           <Link
             href="/book"
             className="mt-10 inline-flex h-14 items-center justify-center bg-[#F5F3EE] px-10 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
           >
-            Réserver une table
+            {t.ui.reserveTable}
           </Link>
         </div>
       </section>

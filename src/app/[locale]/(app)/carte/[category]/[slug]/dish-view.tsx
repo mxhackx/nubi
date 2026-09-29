@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { ArrowRight } from "lucide-react";
 
 import { itemHref } from "@/lib/nubi/menu";
-import { Cta, Eyebrow, Glow, PageHero, ReserveBanner } from "../../../components/nubi-ui";
+import { Cta, Eyebrow, Glow, PageHero, ReserveBanner } from "@/components/nubi-ui";
 import { AddToSelection } from "../../selection";
 import { CarteIntrovable } from "../../introuvable";
 import { findItemIn, useCarte } from "../../use-carte";
@@ -16,15 +17,16 @@ export default function DishView({
   category: string;
   slug: string;
 }) {
+  const { t } = useI18n();
   const sections = useCarte();
   const entry = findItemIn(sections, category, slug);
 
   if (!entry) {
     return (
       <CarteIntrovable
-        title="Cette fiche n'est"
-        accent="plus là."
-        lead="Ce produit a quitté la carte. Le reste de la sélection est toujours disponible, en ligne comme en salle."
+        title={t.carte.introvableTitle}
+        accent={t.carte.introvableAccent}
+        lead={t.carte.introvableLead}
       />
     );
   }
@@ -39,9 +41,9 @@ export default function DishView({
         title={item.name}
         lead={item.description}
         tone="lumiere"
-        cta="Réserver une table"
+        cta={t.carte.heroReserveCta}
         ctaHref="/book"
-        secondary="Voir la carte"
+        secondary={t.carte.viewCarte}
         secondaryHref="/carte"
         footer={
           <>
@@ -64,7 +66,7 @@ export default function DishView({
       {item.details && (
         <section className="border-b border-ivoire/10 px-6 py-24 md:px-10 md:py-32">
           <div className="nubi-shell grid gap-12 md:grid-cols-[0.35fr_1fr]">
-            <Eyebrow>À propos du plat</Eyebrow>
+            <Eyebrow>{t.carte.dishAboutEyebrow}</Eyebrow>
 
             <p className="font-revolve text-[clamp(1.8rem,3.6vw,3.4rem)] leading-[1.18] tracking-[-0.02em] text-ivoire/85">
               {item.details}
@@ -82,12 +84,12 @@ export default function DishView({
 
         <div className="nubi-shell relative grid gap-16 md:grid-cols-[0.4fr_1fr]">
           <div>
-            <Eyebrow>Le détail</Eyebrow>
+            <Eyebrow>{t.carte.dishDetailEyebrow}</Eyebrow>
 
             <h2 className="mt-6 font-revolve text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[0.9] text-ivoire">
-              Dans
+              {t.carte.dishDetailTitleOne}
               <br />
-              l'assiette.
+              {t.carte.dishDetailTitleTwo}
             </h2>
           </div>
 
@@ -95,7 +97,7 @@ export default function DishView({
             {item.ingredients && item.ingredients.length > 0 && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
                 <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
-                  Ingrédients
+                  {t.carte.dishIngredientsLabel}
                 </p>
 
                 <ul className="grid gap-3 sm:grid-cols-2">
@@ -115,7 +117,7 @@ export default function DishView({
             {item.preparation && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
                 <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
-                  Préparation
+                  {t.carte.dishPreparationLabel}
                 </p>
 
                 <p className="max-w-xl text-sm leading-7 text-ivoire/55">
@@ -127,7 +129,7 @@ export default function DishView({
             {item.note && (
               <div className="grid gap-5 py-8 sm:grid-cols-[180px_1fr]">
                 <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
-                  À savoir
+                  {t.carte.dishNoteLabel}
                 </p>
 
                 <p className="max-w-xl text-sm leading-7 text-ivoire/55">
@@ -146,21 +148,21 @@ export default function DishView({
       <section className="border-t border-ivoire/10 px-6 py-20 md:px-10">
         <div className="nubi-shell flex flex-col gap-8 border border-ivoire/15 bg-noir p-8 sm:flex-row sm:items-center sm:justify-between md:p-10">
           <div>
-            <Eyebrow>Votre sélection</Eyebrow>
+            <Eyebrow>{t.carte.dishSelectionEyebrow}</Eyebrow>
 
             <h3 className="mt-4 font-revolve text-4xl leading-none text-ivoire">
               {item.name}
             </h3>
 
             <p className="mt-3 text-sm text-ivoire/45">
-              Prix indiqué sur la carte remise en salle
+              {t.carte.dishPriceNote}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <AddToSelection item={item} />
 
-            <Cta href="/book">Réserver</Cta>
+            <Cta href="/book">{t.carte.reserveShort}</Cta>
           </div>
         </div>
       </section>
@@ -173,10 +175,10 @@ export default function DishView({
         <div className="nubi-shell">
           <div className="mb-12 flex items-end justify-between gap-8">
             <div>
-              <Eyebrow>Continuer</Eyebrow>
+              <Eyebrow>{t.carte.dishContinueEyebrow}</Eyebrow>
 
               <h2 className="mt-5 font-revolve text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[0.9] text-ivoire">
-                Sur la carte.
+                {t.carte.dishContinueTitle}
               </h2>
             </div>
 
@@ -184,15 +186,15 @@ export default function DishView({
               href="/carte"
               className="hidden items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/50 transition-colors duration-500 hover:text-or sm:inline-flex"
             >
-              Toute la carte
+              {t.carte.filterAll}
               <ArrowRight size={13} />
             </Link>
           </div>
 
           <div className="grid gap-px bg-ivoire/10 sm:grid-cols-2">
             {[
-              { neighbour: previous, dir: "Précédent" },
-              { neighbour: next, dir: "Suivant" },
+              { neighbour: previous, dir: t.carte.neighbourPrev },
+              { neighbour: next, dir: t.carte.neighbourNext },
             ].map(({ neighbour, dir }) => (
               <Link
                 key={dir}
@@ -231,8 +233,8 @@ export default function DishView({
 
       <ReserveBanner
         eyebrow={`NUBI · ${item.categoryLabel}`}
-        title="À table"
-        accent="maintenant."
+        title={t.carte.dishBannerTitle}
+        accent={t.carte.dishBannerAccent}
         lead={item.description}
       />
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 
@@ -10,7 +11,7 @@ import {
   PageHero,
   ReserveBanner,
   SectionHeading,
-} from "../components/nubi-ui";
+} from "@/components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 import { useCarte } from "./use-carte";
@@ -18,61 +19,6 @@ import { useCarte } from "./use-carte";
 /* Les prix ne sont pas publiés en ligne : la carte complète est
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
    Chaque visuel mène à la fiche du produit. */
-
-const univers = [
-  {
-    number: "01",
-    name: "La table",
-    text: "Une cuisine de produits, servie jusqu'à une heure du matin.",
-    href: "/restaurant",
-    image: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    number: "02",
-    name: "La terrasse",
-    text: "Cocktails, lumière du jour et brunch les week-ends.",
-    href: "/terrasse",
-    image: NUBI_IMAGES.terrasseCabanesAlignees,
-  },
-  {
-    number: "03",
-    name: "La nuit",
-    text: "Le bar prend le relais jusqu'à trois heures du matin.",
-    href: "/club",
-    image: NUBI_IMAGES.salleNeonEscaliers,
-  },
-];
-
-/* Titres écrits pour la page. Une section que l'administration ajouterait
-   retombe sur son propre intitulé, sans casser la mise en page. */
-const headings: Record<
-  string,
-  { eyebrow: string; title: string; accent: string; lead: string }
-> = {
-  cocktails: {
-    eyebrow: "Bar",
-    title: "Cocktails",
-    accent: "signatures.",
-    lead: "Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides.",
-  },
-  "la-table": {
-    eyebrow: "Cuisine",
-    title: "À partager,",
-    accent: "sans compter.",
-    lead: "Braisés, grillés et fritures : une cuisine généreuse qui se commande au milieu de la table.",
-  },
-};
-
-function headingFor(section: MenuSection) {
-  return (
-    headings[section.slug] ?? {
-      eyebrow: section.spaceLabel,
-      title: section.title,
-      accent: "",
-      lead: section.intro,
-    }
-  );
-}
 
 /* Les puces vivent sur le vert botanique de la barre de filtres :
    la lumière #F1C75B y porte plus loin que l'or, qui s'y éteint. */
@@ -138,10 +84,69 @@ function CardList({ items }: { items: MenuItem[] }) {
 
 export default function CartePage() {
   const sections = useCarte();
+  const { t } = useI18n();
 
   const [space, setSpace] = useState("tout");
   const [family, setFamily] = useState("tout");
   const [query, setQuery] = useState("");
+
+  /* Les données de la carte (noms, descriptions, espaces, catégories)
+     viennent de /api/menu et restent en français : seuls les libellés
+     écrits pour la page passent par la dictionnaire. */
+  const univers = [
+    {
+      number: "01",
+      name: t.carte.universTableName,
+      text: t.carte.universTableText,
+      href: "/restaurant",
+      image: NUBI_IMAGES.evenementGrandeTable,
+    },
+    {
+      number: "02",
+      name: t.carte.universTerrasseName,
+      text: t.carte.universTerrasseText,
+      href: "/terrasse",
+      image: NUBI_IMAGES.terrasseCabanesAlignees,
+    },
+    {
+      number: "03",
+      name: t.carte.universNuitName,
+      text: t.carte.universNuitText,
+      href: "/club",
+      image: NUBI_IMAGES.salleNeonEscaliers,
+    },
+  ];
+
+  /* Titres écrits pour la page. Une section que l'administration ajouterait
+     retombe sur son propre intitulé, sans casser la mise en page. */
+  const headings: Record<
+    string,
+    { eyebrow: string; title: string; accent: string; lead: string }
+  > = {
+    cocktails: {
+      eyebrow: t.carte.cocktailsEyebrow,
+      title: t.carte.cocktailsTitle,
+      accent: t.carte.cocktailsAccent,
+      lead: t.carte.cocktailsLead,
+    },
+    "la-table": {
+      eyebrow: t.carte.laTableEyebrow,
+      title: t.carte.laTableTitle,
+      accent: t.carte.laTableAccent,
+      lead: t.carte.laTableLead,
+    },
+  };
+
+  function headingFor(section: MenuSection) {
+    return (
+      headings[section.slug] ?? {
+        eyebrow: section.spaceLabel,
+        title: section.title,
+        accent: "",
+        lead: section.intro,
+      }
+    );
+  }
 
   const spaces = useMemo(() => {
     const bySlug = new Map<string, string>();
@@ -204,18 +209,18 @@ export default function CartePage() {
     <main className="bg-noir text-ivoire">
       <PageHero
         image={NUBI_IMAGES.lectureMenuNeon}
-        eyebrow="NUBI · La carte"
-        title="Ce que nous"
-        accent="servons."
-        lead="Dix-sept cocktails signatures, une cuisine de produits et de partage. La carte complète est remise sur place."
-        cta="Réserver une table"
+        eyebrow={t.carte.heroEyebrow}
+        title={t.carte.heroTitle}
+        accent={t.carte.heroAccent}
+        lead={t.carte.heroLead}
+        cta={t.carte.heroReserveCta}
         ctaHref="/book"
-        secondary="Nos trois univers"
+        secondary={t.carte.heroSecondary}
         secondaryHref="#univers"
         footer={
           <>
-            <span>Cotonou</span>
-            <span className="hidden md:block">Service jusqu'à 03:00</span>
+            <span>{t.carte.footerCity}</span>
+            <span className="hidden md:block">{t.carte.footerService}</span>
           </>
         }
       />
@@ -228,11 +233,11 @@ export default function CartePage() {
         <div className="nubi-shell flex flex-col gap-6 py-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
-              Univers
+              {t.carte.filterUnivers}
             </span>
 
             <Chip active={space === "tout"} onClick={() => pickSpace("tout")}>
-              Toute la carte
+              {t.carte.filterAll}
             </Chip>
 
             {spaces.map((entry) => (
@@ -253,8 +258,8 @@ export default function CartePage() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher une référence"
-              aria-label="Rechercher une référence sur la carte"
+              placeholder={t.carte.searchPlaceholder}
+              aria-label={t.carte.searchAria}
               className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-ivoire/40"
             />
           </label>
@@ -264,14 +269,14 @@ export default function CartePage() {
           <div className="border-t border-ivoire/10">
             <div className="nubi-shell flex flex-wrap items-center gap-2 py-4">
               <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
-                Famille
+                {t.carte.filterFamily}
               </span>
 
               <Chip
                 active={family === "tout"}
                 onClick={() => setFamily("tout")}
               >
-                Toutes
+                {t.carte.filterAllFamilies}
               </Chip>
 
               {families.map((entry) => (
@@ -295,7 +300,10 @@ export default function CartePage() {
       {filtered && (
         <div className="nubi-shell flex items-center justify-between py-8">
           <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
-            {total} référence{total > 1 ? "s" : ""}
+            {(total > 1 ? t.carte.resultMany : t.carte.resultOne).replace(
+              "{n}",
+              String(total)
+            )}
           </p>
 
           {total === 0 && (
@@ -308,7 +316,7 @@ export default function CartePage() {
               }}
               className="text-[10px] uppercase tracking-[0.25em] text-or"
             >
-              Réinitialiser
+              {t.carte.resetFilters}
             </button>
           )}
         </div>
@@ -344,7 +352,8 @@ export default function CartePage() {
                 />
 
                 <p className="max-w-xs text-sm leading-7 text-ivoire/45">
-                  {section.subtitle} · {section.items.length} références.
+                  {section.subtitle} · {section.items.length}{" "}
+                  {t.carte.referencesUnit}
                 </p>
               </div>
 
@@ -358,9 +367,7 @@ export default function CartePage() {
         <section className="px-6 py-24 md:px-10 md:py-32">
           <div className="nubi-shell">
             <p className="border border-ivoire/15 px-6 py-8 text-sm leading-7 text-ivoire/55">
-              Aucune référence ne correspond à cette combinaison. La carte
-              complète est remise en salle — et nos équipes se feront un
-              plaisir de vous conseiller.
+              {t.carte.emptyText}
             </p>
           </div>
         </section>
@@ -380,7 +387,7 @@ export default function CartePage() {
       >
         <div className="nubi-shell">
           <Eyebrow tone="vert" rule className="mb-8">
-            Trois façons de vivre NUBI
+            {t.carte.universEyebrow}
           </Eyebrow>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
@@ -415,7 +422,7 @@ export default function CartePage() {
                   </div>
 
                   <span className="inline-flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir/45 transition-colors duration-500 group-hover:text-vert">
-                    Découvrir
+                    {t.carte.discover}
                     <ArrowRight size={13} />
                   </span>
                 </div>
@@ -426,11 +433,11 @@ export default function CartePage() {
       </section>
 
       <ReserveBanner
-        eyebrow="NUBI · Cotonou"
-        title="Table"
-        accent="réservée."
-        lead="Choisissez votre univers, nous nous occupons du reste."
-        secondary={{ label: "Écrire à NUBI", href: "/contact" }}
+        eyebrow={t.carte.bannerEyebrow}
+        title={t.carte.bannerTitle}
+        accent={t.carte.bannerAccent}
+        lead={t.carte.bannerLead}
+        secondary={{ label: t.carte.bannerSecondary, href: "/contact" }}
       />
     </main>
   );

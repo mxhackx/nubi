@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,9 +30,9 @@ import {
   Eyebrow,
   Glow,
   UnderlineLink,
-} from "../components/nubi-ui";
+} from "@/components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { CONTACT, HOURS, NAV } from "@/lib/nubi/brand";
+import { CONTACT, NAV } from "@/lib/nubi/brand";
 import {
   createReservation,
   type SpaceType as ReservationSpace,
@@ -59,31 +60,13 @@ interface GuestInfo {
 const RESERVATION_AMOUNT = 10000;
 const CURRENCY = "XOF";
 
-const SPACE_OPTIONS: Array<{
-  id: SpaceType;
-  label: string;
-  description: string;
-  icon: typeof Building2;
-}> = [
-  {
-    id: "terrasse",
-    label: "Terrasse",
-    description: "Un espace extérieur, calme et convivial.",
-    icon: Building2,
-  },
-  {
-    id: "gastro",
-    label: "Restaurant gastronomique",
-    description: "Notre espace gastronomique principal.",
-    icon: UtensilsCrossed,
-  },
-  {
-    id: "boite",
-    label: "Boîte de nuit",
-    description: "Une ambiance nocturne, musicale et festive.",
-    icon: MoonStar,
-  },
-];
+const SPACE_IDS: SpaceType[] = ["terrasse", "gastro", "boite"];
+
+const SPACE_ICONS: Record<SpaceType, typeof Building2> = {
+  terrasse: Building2,
+  gastro: UtensilsCrossed,
+  boite: MoonStar,
+};
 
 const TIME_SLOTS: Record<SpaceType, string[]> = {
   terrasse: [
@@ -128,24 +111,6 @@ const TIME_SLOTS: Record<SpaceType, string[]> = {
   ],
 };
 
-const OCCASIONS = [
-  "Aucune occasion particulière",
-  "Anniversaire",
-  "Dîner romantique",
-  "Déjeuner professionnel",
-  "Réunion",
-  "Autre",
-];
-
-const STEP_LABELS = [
-  { id: 1, label: "Date" },
-  { id: 2, label: "Espace" },
-  { id: 3, label: "Heure" },
-  { id: 4, label: "Invités" },
-  { id: 5, label: "Informations" },
-  { id: 6, label: "Paiement" },
-];
-
 /* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
    calendrier choisi : toISOString() décalerait la date d'un jour selon
    le fuseau du navigateur. */
@@ -181,6 +146,12 @@ function StepHeading({
 }
 
 export default function BookPage() {
+  const { t, locale } = useI18n();
+
+  /* Les formats de date suivent la langue ouverte ; le fuseau, lui,
+     n'est jamais touché. */
+  const intlLocale = locale === "en" ? "en-US" : "fr-FR";
+
   const [step, setStep] = useState<Step>(1);
 
   const [calendarDate, setCalendarDate] = useState(() => {
@@ -229,7 +200,7 @@ export default function BookPage() {
     return days;
   }, [calendarDate]);
 
-  const monthLabel = calendarDate.toLocaleDateString("fr-FR", {
+  const monthLabel = calendarDate.toLocaleDateString(intlLocale, {
     month: "long",
     year: "numeric",
   });
@@ -244,16 +215,31 @@ export default function BookPage() {
     );
   }, []);
 
-  const selectedSpaceData = SPACE_OPTIONS.find(
+  const spaceOptions = SPACE_IDS.map((id) => ({
+    id,
+    label: t.book.spaces[id].label,
+    description: t.book.spaces[id].description,
+    icon: SPACE_ICONS[id],
+  }));
+
+  const selectedSpaceData = spaceOptions.find(
     (space) => space.id === selectedSpace
   );
+
+  /* Les noms des trois univers, dans la section contact, viennent de la
+     dictionnaire de la coquille, indexés par le href de NAV. */
+  const experienceNames: Record<string, string> = {
+    "/restaurant": t.nav.restaurantShort,
+    "/terrasse": t.nav.terrasse,
+    "/club": t.nav.club,
+  };
 
   const availableTimeSlots = selectedSpace
     ? TIME_SLOTS[selectedSpace]
     : [];
 
   const formattedDate = selectedDate
-    ? selectedDate.toLocaleDateString("fr-FR", {
+    ? selectedDate.toLocaleDateString(intlLocale, {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -318,7 +304,7 @@ export default function BookPage() {
 
   function goToGuestInformation() {
     if (!selectedSpace || !selectedTime) {
-      setErrorMessage("Veuillez compléter votre réservation.");
+      setErrorMessage(t.book.errorIncompleteFlow);
       return;
     }
 
@@ -340,22 +326,22 @@ export default function BookPage() {
     setErrorMessage("");
 
     if (!guestInfo.name.trim()) {
-      setErrorMessage("Veuillez renseigner votre nom.");
+      setErrorMessage(t.book.errorName);
       return false;
     }
 
     if (!guestInfo.email.trim()) {
-      setErrorMessage("Veuillez renseigner votre adresse email.");
+      setErrorMessage(t.book.errorEmail);
       return false;
     }
 
     if (!guestInfo.email.includes("@")) {
-      setErrorMessage("Veuillez renseigner une adresse email valide.");
+      setErrorMessage(t.book.errorEmailValid);
       return false;
     }
 
     if (!guestInfo.telephone.trim()) {
-      setErrorMessage("Veuillez renseigner votre numéro de téléphone.");
+      setErrorMessage(t.book.errorPhone);
       return false;
     }
 
@@ -372,7 +358,7 @@ export default function BookPage() {
 
   async function submitReservation() {
     if (!selectedDate || !selectedSpace || !selectedTime) {
-      setErrorMessage("Votre réservation est incomplète.");
+      setErrorMessage(t.book.errorBookingIncomplete);
       return;
     }
 
@@ -403,7 +389,7 @@ export default function BookPage() {
       setErrorMessage(
         error instanceof Error
           ? error.message
-          : "Une erreur est survenue lors de l'enregistrement de votre réservation."
+          : t.book.errorSave
       );
 
       setIsSubmittingReservation(false);
@@ -446,17 +432,16 @@ export default function BookPage() {
         <Glow color="#D4A44B" opacity="14" size={460} className="-left-40 top-8" />
 
         <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
-          <Eyebrow rule>NUBI · Réservation</Eyebrow>
+          <Eyebrow rule>{t.book.heroEyebrow}</Eyebrow>
 
           <h1 className="mt-7 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
-            Réservez
+            {t.book.heroTitle}
             <br />
-            <span className="text-or">votre soirée.</span>
+            <span className="text-or">{t.book.heroAccent}</span>
           </h1>
 
           <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
-            Une date, un univers, une heure. La terrasse, la table ou la
-            nuit — votre expérience NUBI se compose ici, à Cotonou.
+            {t.book.heroLead}
           </p>
         </div>
       </section>
@@ -465,12 +450,13 @@ export default function BookPage() {
       <section className="border-b border-ivoire/10 bg-noir-profond">
         <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
-            {STEP_LABELS.map((item, index) => {
-              const active = step >= item.id;
-              const current = step === item.id;
+            {t.book.steps.map((label, index) => {
+              const id = index + 1;
+              const active = step >= id;
+              const current = step === id;
 
               return (
-                <div key={item.id} className="flex flex-1 items-center">
+                <div key={id} className="flex flex-1 items-center">
                   <div className="flex flex-col items-center">
                     <div
                       className={[
@@ -481,10 +467,10 @@ export default function BookPage() {
                         current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
                     >
-                      {step > item.id ? (
+                      {step > id ? (
                         <Check className="h-3.5 w-3.5" />
                       ) : (
-                        item.id
+                        id
                       )}
                     </div>
 
@@ -494,7 +480,7 @@ export default function BookPage() {
                         active ? "text-ivoire/70" : "text-ivoire/30",
                       ].join(" ")}
                     >
-                      {item.label}
+                      {label}
                     </span>
                   </div>
 
@@ -502,7 +488,7 @@ export default function BookPage() {
                     <div
                       className={[
                         "mx-2 h-px flex-1 transition-colors duration-500",
-                        step > item.id ? "bg-or" : "bg-ivoire/10",
+                        step > id ? "bg-or" : "bg-ivoire/10",
                       ].join(" ")}
                     />
                   )}
@@ -521,9 +507,9 @@ export default function BookPage() {
             {step === 1 && (
               <div>
                 <StepHeading
-                  number="Étape 01"
-                  title="Choisissez votre date"
-                  sub="Sélectionnez le jour auquel vous souhaitez profiter de votre expérience."
+                  number={t.book.stepKicker.replace("{n}", "01")}
+                  title={t.book.step1Title}
+                  sub={t.book.step1Sub}
                 />
 
                 <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
@@ -554,16 +540,14 @@ export default function BookPage() {
                   </div>
 
                   <div className="grid grid-cols-7 border-b border-ivoire/10">
-                    {["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(
-                      (day) => (
-                        <div
-                          key={day}
-                          className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/40"
-                        >
-                          {day}
-                        </div>
-                      )
-                    )}
+                    {t.book.calendarDayNames.map((day) => (
+                      <div
+                        key={day}
+                        className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/40"
+                      >
+                        {day}
+                      </div>
+                    ))}
                   </div>
 
                   <div className="grid grid-cols-7">
@@ -614,13 +598,13 @@ export default function BookPage() {
             {step === 2 && (
               <div>
                 <StepHeading
-                  number="Étape 02"
-                  title="Choisissez votre espace"
+                  number={t.book.stepKicker.replace("{n}", "02")}
+                  title={t.book.step2Title}
                   sub={formattedDate}
                 />
 
                 <div className="grid max-w-3xl gap-4 md:grid-cols-3">
-                  {SPACE_OPTIONS.map((space) => {
+                  {spaceOptions.map((space) => {
                     const Icon = space.icon;
                     const selected = selectedSpace === space.id;
 
@@ -692,8 +676,8 @@ export default function BookPage() {
             {step === 3 && selectedSpace && (
               <div>
                 <StepHeading
-                  number="Étape 03"
-                  title="Choisissez votre heure"
+                  number={t.book.stepKicker.replace("{n}", "03")}
+                  title={t.book.step3Title}
                   sub={`${formattedDate} · ${selectedSpaceData?.label}`}
                 />
 
@@ -718,8 +702,8 @@ export default function BookPage() {
             {step === 4 && (
               <div>
                 <StepHeading
-                  number="Étape 04"
-                  title="Combien serez-vous ?"
+                  number={t.book.stepKicker.replace("{n}", "04")}
+                  title={t.book.step4Title}
                   sub={`${formattedDate} · ${selectedSpaceData?.label} · ${selectedTime}`}
                 />
 
@@ -730,11 +714,11 @@ export default function BookPage() {
                     </div>
 
                     <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
-                      Nombre de personnes
+                      {t.book.guestsLabel}
                     </p>
 
                     <p className="mt-2 text-xs text-ivoire/40">
-                      Maximum 8 personnes
+                      {t.book.guestsMax}
                     </p>
 
                     <div className="mt-8 flex items-center rounded-xl border border-ivoire/15">
@@ -774,7 +758,7 @@ export default function BookPage() {
                     }}
                     className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
-                    Continuer
+                    {t.book.continue}
 
                     <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                   </button>
@@ -786,9 +770,9 @@ export default function BookPage() {
             {step === 5 && (
               <div>
                 <StepHeading
-                  number="Étape 05"
-                  title="Vos informations"
-                  sub="Ces informations nous permettront de vous contacter concernant votre réservation."
+                  number={t.book.stepKicker.replace("{n}", "05")}
+                  title={t.book.step5Title}
+                  sub={t.book.step5Sub}
                 />
 
                 <form
@@ -797,7 +781,7 @@ export default function BookPage() {
                 >
                   <div>
                     <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Nom complet
+                      {t.book.nameLabel}
                     </label>
 
                     <input
@@ -806,14 +790,14 @@ export default function BookPage() {
                       onChange={(event) =>
                         updateGuestInfo("name", event.target.value)
                       }
-                      placeholder="Votre nom"
+                      placeholder={t.book.namePlaceholder}
                       className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
                   </div>
 
                   <div>
                     <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Adresse email
+                      {t.book.emailLabel}
                     </label>
 
                     <div className="relative">
@@ -825,7 +809,7 @@ export default function BookPage() {
                         onChange={(event) =>
                           updateGuestInfo("email", event.target.value)
                         }
-                        placeholder="vous@exemple.com"
+                        placeholder={t.book.emailPlaceholder}
                         className="w-full rounded-xl border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                       />
                     </div>
@@ -833,7 +817,7 @@ export default function BookPage() {
 
                   <div>
                     <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Numéro de téléphone
+                      {t.book.phoneLabel}
                     </label>
 
                     <div className="relative">
@@ -847,7 +831,7 @@ export default function BookPage() {
                           inputProps={{
                             name: "telephone",
                             autoComplete: "tel",
-                            placeholder: "01 90 00 00 00",
+                            placeholder: t.book.phonePlaceholder,
                           }}
                           className="w-full"
                           hideDropdown={false}
@@ -858,13 +842,13 @@ export default function BookPage() {
                     </div>
 
                     <p className="mt-2 text-[10px] text-ivoire/40">
-                      Sélectionnez votre pays puis renseignez votre numéro.
+                      {t.book.phoneHelp}
                     </p>
                   </div>
 
                   <div>
                     <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Occasion
+                      {t.book.occasionLabel}
                     </label>
 
                     <select
@@ -875,16 +859,16 @@ export default function BookPage() {
                       className="w-full appearance-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
                     >
                       <option value="" className="bg-noir text-ivoire">
-                        Sélectionner une occasion
+                        {t.book.occasionPlaceholder}
                       </option>
 
-                      {OCCASIONS.map((occasion) => (
+                      {t.book.occasions.map((occasion) => (
                         <option
-                          key={occasion}
-                          value={occasion}
+                          key={occasion.value}
+                          value={occasion.value}
                           className="bg-noir text-ivoire"
                         >
-                          {occasion}
+                          {occasion.label}
                         </option>
                       ))}
                     </select>
@@ -892,7 +876,7 @@ export default function BookPage() {
 
                   <div>
                     <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Notes
+                      {t.book.notesLabel}
                     </label>
 
                     <textarea
@@ -900,7 +884,7 @@ export default function BookPage() {
                       onChange={(event) =>
                         updateGuestInfo("notes", event.target.value)
                       }
-                      placeholder="Une demande particulière ?"
+                      placeholder={t.book.notesPlaceholder}
                       rows={5}
                       className="w-full resize-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
@@ -910,7 +894,7 @@ export default function BookPage() {
                     type="submit"
                     className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
-                    Vérifier ma réservation
+                    {t.book.reviewCta}
 
                     <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                   </button>
@@ -922,12 +906,12 @@ export default function BookPage() {
             {step === 6 && (
               <div>
                 <StepHeading
-                  number="Étape 06"
-                  title="Confirmez votre réservation"
+                  number={t.book.stepKicker.replace("{n}", "06")}
+                  title={t.book.step6Title}
                   sub={
                     bookingReference
-                      ? "Votre réservation est enregistrée."
-                      : "Vérifiez les informations ci-dessous avant de confirmer votre réservation."
+                      ? t.book.step6SubSaved
+                      : t.book.step6SubCheck
                   }
                 />
 
@@ -936,7 +920,7 @@ export default function BookPage() {
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
                         <CalendarDays className="h-4 w-4 text-or" />
-                        Date
+                        {t.book.labelDate}
                       </span>
 
                       <span className="text-xs capitalize text-ivoire">
@@ -947,7 +931,7 @@ export default function BookPage() {
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
                         <Building2 className="h-4 w-4 text-or" />
-                        Espace
+                        {t.book.labelSpace}
                       </span>
 
                       <span className="text-xs text-ivoire">
@@ -958,7 +942,7 @@ export default function BookPage() {
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
                         <Clock3 className="h-4 w-4 text-or" />
-                        Heure
+                        {t.book.labelTime}
                       </span>
 
                       <span className="text-xs text-ivoire">
@@ -969,22 +953,23 @@ export default function BookPage() {
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
                         <Users className="h-4 w-4 text-or" />
-                        Invités
+                        {t.book.labelGuests}
                       </span>
 
                       <span className="text-xs text-ivoire">
-                        {guests} {guests > 1 ? "personnes" : "personne"}
+                        {guests}{" "}
+                        {guests > 1 ? t.book.personMany : t.book.personOne}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between bg-ivoire/5 px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
                         <CreditCard className="h-4 w-4 text-or" />
-                        Acompte
+                        {t.book.labelDeposit}
                       </span>
 
                       <span className="text-sm text-or">
-                        {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
+                        {RESERVATION_AMOUNT.toLocaleString(intlLocale)}{" "}
                         {CURRENCY}
                       </span>
                     </div>
@@ -994,7 +979,7 @@ export default function BookPage() {
                     {bookingReference ? (
                       <div className="rounded-xl border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
                         <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/50">
-                          Référence de votre réservation
+                          {t.book.referenceLabel}
                         </p>
 
                         <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-or">
@@ -1002,20 +987,18 @@ export default function BookPage() {
                         </p>
 
                         <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/45">
-                          Conservez cette référence, elle vous sera demandée
-                          par l&apos;équipe NUBI. Vos réservations restent
-                          également visibles dans votre espace personnel.
+                          {t.book.referenceSaved}
                         </p>
 
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-                          <Cta href="/account">Voir mon compte</Cta>
+                          <Cta href="/account">{t.book.viewAccount}</Cta>
 
                           <button
                             type="button"
                             onClick={resetBooking}
                             className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40 transition-colors hover:text-or"
                           >
-                            Nouvelle réservation
+                            {t.book.newBooking}
                           </button>
                         </div>
                       </div>
@@ -1030,20 +1013,18 @@ export default function BookPage() {
                           {isSubmittingReservation ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              Enregistrement...
+                              {t.book.saving}
                             </>
                           ) : (
                             <>
-                              Confirmer ma réservation
+                              {t.book.confirmCta}
                               <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                             </>
                           )}
                         </button>
 
                         <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/40">
-                          Votre réservation est enregistrée dès confirmation.
-                          La référence NUBI s&apos;affiche ici et dans votre
-                          espace personnel.
+                          {t.book.confirmNote}
                         </p>
                       </>
                     )}
@@ -1067,7 +1048,7 @@ export default function BookPage() {
                 className="mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/40 transition-colors hover:text-or"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Étape précédente
+                {t.book.previousStep}
               </button>
             )}
           </section>
@@ -1078,11 +1059,11 @@ export default function BookPage() {
               <div className="sticky top-8 rounded-xl border border-ivoire/15 bg-noir-profond">
                 <div className="border-b border-ivoire/10 px-6 py-5">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/45">
-                    Votre réservation
+                    {t.book.recapKicker}
                   </p>
 
                   <p className="mt-1 font-revolve text-lg leading-none text-or">
-                    Récapitulatif
+                    {t.book.recapTitle}
                   </p>
                 </div>
 
@@ -1093,11 +1074,11 @@ export default function BookPage() {
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
-                          Date
+                          {t.book.labelDate}
                         </p>
 
                         <p className="mt-1 text-xs capitalize text-ivoire/80">
-                          {formattedDate || "Non sélectionnée"}
+                          {formattedDate || t.book.notSelectedDate}
                         </p>
                       </div>
                     </div>
@@ -1109,11 +1090,11 @@ export default function BookPage() {
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
-                          Espace
+                          {t.book.labelSpace}
                         </p>
 
                         <p className="mt-1 text-xs text-ivoire/80">
-                          {selectedSpaceData?.label || "Non sélectionné"}
+                          {selectedSpaceData?.label || t.book.notSelectedSpace}
                         </p>
                       </div>
                     </div>
@@ -1125,11 +1106,11 @@ export default function BookPage() {
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
-                          Heure
+                          {t.book.labelTime}
                         </p>
 
                         <p className="mt-1 text-xs text-ivoire/80">
-                          {selectedTime || "Non sélectionnée"}
+                          {selectedTime || t.book.notSelectedTime}
                         </p>
                       </div>
                     </div>
@@ -1141,11 +1122,12 @@ export default function BookPage() {
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
-                          Invités
+                          {t.book.labelGuests}
                         </p>
 
                         <p className="mt-1 text-xs text-ivoire/80">
-                          {guests} {guests > 1 ? "personnes" : "personne"}
+                          {guests}{" "}
+                          {guests > 1 ? t.book.personMany : t.book.personOne}
                         </p>
                       </div>
                     </div>
@@ -1154,11 +1136,11 @@ export default function BookPage() {
                   <div className="bg-ivoire/5 px-6 py-5">
                     <div className="flex items-center justify-between">
                       <span className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
-                        Acompte
+                        {t.book.labelDeposit}
                       </span>
 
                       <span className="text-sm text-or">
-                        {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
+                        {RESERVATION_AMOUNT.toLocaleString(intlLocale)}{" "}
                         {CURRENCY}
                       </span>
                     </div>
@@ -1174,34 +1156,34 @@ export default function BookPage() {
       <section className="border-t border-ivoire/10 bg-noir-profond">
         <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <Eyebrow rule>NUBI · Cotonou</Eyebrow>
+            <Eyebrow rule>{t.book.contactEyebrow}</Eyebrow>
 
             <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
-              Une question
+              {t.book.contactTitle}
               <br />
-              <span className="text-or">avant de réserver ?</span>
+              <span className="text-or">{t.book.contactAccent}</span>
             </Display>
 
             <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/50">
               {CONTACT.address.district} · {CONTACT.address.street},{" "}
-              {CONTACT.address.city}, {CONTACT.address.country}. L&apos;équipe
-              NUBI vous répond du mardi au dimanche.
+              {CONTACT.address.city}, {CONTACT.address.country}.{" "}
+              {t.book.contactLead}
             </p>
 
             <div className="mt-9 flex flex-col items-start gap-6">
-              <UnderlineLink href="/contact">Écrire à l&apos;équipe</UnderlineLink>
+              <UnderlineLink href="/contact">{t.book.contactWrite}</UnderlineLink>
 
-              <UnderlineLink href="/carte">Découvrir la carte</UnderlineLink>
+              <UnderlineLink href="/carte">{t.book.contactCarte}</UnderlineLink>
             </div>
           </div>
 
           <div className="lg:col-span-4">
             <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
-              Horaires
+              {t.book.hoursTitle}
             </p>
 
             <div className="mt-5 border-t border-ivoire/10">
-              {HOURS.map((hour) => (
+              {t.ui.hours.map((hour) => (
                 <div
                   key={hour.days}
                   className="flex items-center justify-between border-b border-ivoire/10 py-3.5"
@@ -1212,7 +1194,7 @@ export default function BookPage() {
 
                   <span
                     className={
-                      hour.time === "Fermé"
+                      hour.time === t.book.hoursClosed
                         ? "text-[13px] text-ivoire/30"
                         : "text-[13px] text-or"
                     }
@@ -1226,7 +1208,7 @@ export default function BookPage() {
 
           <div className="lg:col-span-3">
             <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
-              Coordonnées
+              {t.book.coordsTitle}
             </p>
 
             <div className="mt-5 space-y-4">
@@ -1250,12 +1232,12 @@ export default function BookPage() {
                 rel="noopener noreferrer"
                 className="block text-sm text-ivoire/70 transition-colors hover:text-or"
               >
-                Instagram
+                {t.book.instagram}
               </a>
             </div>
 
             <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
-              Nos univers
+              {t.book.universesTitle}
             </p>
 
             <div className="mt-4 flex flex-col gap-2">
@@ -1265,7 +1247,7 @@ export default function BookPage() {
                   href={experience.href}
                   className="w-fit text-sm text-ivoire/60 transition-colors hover:text-or"
                 >
-                  {experience.name}
+                  {experienceNames[experience.href]}
                 </Link>
               ))}
             </div>

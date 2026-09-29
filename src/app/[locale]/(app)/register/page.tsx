@@ -1,13 +1,15 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
-import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, User } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { registerUser } from "@/lib/nubi/api";
-import { Display, Eyebrow, Glow } from "../components/nubi-ui";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import { Display, Eyebrow, Glow } from "@/components/nubi-ui";
 
 export default function RegisterPage() {
+  const { t, path } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -41,17 +43,17 @@ export default function RegisterPage() {
       !form.password ||
       !form.passwordConfirmation
     ) {
-      setError("Veuillez remplir tous les champs.");
+      setError(t.auth.shared.missingFields);
       return;
     }
 
     if (form.password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+      setError(t.auth.register.passwordTooShort);
       return;
     }
 
     if (form.password !== form.passwordConfirmation) {
-      setError("Les mots de passe ne correspondent pas.");
+      setError(t.auth.register.passwordMismatch);
       return;
     }
 
@@ -66,10 +68,10 @@ export default function RegisterPage() {
         password: form.password,
       });
 
-      window.location.href = "/account";
+      window.location.href = path("/account");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Une erreur est survenue."
+        err instanceof Error ? err.message : t.auth.shared.genericError
       );
     } finally {
       setLoading(false);
@@ -82,7 +84,7 @@ export default function RegisterPage() {
         <section className="relative overflow-hidden bg-noir-profond">
           <img
             src={NUBI_IMAGES.terrasseLounge}
-            alt="Salon de la terrasse NUBI"
+            alt={t.auth.register.imageAlt}
             className="absolute inset-0 h-full w-full object-cover saturate-[0.8] brightness-[0.72]"
           />
 
@@ -94,26 +96,24 @@ export default function RegisterPage() {
           <div className="relative z-10 flex min-h-[46vh] flex-col justify-end px-6 pb-12 md:px-10 lg:min-h-full lg:justify-center lg:px-14 lg:pb-0 xl:px-20">
             <div className="max-w-xl">
               <Eyebrow tone="or" rule className="mb-8">
-                NUBI · Rejoindre
+                {t.auth.register.heroEyebrow}
               </Eyebrow>
 
               <Display className="text-[clamp(2.6rem,6.4vw,5rem)]">
-                Une table.
+                {t.auth.register.heroTitleOne}
                 <br />
-                Un moment.
+                {t.auth.register.heroTitleTwo}
                 <br />
-                <span className="text-ivoire/25">Une expérience.</span>
+                <span className="text-ivoire/25">{t.auth.register.heroTitleAccent}</span>
               </Display>
 
               <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">
-                Créez votre compte pour réserver la table, la terrasse ou la
-                nuit, retrouver votre historique et profiter pleinement de
-                l&apos;univers NUBI.
+                {t.auth.register.heroLead}
               </p>
 
               <div className="mt-10 flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
                 <span className="h-px w-10 bg-or" />
-                <span>Bar · Restaurant · Nightlife</span>
+                <span>{t.auth.register.heroTags}</span>
               </div>
             </div>
           </div>
@@ -121,58 +121,57 @@ export default function RegisterPage() {
 
         <section className="flex items-center justify-center px-5 py-12 md:px-8 lg:py-20">
           <div className="w-full max-w-[560px] border border-ivoire/10 bg-noir-profond p-6 sm:p-8">
-            <Eyebrow tone="lumiere">Bienvenue chez NUBI</Eyebrow>
+            <Eyebrow tone="lumiere">{t.auth.register.eyebrow}</Eyebrow>
 
             <Display as="h1" className="mt-6 text-[clamp(2.2rem,5vw,3.2rem)]">
-              Créer un compte
+              {t.auth.register.title}
             </Display>
 
             <p className="mt-5 text-sm leading-7 text-ivoire/50">
-              Quelques informations suffisent pour créer votre espace
-              personnel.
+              {t.auth.register.lead}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-9 space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Prénom" icon={<User size={15} />}>
+                <Field label={t.auth.register.labelFirstName} icon={<User size={15} />}>
                   <input
                     type="text"
                     value={form.firstName}
                     onChange={(event) =>
                       updateField("firstName", event.target.value)
                     }
-                    placeholder="Votre prénom"
+                    placeholder={t.auth.register.firstNamePlaceholder}
                     autoComplete="given-name"
                     className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
                 </Field>
 
-                <Field label="Nom">
+                <Field label={t.auth.register.labelLastName}>
                   <input
                     type="text"
                     value={form.lastName}
                     onChange={(event) =>
                       updateField("lastName", event.target.value)
                     }
-                    placeholder="Votre nom"
+                    placeholder={t.auth.register.lastNamePlaceholder}
                     autoComplete="family-name"
                     className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
                 </Field>
               </div>
 
-              <Field label="Adresse email" icon={<Mail size={15} />}>
+              <Field label={t.auth.shared.labelEmail} icon={<Mail size={15} />}>
                 <input
                   type="email"
                   value={form.email}
                   onChange={(event) => updateField("email", event.target.value)}
-                  placeholder="vous@exemple.com"
+                  placeholder={t.auth.shared.emailPlaceholder}
                   autoComplete="email"
                   className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                 />
               </Field>
 
-              <Field label="Mot de passe" icon={<LockKeyhole size={15} />}>
+              <Field label={t.auth.shared.labelPassword} icon={<LockKeyhole size={15} />}>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -180,7 +179,7 @@ export default function RegisterPage() {
                     onChange={(event) =>
                       updateField("password", event.target.value)
                     }
-                    placeholder="Minimum 8 caractères"
+                    placeholder={t.auth.register.passwordPlaceholder}
                     autoComplete="new-password"
                     className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
@@ -191,8 +190,8 @@ export default function RegisterPage() {
                     className="absolute right-0 top-0 flex h-full w-12 items-center justify-center text-ivoire/35 transition-colors hover:text-or"
                     aria-label={
                       showPassword
-                        ? "Masquer le mot de passe"
-                        : "Afficher le mot de passe"
+                        ? t.auth.shared.hidePasswordAria
+                        : t.auth.shared.showPasswordAria
                     }
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -200,7 +199,7 @@ export default function RegisterPage() {
                 </div>
               </Field>
 
-              <Field label="Confirmer le mot de passe">
+              <Field label={t.auth.register.labelConfirm}>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
@@ -208,7 +207,7 @@ export default function RegisterPage() {
                     onChange={(event) =>
                       updateField("passwordConfirmation", event.target.value)
                     }
-                    placeholder="Retapez votre mot de passe"
+                    placeholder={t.auth.register.confirmPlaceholder}
                     autoComplete="new-password"
                     className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
@@ -219,8 +218,8 @@ export default function RegisterPage() {
                     className="absolute right-0 top-0 flex h-full w-12 items-center justify-center text-ivoire/35 transition-colors hover:text-or"
                     aria-label={
                       showConfirmPassword
-                        ? "Masquer le mot de passe"
-                        : "Afficher le mot de passe"
+                        ? t.auth.shared.hidePasswordAria
+                        : t.auth.shared.showPasswordAria
                     }
                   >
                     {showConfirmPassword ? (
@@ -246,8 +245,7 @@ export default function RegisterPage() {
                 />
 
                 <span className="text-xs leading-5 text-ivoire/50">
-                  J&apos;accepte les conditions d&apos;utilisation et la
-                  politique de confidentialité de NUBI.
+                  {t.auth.register.terms}
                 </span>
               </label>
 
@@ -257,7 +255,7 @@ export default function RegisterPage() {
                 className="group flex h-14 w-full items-center justify-between bg-or px-5 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:bg-ivoire/15 disabled:text-ivoire/40"
               >
                 <span>
-                  {loading ? "Création du compte..." : "Créer mon compte"}
+                  {loading ? t.auth.register.submitting : t.auth.register.submit}
                 </span>
 
                 {!loading && (
@@ -271,12 +269,12 @@ export default function RegisterPage() {
 
             <div className="mt-8 border-t border-ivoire/10 pt-6">
               <p className="text-sm leading-7 text-ivoire/50">
-                Vous avez déjà un compte ?{" "}
+                {t.auth.register.hasAccount}{" "}
                 <Link
                   href="/login"
                   className="text-[10px] uppercase tracking-[0.25em] text-or transition-colors hover:text-lumiere"
                 >
-                  Se connecter
+                  {t.auth.shared.loginLink}
                 </Link>
               </p>
             </div>

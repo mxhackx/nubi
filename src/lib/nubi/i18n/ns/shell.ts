@@ -12,6 +12,7 @@ export const navFr = {
   terrasse: "Terrasse",
   club: "Boîte de nuit",
   clubShort: "Club",
+  restaurantShort: "Restaurant",
   carte: "La carte",
   news: "À la une",
   contact: "Contact",
@@ -39,6 +40,7 @@ export const navEn: NavText = {
   terrasse: "Terrace",
   club: "Nightclub",
   clubShort: "Club",
+  restaurantShort: "Restaurant",
   carte: "The menu",
   news: "News",
   contact: "Contact",
@@ -96,6 +98,7 @@ export const footerEn: FooterText = {
 };
 
 export const uiFr = {
+  loading: "Chargement",
   hours: [
     { days: "Mardi — Jeudi", time: "18:00 — 01:00" },
     { days: "Vendredi — Samedi", time: "18:00 — 03:00" },
@@ -114,6 +117,7 @@ export const uiFr = {
 export type UiText = typeof uiFr;
 
 export const uiEn: UiText = {
+  loading: "Loading",
   hours: [
     { days: "Tuesday — Thursday", time: "6:00 pm — 1:00 am" },
     { days: "Friday — Saturday", time: "6:00 pm — 3:00 am" },

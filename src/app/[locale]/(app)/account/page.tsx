@@ -1,7 +1,9 @@
 "use client";
 
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
+import type { Locale } from "@/lib/nubi/i18n/config";
 import {
   CalendarDays,
   Check,
@@ -24,9 +26,8 @@ import {
   Eyebrow,
   Glow,
   UnderlineLink,
-} from "../components/nubi-ui";
+} from "@/components/nubi-ui";
 import {
-  PAYMENT_STATUS_LABELS,
   SPACE_LABELS,
   fetchAccountReservations,
   fetchAccountUser,
@@ -60,7 +61,7 @@ type Reservation = {
 };
 
 /* Les enums Prisma arrivent en majuscules : on les ramène aux statuts
-   et aux libellés français déjà utilisés par la maquette. */
+   de la maquette ; les libellés affichés viennent du dictionnaire. */
 const RESERVATION_STATUS_VIEWS: Record<
   ReservationStatusValue,
   ReservationStatus
@@ -102,19 +103,30 @@ function initials(name: string | null | undefined) {
   return `${first}${last}`.toUpperCase();
 }
 
-const PROFILE_LINKS = [
-  { label: "Réservations", href: "#reservations", icon: CalendarDays },
-  {
-    label: "Informations personnelles",
-    href: "#profile",
-    icon: User,
-  },
-  { label: "Paiements", href: "#payments", icon: CreditCard },
-  { label: "Paramètres", href: "#settings", icon: Settings },
+/* Les dates suivent la langue ouverte : mêmes options Intl, simple
+   changement de locuteur. Aucun fuseau n'est posé ici, on garde la
+   valeur par défaut du navigateur. */
+function intlDateLocale(locale: Locale) {
+  return locale === "en" ? "en-US" : "fr-FR";
+}
+
+const PROFILE_LINKS: {
+  href: string;
+  icon: typeof CalendarDays;
+  labelKey:
+    | "linkReservations"
+    | "linkProfile"
+    | "linkPayments"
+    | "linkSettings";
+}[] = [
+  { href: "#reservations", icon: CalendarDays, labelKey: "linkReservations" },
+  { href: "#profile", icon: User, labelKey: "linkProfile" },
+  { href: "#payments", icon: CreditCard, labelKey: "linkPayments" },
+  { href: "#settings", icon: Settings, labelKey: "linkSettings" },
 ];
 
-function formatDate(date: string) {
-  return new Intl.DateTimeFormat("fr-FR", {
+function formatDate(date: string, intlLocale: string) {
+  return new Intl.DateTimeFormat(intlLocale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -122,8 +134,8 @@ function formatDate(date: string) {
   }).format(new Date(`${date}T12:00:00`));
 }
 
-function formatShortDate(date: string) {
-  return new Intl.DateTimeFormat("fr-FR", {
+function formatShortDate(date: string, intlLocale: string) {
+  return new Intl.DateTimeFormat(intlLocale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -135,29 +147,26 @@ function formatAmount(amount: number) {
 }
 
 function StatusBadge({ status }: { status: ReservationStatus }) {
+  const { t } = useI18n();
+
   const config = {
     confirmed: {
-      label: "Confirmée",
       icon: Check,
       className: "border-or/50 bg-or/10 text-or",
     },
     pending: {
-      label: "En attente",
       icon: Clock3,
       className: "border-lumiere/50 bg-lumiere/10 text-lumiere",
     },
     completed: {
-      label: "Terminée",
       icon: Check,
       className: "border-ivoire/20 text-ivoire/60",
     },
     cancelled: {
-      label: "Annulée",
       icon: X,
       className: "border-ivoire/15 text-ivoire/35",
     },
     no_show: {
-      label: "Non présenté",
       icon: X,
       className: "border-ivoire/15 text-ivoire/35",
     },
@@ -171,19 +180,22 @@ function StatusBadge({ status }: { status: ReservationStatus }) {
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] ${current.className}`}
     >
       <Icon size={12} strokeWidth={2} />
-      {current.label}
+      {t.account.statusLabels[status]}
     </span>
   );
 }
 
 function ReservationCard({ reservation }: { reservation: Reservation }) {
+  const { t, locale } = useI18n();
+  const intlLocale = intlDateLocale(locale);
+
   return (
     <div className="group border border-ivoire/10 bg-noir-profond transition-colors hover:border-or/40">
       <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-5">
           <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center border border-ivoire/15 bg-noir">
             <span className="text-[10px] uppercase tracking-[0.18em] text-or">
-              {new Intl.DateTimeFormat("fr-FR", {
+              {new Intl.DateTimeFormat(intlLocale, {
                 month: "short",
               })
                 .format(new Date(`${reservation.date}T12:00:00`))
@@ -205,7 +217,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
             </div>
 
             <h3 className="font-revolve text-2xl leading-[0.9] tracking-[-0.02em] text-ivoire">
-              {formatDate(reservation.date)}
+              {formatDate(reservation.date, intlLocale)}
             </h3>
 
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm leading-7 text-ivoire/50">
@@ -217,7 +229,9 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
               <span className="inline-flex items-center gap-2">
                 <User size={15} />
                 {reservation.guests}{" "}
-                {reservation.guests > 1 ? "personnes" : "personne"}
+                {reservation.guests > 1
+                  ? t.account.guestsMany
+                  : t.account.guestsOne}
               </span>
 
               <span className="inline-flex items-center gap-2">
@@ -233,11 +247,11 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
         <div className="flex items-center justify-between gap-6 border-t border-ivoire/10 pt-5 lg:min-w-[230px] lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-              Paiement
+              {t.account.paymentLabel}
             </p>
 
             <p className="mt-1 text-sm text-ivoire">
-              {PAYMENT_STATUS_LABELS[reservation.paymentStatus]}
+              {t.account.paymentStatusLabels[reservation.paymentStatus]}
             </p>
 
             <p className="mt-0.5 text-sm leading-7 text-ivoire/50">
@@ -248,7 +262,10 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
           <button
             type="button"
             className="flex h-10 w-10 shrink-0 items-center justify-center border border-ivoire/15 text-ivoire/50 transition-colors hover:border-or hover:bg-or hover:text-noir"
-            aria-label={`Voir ${reservation.reference}`}
+            aria-label={t.account.viewReservationAria.replace(
+              "{reference}",
+              reservation.reference
+            )}
           >
             <ChevronRight size={17} />
           </button>
@@ -259,6 +276,9 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
 }
 
 export default function AccountPage() {
+  const { t, locale, path } = useI18n();
+  const intlLocale = intlDateLocale(locale);
+
   const [activeTab, setActiveTab] = useState<"upcoming" | "history">(
     "upcoming"
   );
@@ -291,7 +311,7 @@ export default function AccountPage() {
         setAccountError(
           reason instanceof Error
             ? reason.message
-            : "Impossible de charger votre compte."
+            : t.account.loadError
         );
       })
       .finally(() => {
@@ -303,7 +323,7 @@ export default function AccountPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t.account.loadError]);
 
   const upcomingReservations = useMemo(() => {
     return reservations.filter(
@@ -361,7 +381,7 @@ export default function AccountPage() {
       setIsEditingProfile(false);
     } catch (error) {
       setProfileError(
-        error instanceof Error ? error.message : "Impossible de modifier le profil."
+        error instanceof Error ? error.message : t.account.profileSaveError
       );
     } finally {
       setIsSavingProfile(false);
@@ -377,10 +397,10 @@ export default function AccountPage() {
     try {
       await logOutUser();
 
-      window.location.href = "/";
+      window.location.href = path("/");
     } catch (error) {
       setAccountError(
-        error instanceof Error ? error.message : "Impossible de se déconnecter."
+        error instanceof Error ? error.message : t.account.signOutError
       );
       setIsSigningOut(false);
     }
@@ -395,28 +415,26 @@ export default function AccountPage() {
           <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-end">
             <div>
               <Eyebrow tone="or" rule className="mb-7">
-                Espace personnel
+                {t.account.heroEyebrow}
               </Eyebrow>
 
               <Display as="h1" className="text-[clamp(2.8rem,7vw,5rem)]">
-                Mon
+                {t.account.heroTitle}
                 <br />
-                <span className="text-ivoire/25">compte.</span>
+                <span className="text-ivoire/25">{t.account.heroTitleAccent}</span>
               </Display>
             </div>
 
             <div className="max-w-xl lg:justify-self-end">
               <p className="text-sm leading-7 text-ivoire/50">
-                Retrouvez vos réservations, vos informations personnelles et
-                votre historique chez NUBI, entre la table, la terrasse et la
-                nuit.
+                {t.account.heroLead}
               </p>
 
               <Link
                 href="/"
                 className="mt-6 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/50 transition-colors hover:text-or"
               >
-                Retour à l&apos;accueil
+                {t.account.backToHome}
               </Link>
             </div>
           </div>
@@ -432,11 +450,11 @@ export default function AccountPage() {
 
                 <div className="min-w-0">
                   <h2 className="truncate text-base text-ivoire">
-                    {fullName || "Visiteur"}
+                    {fullName || t.account.visitor}
                   </h2>
 
                   <p className="truncate text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                    {fullName ? "Membre NUBI" : "Non connecté"}
+                    {fullName ? t.account.memberBadge : t.account.notConnected}
                   </p>
                 </div>
               </div>
@@ -458,7 +476,7 @@ export default function AccountPage() {
                   >
                     <span className="flex items-center gap-3">
                       <Icon size={16} />
-                      {item.label}
+                      {t.account[item.labelKey]}
                     </span>
 
                     <ChevronRight size={16} className="text-ivoire/30" />
@@ -480,7 +498,7 @@ export default function AccountPage() {
                   ) : (
                     <LogOut size={16} />
                   )}
-                  {isSigningOut ? "Déconnexion..." : "Se déconnecter"}
+                  {isSigningOut ? t.account.signingOut : t.account.signOut}
                 </button>
               ) : (
                 <Link
@@ -488,7 +506,7 @@ export default function AccountPage() {
                   className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/50 transition-colors hover:text-or"
                 >
                   <User size={16} />
-                  Se connecter
+                  {t.account.signIn}
                 </Link>
               )}
             </div>
@@ -498,14 +516,16 @@ export default function AccountPage() {
             <section id="reservations">
               <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
-                  <Eyebrow>Votre activité</Eyebrow>
+                  <Eyebrow>{t.account.activityEyebrow}</Eyebrow>
 
                   <Display className="mt-4 text-[clamp(1.9rem,3.4vw,2.6rem)]">
-                    Réservations
+                    {t.account.reservationsTitle}
                   </Display>
                 </div>
 
-                <UnderlineLink href="/book">Nouvelle réservation</UnderlineLink>
+                <UnderlineLink href="/book">
+                  {t.account.newReservation}
+                </UnderlineLink>
               </div>
 
               <div className="mb-5 flex border-b border-ivoire/10">
@@ -518,7 +538,7 @@ export default function AccountPage() {
                       : "border-transparent text-ivoire/40 hover:text-ivoire"
                   }`}
                 >
-                  À venir
+                  {t.account.tabUpcoming}
                   <span className="ml-2 text-ivoire/35">
                     {upcomingReservations.length}
                   </span>
@@ -533,7 +553,7 @@ export default function AccountPage() {
                       : "border-transparent text-ivoire/40 hover:text-ivoire"
                   }`}
                 >
-                  Historique
+                  {t.account.tabHistory}
                   <span className="ml-2 text-ivoire/35">
                     {historyReservations.length}
                   </span>
@@ -550,8 +570,8 @@ export default function AccountPage() {
                         strokeWidth={1.5}
                       />
                     }
-                    title="Chargement"
-                    text="Vos réservations NUBI se chargent."
+                    title={t.account.loadingTitle}
+                    text={t.account.loadingText}
                   />
                 ) : accountError ? (
                   <div className="border border-lumiere/30 bg-lumiere/10 px-6 py-6 text-sm leading-7 text-lumiere">
@@ -566,17 +586,17 @@ export default function AccountPage() {
                         strokeWidth={1.5}
                       />
                     }
-                    title="Connectez-vous"
-                    text="Vos réservations vous attendent. Connectez-vous à votre espace NUBI pour les retrouver, ou créez un compte pour votre prochaine venue."
+                    title={t.account.loginTitle}
+                    text={t.account.loginText}
                   >
                     <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-                      <Cta href="/login">Se connecter</Cta>
+                      <Cta href="/login">{t.account.signIn}</Cta>
 
                       <Link
                         href="/register"
                         className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
                       >
-                        Créer un compte
+                        {t.account.createAccount}
                       </Link>
                     </div>
                   </PanelState>
@@ -610,10 +630,10 @@ export default function AccountPage() {
             >
               <div className="mb-6 flex items-end justify-between gap-4">
                 <div>
-                  <Eyebrow>Compte</Eyebrow>
+                  <Eyebrow>{t.account.profileEyebrow}</Eyebrow>
 
                   <Display className="mt-4 text-[clamp(1.9rem,3.4vw,2.6rem)]">
-                    Informations personnelles
+                    {t.account.profileTitle}
                   </Display>
                 </div>
 
@@ -627,7 +647,7 @@ export default function AccountPage() {
                         className="inline-flex items-center gap-2 border-b border-ivoire/20 pb-1 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:border-or hover:text-or disabled:opacity-40"
                       >
                         <X size={15} />
-                        Annuler
+                        {t.account.cancel}
                       </button>
 
                       <button
@@ -641,7 +661,9 @@ export default function AccountPage() {
                         ) : (
                           <Check size={15} />
                         )}
-                        {isSavingProfile ? "Enregistrement..." : "Enregistrer"}
+                        {isSavingProfile
+                          ? t.account.saving
+                          : t.account.save}
                       </button>
                     </div>
                   ) : (
@@ -651,7 +673,7 @@ export default function AccountPage() {
                       className="inline-flex items-center gap-2 border-b border-ivoire/20 pb-1 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:border-or hover:text-or"
                     >
                       <Pencil size={15} />
-                      Modifier
+                      {t.account.edit}
                     </button>
                   ))}
               </div>
@@ -659,12 +681,12 @@ export default function AccountPage() {
               <div className="grid border border-ivoire/10 sm:grid-cols-2">
                 <InfoItem
                   icon={<User size={16} />}
-                  label="Nom"
+                  label={t.account.labelName}
                   value={fullName || "—"}
                 >
                   {isEditingProfile && user ? (
                     <ProfileField
-                      label="Nom"
+                      label={t.account.labelName}
                       value={profileForm.name}
                       disabled={isSavingProfile}
                       onChange={(value) =>
@@ -676,18 +698,18 @@ export default function AccountPage() {
 
                 <InfoItem
                   icon={<Mail size={16} />}
-                  label="Email"
+                  label={t.account.labelEmail}
                   value={user?.email ?? "—"}
                 />
 
                 <InfoItem
                   icon={<Phone size={16} />}
-                  label="Téléphone"
-                  value={user?.phone?.trim() || "Non renseigné"}
+                  label={t.account.labelPhone}
+                  value={user?.phone?.trim() || t.account.notProvided}
                 >
                   {isEditingProfile && user ? (
                     <ProfileField
-                      label="Téléphone"
+                      label={t.account.labelPhone}
                       value={profileForm.phone}
                       disabled={isSavingProfile}
                       onChange={(value) =>
@@ -702,8 +724,8 @@ export default function AccountPage() {
 
                 <InfoItem
                   icon={<MapPin size={16} />}
-                  label="Localisation"
-                  value="Cotonou, Bénin"
+                  label={t.account.labelLocation}
+                  value={t.account.locationValue}
                 />
               </div>
 
@@ -719,25 +741,25 @@ export default function AccountPage() {
               className="mt-14 border-t border-ivoire/10 pt-12"
             >
               <div className="mb-6">
-                <Eyebrow>Transactions</Eyebrow>
+                <Eyebrow>{t.account.paymentsEyebrow}</Eyebrow>
 
                 <Display className="mt-4 text-[clamp(1.9rem,3.4vw,2.6rem)]">
-                  Paiements
+                  {t.account.paymentsTitle}
                 </Display>
               </div>
 
               <div className="overflow-hidden border border-ivoire/10 bg-noir-profond">
                 <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-ivoire/10 px-5 py-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/50 sm:grid-cols-[1fr_150px_130px]">
-                  <span>Réservation</span>
-                  <span>Date</span>
-                  <span className="text-right">Montant</span>
+                  <span>{t.account.thReservation}</span>
+                  <span>{t.account.thDate}</span>
+                  <span className="text-right">{t.account.thAmount}</span>
                 </div>
 
                 {paidReservations.length === 0 ? (
                   <p className="px-5 py-6 text-sm leading-7 text-ivoire/40">
                     {user
-                      ? "Aucun paiement confirmé sur votre compte pour le moment."
-                      : "Connectez-vous pour retrouver vos paiements."}
+                      ? t.account.noPaymentsMember
+                      : t.account.noPaymentsGuest}
                   </p>
                 ) : (
                   paidReservations.map((reservation) => (
@@ -751,12 +773,12 @@ export default function AccountPage() {
                         </p>
 
                         <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
-                          Paiement confirmé
+                          {t.account.paymentConfirmed}
                         </p>
                       </div>
 
                       <span className="text-sm leading-7 text-ivoire/50">
-                        {formatShortDate(reservation.date)}
+                        {formatShortDate(reservation.date, intlLocale)}
                       </span>
 
                       <span className="text-right text-sm text-or">
@@ -773,27 +795,27 @@ export default function AccountPage() {
               className="mt-14 border-t border-ivoire/10 pt-12"
             >
               <div className="mb-6">
-                <Eyebrow>Préférences</Eyebrow>
+                <Eyebrow>{t.account.settingsEyebrow}</Eyebrow>
 
                 <Display className="mt-4 text-[clamp(1.9rem,3.4vw,2.6rem)]">
-                  Paramètres
+                  {t.account.settingsTitle}
                 </Display>
               </div>
 
               <div className="divide-y divide-ivoire/10 border border-ivoire/10 bg-noir-profond">
                 <SettingsRow
-                  title="Notifications"
-                  description="Gérer les emails et rappels de réservation"
+                  title={t.account.notificationsTitle}
+                  description={t.account.notificationsDescription}
                 />
 
                 <SettingsRow
-                  title="Sécurité"
-                  description="Mot de passe et sécurité du compte"
+                  title={t.account.securityTitle}
+                  description={t.account.securityDescription}
                 />
 
                 <SettingsRow
-                  title="Confidentialité"
-                  description="Gérer vos données personnelles"
+                  title={t.account.privacyTitle}
+                  description={t.account.privacyDescription}
                 />
               </div>
             </section>
@@ -911,16 +933,18 @@ function PanelState({
 }
 
 function EmptyReservations() {
+  const { t } = useI18n();
+
   return (
     <PanelState
       icon={
         <CalendarDays size={24} className="mx-auto text-or" strokeWidth={1.5} />
       }
-      title="Aucune réservation"
-      text="Vous n'avez aucune réservation dans cette section."
+      title={t.account.emptyTitle}
+      text={t.account.emptyText}
     >
       <Cta href="/book" className="mt-8">
-        Réserver une table
+        {t.account.emptyCta}
       </Cta>
     </PanelState>
   );

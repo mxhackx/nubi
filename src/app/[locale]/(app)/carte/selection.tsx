@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
+import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { Check, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -124,6 +125,7 @@ export function AddToSelection({
   item: { slug: string; name: string };
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   const { quantityOf, add, decrease } = useSelection();
 
   const quantity = quantityOf(item.slug);
@@ -133,7 +135,7 @@ export function AddToSelection({
       <button
         type="button"
         onClick={() => add({ slug: item.slug, name: item.name })}
-        aria-label={`Ajouter ${item.name} à ma sélection`}
+        aria-label={t.carte.addToSelectionAria.replace("{name}", item.name)}
         className={
           compact
             ? "flex h-9 w-9 shrink-0 items-center justify-center border border-ivoire/20 text-ivoire/70 transition-colors duration-500 hover:border-or hover:bg-or hover:text-noir"
@@ -142,7 +144,7 @@ export function AddToSelection({
       >
         <Plus size={13} />
 
-        {!compact && <span>Ajouter</span>}
+        {!compact && <span>{t.carte.addToSelection}</span>}
       </button>
     );
   }
@@ -158,7 +160,7 @@ export function AddToSelection({
       <button
         type="button"
         onClick={() => decrease(item.slug)}
-        aria-label={`Retirer un ${item.name}`}
+        aria-label={t.carte.removeOneAria.replace("{name}", item.name)}
         className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or hover:text-noir"
       >
         <Minus size={13} />
@@ -171,7 +173,7 @@ export function AddToSelection({
       <button
         type="button"
         onClick={() => add({ slug: item.slug, name: item.name })}
-        aria-label={`Ajouter un ${item.name} de plus`}
+        aria-label={t.carte.addOneMoreAria.replace("{name}", item.name)}
         className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or hover:text-noir"
       >
         <Plus size={13} />
@@ -183,6 +185,7 @@ export function AddToSelection({
 /* --- Barre basse : ce que le visiteur a retenu --- */
 
 export function SelectionTray() {
+  const { t } = useI18n();
   const { entries, count, clear } = useSelection();
   const [open, setOpen] = useState(false);
 
@@ -204,12 +207,15 @@ export function SelectionTray() {
             </span>
 
             <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire">
-              {count} sélection{count > 1 ? "s" : ""}
+              {(count > 1 ? t.carte.trayCountMany : t.carte.trayCountOne).replace(
+                "{n}",
+                String(count)
+              )}
             </span>
           </span>
 
           <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/45">
-            {open ? "Réduire" : "Voir"}
+            {open ? t.carte.trayReduce : t.carte.trayView}
           </span>
         </button>
 
@@ -236,7 +242,7 @@ export function SelectionTray() {
                 className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/40 transition-colors duration-300 hover:text-rouge-clair"
               >
                 <X size={12} />
-                Vider
+                {t.carte.trayClear}
               </button>
 
               <Link
@@ -244,7 +250,7 @@ export function SelectionTray() {
                 className="inline-flex items-center gap-3 bg-or px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir transition-colors duration-500 hover:bg-lumiere"
               >
                 <Check size={13} />
-                Réserver avec cette sélection
+                {t.carte.trayReserve}
               </Link>
             </div>
           </div>
