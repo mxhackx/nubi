@@ -91,10 +91,31 @@ export default function TerrassePage() {
     },
   ];
 
+  const palette = [
+    {
+      name: t.terrasse.palette1Name,
+      text: t.terrasse.palette1Text,
+      swatch: "bg-blanc",
+      edge: "border-encre/20",
+    },
+    {
+      name: t.terrasse.palette2Name,
+      text: t.terrasse.palette2Text,
+      swatch: "bg-ciel-clair/60",
+      edge: "border-ciel-profond/20",
+    },
+    {
+      name: t.terrasse.palette3Name,
+      text: t.terrasse.palette3Text,
+      swatch: "bg-violet-clair/55",
+      edge: "border-violet/20",
+    },
+  ];
+
   return (
     <main className="bg-blanc text-encre">
-      {/* Le jour de la terrasse : de la lumière plein l'écran, une écriture
-          à l'encre, un filet de bleu et le violet de la maison en réponse. */}
+      {/* La photo du jour est claire : on la voile de sable et le titre
+          s'écrit à l'encre, au lieu de noyer la lumière sous du noir. */}
       <PageHero
         bleed
         image={NUBI_IMAGES.terrasseVueJour}
@@ -121,8 +142,109 @@ export default function TerrassePage() {
       />
 
       {/* =========================================================
-          LES MOMENTS — la vue d'abord : trois planches qui couvrent
-          toute la largeur, la légende sous chacune
+          L'ESPRIT — respiration claire
+      ========================================================= */}
+
+      <section className="border-t border-encre/12 bg-blanc py-32 text-encre md:py-40">
+        <div className="nubi-shell">
+          <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
+            <div className="lg:col-span-4">
+              <Eyebrow tone="brand" surface="clair" rule>
+                {t.terrasse.spiritEyebrow}
+              </Eyebrow>
+
+              <div className="mt-8 h-px w-16 bg-ciel-profond/40" />
+
+              <p className="mt-8 max-w-xs text-sm leading-7 text-encre/70">
+                {t.terrasse.spiritKicker}
+              </p>
+
+              <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
+                <span className="text-ciel-profond">01</span>
+                <span className="mx-3 text-encre/40">/</span>
+                <span className="text-encre/70">
+                  {t.terrasse.spiritIndexLabel}
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <h2 className="font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-encre">
+                {t.terrasse.spiritTitleOne}
+                <br />
+                <span className="text-ciel-profond">
+                  {t.terrasse.spiritTitleTwo}
+                </span>
+                <br />
+                <span className="text-encre/55">
+                  {t.terrasse.spiritTitleThree}
+                </span>
+              </h2>
+
+              <div className="mt-12 grid gap-8 border-t border-encre/12 pt-8 md:grid-cols-2">
+                <p className="text-sm leading-7 text-encre/70">
+                  {t.terrasse.spiritParagraphOne}
+                </p>
+
+                <p className="text-sm leading-7 text-encre/70">
+                  {t.terrasse.spiritParagraphTwo}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          LES COULEURS DU LIEU — la palette prélevée dans les photos
+      ========================================================= */}
+
+      <section className="bg-blanc py-28 text-encre md:py-36">
+        <div className="nubi-shell">
+          <div className="grid gap-14 lg:grid-cols-12 lg:gap-20">
+            <div className="lg:col-span-5">
+              <Eyebrow tone="brand" surface="perle" rule>
+                {t.terrasse.paletteEyebrow}
+              </Eyebrow>
+
+              <h2 className="mt-7 font-revolve text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[0.88] tracking-[-0.02em] text-encre">
+                {t.terrasse.paletteTitle}
+                <br />
+                <span className="text-ciel-profond">
+                  {t.terrasse.paletteAccent}
+                </span>
+              </h2>
+            </div>
+
+            <div className="lg:col-span-7">
+              <p className="max-w-md text-sm leading-7 text-encre/70">
+                {t.terrasse.paletteLead}
+              </p>
+
+              <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-3">
+                {palette.map((item) => (
+                  <div key={item.name}>
+                    <div
+                      className={`h-24 w-full border ${item.edge} ${item.swatch}`}
+                    />
+
+                    <h3 className="mt-6 font-revolve text-2xl leading-none tracking-[-0.02em]">
+                      {item.name}
+                    </h3>
+
+                    <p className="mt-4 text-[13px] leading-6 text-encre/70">
+                      {item.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          LES MOMENTS — trois planches de jour, la légende dessous
       ========================================================== */}
 
       <section className="bg-blanc pb-28 pt-20 text-encre md:pb-36 md:pt-24">
@@ -305,8 +427,8 @@ export default function TerrassePage() {
           RESTER UN PEU — la seule nuit de la page de jour
       ========================================================== */}
 
-      <section className="bg-violet-profond py-28 text-blanc md:py-36">
-        <div className="nubi-shell nubi-vue">
+      <section className="bg-perle pb-3 pt-28 text-encre md:pb-5 md:pt-36">
+        <div className="nubi-shell">
           <div className="grid gap-14 md:grid-cols-12 md:gap-8">
             <div className="md:col-span-7">
               <Plate

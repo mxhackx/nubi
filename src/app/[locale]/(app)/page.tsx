@@ -360,14 +360,6 @@ export function ReviewsSection() {
   const review =
     activeTestimonials[activeReview] ?? activeTestimonials[0];
 
-  const total = testimonials.length;
-
-  const stepReview = (dir: number) =>
-    setActiveReview((current) => (current + dir + total) % total);
-
-  const reviewArrow =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
-
   return (
     <section id="reviews" className="relative bg-blanc py-32 text-encre md:py-44">
       <div className="nubi-shell nubi-column relative">
@@ -397,9 +389,44 @@ export function ReviewsSection() {
             className="nubi-glass-jour rounded-cadre px-7 py-14 text-center md:px-14 md:py-16"
             key={review.id}
           >
-            <span
-              aria-hidden="true"
-              className="mb-6 block font-serif text-6xl leading-none text-violet/35"
+            “
+          </span>
+
+          <Stars rating={review.rating} label={t.home.reviewsRatingAria} />
+
+          <blockquote className="mt-8 font-revolve text-[clamp(1.6rem,3.4vw,3.25rem)] leading-[1.15] tracking-[-0.02em] text-encre">
+            {review.quote}
+          </blockquote>
+
+          <div className="mt-10">
+            <p className="text-xs uppercase tracking-[0.25em] text-encre">
+              {review.author}
+            </p>
+
+            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-encre/70">
+              {review.spaceName
+                ? t.home.reviewsVisitSpace.replace(
+                    "{space}",
+                    review.spaceName
+                  )
+                : t.home.reviewsVisit}
+            </p>
+          </div>
+        </div>
+
+        {/* NAVIGATION */}
+
+        <div className="mt-14 flex items-center justify-center">
+          {activeTestimonials.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setActiveReview(index)}
+              aria-label={t.home.reviewsAria.replace(
+                "{n}",
+                String(index + 1)
+              )}
+              aria-current={index === activeReview}
+              className="group flex items-center p-3"
             >
               “
             </span>
@@ -538,8 +565,13 @@ export default function NubiHome() {
       <section className="nubi-voile-jour relative overflow-hidden">
         <Halo jour />
 
-        <div className="nubi-shell relative z-10 grid gap-12 pb-14 pt-24 md:grid-cols-12 md:items-center md:gap-10 md:pb-16 md:pt-28 lg:gap-14">
-          {/* COLONNE DE GAUCHE — l'enseigne et sa vitrine */}
+          <div className="relative left-1/2 h-[44vh] max-h-[520px] min-h-[260px] w-screen -translate-x-1/2 overflow-hidden md:h-[62vh] md:max-h-[680px]">
+            <img
+              src={NUBI_IMAGES.facadeNuitLarge}
+              alt={t.home.heroLocation}
+              className="nubi-photo nubi-crop-centre h-full w-full"
+            />
+          </div>
 
           <div className="md:col-span-6">
             <Eyebrow surface="clair" tone="brand" rule className="mb-8">
