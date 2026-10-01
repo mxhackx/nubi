@@ -50,23 +50,23 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-[420px] rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-8">
-      <p className="text-[9px] font-medium uppercase tracking-[0.28em] text-[#D4A44B]">
+    <div className="w-full max-w-[420px] border border-mauve/25 bg-blanc/[0.04] p-8">
+      <p className="text-[9px] font-medium uppercase tracking-[0.28em] text-feu">
         Accès réservé
       </p>
 
-      <h1 className="mt-4 font-revolve text-[34px] leading-none tracking-[-0.01em] text-white">
+      <h1 className="mt-4 font-revolve text-[34px] leading-none tracking-[-0.01em] text-blanc">
         Tableau de bord
       </h1>
 
-      <p className="mt-4 text-[13px] leading-6 text-white/45">
+      <p className="mt-4 text-[13px] leading-6 text-mauve-clair/75">
         Gestion de la carte, des réservations, des galeries et des
         publications du NUBI.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-9 space-y-4">
         <label className="block">
-          <span className="mb-2 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.22em] text-white/40">
+          <span className="mb-2 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.22em] text-mauve-clair/75">
             <Mail size={12} />
             Email
           </span>
@@ -78,13 +78,13 @@ function LoginForm() {
             onChange={(event) =>
               setForm((current) => ({ ...current, email: event.target.value }))
             }
-            className="w-full rounded-[12px] border border-white/[0.1] bg-noir/40 px-4 py-3 text-[14px] text-white outline-none transition-colors duration-300 placeholder:text-white/25 focus:border-[#D4A44B]"
+            className="w-full border border-mauve/25 bg-panneau px-4 py-3 text-[14px] text-blanc outline-none transition-colors duration-300 placeholder:text-mauve-clair/75 focus:border-feu"
             placeholder="vous@nubi.bj"
           />
         </label>
 
         <label className="block">
-          <span className="mb-2 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.22em] text-white/40">
+          <span className="mb-2 flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.22em] text-mauve-clair/75">
             <LockKeyhole size={12} />
             Mot de passe
           </span>
@@ -99,14 +99,14 @@ function LoginForm() {
                 password: event.target.value,
               }))
             }
-            className="w-full rounded-[12px] border border-white/[0.1] bg-noir/40 px-4 py-3 text-[14px] text-white outline-none transition-colors duration-300 placeholder:text-white/25 focus:border-[#D4A44B]"
+            className="w-full border border-mauve/25 bg-panneau px-4 py-3 text-[14px] text-blanc outline-none transition-colors duration-300 placeholder:text-mauve-clair/75 focus:border-feu"
             placeholder="••••••••"
           />
         </label>
 
         {error && (
-          <p className="flex items-start gap-3 rounded-[12px] border border-[#A9444E]/40 bg-[#A9444E]/10 px-4 py-3 text-[12px] leading-5 text-[#F5F3EE]/80">
-            <AlertCircle size={14} className="mt-0.5 shrink-0 text-[#D4A44B]" />
+          <p className="flex items-start gap-3 border border-rouge/40 bg-rouge/10 px-4 py-3 text-[12px] leading-5 text-blanc/80">
+            <AlertCircle size={14} className="mt-0.5 shrink-0 text-feu" />
             {error}
           </p>
         )}
@@ -114,7 +114,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="group flex w-full items-center justify-center gap-3 rounded-[12px] bg-[#D4A44B] px-6 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-[#1C1B1A] transition-colors duration-500 hover:bg-[#F1C75B] disabled:cursor-not-allowed disabled:opacity-50"
+          className="group flex w-full items-center justify-center gap-3 bg-feu px-6 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:bg-feu disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <LoaderCircle size={14} className="animate-spin" />
@@ -137,9 +137,9 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#1C1B1A] px-6 py-16">
+    <main className="flex min-h-screen items-center justify-center bg-encre px-6 py-16">
       <div className="w-full max-w-[420px]">
-        <p className="mb-10 text-center font-revolve text-[42px] leading-none tracking-[0.14em] text-white">
+        <p className="mb-10 text-center font-revolve text-[42px] leading-none tracking-[0.14em] text-blanc">
           NUBI
         </p>
 
@@ -147,7 +147,7 @@ export default function AdminLoginPage() {
           <LoginForm />
         </Suspense>
 
-        <p className="mt-8 text-center text-[11px] leading-5 text-white/30">
+        <p className="mt-8 text-center text-[11px] leading-5 text-mauve-clair/75">
           Oubli de mot de passe ? Demandez un code temporaire à
           l&apos;administrateur de l&apos;établissement.
         </p>

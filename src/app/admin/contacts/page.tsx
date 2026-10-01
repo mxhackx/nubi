@@ -40,6 +40,7 @@ import {
   PageHeader,
   StatGroup,
   useFlash,
+  type ChipTone,
 } from "@/app/admin/components/admin-ui";
 
 /* ============================================================
@@ -76,35 +77,35 @@ type ContactPayload = { contact?: ContactRow };
 type StatusStyle = {
   label: string;
   dot: string;
-  chip: "neutral" | "gold" | "muted" | "danger";
+  chip: ChipTone;
 };
 
 const statusStyles: Record<string, StatusStyle> = {
   NEW: {
     label: "Nouveau",
-    dot: "bg-or",
-    chip: "gold",
+    dot: "bg-cuir",
+    chip: "warm",
   },
   READ: {
     label: "Lu",
-    dot: "bg-vert",
+    dot: "bg-encre/45",
     chip: "neutral",
   },
   REPLIED: {
     label: "Répondu",
-    dot: "bg-[#3A8B52]",
-    chip: "neutral",
+    dot: "bg-ciel-profond",
+    chip: "calm",
   },
   ARCHIVED: {
     label: "Archivé",
-    dot: "bg-black/20",
+    dot: "bg-encre/25",
     chip: "muted",
   },
 };
 
 const unknownStyle: StatusStyle = {
   label: "Statut inconnu",
-  dot: "bg-black/20",
+  dot: "bg-encre/25",
   chip: "muted",
 };
 
@@ -484,7 +485,7 @@ export default function AdminContactsPage() {
           <button
             type="button"
             onClick={refresh}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-noir px-5 text-[11px] font-semibold text-ivoire"
+            className="mt-6 inline-flex h-10 items-center gap-2 bg-noir px-5 text-[11px] font-semibold text-ivoire"
           >
             <RefreshCw
               size={14}
@@ -562,7 +563,7 @@ export default function AdminContactsPage() {
             OUTILS
         ------------------------------------------------------ */}
 
-        <div className="flex flex-col gap-3 border-b border-black/[0.07] py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-encre/20 py-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex gap-2 overflow-x-auto">
             {statusFilters.map((filter) => (
               <StatusPill
@@ -579,7 +580,7 @@ export default function AdminContactsPage() {
             <Search
               size={16}
               strokeWidth={1.7}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/30"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-encre/60"
             />
 
             <input
@@ -587,7 +588,7 @@ export default function AdminContactsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un nom, un email…"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
+              className="h-10 w-full border border-encre/20 bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-encre/60 focus:border-encre/20"
             />
 
             {query && (
@@ -595,7 +596,7 @@ export default function AdminContactsPage() {
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Effacer la recherche"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-black/30 transition hover:text-black/60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-encre/60 transition hover:text-encre/70"
               >
                 <X size={15} strokeWidth={1.8} />
               </button>
@@ -619,7 +620,7 @@ export default function AdminContactsPage() {
         ------------------------------------------------------ */}
 
         {inbox.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={Inbox}
               title="Aucun message pour le moment"
@@ -644,7 +645,7 @@ export default function AdminContactsPage() {
             />
           </div>
         ) : visible.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={Search}
               title="Rien ne correspond"
@@ -668,8 +669,8 @@ export default function AdminContactsPage() {
             />
           </div>
         ) : (
-          <div className="mt-7 overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-            <div className="divide-y divide-black/[0.06]">
+          <div className="mt-7 overflow-hidden border border-encre/20 bg-white">
+            <div className="divide-y divide-encre/10">
               {visible.map((contact) => (
                 <InboxRow
                   key={contact.id}
@@ -701,7 +702,7 @@ export default function AdminContactsPage() {
               ))}
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-black/[0.06] px-6 py-4 text-[11px] text-black/35 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1 border-t border-encre/20 px-6 py-4 text-[11px] text-encre/60 sm:flex-row sm:items-center sm:justify-between">
               <p>
                 {visible.length}
                 {visible.length > 1
@@ -795,14 +796,14 @@ function InboxRow({
   return (
     <article
       className={`group flex items-start gap-4 px-5 py-5 transition sm:px-6 ${
-        unread ? "bg-or/[0.05]" : "hover:bg-black/[0.012]"
+        unread ? "bg-feu/[0.05]" : "hover:bg-encre/[0.06]"
       }`}
     >
-      {/* Non lu : pastille d'or, allumée seulement sur NEW. */}
+      {/* Non lu : le point est allumé en feu, éteint en gris sinon. */}
       <span
         aria-hidden
         className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${
-          unread ? "bg-or" : "bg-black/[0.12]"
+          unread ? "bg-feu" : "bg-encre/20"
         }`}
       />
 
@@ -816,24 +817,24 @@ function InboxRow({
             className={`text-[13px] tracking-[-0.01em] ${
               unread
                 ? "font-semibold text-noir"
-                : "font-medium text-black/65"
+                : "font-medium text-encre/70"
             }`}
           >
             {displayName(contact)}
           </span>
 
-          <span className="text-[9px] font-medium uppercase tracking-[0.25em] text-black/35">
+          <span className="text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
             {style.label}
           </span>
 
           {archived && (
-            <span className="text-[9px] uppercase tracking-[0.25em] text-black/25">
+            <span className="text-[9px] uppercase tracking-[0.25em] text-encre/60">
               hors boîte
             </span>
           )}
         </div>
 
-        <p className="mt-1.5 truncate text-[11px] text-black/40">
+        <p className="mt-1.5 truncate text-[11px] text-encre/60">
           {email || "Email non indiqué"}
           {phone && ` · ${phone}`}
         </p>
@@ -841,8 +842,8 @@ function InboxRow({
         <p
           className={`mt-2 line-clamp-2 max-w-3xl text-[12px] leading-5 ${
             unread
-              ? "text-black/60"
-              : "text-black/40"
+              ? "text-encre/70"
+              : "text-encre/60"
           }`}
         >
           {subject || "Message sans texte."}
@@ -850,7 +851,7 @@ function InboxRow({
       </button>
 
       <div className="flex shrink-0 flex-col items-end gap-3">
-        <span className="whitespace-nowrap text-[10px] text-black/30">
+        <span className="whitespace-nowrap text-[10px] text-encre/60">
           {listDate(contact.createdAt)}
           {relative && (
             <span className="hidden sm:inline">
@@ -864,7 +865,7 @@ function InboxRow({
           {busy && (
             <Loader2
               size={13}
-              className="animate-spin text-black/25"
+              className="animate-spin text-encre/60"
             />
           )}
 
@@ -911,7 +912,7 @@ function InboxRow({
 
           <IconButton
             label="Ouvrir le message"
-            tone="gold"
+            tone="brand"
             onClick={onOpen}
           >
             <MessageSquare size={14} strokeWidth={1.7} />
@@ -966,7 +967,7 @@ function MessageModal({
           {email && (
             <a
               href={replyHref(contact)}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-semibold text-black/65 transition hover:border-black/20 hover:text-black"
+              className="inline-flex h-9 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-semibold text-encre/70 transition hover:border-encre/20 hover:text-encre"
             >
               <Mail size={14} strokeWidth={1.7} />
               Répondre par email
@@ -1040,7 +1041,7 @@ function MessageModal({
             {style.label}
           </Chip>
 
-          <span className="text-[11px] text-black/40">
+          <span className="text-[11px] text-encre/60">
             Reçu le {formatDateTime(contact.createdAt)}
           </span>
         </div>
@@ -1095,12 +1096,12 @@ function MessageModal({
         -------------------------------------------------- */}
 
         <div>
-          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-black/35">
+          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
             Le message
           </p>
 
-          <div className="rounded-[14px] border border-black/[0.07] bg-white px-5 py-5">
-            <p className="whitespace-pre-line text-[13px] leading-7 text-black/70">
+          <div className="border border-encre/20 bg-white px-5 py-5">
+            <p className="whitespace-pre-line text-[13px] leading-7 text-encre/85">
               {contact.message?.trim() ||
                 "Ce message est arrivé sans texte."}
             </p>
@@ -1112,11 +1113,11 @@ function MessageModal({
         -------------------------------------------------- */}
 
         <div>
-          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-black/35">
+          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
             Coordonnées
           </p>
 
-          <div className="grid gap-px overflow-hidden rounded-[14px] border border-black/[0.07] bg-black/[0.06] sm:grid-cols-2">
+          <div className="grid gap-px overflow-hidden border border-encre/20 bg-encre/[0.06] sm:grid-cols-2">
             <DetailCell
               icon={Mail}
               label="Email"
@@ -1152,21 +1153,21 @@ function MessageModal({
         -------------------------------------------------- */}
 
         <div>
-          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-black/35">
+          <p className="mb-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
             Métadonnées
           </p>
 
-          <div className="space-y-1.5 text-[11px] text-black/45">
+          <div className="space-y-1.5 text-[11px] text-encre/70">
             <p>
               Identifiant&nbsp;:{" "}
-              <span className="text-black/60">
+              <span className="text-encre/70">
                 {contact.id || "—"}
               </span>
             </p>
 
             <p>
               Enregistré le&nbsp;:{" "}
-              <span className="text-black/60">
+              <span className="text-encre/70">
                 {formatDateTime(contact.createdAt)}
               </span>
             </p>
@@ -1174,7 +1175,7 @@ function MessageModal({
             {changed && (
               <p>
                 Modifié le&nbsp;:{" "}
-                <span className="text-black/60">
+                <span className="text-encre/70">
                   {formatDateTime(contact.updatedAt)}
                 </span>
               </p>
@@ -1199,7 +1200,7 @@ function DetailCell({
 }) {
   return (
     <div className="bg-white px-5 py-4">
-      <p className="flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.25em] text-black/30">
+      <p className="flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
         {Icon && (
           <Icon size={11} strokeWidth={1.7} />
         )}
@@ -1211,17 +1212,17 @@ function DetailCell({
         href ? (
           <a
             href={href}
-            className="mt-2 block break-words text-[12px] font-medium text-black/70 transition hover:text-[#A27820]"
+            className="mt-2 block break-words text-[12px] font-medium text-encre/85 transition hover:text-brique"
           >
             {value}
           </a>
         ) : (
-          <p className="mt-2 break-words text-[12px] font-medium text-black/70">
+          <p className="mt-2 break-words text-[12px] font-medium text-encre/85">
             {value}
           </p>
         )
       ) : (
-        <p className="mt-2 text-[12px] text-black/30">
+        <p className="mt-2 text-[12px] text-encre/60">
           Non renseigné
         </p>
       )}
@@ -1248,15 +1249,15 @@ function StatusPill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-semibold transition ${
+      className={`flex h-10 shrink-0 items-center gap-2 px-4 text-[11px] font-semibold transition ${
         active
           ? "bg-noir text-ivoire"
-          : "border border-black/[0.08] bg-white text-black/55 hover:border-black/15 hover:text-black"
+          : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
       }`}
     >
       {label}
 
-      <span className={active ? "text-ivoire/45" : "text-black/30"}>
+      <span className={active ? "text-ivoire/45" : "text-encre/60"}>
         {count}
       </span>
     </button>
@@ -1271,17 +1272,17 @@ function ContactsSkeleton() {
   return (
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto w-full max-w-[1500px] animate-pulse">
-        <div className="h-3 w-28 rounded bg-black/[0.06]" />
+        <div className="h-3 w-28 rounded bg-encre/[0.06]" />
 
-        <div className="mt-4 h-10 w-72 rounded bg-black/[0.07]" />
+        <div className="mt-4 h-10 w-72 rounded bg-encre/[0.06]" />
 
-        <div className="mt-3 h-3 w-96 rounded bg-black/[0.05]" />
+        <div className="mt-3 h-3 w-96 rounded bg-encre/[0.06]" />
 
         <div className="mt-11 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[1, 2, 3, 4].map((item) => (
             <div
               key={item}
-              className="h-[92px] rounded-[14px] bg-white"
+              className="h-[92px] bg-white"
             />
           ))}
         </div>
@@ -1290,7 +1291,7 @@ function ContactsSkeleton() {
           {[1, 2, 3, 4].map((row) => (
             <div
               key={row}
-              className="h-[104px] rounded-[18px] bg-white"
+              className="h-[104px] bg-white"
             />
           ))}
         </div>

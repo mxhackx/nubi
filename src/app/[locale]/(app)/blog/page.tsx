@@ -130,45 +130,43 @@ function EventCard({ event }: { event: EventItem }) {
   return (
     <Link href={`/events/${event.slug}`} className="group block">
       <article>
-        <div className="relative aspect-[4/3] overflow-hidden bg-noir-profond">
+        <div className="nubi-cadre relative aspect-[4/3] overflow-hidden bg-noir-profond">
           <img
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover saturate-[0.8] brightness-[0.8] transition-all duration-700 group-hover:scale-105 group-hover:saturate-100 group-hover:brightness-100"
+            className="nubi-photo h-full w-full transition-all duration-700 group-hover:scale-[1.04]"
           />
+        </div>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-transparent" />
-
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
+        {/* La date se lit sous la photo : rien n'écrit sur les visages de la
+            soirée. */}
+        <div className="border-b border-mauve/25 py-7">
+          <div className="flex items-end justify-between gap-4">
             <div className="flex items-end gap-2">
-              <span className="font-revolve text-5xl leading-none text-or">
+              <span className="font-revolve text-5xl leading-none text-feu">
                 {event.day}
               </span>
 
-              <span className="pb-1 text-[10px] uppercase tracking-[0.25em] text-lumiere">
+              <span className="pb-1 text-[10px] uppercase tracking-[0.25em] text-perle">
                 {event.monthLabel}
               </span>
             </div>
 
-            <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
+            <span className="text-[9px] uppercase tracking-[0.3em] text-mauve-clair/75">
               {event.categoryLabel}
             </span>
           </div>
 
-          <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-or transition-all duration-700 group-hover:w-full" />
-        </div>
-
-        <div className="border-b border-ivoire/10 py-6">
-          <div className="mb-3 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
+          <div className="mt-6 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
             <span>{event.date}</span>
             <span>{event.time}</span>
           </div>
 
-          <Display className="text-3xl leading-none md:text-4xl">
+          <Display className="mt-5 text-3xl leading-none transition-colors duration-500 group-hover:text-feu md:text-4xl">
             {event.title}
           </Display>
 
-          <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/50">
+          <p className="mt-4 max-w-md text-sm leading-7 text-mauve-clair/75">
             {event.description}
           </p>
         </div>
@@ -186,59 +184,53 @@ function FeaturedEvent({ event }: { event: EventItem }) {
 
   return (
     <Link href={`/events/${event.slug}`} className="group block">
-      <article className="grid overflow-hidden border border-ivoire/10 bg-noir-profond lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative min-h-[420px] overflow-hidden lg:aspect-auto">
+      <article className="grid overflow-hidden border border-mauve/25 bg-noir-profond lg:grid-cols-[1.5fr_1fr]">
+        <div className="nubi-cadre relative min-h-[420px] overflow-hidden bg-noir-profond lg:aspect-auto">
           <img
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover saturate-[0.85] brightness-[0.8] transition-all duration-1000 group-hover:scale-[1.03] group-hover:saturate-100 group-hover:brightness-100"
+            className="nubi-photo h-full w-full transition-all duration-1000 group-hover:scale-[1.03]"
           />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/20 to-transparent" />
-
-          <div className="absolute bottom-5 left-5 flex items-center gap-3 border border-ivoire/20 bg-noir/80 px-4 py-3 backdrop-blur-sm">
-            <CalendarDays size={16} strokeWidth={1.4} className="text-or" />
-
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/50">
-                {event.weekday}
-              </p>
-
-              <p className="mt-1 text-sm text-ivoire">{event.date}</p>
-            </div>
-          </div>
         </div>
 
         <div className="flex flex-col justify-between p-8 sm:p-10 lg:p-12">
           <div>
-            <div className="mb-10 flex items-center justify-between">
-              <Eyebrow>{t.news.featuredTitle}</Eyebrow>
+            <div className="mb-8 flex items-center justify-between">
+              <Eyebrow tone="brand">{event.categoryLabel}</Eyebrow>
 
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
-                {event.categoryLabel}
+              <span className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                {t.news.featuredTag}
               </span>
             </div>
+
+            {/* La date quitte la photo : elle se lit sur l'encre. */}
+            <p className="mb-8 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+              <CalendarDays size={16} strokeWidth={1.4} className="text-feu" />
+              {event.weekday}
+              <span className="text-blanc/45">/</span>
+              <span className="text-blanc">{event.date}</span>
+            </p>
 
             <Display className="text-[clamp(2.8rem,6vw,4.6rem)]">
               {event.title}
             </Display>
 
-            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/50">
+            <p className="mt-7 max-w-md text-sm leading-7 text-mauve-clair/75">
               {event.description}
             </p>
           </div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-ivoire/10 pt-6">
+          <div className="mt-12 flex items-center justify-between border-t border-mauve/25 pt-6">
             <div>
-              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
-                <Clock3 size={13} className="text-or" />
+              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                <Clock3 size={13} className="text-feu" />
                 {t.news.featuredHours}
               </p>
 
               <p className="mt-2 text-sm text-ivoire">{event.time}</p>
             </div>
 
-            <span className="flex h-11 w-11 items-center justify-center border border-ivoire/10 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-noir">
+            <span className="flex h-11 w-11 items-center justify-center border border-mauve/25 text-mauve-clair/75 transition-all duration-500 group-hover:border-feu group-hover:bg-feu group-hover:text-noir">
               <ArrowRight
                 size={16}
                 strokeWidth={1.5}
@@ -270,7 +262,7 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full appearance-none border border-ivoire/15 bg-noir px-4 pr-10 text-sm text-ivoire outline-none transition-colors hover:border-or/50 focus:border-or lg:min-w-[190px]"
+        className="h-12 w-full appearance-none border border-mauve/35 bg-noir px-4 pr-10 text-sm text-ivoire outline-none transition-colors hover:border-feu/50 focus:border-feu lg:min-w-[190px]"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value} className="bg-noir text-ivoire">
@@ -282,7 +274,7 @@ function SelectField({
       <ChevronDown
         size={16}
         strokeWidth={1.4}
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-or"
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-feu"
       />
     </div>
   );
@@ -294,13 +286,13 @@ function SelectField({
 
 function EventsSkeleton() {
   return (
-    <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-20 md:py-28">
+    <section className="nubi-shell animate-pulse border-b border-mauve/25 py-20 md:py-28">
       <div className="mb-12">
         <div className="h-3 w-28 bg-ivoire/10" />
         <div className="mt-6 h-10 w-56 bg-ivoire/10" />
       </div>
 
-      <div className="border border-ivoire/10 bg-noir-profond">
+      <div className="border border-mauve/25 bg-noir-profond">
         <div className="min-h-[240px] w-full lg:min-h-[420px]" />
 
         <div className="space-y-4 p-8 sm:p-10 lg:p-12">
@@ -313,7 +305,7 @@ function EventsSkeleton() {
 
       <div className="mt-20 grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((slot) => (
-          <div key={slot} className="border-b border-ivoire/10">
+          <div key={slot} className="border-b border-mauve/25">
             <div className="aspect-[4/3] w-full bg-noir-profond" />
 
             <div className="space-y-4 py-6">
@@ -330,8 +322,8 @@ function EventsSkeleton() {
 
 function EventsError({ message }: { message: string }) {
   return (
-    <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-      <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+    <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
+      <p className="border border-mauve/35 px-6 py-5 text-sm text-mauve-clair/75">
         {message}
       </p>
     </section>
@@ -488,7 +480,7 @@ export default function EventsPage() {
         lead={t.news.heroLead}
         cta={t.news.heroCta}
         ctaHref="/book"
-        secondary={t.news.heroSecondary}
+        secondary={t.ui.viewCarte}
         secondaryHref="/carte"
         footer={
           <>
@@ -498,13 +490,13 @@ export default function EventsPage() {
         }
       />
 
-      <section className="border-b border-ivoire/10 bg-noir-profond">
+      <section className="border-b border-mauve/25 bg-noir-profond">
         <div className="nubi-shell flex flex-col gap-3 py-6 lg:flex-row">
           <div className="relative flex-1">
             <Search
               size={17}
               strokeWidth={1.4}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-or"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-feu"
             />
 
             <input
@@ -515,14 +507,14 @@ export default function EventsPage() {
                 setVisibleCount(3);
               }}
               placeholder={t.news.searchPlaceholder}
-              className="h-12 w-full border border-ivoire/15 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+              className="h-12 w-full border border-mauve/35 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu"
             />
 
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/50 transition-colors hover:text-lumiere"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-mauve-clair/75 transition-colors hover:text-perle"
               >
                 <X size={15} strokeWidth={1.4} />
               </button>
@@ -558,8 +550,8 @@ export default function EventsPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="nubi-shell flex items-center justify-between border-t border-ivoire/10 py-4">
-            <p className="text-xs text-ivoire/50">
+          <div className="nubi-shell flex items-center justify-between border-t border-mauve/25 py-4">
+            <p className="text-xs text-mauve-clair/75">
               {(filteredEvents.length > 1
                 ? t.news.foundOther
                 : t.news.foundOne
@@ -569,7 +561,7 @@ export default function EventsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-lumiere"
+              className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-perle"
             >
               {t.news.reset}
             </button>
@@ -585,7 +577,7 @@ export default function EventsPage() {
         !error && (
           <>
             {featuredEvent && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+              <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
                 <div className="mb-12">
                   <SectionHeading
                     eyebrow={t.news.featuredEyebrow}
@@ -599,23 +591,23 @@ export default function EventsPage() {
             )}
 
             {!featuredEvent && (
-              <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
+              <section className="nubi-shell border-b border-mauve/25 py-28 text-center md:py-36">
                 <Eyebrow className="justify-center">{t.news.emptyEyebrow}</Eyebrow>
 
                 <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
                   {t.news.emptyLine1}
                   <br />
-                  <span className="text-or">{t.news.emptyLine2}</span>
+                  <span className="text-feu">{t.news.emptyLine2}</span>
                 </Display>
 
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/50">
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-mauve-clair/75">
                   {t.news.emptyLead}
                 </p>
 
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                  className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-feu hover:bg-feu hover:text-noir"
                 >
                   {t.news.emptyReset}
                 </button>
@@ -623,7 +615,7 @@ export default function EventsPage() {
             )}
 
             {septemberEvents.length > 0 && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+              <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
                     eyebrow={t.news.septemberEyebrow}
@@ -631,7 +623,7 @@ export default function EventsPage() {
                     accent={t.news.septemberAccent}
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 sm:block">
                     {(septemberEvents.length > 1
                       ? t.news.monthCountOther
                       : t.news.monthCountOne
@@ -650,7 +642,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((current) => current + 3)}
-                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-feu hover:bg-feu hover:text-noir"
                     >
                       {t.news.loadMore}
 
@@ -666,7 +658,7 @@ export default function EventsPage() {
             )}
 
             {octoberEvents.length > 0 && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+              <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
                     eyebrow={t.news.octoberEyebrow}
@@ -674,7 +666,7 @@ export default function EventsPage() {
                     accent={t.news.octoberAccent}
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 sm:block">
                     {(octoberEvents.length > 1
                       ? t.news.monthCountOther
                       : t.news.monthCountOne
@@ -693,7 +685,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((current) => current + 3)}
-                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-feu hover:bg-feu hover:text-noir"
                     >
                       {t.news.loadMore}
 
@@ -710,7 +702,7 @@ export default function EventsPage() {
           </>
         )}
 
-      <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+      <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">
           <SectionHeading
             eyebrow={t.news.typesEyebrow}
@@ -719,7 +711,7 @@ export default function EventsPage() {
             lead={t.news.typesLead}
           />
 
-          <div className="grid border-t border-ivoire/10">
+          <div className="grid border-t border-mauve/25">
             {universeTypes.map((item, index) => (
               <button
                 key={item.value}
@@ -730,10 +722,10 @@ export default function EventsPage() {
 
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="group relative flex items-center justify-between border-b border-ivoire/10 py-6 text-left transition-all duration-500 hover:px-4"
+                className="group relative flex items-center justify-between border-b border-mauve/25 py-6 text-left transition-all duration-500 hover:px-4"
               >
                 <div className="flex items-center gap-5">
-                  <span className="text-[10px] tracking-[0.25em] text-or">
+                  <span className="text-[10px] tracking-[0.25em] text-feu">
                     0{index + 1}
                   </span>
 
@@ -745,10 +737,10 @@ export default function EventsPage() {
                 <ArrowUpRight
                   size={20}
                   strokeWidth={1.4}
-                  className="text-or transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  className="text-feu transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
                 />
 
-                <div className="absolute bottom-0 left-0 h-px w-0 bg-or transition-all duration-500 group-hover:w-full" />
+                <div className="absolute bottom-0 left-0 h-px w-0 bg-feu transition-all duration-500 group-hover:w-full" />
               </button>
             ))}
           </div>

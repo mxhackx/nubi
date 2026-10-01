@@ -1,4 +1,4 @@
-import { findItem, menuSections } from "@/lib/nubi/menu";
+import { findItem } from "@/lib/nubi/menu";
 import { getDictionary } from "@/lib/nubi/i18n";
 import { isLocale } from "@/lib/nubi/i18n/config";
 import DishView from "./dish-view";

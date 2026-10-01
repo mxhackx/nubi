@@ -374,15 +374,15 @@ export default function AlbumWorkspace({
     return (
       <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-[1500px] animate-pulse">
-          <div className="h-3 w-32 rounded bg-black/[0.06]" />
+          <div className="h-3 w-32 rounded bg-encre/[0.06]" />
 
-          <div className="mt-5 h-10 w-72 rounded bg-black/[0.07]" />
+          <div className="mt-5 h-10 w-72 rounded bg-encre/[0.06]" />
 
           <div className="mt-9 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((card) => (
               <div
                 key={card}
-                className="h-[420px] rounded-[18px] bg-white"
+                className="h-[420px] bg-white"
               />
             ))}
           </div>
@@ -394,7 +394,7 @@ export default function AlbumWorkspace({
   if (missing) {
     return (
       <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-[1500px] rounded-[18px] border border-black/[0.07] bg-white">
+        <div className="mx-auto max-w-[1500px] border border-encre/20 bg-white">
           <EmptyState
             icon={GalleryHorizontal}
             title="Cet album n'existe plus"
@@ -402,7 +402,7 @@ export default function AlbumWorkspace({
             action={
               <Link
                 href="/admin/galleries"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white"
+                className="inline-flex h-10 items-center gap-2 bg-noir-profond px-4 text-[11px] font-semibold text-blanc"
               >
                 <ArrowLeft size={14} />
                 Retour aux galeries
@@ -422,7 +422,7 @@ export default function AlbumWorkspace({
             L’album n’a pas pu être chargé
           </h1>
 
-          <p className="mt-2 max-w-md text-[13px] leading-6 text-black/45">
+          <p className="mt-2 max-w-md text-[13px] leading-6 text-encre/70">
             {loadError}
           </p>
 
@@ -432,7 +432,7 @@ export default function AlbumWorkspace({
               setLoading(true);
               void load();
             }}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-5 text-[11px] font-semibold text-white"
+            className="mt-6 inline-flex h-10 items-center gap-2 bg-noir-profond px-5 text-[11px] font-semibold text-blanc"
           >
             Réessayer
           </button>
@@ -449,7 +449,7 @@ export default function AlbumWorkspace({
       <div className="mx-auto w-full max-w-[1500px]">
         <Link
           href="/admin/galleries"
-          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-black/35 transition hover:text-black"
+          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-encre/60 transition hover:text-encre"
         >
           <ArrowLeft size={13} strokeWidth={1.8} />
           Galeries
@@ -459,9 +459,9 @@ export default function AlbumWorkspace({
             EN-TÊTE DE L'ALBUM
         ------------------------------------------------------ */}
 
-        <header className="mt-5 flex flex-col gap-6 border-b border-black/[0.07] pb-7 lg:flex-row lg:items-end lg:justify-between">
+        <header className="mt-5 flex flex-col gap-6 border-b border-encre/20 pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex min-w-0 gap-5">
-            <div className="hidden h-[96px] w-[128px] shrink-0 overflow-hidden rounded-[14px] bg-black/[0.05] sm:block">
+            <div className="hidden h-[96px] w-[128px] shrink-0 overflow-hidden bg-encre/[0.06] sm:block">
               {album.coverImage?.url ? (
                 <img
                   src={album.coverImage.url}
@@ -473,14 +473,14 @@ export default function AlbumWorkspace({
                   <ImageOff
                     size={18}
                     strokeWidth={1.5}
-                    className="text-black/20"
+                    className="text-encre/60"
                   />
                 </div>
               )}
             </div>
 
             <div className="min-w-0">
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-encre/60">
                 <GalleryHorizontal
                   size={13}
                   strokeWidth={1.7}
@@ -497,7 +497,7 @@ export default function AlbumWorkspace({
                 {album.title}
               </h1>
 
-              <p className="mt-2 max-w-2xl text-[13px] leading-6 text-black/45">
+              <p className="mt-2 max-w-2xl text-[13px] leading-6 text-encre/70">
                 {album.description ??
                   "Cet album n'a pas de description."}
               </p>
@@ -561,14 +561,14 @@ export default function AlbumWorkspace({
             BANDEAU D'ENVOI
         ------------------------------------------------------ */}
 
-        <div className="mt-6 rounded-[18px] border border-dashed border-black/[0.13] bg-white px-5 py-5">
+        <div className="mt-6 border border-dashed border-encre/20 bg-white px-5 py-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[12px] font-semibold text-black/75">
+              <p className="text-[12px] font-semibold text-encre/85">
                 Déposez vos visuels ici
               </p>
 
-              <p className="mt-1 text-[11px] leading-5 text-black/40">
+              <p className="mt-1 text-[11px] leading-5 text-encre/60">
                 JPEG, PNG, WEBP ou AVIF — 10 MB par fichier. Chaque
                 envoi crée une image dans l’album, à la suite des
                 autres.
@@ -577,7 +577,7 @@ export default function AlbumWorkspace({
 
             <div className="flex items-center gap-3">
               {uploading && (
-                <span className="inline-flex items-center gap-2 text-[11px] font-medium text-black/50">
+                <span className="inline-flex items-center gap-2 text-[11px] font-medium text-encre/70">
                   <Loader2
                     size={14}
                     className="animate-spin"
@@ -590,7 +590,7 @@ export default function AlbumWorkspace({
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={uploading !== null}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-semibold text-black/65 transition hover:border-black/20 hover:text-black disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-semibold text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:opacity-50"
               >
                 <Upload size={14} strokeWidth={1.7} />
                 Choisir des fichiers
@@ -636,7 +636,7 @@ export default function AlbumWorkspace({
         ------------------------------------------------------ */}
 
         {orderedImages.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={GalleryHorizontal}
               title="Cet album est vide"
@@ -669,9 +669,9 @@ export default function AlbumWorkspace({
               return (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
+                  className="overflow-hidden border border-encre/20 bg-white"
                 >
-                  <div className="relative aspect-[4/3] bg-black/[0.04]">
+                  <div className="relative aspect-[4/3] bg-encre/[0.06]">
                     {image.media?.url ? (
                       <img
                         src={image.media.url}
@@ -683,7 +683,7 @@ export default function AlbumWorkspace({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-black/25">
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-encre/60">
                         <ImageOff
                           size={20}
                           strokeWidth={1.5}
@@ -705,7 +705,7 @@ export default function AlbumWorkspace({
                       album.coverImageId ===
                         image.mediaId && (
                       <div className="absolute right-3 top-3">
-                        <Chip tone="gold">
+                        <Chip tone="brand">
                           <Camera
                             size={10}
                             strokeWidth={1.8}
@@ -718,7 +718,7 @@ export default function AlbumWorkspace({
 
                   <div className="space-y-3 px-4 py-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
                         Position {image.position}
                       </p>
 
@@ -764,7 +764,7 @@ export default function AlbumWorkspace({
                     <div>
                       <label
                         htmlFor={`alt-${image.id}`}
-                        className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-black/35"
+                        className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60"
                       >
                         Texte alternatif
                       </label>
@@ -788,7 +788,7 @@ export default function AlbumWorkspace({
                     <div>
                       <label
                         htmlFor={`caption-${image.id}`}
-                        className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-black/35"
+                        className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60"
                       >
                         Légende
                       </label>
@@ -811,7 +811,7 @@ export default function AlbumWorkspace({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+                    <div className="flex items-center justify-between gap-2 border-t border-encre/20 pt-3">
                       {dirty ? (
                         <button
                           type="button"
@@ -828,13 +828,13 @@ export default function AlbumWorkspace({
                               "Légende enregistrée."
                             )
                           }
-                          className="inline-flex h-9 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white transition hover:bg-black disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-2 bg-noir-profond px-4 text-[11px] font-semibold text-blanc transition hover:bg-rouge-vin disabled:opacity-50"
                         >
                           <Save size={13} strokeWidth={1.8} />
                           Enregistrer
                         </button>
                       ) : (
-                        <span className="text-[10px] text-black/25">
+                        <span className="text-[10px] text-encre/60">
                           À jour
                         </span>
                       )}
@@ -842,7 +842,7 @@ export default function AlbumWorkspace({
                       <div className="flex items-center gap-1.5">
                         <IconButton
                           label="Définir comme couverture"
-                          tone="gold"
+                          tone="brand"
                           disabled={busy || !image.media}
                           onClick={() =>
                             void setAsCover(image)

@@ -16,6 +16,7 @@ import {
   InspectIcon as Instagram,
   ChevronDown,
   Wine,
+  Sparkles,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -32,16 +33,11 @@ interface NavLink {
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
-========================================================= */
 
-const charcoal = "#1C1B1A";
-const charcoalDeep = "#141312";
-const ivory = "#F5F3EE";
-const ivoryMuted = "#C8C3B9";
-const botanical = "#18382D";
-const botanicalDeep = "#10271F";
-const gold = "#D4A44B";
-const yellow = "#F1C75B";
+   Les couleurs de la maison ne sont plus recopiées ici : elles viennent
+   des tokens (`--nubi-*`) pour que le chrome, la home et les univers
+   évoluent ensemble.
+========================================================= */
 
 /* =========================================================
    HEADER
@@ -65,6 +61,7 @@ export function Header() {
     { name: t.nav.home, href: "/", icon: HomeIcon },
     { name: t.nav.carte, href: "/carte", icon: Wine },
     { name: t.nav.news, href: "/blog", icon: BookOpen },
+    { name: t.nav.privatisation, href: "/privatisation", icon: Sparkles },
     { name: t.nav.contact, href: "/contact", icon: Mail },
     { name: t.nav.about, href: "/about", icon: MapPin },
   ];
@@ -76,6 +73,7 @@ export function Header() {
     { label: t.nav.experienceIndex, href: "", children: experienceLinks },
     { label: t.nav.carte, href: "/carte" },
     { label: t.nav.news, href: "/blog" },
+    { label: t.nav.privatisation, href: "/privatisation" },
     { label: t.nav.contact, href: "/contact" },
     { label: t.nav.about, href: "/about" },
   ];
@@ -136,13 +134,18 @@ export function Header() {
         className="
           fixed inset-x-0 top-0 z-50
           h-[88px]
-          border-b border-[#F5F3EE]/[0.07]
-          bg-[#1C1B1A]/90
-          text-[#F5F3EE]
+          bg-encre/92
+          text-blanc
           backdrop-blur-xl
         "
       >
-        <div className="mx-auto flex h-full max-w-[1500px] items-center px-5 md:px-8 lg:px-10">
+        {/* Le liseré : la même ligne de LED blanc chaud que sur la façade,
+            posée au bord de l'écran. */}
+        <div
+          aria-hidden="true"
+          className="nubi-contour absolute inset-x-0 bottom-0"
+        />
+        <div className="mx-auto flex h-full max-w-[1500px] items-center px-6 md:px-10 lg:px-16">
 
           {/* =====================================================
               LOGO
@@ -191,8 +194,8 @@ export function Header() {
                   transition-colors duration-300
                   ${
                     pathname === path("/")
-                      ? "text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                      ? "text-ivoire"
+                      : "text-mauve-clair/75 hover:text-ivoire"
                   }
                 `}
               >
@@ -204,7 +207,7 @@ export function Header() {
                     bottom-1
                     left-0
                     h-px
-                    bg-[#D4A44B]
+                    bg-feu
                     transition-all duration-300
                     ${
                       pathname === path("/")
@@ -236,8 +239,8 @@ export function Header() {
                     transition-colors duration-300
                     ${
                       isExperienceActive
-                        ? "text-[#F5F3EE]"
-                        : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                        ? "text-ivoire"
+                        : "text-mauve-clair/75 hover:text-ivoire"
                     }
                   `}
                 >
@@ -257,7 +260,7 @@ export function Header() {
                       bottom-1
                       left-0
                       h-px
-                      bg-[#D4A44B]
+                      bg-feu
                       transition-all duration-300
                       ${
                         isExperienceActive
@@ -282,8 +285,8 @@ export function Header() {
                       -translate-x-1/2
                       overflow-hidden
                       border
-                      border-[#F5F3EE]/10
-                      bg-[#141312]/98
+                      border-mauve/25
+                      bg-noir-profond/98
                       p-2
                       shadow-[0_25px_80px_rgba(0,0,0,0.35)]
                       backdrop-blur-2xl
@@ -294,13 +297,13 @@ export function Header() {
 
                     <div className="px-4 pb-3 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-[#D4A44B]">
+                      <span className="text-[8px] uppercase tracking-[0.3em] text-feu">
                         {t.nav.universes}
                       </span>
 
                     </div>
 
-                    <div className="h-px bg-[#F5F3EE]/[0.07]" />
+                    <div className="h-px bg-ivoire/[0.07]" />
 
                     {experienceLinks.map(
                       ({ name, href, icon: Icon }) => {
@@ -322,19 +325,27 @@ export function Header() {
                               transition-all duration-300
                               ${
                                 active
-                                  ? "bg-[#18382D] text-[#F5F3EE]"
-                                  : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
+                                  ? "bg-ivoire/[0.05] text-blanc"
+                                  : "text-mauve-clair/75 hover:bg-ivoire/[0.04] hover:text-blanc"
                               }
                             `}
                           >
+                            {/* Le lien actif ne se peint pas : il se barre
+                                d'un liseré, comme une arête éclairée. */}
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-y-2 left-0 w-px bg-feu"
+                              />
+                            )}
 
                             <Icon
                               className={`
                                 h-4 w-4
                                 ${
                                   active
-                                    ? "text-[#D4A44B]"
-                                    : "text-[#C8C3B9]/45 group-hover/item:text-[#D4A44B]"
+                                    ? "text-feu"
+                                    : "text-mauve-clair/75 group-hover/item:text-feu"
                                 }
                               `}
                             />
@@ -385,8 +396,8 @@ export function Header() {
                       transition-colors duration-300
                       ${
                         active
-                          ? "text-[#F5F3EE]"
-                          : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                          ? "text-ivoire"
+                          : "text-mauve-clair/75 hover:text-ivoire"
                       }
                     `}
                   >
@@ -398,7 +409,7 @@ export function Header() {
                         bottom-1
                         left-0
                         h-px
-                        bg-[#D4A44B]
+                        bg-feu
                         transition-all duration-300
                         ${
                           active
@@ -421,51 +432,6 @@ export function Header() {
 
               <LanguageSwitcher />
 
-              {/* COMPTE */}
-
-              <NubiLink
-                href="/account"
-                aria-label={t.nav.accountAria}
-                className={`
-                  group
-                  flex items-center gap-3
-                  border-l border-[#F5F3EE]/10
-                  pl-5
-                  transition-all duration-300
-                  ${
-                    pathname === path("/account")
-                      ? "text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/60"
-                  }
-                `}
-              >
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    flex h-8 w-8
-                    items-center
-                    justify-center
-                    rounded-full
-                    border border-[#F5F3EE]/15
-                    bg-[#F5F3EE]/5
-                    font-revolve
-                    text-[13px]
-                    text-[#F5F3EE]
-                    transition-all duration-300
-                    group-hover:border-[#D4A44B]/60
-                    group-hover:text-[#D4A44B]
-                  "
-                >
-                  N
-                </span>
-
-                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-[#F5F3EE]">
-                  {t.nav.accountLabel}
-                </span>
-
-              </NubiLink>
-
               {/* RESERVER */}
 
               <NubiLink
@@ -475,20 +441,20 @@ export function Header() {
                   inline-flex
                   items-center gap-4
                   border
-                  border-[#D4A44B]
-                  bg-[#D4A44B]
+                  border-feu
+                  bg-feu
                   px-5 py-3
                   text-[9px]
                   font-semibold
                   uppercase
                   tracking-[0.2em]
-                  text-[#1C1B1A]
+                  text-noir
                   transition-all duration-300
-                  hover:border-[#F1C75B]
-                  hover:bg-[#F1C75B]
+                  hover:border-perle
+                  hover:bg-perle
                 "
               >
-                Réserver
+                {t.nav.reserve}
 
                 <ArrowRight
                   className="
@@ -510,50 +476,22 @@ export function Header() {
 
             <LanguageSwitcher compact />
 
-            {/* COMPTE */}
-
-            <NubiLink
-              href="/account"
-              aria-label={t.nav.accountAria}
-              className={`
-                flex h-9 w-9
-                items-center justify-center
-                overflow-hidden
-                rounded-full
-                border
-                border-[#F5F3EE]/15
-                bg-[#F5F3EE]/5
-                ${
-                  pathname === path("/account")
-                    ? "ring-1 ring-[#D4A44B]"
-                    : ""
-                }
-              `}
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-full w-full items-center justify-center font-revolve text-[11px] text-[#F5F3EE]"
-              >
-                N
-              </span>
-            </NubiLink>
-
             {/* RESERVER */}
 
             <NubiLink
               href="/book"
               className="
                 border
-                border-[#D4A44B]
-                bg-[#D4A44B]
+                border-feu
+                bg-feu
                 px-4 py-2.5
                 text-[9px]
                 font-semibold
                 uppercase
                 tracking-[0.14em]
-                text-[#1C1B1A]
+                text-noir
                 transition-colors duration-300
-                hover:bg-[#F1C75B]
+                hover:bg-perle
               "
             >
               {t.nav.reserve}
@@ -568,13 +506,13 @@ export function Header() {
               aria-expanded={open}
               className="
                 border
-                border-[#F5F3EE]/15
-                bg-[#F5F3EE]/5
+                border-mauve/35
+                bg-ivoire/5
                 p-2.5
-                text-[#F5F3EE]
+                text-blanc
                 transition-all duration-300
-                hover:border-[#D4A44B]/60
-                hover:bg-[#18382D]
+                hover:border-feu
+                hover:text-feu
               "
             >
               {open ? (
@@ -600,20 +538,20 @@ export function Header() {
               absolute inset-x-0 top-full
               flex min-h-[calc(100vh-88px)] flex-col
               overflow-hidden
-              border-t border-[#F5F3EE]/10
-              bg-[#141312]
-              text-[#F5F3EE]
+              border-t border-mauve/25
+              bg-noir-profond
+              text-ivoire
               min-[1200px]:hidden
             "
           >
-            {/* ATMOSPHERE */}
+            {/* ATMOSPHÈRE — un seul liseré, aucune lueur : le sommaire est
+                une page de revue, pas une boîte de nuit. */}
 
-            <div className="pointer-events-none absolute right-[-150px] top-[-120px] h-[420px] w-[420px] rounded-full bg-[#18382D]/50 blur-[130px]" />
-            <div className="pointer-events-none absolute bottom-[-160px] left-[-180px] h-[380px] w-[380px] rounded-full bg-[#D4A44B]/[0.08] blur-[120px]" />
+            <div className="nubi-contour absolute inset-x-0 top-0" />
 
             <div className="relative flex flex-1 flex-col overflow-y-auto px-6 pb-8 pt-6">
 
-              <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-[#D4A44B]">
+              <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-feu">
                 {t.nav.summary}
               </span>
 
@@ -627,13 +565,13 @@ export function Header() {
                   return (
                     <div
                       key={entry.label}
-                      className="nubi-rise border-t border-[#F5F3EE]/[0.08]"
+                      className="nubi-rise border-t border-mauve/25"
                       style={{ animationDelay: `${index * 45 + 60}ms` }}
                     >
                       <div className="flex items-baseline gap-5 py-4">
                         <span
                           className={`shrink-0 text-[9px] tracking-[0.2em] tabular-nums ${
-                            active ? "text-[#D4A44B]" : "text-[#C8C3B9]/35"
+                            active ? "text-feu" : "text-mauve-clair/75"
                           }`}
                         >
                           {number}
@@ -645,8 +583,8 @@ export function Header() {
                             onClick={() => setOpen(false)}
                             className={`font-revolve text-[26px] leading-none tracking-[-0.01em] transition-colors duration-300 ${
                               active
-                                ? "text-[#F5F3EE]"
-                                : "text-[#C8C3B9]/70 hover:text-[#F5F3EE]"
+                                ? "text-ivoire"
+                                : "text-mauve-clair/75 hover:text-ivoire"
                             }`}
                           >
                             {entry.label}
@@ -654,7 +592,7 @@ export function Header() {
                         ) : (
                           <span
                             className={`font-revolve text-[26px] leading-none tracking-[-0.01em] ${
-                              active ? "text-[#F5F3EE]" : "text-[#C8C3B9]/70"
+                              active ? "text-ivoire" : "text-mauve-clair/75"
                             }`}
                           >
                             {entry.label}
@@ -663,7 +601,7 @@ export function Header() {
                       </div>
 
                       {entry.children && (
-                        <ul className="mb-5 ml-[41px] space-y-3 border-l border-[#F5F3EE]/[0.08] pl-5">
+                        <ul className="mb-5 ml-[41px] space-y-3 border-l border-mauve/25 pl-5">
                           {entry.children.map((child) => {
                             const childActive = pathname === path(child.href);
 
@@ -674,16 +612,16 @@ export function Header() {
                                   onClick={() => setOpen(false)}
                                   className={`flex items-baseline gap-3 text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${
                                     childActive
-                                      ? "text-[#D4A44B]"
-                                      : "text-[#C8C3B9]/55 hover:text-[#F5F3EE]"
+                                      ? "text-feu"
+                                      : "text-mauve-clair/75 hover:text-ivoire"
                                   }`}
                                 >
                                   <span
                                     aria-hidden="true"
                                     className={`h-px w-4 shrink-0 ${
                                       childActive
-                                        ? "bg-[#D4A44B]"
-                                        : "bg-[#F5F3EE]/25"
+                                        ? "bg-feu"
+                                        : "bg-ivoire/25"
                                     }`}
                                   />
                                   {child.name}
@@ -701,21 +639,13 @@ export function Header() {
               {/* COLOPHON */}
 
               <div
-                className="nubi-rise mt-auto border-t border-[#F5F3EE]/[0.08] pt-6"
+                className="nubi-rise mt-auto border-t border-mauve/25 pt-6"
                 style={{ animationDelay: "420ms" }}
               >
                 <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
-                  <NubiLink
-                    href="/account"
-                    onClick={() => setOpen(false)}
-                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
-                  >
-                    {t.nav.accountLink}
-                  </NubiLink>
-
                   <a
                     href={`mailto:${CONTACT.email}`}
-                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
+                    className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-ivoire"
                   >
                     {CONTACT.email}
                   </a>
@@ -724,21 +654,30 @@ export function Header() {
                     href={CONTACT.instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[10px] uppercase tracking-[0.2em] text-[#C8C3B9]/60 transition-colors hover:text-[#F5F3EE]"
+                    className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-ivoire"
                   >
                     {t.footer.instagram}
                   </a>
                 </div>
 
-                <p className="mt-5 text-[10px] leading-6 tracking-[0.06em] text-[#C8C3B9]/40">
-                  {CONTACT.address.city} · {CONTACT.address.country} —{" "}
-                  {t.ui.hours[1].days} {t.ui.hours[1].time}
+                <p className="mt-5 text-[10px] leading-6 tracking-[0.06em] text-mauve-clair/75">
+                  {CONTACT.address.city} · {CONTACT.address.country}
                 </p>
+
+                <ul className="mt-3 space-y-1 text-[10px] tracking-[0.06em] text-mauve-clair/75">
+                  {t.ui.hours.map((hour) => (
+                    <li key={hour.days} className="flex justify-between gap-6">
+                      <span>{hour.days}</span>
+
+                      <span className="text-ivoire/70">{hour.time}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 <NubiLink
                   href="/book"
                   onClick={() => setOpen(false)}
-                  className="group mt-6 flex items-center justify-between border border-[#D4A44B]/45 px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-[#D4A44B] transition-colors duration-300 hover:border-[#D4A44B] hover:bg-[#D4A44B] hover:text-[#1C1B1A]"
+                  className="group mt-6 flex items-center justify-between border border-feu/45 px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-feu transition-colors duration-300 hover:border-feu hover:bg-feu hover:text-noir"
                 >
                   {t.nav.reserveTable}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -778,7 +717,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
             {index > 0 && (
               <span
                 aria-hidden="true"
-                className="h-3 w-px bg-[#F5F3EE]/12"
+                className="h-3 w-px bg-ivoire/12"
               />
             )}
 
@@ -787,8 +726,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               aria-current={active ? "true" : undefined}
               className={`text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300 ${
                 active
-                  ? "border-b border-[#D4A44B]/60 pb-0.5 text-[#D4A44B]"
-                  : "text-[#C8C3B9]/45 hover:text-[#F5F3EE]"
+                  ? "border-b border-feu/60 pb-0.5 text-feu"
+                  : "text-mauve-clair/75 hover:text-ivoire"
               }`}
             >
               {code.toUpperCase()}
@@ -813,45 +752,19 @@ export function Footer() {
         relative
         overflow-hidden
         border-t
-        border-[#F5F3EE]/[0.08]
-        bg-[#1C1B1A]
+        border-mauve/25
+        bg-noir
         px-6 py-20
-        text-[#F5F3EE]
-        md:px-10
+        text-ivoire
+        md:px-10 lg:px-16
       "
     >
 
       {/* =====================================================
-          ATMOSPHERE
+          ATMOSPHÈRE — le liseré du bas de page, seul ornement
       ===================================================== */}
 
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -right-40
-          top-[-100px]
-          h-[550px]
-          w-[550px]
-          rounded-full
-          bg-[#18382D]/35
-          blur-[160px]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -left-40
-          bottom-[-150px]
-          h-[450px]
-          w-[450px]
-          rounded-full
-          bg-[#D4A44B]/[0.06]
-          blur-[140px]
-        "
-      />
+      <div aria-hidden="true" className="nubi-contour absolute inset-x-0 top-0" />
 
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -863,7 +776,7 @@ export function Footer() {
           className="
             grid gap-14
             border-b
-            border-[#F5F3EE]/[0.08]
+            border-mauve/25
             pb-16
             sm:grid-cols-2
             lg:grid-cols-[1.5fr_1fr_1fr_1fr]
@@ -902,7 +815,7 @@ export function Footer() {
                 max-w-md
                 text-sm
                 leading-7
-                text-[#C8C3B9]/60
+                text-mauve-clair/75
               "
             >
               {t.footer.tagline}
@@ -916,10 +829,10 @@ export function Footer() {
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                text-[#C8C3B9]
+                text-mauve-clair
               "
             >
-              <MapPin className="h-4 w-4 text-[#D4A44B]" />
+              <MapPin className="h-4 w-4 text-feu" />
 
               {t.footer.addressLine}
 
@@ -939,7 +852,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-feu
               "
             >
               {t.footer.experienceTitle}
@@ -954,43 +867,50 @@ export function Footer() {
                 text-[11px]
                 uppercase
                 tracking-[0.12em]
-                text-[#C8C3B9]/55
+                text-mauve-clair/75
               "
             >
 
               <NubiLink
                 href="/restaurant"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.nav.restaurantShort}
               </NubiLink>
 
               <NubiLink
                 href="/terrasse"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.nav.terrasse}
               </NubiLink>
 
               <NubiLink
                 href="/club"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.nav.clubShort}
               </NubiLink>
 
               <NubiLink
                 href="/carte"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.nav.carte}
               </NubiLink>
 
               <NubiLink
                 href="/blog"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.nav.news}
+              </NubiLink>
+
+              <NubiLink
+                href="/privatisation"
+                className="transition-colors hover:text-ivoire"
+              >
+                {t.nav.privatisation}
               </NubiLink>
 
             </div>
@@ -1008,7 +928,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-feu
               "
             >
               {t.footer.infoTitle}
@@ -1021,7 +941,7 @@ export function Footer() {
                 text-[11px]
                 leading-6
                 tracking-[0.05em]
-                text-[#C8C3B9]/55
+                text-mauve-clair/75
               "
             >
 
@@ -1048,7 +968,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-feu
               "
             >
               {t.footer.findTitle}
@@ -1060,35 +980,37 @@ export function Footer() {
                 flex flex-col gap-4
                 text-[11px]
                 tracking-[0.05em]
-                text-[#C8C3B9]/55
+                text-mauve-clair/75
               "
             >
 
               <a
-                href="tel:+2290167210332"
-                className="transition-colors hover:text-[#F5F3EE]"
+                href={`tel:${CONTACT.phoneDial}`}
+                className="transition-colors hover:text-ivoire"
               >
-                +229 01 67 21 03 32
+                {CONTACT.phoneDisplay}
               </a>
 
               <NubiLink
                 href="/contact"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 {t.footer.contactLink}
               </NubiLink>
 
               <a
-                href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  CONTACT.mapsQuery
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
                   flex items-start gap-2
                   transition-colors
-                  hover:text-[#F5F3EE]
+                  hover:text-ivoire
                 "
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A44B]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-feu" />
 
                 <span>
                   {t.footer.streetLine}
@@ -1108,10 +1030,10 @@ export function Footer() {
                   items-center
                   gap-2
                   transition-colors
-                  hover:text-[#F5F3EE]
+                  hover:text-ivoire
                 "
               >
-                <Instagram className="h-4 w-4 text-[#D4A44B]" />
+                <Instagram className="h-4 w-4 text-feu" />
 
                 {t.footer.instagram}
               </a>
@@ -1129,7 +1051,7 @@ export function Footer() {
           className="
             flex flex-col gap-8
             border-b
-            border-[#F5F3EE]/[0.08]
+            border-mauve/25
             py-16
             md:flex-row
             md:items-center
@@ -1145,7 +1067,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-feu
               "
             >
               {t.footer.ctaEyebrow}
@@ -1159,14 +1081,14 @@ export function Footer() {
                 text-5xl
                 leading-[0.9]
                 tracking-[-0.02em]
-                text-[#F5F3EE]
+                text-ivoire
                 md:text-7xl
               "
             >
               {t.footer.ctaOne}
               <br />
 
-              <span className="text-[#F5F3EE]/25">
+              <span className="text-ivoire/45">
                 {t.footer.ctaTwo}
               </span>
 
@@ -1186,17 +1108,17 @@ export function Footer() {
               items-center
               gap-5
               border
-              border-[#D4A44B]
-              bg-[#D4A44B]
+              border-feu
+              bg-feu
               px-7 py-5
               text-[9px]
               font-semibold
               uppercase
               tracking-[0.2em]
-              text-[#1C1B1A]
+              text-noir
               transition-all duration-300
-              hover:border-[#F1C75B]
-              hover:bg-[#F1C75B]
+              hover:border-perle
+              hover:bg-perle
             "
           >
             {t.nav.reserveTable}
@@ -1223,7 +1145,7 @@ export function Footer() {
             text-[9px]
             uppercase
             tracking-[0.15em]
-            text-[#C8C3B9]/30
+            text-mauve-clair/75
             sm:flex-row
             sm:items-center
             sm:justify-between
@@ -1238,7 +1160,7 @@ export function Footer() {
 
             <NubiLink
               href="/contact"
-              className="transition-colors hover:text-[#F5F3EE]"
+              className="transition-colors hover:text-ivoire"
             >
               {t.nav.contact}
             </NubiLink>
@@ -1247,9 +1169,9 @@ export function Footer() {
               href="/book"
               className="
                 flex items-center gap-2
-                text-[#D4A44B]
+                text-feu
                 transition-colors
-                hover:text-[#F1C75B]
+                hover:text-perle
               "
             >
               {t.nav.reserve}

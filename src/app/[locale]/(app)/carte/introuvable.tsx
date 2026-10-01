@@ -1,6 +1,6 @@
 "use client";
 
-import { Cta, Eyebrow } from "@/components/nubi-ui";
+import { Cta, Display, Eyebrow } from "@/components/nubi-ui";
 import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 
 /* La carte est servie par /api/menu : une référence supprimée côté
@@ -18,15 +18,17 @@ export function CarteIntrovable({
 
   return (
     <main className="bg-noir text-ivoire">
-      <section className="px-6 py-40 md:px-10 md:py-56">
+      <section className="py-40 md:py-56">
         <div className="nubi-shell">
           <Eyebrow className="mb-8">{t.carte.heroEyebrow}</Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(3rem,8vw,7rem)] leading-[0.9] tracking-[-0.03em] text-ivoire">
-            {title} <span className="text-or">{accent}</span>
-          </h1>
+          <Display as="h1" className="text-[clamp(3rem,8vw,7rem)]">
+            {title} <span className="text-feu">{accent}</span>
+          </Display>
 
-          <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">{lead}</p>
+          <p className="mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
+            {lead}
+          </p>
 
           <Cta href="/carte" variant="outline" className="mt-12">
             {t.carte.viewCarte}

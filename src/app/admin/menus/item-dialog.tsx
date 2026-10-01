@@ -281,7 +281,7 @@ export function ItemDialog({
                 key={`${index}-${entry}`}
                 className="flex items-center gap-2"
               >
-                <span className="mt-0.5 text-[10px] font-semibold text-black/25">
+                <span className="mt-0.5 text-[10px] font-semibold text-encre/60">
                   {index + 1}
                 </span>
 
@@ -339,7 +339,7 @@ export function ItemDialog({
                   "",
                 ])
               }
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-dashed border-black/[0.14] px-4 text-[11px] font-semibold text-black/50 transition hover:border-black/25 hover:text-black"
+              className="inline-flex h-9 items-center gap-2 border border-dashed border-encre/20 px-4 text-[11px] font-semibold text-encre/70 transition hover:border-encre/20 hover:text-encre"
             >
               <Plus
                 size={14}
@@ -392,21 +392,21 @@ export function ItemDialog({
             PRIX EN LIGNE — l'absence de montant est un choix
         ---------------------------------------------------- */}
 
-        <div className="rounded-[14px] border border-black/[0.08] bg-white p-4">
+        <div className="border border-encre/20 bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[12px] font-semibold text-black/75">
+              <p className="text-[12px] font-semibold text-encre/85">
                 Prix affiché en ligne
               </p>
 
-              <p className="mt-1 text-[11px] leading-5 text-black/40">
+              <p className="mt-1 text-[11px] leading-5 text-encre/60">
                 {draft.priceMode === "none"
                   ? "Pas de prix en ligne : la carte imprimée reste la référence."
                   : "Un montant publié sur la fiche du plat."}
               </p>
             </div>
 
-            <div className="inline-flex rounded-full border border-black/[0.09] bg-[#F5F3EE] p-1">
+            <div className="inline-flex border border-encre/20 bg-blanc p-1">
               {(
                 [
                   ["none", "Pas de prix"],
@@ -426,10 +426,10 @@ export function ItemDialog({
                         : current
                     )
                   }
-                  className={`h-8 rounded-full px-4 text-[11px] font-semibold transition ${
+                  className={`h-8 px-4 text-[11px] font-semibold transition ${
                     draft.priceMode === mode
-                      ? "bg-[#141312] text-white"
-                      : "text-black/50 hover:text-black"
+                      ? "bg-noir-profond text-blanc"
+                      : "text-encre/70 hover:text-encre"
                   }`}
                 >
                   {label}

@@ -3,6 +3,7 @@
 import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
 import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { Fragment, useEffect, useState } from "react";
+import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES, TABLE_GALLERY } from "@/lib/nubi/images";
 import { itemHref, menuSections, type MenuSection } from "@/lib/nubi/menu";
 import {
@@ -10,6 +11,15 @@ import {
   fetchMenu,
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
+import {
+  CtaPair,
+  Display,
+  Eyebrow,
+  PageHero,
+  Plate,
+  ReserveBanner,
+  UnderlineLink,
+} from "@/components/nubi-ui";
 
 /* Repli local : les mêmes données que le seed, le temps de la réponse
    de l'API (et si elle ne répond pas). Aucune ligne inventée ici. */
@@ -18,6 +28,10 @@ const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
 );
 
 const FALLBACK_GALLERY: string[] = [...TABLE_GALLERY];
+
+/* Le restaurant n'expose que quatre références : la suite de la carte se lit
+   sur le site du bar. */
+const CARTE_LIMIT = 4;
 
 function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
   return [...albums]
@@ -95,7 +109,9 @@ export default function GastronomicPage() {
   }, []);
 
   const carteSections = sections ?? FALLBACK_SECTIONS;
-  const carteItems = carteSections.flatMap((section) => section.items);
+  const carteItems = carteSections
+    .flatMap((section) => section.items)
+    .slice(0, CARTE_LIMIT);
   const galleryRows = chunk(gallery ?? FALLBACK_GALLERY, GALLERY_CHUNK);
 
   const dishes = [
@@ -120,107 +136,60 @@ export default function GastronomicPage() {
   ];
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#1C1B1A] text-[#F5F3EE]">
+    <main className="min-h-screen overflow-hidden bg-encre text-blanc">
       {/* =========================================================
-          NAVIGATION
-      ========================================================= */}
+          HERO — la grande table, posée sur l'encre
+      ========================================================== */}
 
-      
-      {/* =========================================================
-          HERO
-      ========================================================= */}
-
-      <section className="relative min-h-screen overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={NUBI_IMAGES.evenementGrandeTable}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-
-          {/* Dark atmosphere */}
-          <div className="absolute inset-0 bg-black/55" />
-
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/30 to-black/10" />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-transparent to-black/30" />
-
-          {/* Red atmospheric glow */}
-          <div className="absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full bg-[#5E1820]/20 blur-[140px]" />
-        </div>
-
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-[1500px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
-          <div className="max-w-6xl">
-            <div className="mb-8 flex items-center gap-4">
-              <span className="h-px w-14 bg-[#9D3C45]" />
-
-              <span className="text-[9px] uppercase tracking-[0.3em] text-white/60">
-                {t.restaurant.heroEyebrow}
-              </span>
-            </div>
-
-            <h1 className="font-revolve text-[76px] leading-[0.82] tracking-[-0.035em] text-white sm:text-[100px] md:text-[150px] lg:text-[190px]">
-              {t.restaurant.heroTitle}
-              <br />
-              <span className="text-[#A9444E]">{t.restaurant.heroAccent}</span>
-            </h1>
-
-            <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-md text-[14px] leading-7 text-white/60">
-                {t.restaurant.heroLead}
-              </p>
-
-              <Link
-                href="/book"
-                className="flex h-14 w-fit items-center justify-center bg-[#F5F3EE] px-8 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
-              >
-                {t.ui.reserveTable}
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-16 flex items-end justify-between border-t border-white/10 pt-5">
-            <span className="text-[8px] uppercase tracking-[0.25em] text-white/35">
-              {t.restaurant.heroAddress}
-            </span>
-
-            <span className="hidden text-[8px] uppercase tracking-[0.25em] text-white/35 md:block">
-              {t.restaurant.heroScroll}
-            </span>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        accent={t.restaurant.heroAccent}
+        cta={t.ui.reserveTable}
+        ctaHref="/book"
+        eyebrow={t.restaurant.heroEyebrow}
+        focus="centre"
+        image={NUBI_IMAGES.evenementGrandeTable}
+        imageAlt={t.restaurant.heroTitle}
+        lead={t.restaurant.heroLead}
+        secondary={t.ui.viewCarte}
+        secondaryHref="/carte"
+        title={t.restaurant.heroTitle}
+        tone="brand"
+        footer={
+          <>
+            <span>{t.restaurant.heroAddress}</span>
+            <span>{t.restaurant.heroScroll}</span>
+          </>
+        }
+      />
 
       {/* =========================================================
-          MANIFESTO
-      ========================================================= */}
+          MANIFESTE
+      ========================================================== */}
 
-      <section className="relative px-5 py-32 md:px-10 md:py-44">
-        <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-[#53151D]/10 blur-[150px]" />
-
-        <div className="relative mx-auto max-w-[1200px]">
-          <div className="grid grid-cols-1 gap-20 lg:grid-cols-12 lg:gap-16">
+      <section className="bg-encre py-32 md:py-44">
+        <div className="nubi-shell">
+          <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
+              <Eyebrow tone="brand" rule>
                 {t.restaurant.manifestoEyebrow}
-              </p>
+              </Eyebrow>
 
-              <h2 className="font-revolve text-[55px] leading-[0.9] tracking-[-0.025em] md:text-[88px]">
+              <Display className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
                 {t.restaurant.manifestoTitle}
                 <br />
-                <span className="text-[#A9444E]">
+                <span className="text-rouge-clair">
                   {t.restaurant.manifestoAccent}
                 </span>
-              </h2>
+              </Display>
             </div>
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-[15px] leading-8 text-white/55">
+                <p className="text-sm leading-8 text-mauve-clair/75">
                   {t.restaurant.manifestoLeadOne}
                 </p>
 
-                <p className="mt-6 text-[15px] leading-8 text-white/55">
+                <p className="mt-6 text-sm leading-8 text-mauve-clair/75">
                   {t.restaurant.manifestoLeadTwo}
                 </p>
               </div>
@@ -230,136 +199,133 @@ export default function GastronomicPage() {
       </section>
 
       {/* =========================================================
-          THREE PRINCIPLES
-      ========================================================= */}
+          TROIS PRINCIPES — trois planches, la légende dessous
+      ========================================================== */}
 
-      <section className="border-y border-white/10 bg-[#141312]">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {dishes.map((item, index) => (
-            <div
-              key={item.number}
-              className={`group relative min-h-[620px] overflow-hidden border-white/10 ${
-                index !== dishes.length - 1 ? "md:border-r" : ""
-              }`}
-            >
-              <img
-                src={item.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-55 group-hover:grayscale-0"
-              />
+      <section className="bg-noir-profond py-28 md:py-36">
+        <div className="nubi-shell">
+          <div className="grid gap-14 md:grid-cols-3 md:gap-8">
+            {dishes.map((item) => (
+              <div key={item.number}>
+                <Plate
+                  alt={item.title}
+                  focus="bas"
+                  height="aspect-[4/5]"
+                  src={item.image}
+                  surface="profond"
+                />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/40 to-transparent" />
+                <div className="mt-7 flex items-center gap-3">
+                  <span className="text-[10px] tracking-[0.25em] text-rouge-clair">
+                    [{item.number}]
+                  </span>
 
-              <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[9px] tracking-[0.25em] text-[#C15A65]">
-                  [{item.number}]
-                </span>
-
-                <div>
-                  <h3 className="font-revolve text-[48px] leading-none">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-5 max-w-sm text-sm leading-7 text-white/55">
-                    {item.text}
-                  </p>
+                  <span className="h-px w-8 bg-rouge-clair" />
                 </div>
+
+                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em]">
+                  {item.title}
+                </h3>
+
+                <p className="mt-5 text-sm leading-7 text-mauve-clair/75">
+                  {item.text}
+                </p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* =========================================================
-          FEATURE DISH
-      ========================================================= */}
+          PLAT SIGNATURE — la photo garde sa légende pour elle
+      ========================================================== */}
 
-      <section className="px-5 py-32 md:px-10 md:py-44">
-        <div className="mx-auto max-w-[1300px]">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-20">
-            <div className="relative order-2 aspect-[4/5] overflow-hidden lg:order-1 lg:col-span-6">
-              <img
+      <section className="bg-encre py-28 md:py-36">
+        <div className="nubi-shell">
+          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <Plate
+                alt={t.restaurant.dishTitleOne}
+                caption={
+                  <>
+                    <span>{t.restaurant.dishTag}</span>
+                    <span>Cotonou</span>
+                  </>
+                }
+                focus="centre"
+                height="aspect-[4/5]"
                 src={NUBI_IMAGES.plats.calamars}
-                alt=""
-                className="h-full w-full object-cover"
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-
-              <span className="absolute bottom-6 left-6 text-[8px] uppercase tracking-[0.25em] text-white/60">
-                {t.restaurant.dishTag}
-              </span>
             </div>
 
-            <div className="flex flex-col justify-center lg:order-2 lg:col-span-6">
-              <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
+            <div className="lg:col-span-5 lg:col-start-8">
+              <Eyebrow tone="brand" rule>
                 {t.restaurant.dishEyebrow}
-              </p>
+              </Eyebrow>
 
-              <h2 className="font-revolve text-[58px] leading-[0.9] md:text-[90px]">
+              <Display className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
                 {t.restaurant.dishTitleOne}
                 <br />
                 {t.restaurant.dishTitleTwo}
                 <br />
-                <span className="text-[#A9444E]">{t.restaurant.dishAccent}</span>
-              </h2>
+                <span className="text-rouge-clair">
+                  {t.restaurant.dishAccent}
+                </span>
+              </Display>
 
-              <p className="mt-9 max-w-md text-[15px] leading-8 text-white/55">
+              <p className="mt-9 max-w-md text-sm leading-8 text-mauve-clair/75">
                 {t.restaurant.dishLead}
               </p>
 
-              <Link
-                href="/carte"
-                className="mt-9 flex w-fit items-center gap-5 border-b border-white/20 pb-3 text-[9px] uppercase tracking-[0.22em] text-white transition hover:border-[#A9444E] hover:text-[#A9444E]"
-              >
-                {t.restaurant.dishCarteLink}
-                <span>↗</span>
-              </Link>
+              <UnderlineLink href="/carte" tone="brand" className="mt-10">
+                {t.ui.viewCarte}
+              </UnderlineLink>
             </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          MENU
-      ========================================================= */}
+          LA CARTE — la page de jour, lue sans efforts
+      ========================================================== */}
 
-      <section className="relative overflow-hidden bg-[#F5F3EE] px-5 py-32 text-[#1C1B1A] md:px-10 md:py-40">
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#A9444E]/10 blur-[120px]" />
-
-        <div className="relative mx-auto max-w-[1100px]">
+      <section className="bg-blanc py-32 text-encre md:py-40">
+        <div className="nubi-shell nubi-column">
           <div className="text-center">
-            <p className="text-[9px] uppercase tracking-[0.3em] text-[#7F3038]">
+            <Eyebrow surface="clair" tone="brand" className="justify-center">
               {t.restaurant.carteEyebrow}
-            </p>
+            </Eyebrow>
 
-            <h2 className="mt-6 font-revolve text-[58px] leading-none md:text-[90px]">
+            <Display
+              surface="clair"
+              className="mt-7 text-[clamp(2.6rem,7vw,6rem)]"
+            >
               {t.restaurant.carteTitle}
-            </h2>
+            </Display>
 
             {carteSections[0]?.intro ? (
-              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-black/50">
+              <p className="mx-auto mt-7 max-w-lg text-sm leading-8 text-encre/70">
                 {carteSections[0].intro}
               </p>
             ) : null}
           </div>
 
-          <div className="mt-20 divide-y divide-black/15 border-y border-black/15">
+          <div className="mt-20 divide-y divide-encre/12 border-y border-encre/12">
             {isCarteLoading
               ? [0, 1, 2].map((row) => (
                   <div
                     key={row}
                     className="grid grid-cols-1 gap-8 py-10 md:grid-cols-[80px_1fr_auto] md:items-center"
                   >
-                    <span className="h-3 w-6 animate-pulse bg-black/10" />
+                    <span className="h-3 w-6 animate-pulse bg-encre/10" />
 
                     <div>
-                      <span className="block h-9 w-2/3 max-w-[280px] animate-pulse bg-black/10" />
+                      <span className="block h-9 w-2/3 max-w-[280px] animate-pulse bg-encre/10" />
 
-                      <span className="mt-3 block h-4 w-3/4 max-w-[420px] animate-pulse bg-black/10" />
+                      <span className="mt-3 block h-4 w-3/4 max-w-[420px] animate-pulse bg-encre/10" />
                     </div>
 
-                    <span className="hidden h-4 w-4 animate-pulse bg-black/10 md:block" />
+                    <span className="hidden h-4 w-4 animate-pulse bg-encre/10 md:block" />
                   </div>
                 ))
               : carteItems.map((item, index) => (
@@ -368,67 +334,77 @@ export default function GastronomicPage() {
                     key={`${item.sectionSlug}-${item.slug}`}
                     className="group grid grid-cols-1 gap-8 py-10 transition md:grid-cols-[80px_1fr_auto] md:items-center"
                   >
-                    <span className="text-[9px] tracking-[0.2em] text-[#7F3038]">
+                    <span className="text-[10px] tracking-[0.2em] tabular-nums text-rouge-vin">
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
                     <div>
-                      <h3 className="font-revolve text-[34px] md:text-[42px]">
+                      <h3 className="font-revolve text-[clamp(1.8rem,3vw,2.4rem)] leading-none transition-colors duration-500 group-hover:text-brique">
                         {item.name}
                       </h3>
 
-                      <p className="mt-3 max-w-lg text-sm leading-6 text-black/50">
+                      <p className="mt-3 max-w-lg text-sm leading-7 text-encre/70">
                         {item.description}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between gap-10 md:block md:text-right">
-                      <span className="ml-5 text-xl transition group-hover:translate-x-2">
-                        →
-                      </span>
-                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="ml-5 text-xl transition-transform duration-500 group-hover:translate-x-2"
+                    >
+                      →
+                    </span>
                   </Link>
                 ))}
           </div>
 
-          <div className="mt-14 flex justify-center">
-            <Link
-              href="/carte"
-              className="inline-flex h-14 items-center justify-center bg-[#1C1B1A] px-10 text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE] transition hover:bg-[#A9444E] hover:text-white"
+          <div className="mt-12 flex justify-center">
+            <UnderlineLink
+              href={FULL_MENU_URL}
+              newTab
+              surface="clair"
+              tone="brand"
             >
-              {t.restaurant.carteFullLink}
-            </Link>
+              {t.ui.fullMenu}
+            </UnderlineLink>
+          </div>
+
+          <div className="mt-14 flex justify-center">
+            <CtaPair align="center" surface="clair" />
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          THE PLACE
-      ========================================================= */}
+          LA SALLE — la lumière bleue, dans son cadre
+      ========================================================== */}
 
-      <section className="relative min-h-[800px] overflow-hidden">
-        <img
-          src={NUBI_IMAGES.salleLumiereBleue}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      <section className="bg-nuit py-28 md:py-36">
+        <div className="nubi-shell">
+          <Plate
+            alt={t.restaurant.placeTitle}
+            focus="centre"
+            height="h-[46vh] max-h-[560px] min-h-[260px] md:h-[64vh]"
+            src={NUBI_IMAGES.salleLumiereBleue}
+            surface="nuit"
+          />
 
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
+          <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
+            <div className="md:col-span-7">
+              <Eyebrow surface="nuit" tone="brand" rule>
+                {t.restaurant.placeEyebrow}
+              </Eyebrow>
 
-        <div className="relative z-10 mx-auto flex min-h-[800px] max-w-[1500px] items-end px-5 pb-16 md:px-10 md:pb-20">
-          <div className="max-w-3xl">
-            <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-              {t.restaurant.placeEyebrow}
-            </p>
+              <Display surface="nuit" className="mt-7 text-[clamp(2.6rem,6.5vw,5.8rem)]">
+                {t.restaurant.placeTitle}
+                <br />
+                <span className="text-rouge-clair">
+                  {t.restaurant.placeAccent}
+                </span>
+              </Display>
+            </div>
 
-            <h2 className="font-revolve text-[58px] leading-[0.88] md:text-[100px]">
-              {t.restaurant.placeTitle}
-              <br />
-              <span className="text-[#A9444E]">{t.restaurant.placeAccent}</span>
-            </h2>
-
-            <p className="mt-8 max-w-xl text-[15px] leading-8 text-white/55">
+            <p className="text-sm leading-8 text-mauve-clair/75 md:col-span-4 md:col-start-9">
               {t.restaurant.placeLead}
             </p>
           </div>
@@ -436,106 +412,78 @@ export default function GastronomicPage() {
       </section>
 
       {/* =========================================================
-          GALLERY
-      ========================================================= */}
+          GALERIE — des planches, jamais de titre sur une photo
+      ========================================================== */}
 
-      <section className="px-5 py-32 md:px-10 md:py-40">
-        <div className="mx-auto max-w-[1300px]">
-          <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-            <div>
-              <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
+      <section className="bg-encre py-28 md:py-36">
+        <div className="nubi-shell">
+          <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
+            <div className="md:col-span-7">
+              <Eyebrow tone="brand" rule>
                 {t.restaurant.galleryEyebrow}
-              </p>
+              </Eyebrow>
 
-              <h2 className="font-revolve text-[55px] leading-none md:text-[82px]">
+              <Display className="mt-7 text-[clamp(2.4rem,5.6vw,5rem)]">
                 {t.restaurant.galleryTitle}
                 <br />
-                <span className="text-[#A9444E]">
+                <span className="text-rouge-clair">
                   {t.restaurant.galleryAccent}
                 </span>
-              </h2>
+              </Display>
             </div>
 
-            <p className="max-w-sm text-sm leading-7 text-white/45">
+            <p className="text-sm leading-8 text-mauve-clair/75 md:col-span-4 md:col-start-9">
               {t.restaurant.galleryLead}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            {isGalleryLoading
-              ? [0].map((row) => (
-                  <Fragment key={row}>
-                    <div className="h-[560px] animate-pulse bg-white/10 md:col-span-7" />
+          <div className="grid gap-6 md:grid-cols-12 md:gap-8">
+            {isGalleryLoading ? (
+              <Fragment>
+                <div className="h-[520px] animate-pulse bg-mauve/20 md:col-span-7" />
 
-                    <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
-                      <div className="h-[270px] animate-pulse bg-white/10" />
+                <div className="grid gap-6 md:col-span-5 md:grid-cols-1 md:gap-8">
+                  <div className="h-[248px] animate-pulse bg-mauve/20" />
+                  <div className="h-[248px] animate-pulse bg-mauve/20" />
+                </div>
+              </Fragment>
+            ) : (
+              galleryRows.map((row, rowIndex) => (
+                <Fragment key={rowIndex}>
+                  <div className="md:col-span-7">
+                    <Plate
+                      alt={t.restaurant.galleryTitle}
+                      height="h-[380px] md:h-[520px]"
+                      imgClassName="transition-transform duration-1000 ease-out hover:scale-[1.04]"
+                      src={row[0]}
+                    />
+                  </div>
 
-                      <div className="h-[270px] animate-pulse bg-white/10" />
-                    </div>
-                  </Fragment>
-                ))
-              : galleryRows.map((row, rowIndex) => (
-                  <Fragment key={rowIndex}>
-                    <div className="h-[560px] overflow-hidden md:col-span-7">
-                      <img
-                        src={row[0]}
-                        alt=""
-                        className="h-full w-full object-cover transition duration-1000 hover:scale-105"
+                  <div className="grid grid-cols-2 gap-6 md:col-span-5 md:grid-cols-1 md:gap-8">
+                    {row.slice(1).map((image) => (
+                      <Plate
+                        alt={t.restaurant.galleryTitle}
+                        height="h-[184px] md:h-[248px]"
+                        imgClassName="transition-transform duration-1000 ease-out hover:scale-[1.04]"
+                        key={image}
+                        src={image}
                       />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
-                      {row.slice(1).map((image) => (
-                        <div key={image} className="h-[270px] overflow-hidden">
-                          <img
-                            src={image}
-                            alt=""
-                            className="h-full w-full object-cover transition duration-1000 hover:scale-105"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </Fragment>
-                ))}
+                    ))}
+                  </div>
+                </Fragment>
+              ))
+            )}
           </div>
         </div>
       </section>
 
-      {/* =========================================================
-          RESERVATION
-      ========================================================= */}
-
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#141312] px-5 py-32 md:px-10 md:py-44">
-        <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#681923]/20 blur-[150px]" />
-
-        <div className="relative mx-auto max-w-[1000px] text-center">
-          <p className="text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
-            {t.restaurant.reserveEyebrow}
-          </p>
-
-          <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px]">
-            {t.restaurant.reserveTitle}
-            <br />
-            <span className="text-[#A9444E]">{t.restaurant.reserveAccent}</span>
-          </h2>
-
-          <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-white/45">
-            {t.restaurant.reserveLead}
-          </p>
-
-          <Link
-            href="/book"
-            className="mt-10 inline-flex h-14 items-center justify-center bg-[#F5F3EE] px-10 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
-          >
-            {t.ui.reserveTable}
-          </Link>
-        </div>
-      </section>
-
-      {/* =========================================================
-          FOOTER MINIMAL
-      ========================================================= */}
-
+      <ReserveBanner
+        accent={t.restaurant.reserveAccent}
+        eyebrow={t.restaurant.reserveEyebrow}
+        lead={t.restaurant.reserveLead}
+        title={t.restaurant.reserveTitle}
+        tone="brand"
+      />
     </main>
   );
 }

@@ -14,12 +14,10 @@ export const navFr = {
   clubShort: "Club",
   restaurantShort: "Restaurant",
   carte: "La carte",
-  news: "À la une",
+  news: "Événements",
+  privatisation: "Privatisation",
   contact: "Contact",
   about: "À propos",
-  accountLabel: "Compte",
-  accountAria: "Mon compte",
-  accountLink: "Mon compte",
   reserve: "Réserver",
   reserveTable: "Réserver une table",
   openMenu: "Ouvrir le menu",
@@ -42,12 +40,10 @@ export const navEn: NavText = {
   clubShort: "Club",
   restaurantShort: "Restaurant",
   carte: "The menu",
-  news: "News",
+  news: "Events",
+  privatisation: "Private hire",
   contact: "Contact",
   about: "About",
-  accountLabel: "Account",
-  accountAria: "My account",
-  accountLink: "My account",
   reserve: "Book",
   reserveTable: "Book a table",
   openMenu: "Open menu",
@@ -80,7 +76,7 @@ export type FooterText = typeof footerFr;
 
 export const footerEn: FooterText = {
   tagline:
-    "NUBI is where food, warmth and the night meet — on the Fishing Road, in the Togbin quarter.",
+    "NUBI is where food, warmth and the night meet — on the Route des Pêches, in Togbin.",
   addressLine: "Togbin · Route des Pêches",
   experienceTitle: "The experience",
   infoTitle: "Information",
@@ -107,8 +103,7 @@ export const uiFr = {
   ],
   reserveTable: "Réserver une table",
   viewCarte: "Voir la carte",
-  allNews: "Tous les événements",
-  backToCarte: "Retour à la carte",
+  fullMenu: "Voir toute la carte",
   bannerEyebrow: "NUBI · Cotonou",
   bannerTitle: "Prenez",
   bannerAccent: "place.",
@@ -126,8 +121,7 @@ export const uiEn: UiText = {
   ],
   reserveTable: "Book a table",
   viewCarte: "See the menu",
-  allNews: "All events",
-  backToCarte: "Back to the menu",
+  fullMenu: "See the full menu",
   bannerEyebrow: "NUBI · Cotonou",
   bannerTitle: "Take",
   bannerAccent: "your seat.",
@@ -135,14 +129,10 @@ export const uiEn: UiText = {
 
 export const langFr = {
   switcherAria: "Changer de langue",
-  french: "Français",
-  english: "English",
 };
 
 export type LangText = typeof langFr;
 
 export const langEn: LangText = {
   switcherAria: "Change language",
-  french: "Français",
-  english: "English",
 };

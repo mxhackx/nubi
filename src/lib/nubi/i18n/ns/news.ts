@@ -16,7 +16,6 @@ export const newsFr = {
   heroLead:
     "Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI.",
   heroCta: "Réserver une table",
-  heroSecondary: "Voir la carte",
   heroFooterPeriod: "Septembre — Octobre 2026",
   heroFooterCity: "Cotonou",
 
@@ -59,6 +58,7 @@ export const newsFr = {
   featuredTitle: "À la une",
   featuredAccent: ".",
   featuredHours: "Horaires",
+  featuredTag: "À ne pas manquer",
 
   /* --- Aucun résultat --- */
   emptyEyebrow: "Aucun résultat",
@@ -105,7 +105,6 @@ export const newsEn: NewsText = {
   heroLead:
     "The nights, tables, experiences and get-togethers that set the rhythm of life at NUBI.",
   heroCta: "Book a table",
-  heroSecondary: "See the menu",
   heroFooterPeriod: "September — October 2026",
   heroFooterCity: "Cotonou",
 
@@ -148,6 +147,7 @@ export const newsEn: NewsText = {
   featuredTitle: "Featured",
   featuredAccent: ".",
   featuredHours: "Times",
+  featuredTag: "Don't miss",
 
   /* --- No results --- */
   emptyEyebrow: "No results",
@@ -170,7 +170,7 @@ export const newsEn: NewsText = {
   loadMore: "See more events",
 
   /* --- Event types --- */
-  typesEyebrow: "04 / Univers",
+  typesEyebrow: "04 / Worlds",
   typesTitle: "Event",
   typesAccent: "types.",
   typesLead:

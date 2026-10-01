@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
       <div className="px-5 py-8 sm:px-7 lg:px-10">
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="max-w-md text-center">
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1B1A] text-white">
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center bg-encre text-blanc">
               <XCircle
                 size={20}
                 strokeWidth={1.5}
@@ -248,7 +248,7 @@ export default function AdminDashboardPage() {
               Impossible de charger le tableau de bord
             </h1>
 
-            <p className="mt-2 text-[13px] leading-6 text-black/45">
+            <p className="mt-2 text-[13px] leading-6 text-encre/70">
               {error ||
                 "Les données du tableau de bord sont indisponibles."}
             </p>
@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
               onClick={() =>
                 loadDashboard()
               }
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+              className="mt-6 inline-flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin"
             >
               <RefreshCw
                 size={14}
@@ -293,18 +293,18 @@ export default function AdminDashboardPage() {
         <header className="mb-9 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-feu" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Administration
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-encre sm:text-[38px]">
               Bonjour.
             </h1>
 
-            <p className="mt-2 max-w-xl text-[13px] leading-6 text-black/45">
+            <p className="mt-2 max-w-xl text-[13px] leading-6 text-encre/70">
               Voici ce qui se passe actuellement
               chez NUBI.
             </p>
@@ -312,11 +312,11 @@ export default function AdminDashboardPage() {
 
           <div className="flex items-center gap-2">
             <div className="hidden text-right sm:block">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/30">
+              <p className="text-[10px] uppercase tracking-[0.15em] text-encre/60">
                 Dernière actualisation
               </p>
 
-              <p className="mt-1 text-[11px] text-black/50">
+              <p className="mt-1 text-[11px] text-encre/70">
                 {formatTime(
                   data.generatedAt
                 )}
@@ -329,7 +329,7 @@ export default function AdminDashboardPage() {
                 loadDashboard(true)
               }
               disabled={refreshing}
-              className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 size={14}
@@ -348,7 +348,7 @@ export default function AdminDashboardPage() {
             TOP METRICS
         ================================================== */}
 
-        <section className="grid gap-px overflow-hidden rounded-[18px] border border-black/[0.07] bg-black/[0.07] md:grid-cols-2 xl:grid-cols-4">
+        <section className="grid gap-px overflow-hidden border border-encre/20 bg-encre/[0.06] md:grid-cols-2 xl:grid-cols-4">
           <Metric
             label="Réservations aujourd'hui"
             value={
@@ -401,9 +401,9 @@ export default function AdminDashboardPage() {
         ================================================== */}
 
         {attentionCount > 0 && (
-          <div className="mt-5 flex flex-col gap-3 rounded-[14px] border border-[#D4A44B]/20 bg-[#D4A44B]/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 border border-feu/20 bg-feu/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D4A44B]/15 text-[#A27820]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-feu/15 text-brique">
                 <Activity
                   size={15}
                   strokeWidth={1.7}
@@ -411,7 +411,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <p className="text-[12px] font-medium text-black/75">
+                <p className="text-[12px] font-medium text-encre/85">
                   {attentionCount} élément
                   {attentionCount > 1
                     ? "s"
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
                   votre attention
                 </p>
 
-                <p className="mt-0.5 text-[11px] text-black/40">
+                <p className="mt-0.5 text-[11px] text-encre/60">
                   Réservations, messages et
                   avis en attente.
                 </p>
@@ -432,7 +432,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/activity"
-              className="inline-flex items-center gap-2 text-[11px] font-medium text-[#A27820] transition hover:text-black"
+              className="inline-flex items-center gap-2 text-[11px] font-medium text-brique transition hover:text-encre"
             >
               Voir l'activité
               <ArrowRight size={13} />
@@ -449,7 +449,7 @@ export default function AdminDashboardPage() {
               RESERVATIONS
           ------------------------------------------------ */}
 
-          <section className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
+          <section className="overflow-hidden border border-encre/20 bg-white">
             <SectionHeader
               eyebrow="Réservations"
               title="Dernières réservations"
@@ -464,7 +464,7 @@ export default function AdminDashboardPage() {
                 text="Aucune réservation récente."
               />
             ) : (
-              <div className="divide-y divide-black/[0.06]">
+              <div className="divide-y divide-encre/10">
                 {recent.reservations
                   .slice(0, 7)
                   .map((reservation) => (
@@ -483,11 +483,11 @@ export default function AdminDashboardPage() {
               SPACES
           ------------------------------------------------ */}
 
-          <section className="rounded-[18px] border border-black/[0.07] bg-[#1C1B1A] text-white">
-            <div className="border-b border-white/[0.08] px-6 py-5">
+          <section className="border border-encre/20 bg-encre text-blanc">
+            <div className="border-b border-mauve/30 px-6 py-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/30">
+                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-mauve-clair/75">
                     NUBI
                   </p>
 
@@ -496,7 +496,7 @@ export default function AdminDashboardPage() {
                   </h2>
                 </div>
 
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.1] text-[#D4A44B]">
+                <div className="flex h-8 w-8 items-center justify-center border border-mauve/30 text-feu">
                   <Users
                     size={14}
                     strokeWidth={1.5}
@@ -505,7 +505,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-white/[0.07]">
+            <div className="divide-y divide-mauve/25">
               {spaces.map((space) => (
                 <SpaceRow
                   key={space.id}
@@ -514,7 +514,7 @@ export default function AdminDashboardPage() {
               ))}
             </div>
 
-            <div className="border-t border-white/[0.08] px-6 py-5">
+            <div className="border-t border-mauve/30 px-6 py-5">
               <div className="grid grid-cols-2 gap-4">
                 <MiniStat
                   label="Sections menu"
@@ -557,7 +557,7 @@ export default function AdminDashboardPage() {
               ACTIVITY
           ------------------------------------------------ */}
 
-          <section className="rounded-[18px] border border-black/[0.07] bg-white">
+          <section className="border border-encre/20 bg-white">
             <SectionHeader
               eyebrow="Journal"
               title="Activité récente"
@@ -596,18 +596,18 @@ export default function AdminDashboardPage() {
               REVIEWS / NEWS
           ------------------------------------------------ */}
 
-          <section className="rounded-[18px] border border-black/[0.07] bg-white">
+          <section className="border border-encre/20 bg-white">
             <SectionHeader
               eyebrow="Contenu"
               title="À surveiller"
             />
 
-            <div className="grid divide-y divide-black/[0.06] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="grid divide-y divide-encre/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               {/* Reviews */}
 
               <div className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A44B]/10 text-[#A27820]">
+                  <div className="flex h-9 w-9 items-center justify-center bg-feu/10 text-brique">
                     <Star
                       size={16}
                       strokeWidth={1.5}
@@ -626,7 +626,7 @@ export default function AdminDashboardPage() {
                   Avis publiés
                 </p>
 
-                <p className="mt-1 text-[11px] leading-5 text-black/40">
+                <p className="mt-1 text-[11px] leading-5 text-encre/60">
                   {
                     overview.reviews
                       .pending
@@ -636,7 +636,7 @@ export default function AdminDashboardPage() {
 
                 <Link
                   href="/admin/reviews"
-                  className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-black/55 transition hover:text-black"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-encre/70 transition hover:text-encre"
                 >
                   Gérer les avis
                   <ChevronRight size={12} />
@@ -647,7 +647,7 @@ export default function AdminDashboardPage() {
 
               <div className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.045] text-black/60">
+                  <div className="flex h-9 w-9 items-center justify-center bg-encre/[0.06] text-encre/70">
                     <FileText
                       size={16}
                       strokeWidth={1.5}
@@ -666,7 +666,7 @@ export default function AdminDashboardPage() {
                   Actualités publiées
                 </p>
 
-                <p className="mt-1 text-[11px] leading-5 text-black/40">
+                <p className="mt-1 text-[11px] leading-5 text-encre/60">
                   {overview.news.drafts}{" "}
                   brouillon
                   {overview.news.drafts >
@@ -682,7 +682,7 @@ export default function AdminDashboardPage() {
 
                 <Link
                   href="/admin/news"
-                  className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-black/55 transition hover:text-black"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-encre/70 transition hover:text-encre"
                 >
                   Gérer les actualités
                   <ChevronRight size={12} />
@@ -699,7 +699,7 @@ export default function AdminDashboardPage() {
         <section className="mt-7">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Raccourcis
               </p>
 
@@ -764,7 +764,7 @@ function Metric({
   return (
     <div className="bg-white px-5 py-5 sm:px-6">
       <div className="flex items-start justify-between">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.045] text-black/50">
+        <div className="flex h-8 w-8 items-center justify-center bg-encre/[0.06] text-encre/70">
           <Icon
             size={15}
             strokeWidth={1.5}
@@ -772,7 +772,7 @@ function Metric({
         </div>
 
         {accent && value > 0 && (
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-feu" />
         )}
       </div>
 
@@ -780,11 +780,11 @@ function Metric({
         {value}
       </p>
 
-      <p className="mt-3 text-[11px] font-medium text-black/70">
+      <p className="mt-3 text-[11px] font-medium text-encre/85">
         {label}
       </p>
 
-      <p className="mt-1 text-[10px] text-black/35">
+      <p className="mt-1 text-[10px] text-encre/60">
         {detail}
       </p>
     </div>
@@ -807,9 +807,9 @@ function SectionHeader({
   action?: string;
 }) {
   return (
-    <div className="flex items-end justify-between border-b border-black/[0.06] px-6 py-5">
+    <div className="flex items-end justify-between border-b border-encre/20 px-6 py-5">
       <div>
-        <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+        <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
           {eyebrow}
         </p>
 
@@ -821,7 +821,7 @@ function SectionHeader({
       {href && action && (
         <Link
           href={href}
-          className="group flex items-center gap-1.5 text-[10px] font-medium text-black/40 transition hover:text-black"
+          className="group flex items-center gap-1.5 text-[10px] font-medium text-encre/60 transition hover:text-encre"
         >
           {action}
 
@@ -847,33 +847,33 @@ function ReservationRow({
   return (
     <Link
       href="/admin/reservations"
-      className="group flex items-center gap-4 px-6 py-4 transition hover:bg-black/[0.018]"
+      className="group flex items-center gap-4 px-6 py-4 transition hover:bg-encre/[0.06]"
     >
       <div className="hidden w-[75px] shrink-0 sm:block">
-        <p className="text-[11px] font-medium text-black/70">
+        <p className="text-[11px] font-medium text-encre/85">
           {formatDate(
             reservation.date
           )}
         </p>
 
-        <p className="mt-0.5 text-[10px] text-black/35">
+        <p className="mt-0.5 text-[10px] text-encre/60">
           {reservation.time}
         </p>
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C1B1A] text-[10px] font-medium text-white">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-encre text-[10px] font-medium text-blanc">
           {getInitials(
             reservation.name
           )}
         </div>
 
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-medium text-black/75">
+          <p className="truncate text-[12px] font-medium text-encre/85">
             {reservation.name}
           </p>
 
-          <p className="mt-0.5 truncate text-[10px] text-black/35">
+          <p className="mt-0.5 truncate text-[10px] text-encre/60">
             {formatSpace(
               reservation.space
             )}{" "}
@@ -888,7 +888,7 @@ function ReservationRow({
 
       <ChevronRight
         size={14}
-        className="shrink-0 text-black/20 transition-transform group-hover:translate-x-0.5 group-hover:text-black/50"
+        className="shrink-0 text-encre/60 transition-transform group-hover:translate-x-0.5 group-hover:text-encre/70"
       />
     </Link>
   );
@@ -907,11 +907,11 @@ function SpaceRow({
     <div className="px-6 py-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[12px] font-medium text-white/90">
+          <p className="text-[12px] font-medium text-blanc/80">
             {space.name}
           </p>
 
-          <p className="mt-1 text-[10px] text-white/35">
+          <p className="mt-1 text-[10px] text-mauve-clair/75">
             {space.capacity
               ? `${space.capacity} places`
               : "Capacité non définie"}
@@ -921,8 +921,8 @@ function SpaceRow({
         <span
           className={`h-1.5 w-1.5 rounded-full ${
             space.isActive
-              ? "bg-[#D4A44B]"
-              : "bg-white/20"
+              ? "bg-feu"
+              : "bg-blanc/20"
           }`}
         />
       </div>
@@ -967,18 +967,18 @@ function ActivityRow({
   return (
     <div className="relative flex gap-4 py-4">
       {!last && (
-        <span className="absolute bottom-0 left-[5px] top-[27px] w-px bg-black/[0.07]" />
+        <span className="absolute bottom-0 left-[5px] top-[27px] w-px bg-encre/[0.06]" />
       )}
 
-      <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-[3px] border-white bg-[#D4A44B] ring-1 ring-black/[0.08]" />
+      <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 border-[3px] border-mauve/20 bg-feu ring-1 ring-encre/5" />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-col justify-between gap-1 sm:flex-row">
-          <p className="text-[11px] font-medium text-black/70">
+          <p className="text-[11px] font-medium text-encre/85">
             {item.title}
           </p>
 
-          <span className="shrink-0 text-[9px] text-black/30">
+          <span className="shrink-0 text-[9px] text-encre/60">
             {formatRelativeDate(
               item.createdAt
             )}
@@ -986,7 +986,7 @@ function ActivityRow({
         </div>
 
         {item.description && (
-          <p className="mt-1 line-clamp-1 text-[10px] leading-5 text-black/35">
+          <p className="mt-1 line-clamp-1 text-[10px] leading-5 text-encre/60">
             {item.description}
           </p>
         )}
@@ -1013,9 +1013,9 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-4 rounded-[14px] border border-black/[0.07] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-black/[0.13] hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)]"
+      className="group flex items-center gap-4 border border-encre/20 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-encre/20 hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/[0.045] text-black/55 transition group-hover:bg-[#1C1B1A] group-hover:text-[#D4A44B]">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-encre/[0.06] text-encre/70 transition group-hover:bg-encre group-hover:text-feu">
         <Icon
           size={16}
           strokeWidth={1.5}
@@ -1023,18 +1023,18 @@ function QuickAction({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium text-black/75">
+        <p className="text-[11px] font-medium text-encre/85">
           {title}
         </p>
 
-        <p className="mt-1 text-[9px] text-black/35">
+        <p className="mt-1 text-[9px] text-encre/60">
           {description}
         </p>
       </div>
 
       <ArrowRight
         size={13}
-        className="text-black/20 transition-transform group-hover:translate-x-0.5 group-hover:text-black/50"
+        className="text-encre/60 transition-transform group-hover:translate-x-0.5 group-hover:text-encre/70"
       />
     </Link>
   );
@@ -1057,7 +1057,7 @@ function MiniStat({
         {value}
       </p>
 
-      <p className="mt-1 text-[9px] text-black/35">
+      <p className="mt-1 text-[9px] text-encre/60">
         {label}
       </p>
     </div>
@@ -1073,11 +1073,11 @@ function DarkMiniStat({
 }) {
   return (
     <div>
-      <p className="text-[15px] font-medium tracking-[-0.03em] text-white/80">
+      <p className="text-[15px] font-medium tracking-[-0.03em] text-blanc/80">
         {value}
       </p>
 
-      <p className="mt-1 text-[8px] uppercase tracking-[0.08em] text-white/25">
+      <p className="mt-1 text-[8px] uppercase tracking-[0.08em] text-mauve-clair/75">
         {label}
       </p>
     </div>
@@ -1103,31 +1103,31 @@ function StatusBadge({
     PENDING: {
       label: "En attente",
       className:
-        "bg-[#D4A44B]/10 text-[#A27820]",
+        "border border-cuir/25 bg-sable/[0.18] text-cuir",
     },
 
     CONFIRMED: {
       label: "Confirmée",
       className:
-        "bg-emerald-500/[0.08] text-emerald-700",
+        "border border-ciel-clair/35 bg-ciel-clair/[0.12] text-ciel-profond",
     },
 
     COMPLETED: {
       label: "Terminée",
       className:
-        "bg-black/[0.05] text-black/50",
+        "border border-encre/12 bg-encre/[0.05] text-encre/70",
     },
 
     CANCELLED: {
       label: "Annulée",
       className:
-        "bg-red-500/[0.07] text-red-700",
+        "border border-rouge-vin/25 bg-rouge-vin/[0.06] text-rouge-vin",
     },
 
     NO_SHOW: {
       label: "Absent",
       className:
-        "bg-black/[0.05] text-black/45",
+        "border border-rouge-vin/25 bg-rouge-vin/[0.06] text-rouge-vin",
     },
   };
 
@@ -1135,12 +1135,12 @@ function StatusBadge({
     config[status] || {
       label: status,
       className:
-        "bg-black/[0.05] text-black/45",
+        "border border-encre/12 bg-encre/[0.05] text-encre/70",
     };
 
   return (
     <span
-      className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[9px] font-medium sm:inline-flex ${current.className}`}
+      className={`hidden shrink-0 px-2.5 py-1 text-[9px] font-medium sm:inline-flex ${current.className}`}
     >
       {current.label}
     </span>
@@ -1160,14 +1160,14 @@ function EmptyState({
 }) {
   return (
     <div className="flex min-h-[180px] flex-col items-center justify-center px-6 text-center">
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/[0.04] text-black/30">
+      <div className="flex h-10 w-10 items-center justify-center bg-encre/[0.06] text-encre/60">
         <Icon
           size={17}
           strokeWidth={1.5}
         />
       </div>
 
-      <p className="mt-4 text-[11px] text-black/35">
+      <p className="mt-4 text-[11px] text-encre/60">
         {text}
       </p>
     </div>
@@ -1183,36 +1183,36 @@ function DashboardSkeleton() {
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1600px] animate-pulse">
         <div className="mb-9">
-          <div className="h-3 w-24 rounded bg-black/[0.06]" />
+          <div className="h-3 w-24 rounded bg-encre/[0.06]" />
 
-          <div className="mt-4 h-10 w-48 rounded bg-black/[0.07]" />
+          <div className="mt-4 h-10 w-48 rounded bg-encre/[0.06]" />
 
-          <div className="mt-3 h-3 w-72 rounded bg-black/[0.05]" />
+          <div className="mt-3 h-3 w-72 rounded bg-encre/[0.06]" />
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-[18px] bg-black/[0.06] md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-px overflow-hidden bg-encre/[0.06] md:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map(
             (item) => (
               <div
                 key={item}
                 className="h-[175px] bg-white p-6"
               >
-                <div className="h-8 w-8 rounded-full bg-black/[0.05]" />
+                <div className="h-8 w-8 bg-encre/[0.06]" />
 
-                <div className="mt-7 h-8 w-14 rounded bg-black/[0.06]" />
+                <div className="mt-7 h-8 w-14 rounded bg-encre/[0.06]" />
 
-                <div className="mt-4 h-3 w-32 rounded bg-black/[0.05]" />
+                <div className="mt-4 h-3 w-32 rounded bg-encre/[0.06]" />
 
-                <div className="mt-2 h-2 w-24 rounded bg-black/[0.04]" />
+                <div className="mt-2 h-2 w-24 rounded bg-encre/[0.06]" />
               </div>
             )
           )}
         </div>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.65fr_0.8fr]">
-          <div className="h-[480px] rounded-[18px] bg-white" />
+          <div className="h-[480px] bg-white" />
 
-          <div className="h-[480px] rounded-[18px] bg-[#1C1B1A]" />
+          <div className="h-[480px] bg-encre" />
         </div>
       </div>
     </div>

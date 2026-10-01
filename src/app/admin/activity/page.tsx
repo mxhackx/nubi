@@ -148,25 +148,25 @@ const kindConfig: Record<
     label: "Réservation",
     icon: CalendarDays,
     badgeClassName:
-      "bg-[#D4A44B]/10 text-[#A27820]",
+      "border border-feu/30 bg-feu/[0.10] text-brique",
   },
   contact: {
     label: "Message",
     icon: MessageSquare,
     badgeClassName:
-      "bg-sky-500/[0.08] text-sky-700",
+      "border border-ciel-clair/35 bg-ciel-clair/[0.12] text-ciel-profond",
   },
   review: {
     label: "Avis",
     icon: Star,
     badgeClassName:
-      "bg-emerald-500/[0.08] text-emerald-700",
+      "border border-violet/25 bg-violet/[0.08] text-violet",
   },
   news: {
     label: "Actualité",
     icon: FileText,
     badgeClassName:
-      "bg-black/[0.05] text-black/55",
+      "border border-encre/12 bg-encre/[0.05] text-encre/70",
   },
 };
 
@@ -307,26 +307,26 @@ export default function AdminActivityPage() {
         <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-feu" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Administration
               </span>
 
-              <span className="text-black/20">
+              <span className="text-encre/60">
                 /
               </span>
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Activité
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-encre sm:text-[38px]">
               Activité récente
             </h1>
 
-            <p className="mt-2 max-w-xl text-[13px] leading-6 text-black/45">
+            <p className="mt-2 max-w-xl text-[13px] leading-6 text-encre/70">
               Les dernières réservations, messages, avis et
               actualités enregistrés par NUBI. Cette liste est
               reconstruite à partir du tableau de bord&nbsp;:
@@ -337,11 +337,11 @@ export default function AdminActivityPage() {
 
           <div className="flex items-center gap-2">
             <div className="hidden text-right sm:block">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-black/30">
+              <p className="text-[10px] uppercase tracking-[0.15em] text-encre/60">
                 Dernière actualisation
               </p>
 
-              <p className="mt-1 text-[11px] text-black/50">
+              <p className="mt-1 text-[11px] text-encre/70">
                 {generatedAt
                   ? formatTime(generatedAt)
                   : "—"}
@@ -352,7 +352,7 @@ export default function AdminActivityPage() {
               type="button"
               onClick={() => loadActivity(true)}
               disabled={loading || refreshing}
-              className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 size={14}
@@ -376,7 +376,7 @@ export default function AdminActivityPage() {
         ) : error ? (
           <div className="mt-10 flex min-h-[45vh] items-center justify-center">
             <div className="max-w-md text-center">
-              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1B1A] text-white">
+              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center bg-encre text-blanc">
                 <XCircle
                   size={20}
                   strokeWidth={1.5}
@@ -387,14 +387,14 @@ export default function AdminActivityPage() {
                 Impossible de charger l&apos;activité
               </h2>
 
-              <p className="mt-2 text-[13px] leading-6 text-black/45">
+              <p className="mt-2 text-[13px] leading-6 text-encre/70">
                 {error}
               </p>
 
               <button
                 type="button"
                 onClick={() => loadActivity()}
-                className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+                className="mt-6 inline-flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin"
               >
                 <RefreshCw size={14} />
                 Réessayer
@@ -408,7 +408,7 @@ export default function AdminActivityPage() {
             ================================================== */}
 
             {overview && (
-              <section className="mt-8 grid gap-px overflow-hidden rounded-[18px] border border-black/[0.07] bg-black/[0.07] sm:grid-cols-2 xl:grid-cols-4">
+              <section className="mt-8 grid gap-px overflow-hidden border border-encre/20 bg-encre/[0.06] sm:grid-cols-2 xl:grid-cols-4">
                 <AttentionStat
                   label="Réservations à traiter"
                   value={overview.reservations.pending}
@@ -455,10 +455,10 @@ export default function AdminActivityPage() {
                     onClick={() =>
                       setActiveFilter(filter.value)
                     }
-                    className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-medium transition ${
+                    className={`flex h-10 shrink-0 items-center gap-2 px-4 text-[11px] font-medium transition ${
                       active
-                        ? "bg-[#1C1B1A] text-white"
-                        : "border border-black/[0.08] bg-white text-black/55 hover:border-black/20 hover:text-black"
+                        ? "bg-encre text-blanc"
+                        : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
                     }`}
                   >
                     {filter.label}
@@ -466,8 +466,8 @@ export default function AdminActivityPage() {
                     <span
                       className={
                         active
-                          ? "text-white/45"
-                          : "text-black/30"
+                          ? "text-mauve-clair/75"
+                          : "text-encre/60"
                       }
                     >
                       {counts[filter.value]}
@@ -482,8 +482,8 @@ export default function AdminActivityPage() {
             ================================================== */}
 
             {days.length === 0 ? (
-              <div className="mt-7 flex min-h-[280px] flex-col items-center justify-center rounded-[18px] border border-black/[0.07] bg-white text-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/[0.04] text-black/30">
+              <div className="mt-7 flex min-h-[280px] flex-col items-center justify-center border border-encre/20 bg-white text-center">
+                <div className="flex h-11 w-11 items-center justify-center bg-encre/[0.06] text-encre/60">
                   <Clock3
                     size={18}
                     strokeWidth={1.5}
@@ -494,7 +494,7 @@ export default function AdminActivityPage() {
                   Rien à afficher pour le moment
                 </p>
 
-                <p className="mt-1.5 max-w-sm text-[11px] leading-5 text-black/40">
+                <p className="mt-1.5 max-w-sm text-[11px] leading-5 text-encre/60">
                   Aucune réservation, message, avis ou actualité
                   n&apos;est revenu du tableau de bord.
                 </p>
@@ -504,14 +504,14 @@ export default function AdminActivityPage() {
                 {days.map((day) => (
                   <section
                     key={day.label}
-                    className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
+                    className="overflow-hidden border border-encre/20 bg-white"
                   >
-                    <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4">
-                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/35">
+                    <div className="flex items-center justify-between border-b border-encre/20 px-6 py-4">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                         {day.label}
                       </p>
 
-                      <p className="text-[10px] text-black/30">
+                      <p className="text-[10px] text-encre/60">
                         {day.entries.length}élément
                         {day.entries.length > 1
                           ? "s"
@@ -519,7 +519,7 @@ export default function AdminActivityPage() {
                       </p>
                     </div>
 
-                    <div className="divide-y divide-black/[0.06]">
+                    <div className="divide-y divide-encre/10">
                       {day.entries.map((entry) => (
                         <JournalRow
                           key={entry.key}
@@ -536,7 +536,7 @@ export default function AdminActivityPage() {
                 NOTE DE PORTÉE
             ================================================== */}
 
-            <p className="mt-6 text-[11px] leading-5 text-black/35">
+            <p className="mt-6 text-[11px] leading-5 text-encre/60">
               Portée de cette page&nbsp;: le tableau de bord ne
               renvoie que les {recent?.news.length ?? 0} dernières
               actualités, {recent?.reviews.length ?? 0} derniers
@@ -685,49 +685,49 @@ function JournalRow({
   return (
     <div className="flex gap-4 px-6 py-5">
       <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${config.badgeClassName}`}
+        className={`flex h-9 w-9 shrink-0 items-center justify-center ${config.badgeClassName}`}
       >
         <Icon size={15} strokeWidth={1.5} />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <p className="text-[12px] font-medium text-black/75">
+          <p className="text-[12px] font-medium text-encre/85">
             {entry.title}
           </p>
 
-          <span className="shrink-0 text-[10px] text-black/30">
+          <span className="shrink-0 text-[10px] text-encre/60">
             {formatTime(entry.at)} ·{" "}
             {formatRelativeDate(entry.at)}
           </span>
         </div>
 
         {entry.description && (
-          <p className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-black/40">
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-encre/60">
             {entry.description}
           </p>
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full px-2.5 py-1 text-[9px] font-medium ${config.badgeClassName}`}
+            className={`px-2.5 py-1 text-[9px] font-medium ${config.badgeClassName}`}
           >
             {config.label}
           </span>
 
-          <span className="rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[9px] font-medium text-black/50">
+          <span className="border border-encre/20 bg-white px-2.5 py-1 text-[9px] font-medium text-encre/70">
             {statusLabels[entry.status] ?? entry.status}
           </span>
 
           {entry.meta && (
-            <span className="text-[10px] text-black/35">
+            <span className="text-[10px] text-encre/60">
               {entry.meta}
             </span>
           )}
 
           <Link
             href={entry.href}
-            className="group inline-flex items-center gap-1.5 text-[10px] font-medium text-black/50 transition hover:text-black"
+            className="group inline-flex items-center gap-1.5 text-[10px] font-medium text-encre/70 transition hover:text-encre"
           >
             Traiter
             <ArrowRight
@@ -740,7 +740,7 @@ function JournalRow({
             <Link
               href={entry.externalHref}
               target="_blank"
-              className="inline-flex items-center gap-1.5 text-[10px] font-medium text-black/50 transition hover:text-black"
+              className="inline-flex items-center gap-1.5 text-[10px] font-medium text-encre/70 transition hover:text-encre"
             >
               <ExternalLink size={11} />
               Voir sur le site
@@ -770,15 +770,15 @@ function AttentionStat({
   return (
     <Link
       href={href}
-      className="group bg-white px-5 py-5 transition hover:bg-black/[0.015] sm:px-6"
+      className="group bg-white px-5 py-5 transition hover:bg-encre/[0.06] sm:px-6"
     >
       <div className="flex items-start justify-between">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.045] text-black/50">
+        <div className="flex h-8 w-8 items-center justify-center bg-encre/[0.06] text-encre/70">
           <Icon size={15} strokeWidth={1.5} />
         </div>
 
         {value > 0 && (
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-feu" />
         )}
       </div>
 
@@ -786,12 +786,12 @@ function AttentionStat({
         {value}
       </p>
 
-      <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-black/70">
+      <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-encre/85">
         {label}
 
         <ArrowRight
           size={12}
-          className="text-black/20 transition-transform group-hover:translate-x-0.5 group-hover:text-black/50"
+          className="text-encre/60 transition-transform group-hover:translate-x-0.5 group-hover:text-encre/70"
         />
       </p>
     </Link>
@@ -805,17 +805,17 @@ function AttentionStat({
 function ActivitySkeleton() {
   return (
     <div className="mt-8 animate-pulse">
-      <div className="grid gap-px overflow-hidden rounded-[18px] bg-black/[0.06] sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px overflow-hidden bg-encre/[0.06] sm:grid-cols-2 xl:grid-cols-4">
         {[1, 2, 3, 4].map((item) => (
           <div
             key={item}
             className="h-[160px] bg-white p-6"
           >
-            <div className="h-8 w-8 rounded-full bg-black/[0.05]" />
+            <div className="h-8 w-8 bg-encre/[0.06]" />
 
-            <div className="mt-7 h-8 w-14 rounded bg-black/[0.06]" />
+            <div className="mt-7 h-8 w-14 rounded bg-encre/[0.06]" />
 
-            <div className="mt-4 h-3 w-32 rounded bg-black/[0.05]" />
+            <div className="mt-4 h-3 w-32 rounded bg-encre/[0.06]" />
           </div>
         ))}
       </div>
@@ -824,7 +824,7 @@ function ActivitySkeleton() {
         {[1, 2, 3].map((item) => (
           <div
             key={item}
-            className="h-[150px] rounded-[18px] bg-white"
+            className="h-[150px] bg-white"
           />
         ))}
       </div>

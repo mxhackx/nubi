@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Mail,
   Minus,
   Phone,
   Plus,
@@ -25,13 +24,12 @@ import { useMemo, useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import {
+  Contour,
   Cta,
   Display,
   Eyebrow,
-  Glow,
   UnderlineLink,
 } from "@/components/nubi-ui";
-import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT, NAV } from "@/lib/nubi/brand";
 import {
   createReservation,
@@ -51,14 +49,22 @@ const SPACE_API_VALUES: Record<SpaceType, ReservationSpace> = {
 
 interface GuestInfo {
   name: string;
-  email: string;
   telephone: string;
   occasion: string;
   notes: string;
 }
 
 const RESERVATION_AMOUNT = 10000;
-const CURRENCY = "XOF";
+
+/* Au-delà de dix couverts, ce n'est plus une réservation mais une
+   privatisation : elle se négocie avec l'équipe, jamais en ligne. La
+   validation de l'API reste plus large (1–20) pour que la maison puisse
+   enregistrer une grande tablée prise par téléphone. */
+const MAX_ONLINE_GUESTS = 10;
+
+/* Le montant est décidé côté serveur ; ce que le client lit ici, c'est le
+   franc CFA, comme partout sur le site. */
+const CURRENCY_LABEL = "FCFA";
 
 const SPACE_IDS: SpaceType[] = ["terrasse", "gastro", "boite"];
 
@@ -68,48 +74,46 @@ const SPACE_ICONS: Record<SpaceType, typeof Building2> = {
   boite: MoonStar,
 };
 
-const TIME_SLOTS: Record<SpaceType, string[]> = {
-  terrasse: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
-  ],
-  gastro: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
-  ],
-  boite: [
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
-    "22:00",
-    "22:30",
-    "23:00",
-    "23:30",
-    "00:00",
-    "00:30",
-    "01:00",
-  ],
+/* Les créneaux viennent des heures d'ouverture de la dictionnaire, ils ne
+   les contredisent pas : NUBI ouvre à 18:00 — à 21:00 pour la boîte — et
+   ferme à 01:00, 03:00 le vendredi et le samedi seulement. Le lundi, la
+   maison est fermée : le calendrier ne propose pas ce jour. */
+const OPEN_MINUTES: Record<SpaceType, number> = {
+  terrasse: 18 * 60,
+  gastro: 18 * 60,
+  boite: 21 * 60,
 };
+
+/* Une table se prend jusqu'à deux heures avant la fermeture. */
+const LAST_SEATING = 120;
+const DAY_CLOSE = 24 * 60 + 60;
+const NIGHT_CLOSE = 24 * 60 + 3 * 60;
+
+function isClosedDay(date: Date) {
+  return date.getDay() === 1;
+}
+
+function closeMinutes(date: Date | null) {
+  if (!date) return DAY_CLOSE;
+
+  const day = date.getDay();
+
+  return day === 5 || day === 6 ? NIGHT_CLOSE : DAY_CLOSE;
+}
+
+function timeSlotsFor(space: SpaceType, date: Date | null) {
+  const close = closeMinutes(date) - LAST_SEATING;
+  const slots: string[] = [];
+
+  for (let minute = OPEN_MINUTES[space]; minute <= close; minute += 30) {
+    const hour = String(Math.floor(minute / 60) % 24).padStart(2, "0");
+    const minutes = String(minute % 60).padStart(2, "0");
+
+    slots.push(`${hour}:${minutes}`);
+  }
+
+  return slots;
+}
 
 /* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
    calendrier choisi : toISOString() décalerait la date d'un jour selon
@@ -139,7 +143,7 @@ function StepHeading({
       </Display>
 
       {sub && (
-        <p className="mt-4 max-w-xl text-sm leading-7 text-ivoire/50">{sub}</p>
+        <p className="mt-4 max-w-xl text-sm leading-7 text-mauve-clair/75">{sub}</p>
       )}
     </div>
   );
@@ -164,10 +168,10 @@ export default function BookPage() {
   const [selectedSpace, setSelectedSpace] = useState<SpaceType | null>(null);
   const [selectedTime, setSelectedTime] = useState("");
   const [guests, setGuests] = useState(2);
+  const [isPrivatisation, setIsPrivatisation] = useState(false);
 
   const [guestInfo, setGuestInfo] = useState<GuestInfo>({
     name: "",
-    email: "",
     telephone: "",
     occasion: "",
     notes: "",
@@ -235,7 +239,7 @@ export default function BookPage() {
   };
 
   const availableTimeSlots = selectedSpace
-    ? TIME_SLOTS[selectedSpace]
+    ? timeSlotsFor(selectedSpace, selectedDate)
     : [];
 
   const formattedDate = selectedDate
@@ -246,6 +250,22 @@ export default function BookPage() {
         year: "numeric",
       })
     : "";
+
+  /* Le relais de privatisation écrit la demande à la place du visiteur :
+     l'appel et WhatsApp partent avec la date, l'espace et l'heure déjà
+     renseignés. C'est un relais, pas une réservation — la base ne bouge
+     pas et aucun acompte n'est demandé. */
+  const privatisationMessage = t.book.privateMessage
+    .replace("{guests}", t.book.privateGuests.toLowerCase())
+    .replace("{space}", selectedSpaceData?.label ?? t.book.notSelectedSpace)
+    .replace("{date}", formattedDate || t.book.notSelectedDate)
+    .replace("{time}", selectedTime || t.book.notSelectedTime);
+
+  const privatisationWhatsAppHref = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+    privatisationMessage
+  )}`;
+
+  const privatisationCallHref = `tel:${CONTACT.phoneDial}`;
 
   function isSameDay(a: Date | null, b: Date | null) {
     if (!a || !b) return false;
@@ -302,16 +322,6 @@ export default function BookPage() {
     setStep((current) => (current - 1) as Step);
   }
 
-  function goToGuestInformation() {
-    if (!selectedSpace || !selectedTime) {
-      setErrorMessage(t.book.errorIncompleteFlow);
-      return;
-    }
-
-    setErrorMessage("");
-    setStep(4);
-  }
-
   function updateGuestInfo<K extends keyof GuestInfo>(
     field: K,
     value: GuestInfo[K]
@@ -327,16 +337,6 @@ export default function BookPage() {
 
     if (!guestInfo.name.trim()) {
       setErrorMessage(t.book.errorName);
-      return false;
-    }
-
-    if (!guestInfo.email.trim()) {
-      setErrorMessage(t.book.errorEmail);
-      return false;
-    }
-
-    if (!guestInfo.email.includes("@")) {
-      setErrorMessage(t.book.errorEmailValid);
       return false;
     }
 
@@ -376,7 +376,6 @@ export default function BookPage() {
         space: SPACE_API_VALUES[selectedSpace],
         guests,
         name: guestInfo.name.trim(),
-        email: guestInfo.email.trim(),
         telephone: guestInfo.telephone.trim(),
         occasion: guestInfo.occasion.trim() || null,
         notes: guestInfo.notes.trim() || null,
@@ -402,10 +401,10 @@ export default function BookPage() {
     setSelectedSpace(null);
     setSelectedTime("");
     setGuests(2);
+    setIsPrivatisation(false);
 
     setGuestInfo({
       name: "",
-      email: "",
       telephone: "",
       occasion: "",
       notes: "",
@@ -418,86 +417,79 @@ export default function BookPage() {
 
   return (
     <main className="bg-noir text-ivoire">
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-ivoire/10">
-        <img
-          src={NUBI_IMAGES.soireeTerrasseBar}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-30 saturate-[0.8]"
-        />
+      {/* HERO — une bande typographique : le formulaire doit rester visible
+          sans défilement, et rien n'est écrit sur une photo. */}
+      <section className="border-b border-mauve/25 bg-noir-profond">
+        <div className="nubi-shell pb-12 pt-16 md:pb-16">
+          <Contour />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
+          <div className="mt-14 flex flex-col gap-9 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <Eyebrow rule>{t.book.heroEyebrow}</Eyebrow>
 
-        <Glow color="#D4A44B" opacity="14" size={460} className="-left-40 top-8" />
+              <Display
+                as="h1"
+                className="mt-6 text-[clamp(2.4rem,5.5vw,4.4rem)]"
+              >
+                {t.book.heroTitle}
+                <br />
+                <span className="text-feu">{t.book.heroAccent}</span>
+              </Display>
+            </div>
 
-        <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
-          <Eyebrow rule>{t.book.heroEyebrow}</Eyebrow>
-
-          <h1 className="mt-7 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
-            {t.book.heroTitle}
-            <br />
-            <span className="text-or">{t.book.heroAccent}</span>
-          </h1>
-
-          <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
-            {t.book.heroLead}
-          </p>
-        </div>
-      </section>
-
-      {/* PROGRESS */}
-      <section className="border-b border-ivoire/10 bg-noir-profond">
-        <div className="nubi-shell py-7">
-          <div className="flex items-center justify-between">
-            {t.book.steps.map((label, index) => {
-              const id = index + 1;
-              const active = step >= id;
-              const current = step === id;
-
-              return (
-                <div key={id} className="flex flex-1 items-center">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={[
-                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
-                        active
-                          ? "border-or bg-or text-noir"
-                          : "border-ivoire/15 bg-transparent text-ivoire/40",
-                        current ? "ring-4 ring-or/10" : "",
-                      ].join(" ")}
-                    >
-                      {step > id ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        id
-                      )}
-                    </div>
-
-                    <span
-                      className={[
-                        "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
-                        active ? "text-ivoire/70" : "text-ivoire/30",
-                      ].join(" ")}
-                    >
-                      {label}
-                    </span>
-                  </div>
-
-                  {index < 5 && (
-                    <div
-                      className={[
-                        "mx-2 h-px flex-1 transition-colors duration-500",
-                        step > id ? "bg-or" : "bg-ivoire/10",
-                      ].join(" ")}
-                    />
-                  )}
-                </div>
-              );
-            })}
+            <p className="max-w-sm text-sm leading-7 text-mauve-clair/75">
+              {t.book.heroLead}
+            </p>
           </div>
         </div>
       </section>
+
+      {/* Le parcours se lit comme un sommaire de revue : numéros 01–06,
+          filets, et seule l'étape en cours porte la couleur du lieu. */}
+      <nav
+        aria-label={t.book.stepsAria}
+        className="border-b border-mauve/25 bg-noir-profond"
+      >
+        <ol className="nubi-shell flex items-end gap-2 overflow-x-auto py-6 md:gap-5">
+          {t.book.steps.map((label, index) => {
+            const id = index + 1;
+            const current = step === id;
+            const done = step > id;
+
+            return (
+              <li
+                key={id}
+                className={[
+                  "flex min-w-max flex-1 items-baseline gap-2 border-b pb-2 md:gap-3",
+                  current
+                    ? "border-feu"
+                    : done
+                      ? "border-mauve/40"
+                      : "border-mauve/25",
+                ].join(" ")}
+              >
+                <span
+                  className={[
+                    "text-[10px] leading-none",
+                    current ? "text-feu" : "text-mauve-clair/75",
+                  ].join(" ")}
+                >
+                  {String(id).padStart(2, "0")}
+                </span>
+
+                <span
+                  className={[
+                    "text-[9px] uppercase tracking-[0.22em] md:text-[10px]",
+                    current ? "text-blanc" : "text-mauve-clair/75",
+                  ].join(" ")}
+                >
+                  {label}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       {/* CONTENT */}
       <div className="nubi-shell py-16 md:py-20">
@@ -512,12 +504,12 @@ export default function BookPage() {
                   sub={t.book.step1Sub}
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
-                  <div className="flex items-center justify-between border-b border-ivoire/10 px-5 py-5">
+                <div className="max-w-2xl border border-mauve/35 bg-noir-profond">
+                  <div className="flex items-center justify-between border-b border-mauve/25 px-5 py-5">
                     <button
                       type="button"
                       onClick={() => changeMonth(-1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-mauve/35 text-mauve-clair/75 transition-colors hover:border-feu hover:text-feu"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -527,23 +519,23 @@ export default function BookPage() {
                         {monthLabel}
                       </p>
 
-                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-or" />
+                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-feu" />
                     </div>
 
                     <button
                       type="button"
                       onClick={() => changeMonth(1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-mauve/35 text-mauve-clair/75 transition-colors hover:border-feu hover:text-feu"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-7 border-b border-ivoire/10">
+                  <div className="grid grid-cols-7 border-b border-mauve/25">
                     {t.book.calendarDayNames.map((day) => (
                       <div
                         key={day}
-                        className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/40"
+                        className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-mauve-clair/75"
                       >
                         {day}
                       </div>
@@ -562,6 +554,8 @@ export default function BookPage() {
                       }
 
                       const past = isPastDate(date);
+                      const closed = isClosedDay(date);
+                      const blocked = past || closed;
                       const selected = isSameDay(selectedDate, date);
                       const isToday = isSameDay(today, date);
 
@@ -569,22 +563,23 @@ export default function BookPage() {
                         <button
                           key={date.toISOString()}
                           type="button"
-                          disabled={past}
+                          disabled={blocked}
                           onClick={() => selectDate(date)}
+                          title={closed ? t.book.closedMonday : undefined}
                           className={[
                             "relative aspect-square border-b border-r border-ivoire/5 text-sm transition-colors duration-300",
-                            past
-                              ? "cursor-not-allowed text-ivoire/15"
-                              : "text-ivoire/70 hover:bg-lumiere hover:text-noir",
+                            blocked
+                              ? "cursor-not-allowed text-mauve-clair/75"
+                              : "text-mauve-clair/75 hover:bg-perle hover:text-noir",
                             selected
-                              ? "bg-or text-noir hover:bg-or hover:text-noir"
+                              ? "bg-feu text-noir hover:bg-feu hover:text-noir"
                               : "",
                           ].join(" ")}
                         >
                           {date.getDate()}
 
                           {isToday && !selected && (
-                            <span className="absolute bottom-3 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-or" />
+                            <span className="absolute bottom-3 left-1/2 h-px w-1 -translate-x-1/2 bg-feu" />
                           )}
                         </button>
                       );
@@ -614,24 +609,24 @@ export default function BookPage() {
                         type="button"
                         onClick={() => selectSpace(space.id)}
                         className={[
-                          "group relative flex min-h-[230px] flex-col justify-between rounded-xl border p-6 text-left transition-colors duration-500",
+                          "group relative flex min-h-[230px] flex-col justify-between border p-6 text-left transition-colors duration-500",
                           selected
-                            ? "border-or bg-or text-noir"
-                            : "border-ivoire/15 bg-transparent text-ivoire hover:border-or",
+                            ? "border-feu bg-feu text-noir"
+                            : "border-mauve/35 bg-transparent text-ivoire hover:border-feu",
                         ].join(" ")}
                       >
                         <div
                           className={[
-                            "flex h-12 w-12 items-center justify-center rounded-lg border transition-colors duration-500",
+                            "flex h-12 w-12 items-center justify-center border transition-colors duration-500",
                             selected
                               ? "border-noir/20 bg-noir/10"
-                              : "border-ivoire/15",
+                              : "border-mauve/35",
                           ].join(" ")}
                         >
                           <Icon
                             className={[
                               "h-5 w-5",
-                              selected ? "text-noir" : "text-ivoire/50",
+                              selected ? "text-noir" : "text-mauve-clair/75",
                             ].join(" ")}
                           />
                         </div>
@@ -645,8 +640,8 @@ export default function BookPage() {
                             className={[
                               "mt-3 text-xs leading-6",
                               selected
-                                ? "text-noir/60"
-                                : "text-ivoire/45",
+                                ? "text-noir"
+                                : "text-mauve-clair/75",
                             ].join(" ")}
                           >
                             {space.description}
@@ -662,7 +657,7 @@ export default function BookPage() {
                         <ArrowRight
                           className={[
                             "absolute bottom-6 right-6 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1",
-                            selected ? "text-noir" : "text-ivoire/25",
+                            selected ? "text-noir" : "text-mauve-clair/75",
                           ].join(" ")}
                         />
                       </button>
@@ -687,9 +682,9 @@ export default function BookPage() {
                       key={time}
                       type="button"
                       onClick={() => selectTime(time)}
-                      className="group flex items-center justify-center gap-3 rounded-xl border border-ivoire/15 px-5 py-5 text-sm text-ivoire/70 transition-colors duration-300 hover:border-lumiere hover:bg-lumiere hover:text-noir"
+                      className="group flex items-center justify-center gap-3 border border-mauve/35 px-5 py-5 text-sm text-mauve-clair/75 transition-colors duration-300 hover:border-perle hover:bg-perle hover:text-noir"
                     >
-                      <Clock3 className="h-4 w-4 text-ivoire/35 transition-colors group-hover:text-noir" />
+                      <Clock3 className="h-4 w-4 text-mauve-clair/75 transition-colors group-hover:text-noir" />
 
                       {time}
                     </button>
@@ -698,8 +693,9 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* STEP 4 — INVITÉS */}
-            {step === 4 && (
+            {/* STEP 4 — INVITÉS : la réservation en ligne s'arrête à dix
+                couverts. Au-delà, l'étape devient un relais de privatisation. */}
+            {step === 4 && !isPrivatisation && (
               <div>
                 <StepHeading
                   number={t.book.stepKicker.replace("{n}", "04")}
@@ -707,47 +703,63 @@ export default function BookPage() {
                   sub={`${formattedDate} · ${selectedSpaceData?.label} · ${selectedTime}`}
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond p-6 md:p-10">
+                <div className="max-w-2xl border border-mauve/35 bg-noir-profond p-6 md:p-10">
                   <div className="flex flex-col items-center justify-center py-8">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-ivoire/15">
-                      <Users className="h-7 w-7 text-or" />
+                    <div className="flex h-16 w-16 items-center justify-center border border-mauve/35">
+                      <Users className="h-7 w-7 text-feu" />
                     </div>
 
-                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
+                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-mauve-clair/75">
                       {t.book.guestsLabel}
                     </p>
 
-                    <p className="mt-2 text-xs text-ivoire/40">
+                    <p className="mt-2 text-xs text-mauve-clair/75">
                       {t.book.guestsMax}
                     </p>
 
-                    <div className="mt-8 flex items-center rounded-xl border border-ivoire/15">
+                    <div className="mt-8 flex items-center border border-mauve/35">
                       <button
                         type="button"
                         disabled={guests <= 1}
                         onClick={() =>
                           setGuests((value) => Math.max(1, value - 1))
                         }
-                        className="flex h-12 w-12 items-center justify-center rounded-l-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
+                        className="flex h-12 w-12 items-center justify-center text-mauve-clair/75 transition-colors hover:bg-perle hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-mauve-clair/75"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
 
-                      <span className="flex h-12 w-16 items-center justify-center border-x border-ivoire/10 text-base text-ivoire">
+                      <span className="flex h-12 w-16 items-center justify-center border-x border-mauve/25 text-base text-ivoire">
                         {guests}
                       </span>
 
+                      {/* Le onzième convive ne s'ajoute pas : il ouvre la
+                          privatisation. */}
                       <button
                         type="button"
-                        disabled={guests >= 8}
-                        onClick={() =>
-                          setGuests((value) => Math.min(8, value + 1))
-                        }
-                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
+                        onClick={() => {
+                          if (guests >= MAX_ONLINE_GUESTS) {
+                            setIsPrivatisation(true);
+
+                            return;
+                          }
+
+                          setGuests((value) => value + 1);
+                        }}
+                        className="flex h-12 w-12 items-center justify-center text-mauve-clair/75 transition-colors hover:bg-perle hover:text-noir"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsPrivatisation(true)}
+                      className="mt-9 border-b border-mauve/40 pb-2 text-center text-[9px] uppercase tracking-[0.22em] text-mauve-clair/75 transition-colors duration-500 hover:border-feu hover:text-feu"
+                    >
+                      {t.book.largePartyPrompt}{" "}
+                      <span className="text-blanc">{t.book.largePartyCta}</span>
+                    </button>
                   </div>
 
                   <button
@@ -756,7 +768,7 @@ export default function BookPage() {
                       setErrorMessage("");
                       setStep(5);
                     }}
-                    className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="group mt-8 flex w-full items-center justify-center gap-3 bg-feu px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-perle"
                   >
                     {t.book.continue}
 
@@ -765,6 +777,113 @@ export default function BookPage() {
                 </div>
               </div>
             )}
+
+            {/* STEP 4, relais — PRIVATISATION : la demande est déjà écrite,
+               l'équipe la conclut par message ou par appel. Ni acompte, ni
+               ligne en base. */}
+            {step === 4 && isPrivatisation && (
+              <div>
+                <StepHeading
+                  number={t.book.stepKicker.replace("{n}", "04")}
+                  title={t.book.privateTitle}
+                  sub={t.book.privateLead}
+                />
+
+                <div className="max-w-2xl border border-mauve/35 bg-noir-profond">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mauve/25 px-6 py-5 md:px-10">
+                    <Eyebrow>{t.book.privateEyebrow}</Eyebrow>
+
+                    <span className="text-[9px] uppercase tracking-[0.2em] text-mauve-clair/75">
+                      {t.book.privateSummary}
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-ivoire/5 px-6 md:px-10">
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <CalendarDays className="h-4 w-4 text-feu" />
+                        {t.book.labelDate}
+                      </span>
+
+                      <span className="text-xs capitalize text-ivoire">
+                        {formattedDate}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Building2 className="h-4 w-4 text-feu" />
+                        {t.book.labelSpace}
+                      </span>
+
+                      <span className="text-xs text-ivoire">
+                        {selectedSpaceData?.label}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Clock3 className="h-4 w-4 text-feu" />
+                        {t.book.labelTime}
+                      </span>
+
+                      <span className="text-xs text-ivoire">{selectedTime}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Users className="h-4 w-4 text-feu" />
+                        {t.book.labelGuests}
+                      </span>
+
+                      <span className="text-xs text-ivoire">
+                        {t.book.privateGuests}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-4 border-t border-mauve/25 px-6 py-8 md:px-10">
+                    {/* Le relais part dans un onglet à part : le parcours en
+                        six étapes reste en place derrière. */}
+                    <Cta
+                      className="w-full"
+                      href={privatisationWhatsAppHref}
+                      newTab
+                    >
+                      {t.book.privateWhatsApp}
+                    </Cta>
+
+                    <Cta
+                      className="w-full"
+                      href={privatisationCallHref}
+                      variant="outline"
+                    >
+                      {t.book.privateCall}
+                    </Cta>
+
+                    <Link
+                      href="/privatisation"
+                      className="w-fit border-b border-mauve/40 pb-2 text-[9px] uppercase tracking-[0.22em] text-blanc transition-colors duration-500 hover:border-feu hover:text-feu"
+                    >
+                      {t.book.privateSection}
+                    </Link>
+
+                    <p className="mt-2 text-[10px] leading-6 text-mauve-clair/75">
+                      {t.book.privateNote}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsPrivatisation(false)}
+                      className="w-fit border-b border-mauve/40 pb-2 text-[9px] uppercase tracking-[0.22em] text-blanc transition-colors duration-500 hover:border-feu hover:text-feu"
+                    >
+                      {t.book.privateBack}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
 
             {/* STEP 5 — INFORMATIONS */}
             {step === 5 && (
@@ -780,7 +899,7 @@ export default function BookPage() {
                   className="max-w-2xl space-y-5"
                 >
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                       {t.book.nameLabel}
                     </label>
 
@@ -791,32 +910,12 @@ export default function BookPage() {
                         updateGuestInfo("name", event.target.value)
                       }
                       placeholder={t.book.namePlaceholder}
-                      className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="w-full border border-mauve/35 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      {t.book.emailLabel}
-                    </label>
-
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ivoire/30" />
-
-                      <input
-                        type="email"
-                        value={guestInfo.email}
-                        onChange={(event) =>
-                          updateGuestInfo("email", event.target.value)
-                        }
-                        placeholder={t.book.emailPlaceholder}
-                        className="w-full rounded-xl border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                       {t.book.phoneLabel}
                     </label>
 
@@ -838,16 +937,16 @@ export default function BookPage() {
                         />
                       </div>
 
-                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivoire/20" />
+                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-mauve-clair/75" />
                     </div>
 
-                    <p className="mt-2 text-[10px] text-ivoire/40">
+                    <p className="mt-2 text-[10px] text-mauve-clair/75">
                       {t.book.phoneHelp}
                     </p>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                       {t.book.occasionLabel}
                     </label>
 
@@ -856,7 +955,7 @@ export default function BookPage() {
                       onChange={(event) =>
                         updateGuestInfo("occasion", event.target.value)
                       }
-                      className="w-full appearance-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
+                      className="w-full appearance-none border border-mauve/35 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-feu"
                     >
                       <option value="" className="bg-noir text-ivoire">
                         {t.book.occasionPlaceholder}
@@ -875,7 +974,7 @@ export default function BookPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                       {t.book.notesLabel}
                     </label>
 
@@ -886,13 +985,13 @@ export default function BookPage() {
                       }
                       placeholder={t.book.notesPlaceholder}
                       rows={5}
-                      className="w-full resize-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="w-full resize-none border border-mauve/35 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="group flex w-full items-center justify-center gap-3 bg-feu px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-perle"
                   >
                     {t.book.reviewCta}
 
@@ -915,11 +1014,11 @@ export default function BookPage() {
                   }
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
+                <div className="max-w-2xl border border-mauve/35 bg-noir-profond">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
-                        <CalendarDays className="h-4 w-4 text-or" />
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <CalendarDays className="h-4 w-4 text-feu" />
                         {t.book.labelDate}
                       </span>
 
@@ -929,8 +1028,8 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
-                        <Building2 className="h-4 w-4 text-or" />
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Building2 className="h-4 w-4 text-feu" />
                         {t.book.labelSpace}
                       </span>
 
@@ -940,8 +1039,8 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
-                        <Clock3 className="h-4 w-4 text-or" />
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Clock3 className="h-4 w-4 text-feu" />
                         {t.book.labelTime}
                       </span>
 
@@ -951,8 +1050,8 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
-                        <Users className="h-4 w-4 text-or" />
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <Users className="h-4 w-4 text-feu" />
                         {t.book.labelGuests}
                       </span>
 
@@ -963,40 +1062,42 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between bg-ivoire/5 px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
-                        <CreditCard className="h-4 w-4 text-or" />
+                      <span className="flex items-center gap-3 text-xs text-mauve-clair/75">
+                        <CreditCard className="h-4 w-4 text-feu" />
                         {t.book.labelDeposit}
                       </span>
 
-                      <span className="text-sm text-or">
+                      <span className="text-sm text-feu">
                         {RESERVATION_AMOUNT.toLocaleString(intlLocale)}{" "}
-                        {CURRENCY}
+                        {CURRENCY_LABEL}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-6">
                     {bookingReference ? (
-                      <div className="rounded-xl border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
-                        <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/50">
+                      <div className="border border-feu/40 bg-feu/[0.06] px-6 py-8 text-center">
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-mauve-clair/75">
                           {t.book.referenceLabel}
                         </p>
 
-                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-or">
+                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-feu">
                           {bookingReference}
                         </p>
 
-                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/45">
+                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-mauve-clair/75">
                           {t.book.referenceSaved}
                         </p>
 
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-                          <Cta href="/account">{t.book.viewAccount}</Cta>
+                          <Cta href={`tel:${CONTACT.phoneDial}`}>
+                            {t.book.callTeam}
+                          </Cta>
 
                           <button
                             type="button"
                             onClick={resetBooking}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40 transition-colors hover:text-or"
+                            className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-feu"
                           >
                             {t.book.newBooking}
                           </button>
@@ -1008,7 +1109,7 @@ export default function BookPage() {
                           type="button"
                           onClick={submitReservation}
                           disabled={isSubmittingReservation}
-                          className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                          className="group flex w-full items-center justify-center gap-3 bg-feu px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-perle disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isSubmittingReservation ? (
                             <>
@@ -1023,7 +1124,7 @@ export default function BookPage() {
                           )}
                         </button>
 
-                        <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/40">
+                        <p className="mt-4 text-center text-[10px] leading-5 text-mauve-clair/75">
                           {t.book.confirmNote}
                         </p>
                       </>
@@ -1035,7 +1136,7 @@ export default function BookPage() {
 
             {/* ERROR */}
             {errorMessage && (
-              <div className="mt-6 max-w-2xl rounded-xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-xs text-lumiere">
+              <div className="mt-6 max-w-2xl border border-perle/30 bg-perle/10 px-4 py-4 text-xs text-perle">
                 {errorMessage}
               </div>
             )}
@@ -1045,7 +1146,7 @@ export default function BookPage() {
               <button
                 type="button"
                 onClick={goBack}
-                className="mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/40 transition-colors hover:text-or"
+                className="mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-mauve-clair/75 transition-colors hover:text-feu"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {t.book.previousStep}
@@ -1056,13 +1157,13 @@ export default function BookPage() {
           {/* SUMMARY */}
           {step < 6 && (
             <aside>
-              <div className="sticky top-8 rounded-xl border border-ivoire/15 bg-noir-profond">
-                <div className="border-b border-ivoire/10 px-6 py-5">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/45">
+              <div className="sticky top-8 border border-mauve/35 bg-noir-profond">
+                <div className="border-b border-mauve/25 px-6 py-5">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-mauve-clair/75">
                     {t.book.recapKicker}
                   </p>
 
-                  <p className="mt-1 font-revolve text-lg leading-none text-or">
+                  <p className="mt-1 font-revolve text-lg leading-none text-feu">
                     {t.book.recapTitle}
                   </p>
                 </div>
@@ -1070,14 +1171,14 @@ export default function BookPage() {
                 <div className="divide-y divide-ivoire/5">
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <CalendarDays className="mt-0.5 h-4 w-4 text-or/70" />
+                      <CalendarDays className="mt-0.5 h-4 w-4 text-feu/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-mauve-clair/75">
                           {t.book.labelDate}
                         </p>
 
-                        <p className="mt-1 text-xs capitalize text-ivoire/80">
+                        <p className="mt-1 text-xs capitalize text-mauve-clair/75">
                           {formattedDate || t.book.notSelectedDate}
                         </p>
                       </div>
@@ -1086,14 +1187,14 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Building2 className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Building2 className="mt-0.5 h-4 w-4 text-feu/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-mauve-clair/75">
                           {t.book.labelSpace}
                         </p>
 
-                        <p className="mt-1 text-xs text-ivoire/80">
+                        <p className="mt-1 text-xs text-mauve-clair/75">
                           {selectedSpaceData?.label || t.book.notSelectedSpace}
                         </p>
                       </div>
@@ -1102,14 +1203,14 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Clock3 className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Clock3 className="mt-0.5 h-4 w-4 text-feu/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-mauve-clair/75">
                           {t.book.labelTime}
                         </p>
 
-                        <p className="mt-1 text-xs text-ivoire/80">
+                        <p className="mt-1 text-xs text-mauve-clair/75">
                           {selectedTime || t.book.notSelectedTime}
                         </p>
                       </div>
@@ -1118,16 +1219,17 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Users className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Users className="mt-0.5 h-4 w-4 text-feu/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-mauve-clair/75">
                           {t.book.labelGuests}
                         </p>
 
-                        <p className="mt-1 text-xs text-ivoire/80">
-                          {guests}{" "}
-                          {guests > 1 ? t.book.personMany : t.book.personOne}
+                        <p className="mt-1 text-xs text-mauve-clair/75">
+                          {isPrivatisation
+                            ? t.book.privateGuests
+                            : `${guests} ${guests > 1 ? t.book.personMany : t.book.personOne}`}
                         </p>
                       </div>
                     </div>
@@ -1135,13 +1237,16 @@ export default function BookPage() {
 
                   <div className="bg-ivoire/5 px-6 py-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] uppercase tracking-[0.15em] text-ivoire/40">
+                      <span className="text-[9px] uppercase tracking-[0.15em] text-mauve-clair/75">
                         {t.book.labelDeposit}
                       </span>
 
-                      <span className="text-sm text-or">
-                        {RESERVATION_AMOUNT.toLocaleString(intlLocale)}{" "}
-                        {CURRENCY}
+                      {/* La privatisation ne se paie pas en ligne : le
+                          récapitulatif ne promet donc aucun acompte. */}
+                      <span className="text-sm text-feu">
+                        {isPrivatisation
+                          ? t.book.privateDeposit
+                          : `${RESERVATION_AMOUNT.toLocaleString(intlLocale)} ${CURRENCY_LABEL}`}
                       </span>
                     </div>
                   </div>
@@ -1153,7 +1258,7 @@ export default function BookPage() {
       </div>
 
       {/* CONTACT — horaires et coordonnées */}
-      <section className="border-t border-ivoire/10 bg-noir-profond">
+      <section className="border-t border-mauve/25 bg-noir-profond">
         <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <Eyebrow rule>{t.book.contactEyebrow}</Eyebrow>
@@ -1161,10 +1266,10 @@ export default function BookPage() {
             <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
               {t.book.contactTitle}
               <br />
-              <span className="text-or">{t.book.contactAccent}</span>
+              <span className="text-feu">{t.book.contactAccent}</span>
             </Display>
 
-            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/50">
+            <p className="mt-7 max-w-md text-sm leading-7 text-mauve-clair/75">
               {CONTACT.address.district} · {CONTACT.address.street},{" "}
               {CONTACT.address.city}, {CONTACT.address.country}.{" "}
               {t.book.contactLead}
@@ -1178,25 +1283,25 @@ export default function BookPage() {
           </div>
 
           <div className="lg:col-span-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
               {t.book.hoursTitle}
             </p>
 
-            <div className="mt-5 border-t border-ivoire/10">
+            <div className="mt-5 border-t border-mauve/25">
               {t.ui.hours.map((hour) => (
                 <div
                   key={hour.days}
-                  className="flex items-center justify-between border-b border-ivoire/10 py-3.5"
+                  className="flex items-center justify-between border-b border-mauve/25 py-3.5"
                 >
-                  <span className="text-[13px] text-ivoire/50">
+                  <span className="text-[13px] text-mauve-clair/75">
                     {hour.days}
                   </span>
 
                   <span
                     className={
                       hour.time === t.book.hoursClosed
-                        ? "text-[13px] text-ivoire/30"
-                        : "text-[13px] text-or"
+                        ? "text-[13px] text-mauve-clair/75"
+                        : "text-[13px] text-feu"
                     }
                   >
                     {hour.time}
@@ -1207,21 +1312,21 @@ export default function BookPage() {
           </div>
 
           <div className="lg:col-span-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
               {t.book.coordsTitle}
             </p>
 
             <div className="mt-5 space-y-4">
               <a
                 href={`tel:${CONTACT.phoneDial}`}
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+                className="block text-sm text-mauve-clair/75 transition-colors hover:text-feu"
               >
                 {CONTACT.phoneDisplay}
               </a>
 
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+                className="block text-sm text-mauve-clair/75 transition-colors hover:text-feu"
               >
                 {CONTACT.email}
               </a>
@@ -1230,13 +1335,13 @@ export default function BookPage() {
                 href={CONTACT.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
+                className="block text-sm text-mauve-clair/75 transition-colors hover:text-feu"
               >
                 {t.book.instagram}
               </a>
             </div>
 
-            <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+            <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
               {t.book.universesTitle}
             </p>
 
@@ -1245,7 +1350,7 @@ export default function BookPage() {
                 <Link
                   key={experience.href}
                   href={experience.href}
-                  className="w-fit text-sm text-ivoire/60 transition-colors hover:text-or"
+                  className="w-fit text-sm text-mauve-clair/75 transition-colors hover:text-feu"
                 >
                   {experienceNames[experience.href]}
                 </Link>

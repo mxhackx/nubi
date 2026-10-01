@@ -6,49 +6,56 @@ import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 /* =========================================================
-   NUBI — PRIMITIVES DE MISE EN PAGE
+   NUBI — PRIMITIVES, D'APRÈS LES PHOTOS DU LIEU
 
-   Ces blocs sont partagés par toutes les pages pour que le
-   rythme visuel de la home se retrouve partout : grain, halos,
-   titres display, CTA dorés, heroes pleine largeur.
+   Le lieu ne se photographie que dans trois familles : le noir du ciel de
+   Cotonou, le blanc froid de la terrasse de jour, et le violet de ses
+   propres néons. Tout le site se tient là, et les différences d'univers
+   viennent du fond et de la photo, jamais d'une couleur.
+
+   Cinq motifs :
+
+   · le LISÉRÉ — la façade n'est pas éclairée, elle est dessinée par un
+     trait de LED. C'est `Contour`, et il remplace les halos.
+   · le PLATEAU — les cocktails et les assiettes sont posés sur un noir
+     absolu, dans un cadre arrêté, avec UNE seule tache de couleur. C'est
+     `Plate`, et c'est ainsi que toute photo du site est montrée.
+   · la BANDE PLEINE — jamais un mot ne se pose sur un visage. Le texte
+     vit sur de l'encre pleine, sous ou à côté de la photo.
+   · la GLACE — les bandeaux et les cartes sont des panneaux translucides
+     posés sur la page, allumés sur leur arête haute.
+   · la RONDEUR — trois rayons, un par nature de surface : le cadre photo,
+     la carte, le champ.
 ========================================================= */
 
-/* --- Grain de l'atmosphère, calé sur la home --- */
+/* --- Grain de l'atmosphère --- */
 
 export function Grain() {
   return (
     <div
       aria-hidden="true"
-      className="nubi-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.025] mix-blend-screen"
+      className="nubi-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.02] mix-blend-screen"
     />
   );
 }
 
 /* --- Ton des sections ---
 
-   La home alterne déjà quatre fonds ; les pages internes s'appuient sur la
-   même échelle au lieu de rester entièrement sombres. Chaque ton porte sa
-   propre écriture : un accent qui lit bien sur son fond, et des filets
-   assez discrets pour ne pas crier la couleur.
-------------------------------------------------========= */
+   Chaque ton porte sa propre écriture : un accent qui s'y lit vraiment
+   (les ratios sont mesurés sur les fonds réels, pas devinés) et des filets
+   assez discrets pour ne pas concurrencer la photo.
 
-export type SurfaceTone = "noir" | "clair" | "vert" | "profond";
+   Deux familles de fonds seulement : les nuits (noir, profond, nuit
+   bleutée) et les jours (blanc froid, marbre). Le sable de terrasse et le
+   lin des tables sont sortis — la chaleur du lieu ne se met plus en
+   surface, elle reste dans les photographies.
+--------------------------------------------------------- */
 
-/* Un accent par univers : or (maison), rouge (restaurant), ciel (terrasse),
-   violet (boîte). Chaque ton porte trois valeurs — médium, clair pour lire
-   sur fond sombre, profond pour lire sur ivoire — comme la charte le fait
-   déjà avec l'or et le rouge. */
-type Accent = "or" | "rouge" | "lumiere" | "vert" | "ivoire" | "ciel" | "violet";
+export type SurfaceTone = "noir" | "clair" | "perle" | "profond" | "nuit";
 
-const GLOW_COLORS: Record<Accent, string> = {
-  or: "#D4A44B",
-  rouge: "#5E1820",
-  lumiere: "#F1C75B",
-  vert: "#18382D",
-  ivoire: "#D4A44B",
-  ciel: "#1F4658",
-  violet: "#3B2560",
-};
+/* Un accent de maison (le violet des néons), un accent de piste (le
+   magenta, réservé à la boîte), et deux neutres de service. */
+type Accent = "brand" | "neon" | "perle" | "ivoire";
 
 export const SURFACES: Record<
   SurfaceTone,
@@ -57,105 +64,99 @@ export const SURFACES: Record<
     body: string;
     muted: string;
     hairline: string;
+    /* Le fond est-il pâle ? C'est la seule question qui change les
+       couleurs : une teinte lisible sur l'encre est illisible sur le
+       blanc, et l'inverse est vrai aussi. */
+    light: boolean;
     accent: Record<Accent, string>;
   }
 > = {
+  /* Le fond de page : le noir du ciel de Cotonou. Les filets en sont les
+     reflets mauves, jamais du gris. */
   noir: {
-    shell: "bg-noir text-ivoire",
-    body: "text-ivoire",
-    muted: "text-ivoire/50",
-    hairline: "border-ivoire/10",
+    shell: "bg-encre text-blanc",
+    body: "text-blanc",
+    muted: "text-mauve-clair/75",
+    hairline: "border-mauve/25",
+    light: false,
     accent: {
-      or: "text-or",
-      rouge: "text-rouge-clair",
-      lumiere: "text-lumiere",
-      vert: "text-ivoire/70",
-      ivoire: "text-ivoire/60",
-      ciel: "text-ciel",
-      violet: "text-violet-clair",
+      brand: "text-violet-clair",
+      neon: "text-neon",
+      perle: "text-perle",
+      ivoire: "text-mauve-clair",
     },
   },
+  /* Le jour de la terrasse : un blanc froid de ciel voilé. Aucune teinte
+     claire ne s'y lit — une section pâle écrit en encre profonde. */
   clair: {
-    /* Sur ivoire, l'or #D4A44B tombe sous le seuil de lisibilité :
-       l'accent d'une section claire est vert, rouge, ciel ou violet
-       profond — jamais doré ni dans sa valeur claire. */
-    shell: "bg-ivoire text-noir",
-    body: "text-noir",
-    muted: "text-noir/60",
-    hairline: "border-noir/12",
+    shell: "bg-blanc text-encre",
+    body: "text-encre",
+    muted: "text-encre/70",
+    hairline: "border-encre/12",
+    light: true,
     accent: {
-      or: "text-noir",
-      rouge: "text-rouge",
-      lumiere: "text-noir",
-      vert: "text-vert",
-      ivoire: "text-noir/60",
-      ciel: "text-ciel-profond",
-      violet: "text-violet",
+      brand: "text-violet",
+      neon: "text-neon-profond",
+      perle: "text-ombre",
+      ivoire: "text-encre/70",
     },
   },
-  vert: {
-    shell: "bg-vert text-ivoire",
-    body: "text-ivoire",
-    muted: "text-ivoire/65",
-    hairline: "border-ivoire/15",
+  /* Le marbre du comptoir et le ciel voilé : le jour, en plus grave. */
+  perle: {
+    shell: "bg-perle text-encre",
+    body: "text-encre",
+    muted: "text-encre/70",
+    hairline: "border-encre/15",
+    light: true,
     accent: {
-      or: "text-lumiere",
-      rouge: "text-lumiere",
-      lumiere: "text-lumiere",
-      vert: "text-ivoire",
-      ivoire: "text-ivoire/70",
-      ciel: "text-ciel-clair",
-      violet: "text-violet-clair",
+      brand: "text-violet-profond",
+      neon: "text-neon-profond",
+      perle: "text-ombre",
+      ivoire: "text-encre/70",
     },
   },
+  /* Le noir absolu des façades : les bandeaux de fin de page. */
   profond: {
-    shell: "bg-noir-profond text-ivoire",
-    body: "text-ivoire",
-    muted: "text-ivoire/45",
-    hairline: "border-ivoire/10",
+    shell: "bg-noir-profond text-blanc",
+    body: "text-blanc",
+    muted: "text-mauve-clair/75",
+    hairline: "border-mauve/20",
+    light: false,
     accent: {
-      or: "text-or",
-      rouge: "text-rouge-clair",
-      lumiere: "text-lumiere",
-      vert: "text-ivoire/70",
-      ivoire: "text-ivoire/60",
-      ciel: "text-ciel",
-      violet: "text-violet-clair",
+      brand: "text-violet-clair",
+      neon: "text-neon",
+      perle: "text-perle",
+      ivoire: "text-mauve-clair",
+    },
+  },
+  /* La boîte : ses murs sont d'une nuit bleutée, le néon n'y est qu'un
+     tube allumé dedans. */
+  nuit: {
+    shell: "bg-nuit text-blanc",
+    body: "text-blanc",
+    muted: "text-mauve-clair/75",
+    hairline: "border-mauve/30",
+    light: false,
+    accent: {
+      brand: "text-violet-clair",
+      neon: "text-neon-clair",
+      perle: "text-perle",
+      ivoire: "text-mauve-clair",
     },
   },
 };
 
-/* --- Halo de lumière tamisée --- */
-export function Glow({
-  color = "#18382D",
-  className = "",
-  opacity = "35",
-  size = 500,
-}: {
-  color?: string;
-  className?: string;
-  opacity?: string;
-  size?: number;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute rounded-full blur-[150px] ${className}`}
-      style={{
-        width: size,
-        height: size,
-        background: color,
-        opacity: Number(opacity) / 100,
-      }}
-    />
-  );
+/* --- Le liseré : trait de LED qui s'éteint aux deux bouts --- */
+
+export function Contour({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`nubi-contour ${className}`} />;
 }
 
 /* --- Surtitre : filet + capitales espacées --- */
 
 export function Eyebrow({
   children,
-  tone = "or",
+  tone = "brand",
   surface = "noir",
   rule = false,
   className = "",
@@ -168,35 +169,26 @@ export function Eyebrow({
 }) {
   const surface_ = SURFACES[surface];
 
-  const rules: Record<Accent, string> = {
-    or: "bg-or",
-    lumiere: "bg-lumiere",
-    rouge: "bg-rouge",
-    vert: "bg-vert",
-    ivoire: "bg-ivoire/40",
-    ciel: "bg-ciel",
-    violet: "bg-violet-clair",
-  };
-
-  /* Le filet d'une section claire se lit en valeur profonde, jamais en
-     médium délavé ; l'or et le vert y restent verts botanique. */
-  const rulesClair: Record<Accent, string> = {
-    ...rules,
-    or: "bg-vert",
-    lumiere: "bg-vert",
-    ivoire: "bg-noir/30",
-    ciel: "bg-ciel-profond",
-    violet: "bg-violet",
-  };
+  /* Le filet suit l'encre du ton : sur un fond pâle, aucune teinte claire
+     ne porte sous 2:1. */
+  const rules: Record<Accent, string> = surface_.light
+    ? {
+        brand: "bg-violet",
+        neon: "bg-neon-profond",
+        perle: "bg-encre/40",
+        ivoire: "bg-encre/30",
+      }
+    : {
+        brand: "bg-violet-clair",
+        neon: "bg-neon",
+        perle: "bg-perle",
+        ivoire: "bg-mauve-clair/50",
+      };
 
   return (
     <div className={`flex items-center gap-4 ${className}`}>
       {rule && (
-        <span
-          className={`h-px w-14 ${
-            surface === "clair" ? rulesClair[tone] : rules[tone]
-          }`}
-        />
+        <span className={`h-px w-14 rounded-full ${rules[tone]}`} />
       )}
 
       <span
@@ -221,7 +213,7 @@ export function Display({
   tone?: Accent;
   surface?: SurfaceTone;
   className?: string;
-  as?: "h1" | "h2" | "h3";
+  as?: "h1" | "h2" | "h3" | "p";
 }) {
   return (
     <Tag
@@ -234,82 +226,64 @@ export function Display({
   );
 }
 
-/* --- Bouton de réservation / CTA --- */
+/* --- Bouton d'action ---
+
+   Plein = le violet de la maison sur l'encre ; le texte d'action est
+   toujours de l'encre sur une couleur claire, jamais l'inverse.
+   Vide = une glace posée sur le fond, allumée sur son arête. --- */
 
 export function Cta({
   children,
   href,
   variant = "solid",
-  tone = "or",
+  tone = "brand",
+  newTab = false,
   className = "",
 }: {
   children: ReactNode;
   href: string;
   variant?: "solid" | "outline" | "ghost" | "noir" | "contour";
   tone?: Accent;
+  newTab?: boolean;
   className?: string;
 }) {
-  /* Peau des deux variantes plein cadre/sombre, par accent d'univers.
-     Le bouton garde la même forme partout : seule la teinte change. */
   const skins: Record<Accent, { solid: string; outline: string }> = {
-    or: {
+    brand: {
       solid:
-        "border border-or bg-or text-noir hover:border-lumiere hover:bg-lumiere",
+        "border border-violet bg-violet text-blanc hover:border-violet-clair hover:bg-violet-clair hover:text-encre",
       outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-or hover:text-or",
+        "nubi-glass text-blanc hover:border-violet-clair hover:text-violet-clair",
     },
-    lumiere: {
-      solid:
-        "border border-lumiere bg-lumiere text-noir hover:border-or hover:bg-or",
-      outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-lumiere hover:text-lumiere",
+    perle: {
+      solid: "border border-perle bg-perle text-encre hover:bg-blanc",
+      outline: "nubi-glass text-blanc hover:border-perle hover:text-perle",
     },
-    ciel: {
-      solid:
-        "border border-ciel bg-ciel text-noir hover:border-ciel-clair hover:bg-ciel-clair",
-      outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-ciel hover:text-ciel",
-    },
-    violet: {
-      solid:
-        "border border-violet-clair bg-violet-clair text-noir hover:border-violet hover:bg-violet hover:text-ivoire",
-      outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-violet-clair hover:text-violet-clair",
-    },
-    rouge: {
-      solid:
-        "border border-rouge bg-rouge text-ivoire hover:border-rouge-clair hover:bg-rouge-clair",
-      outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-rouge-clair hover:text-rouge-clair",
-    },
-    vert: {
-      solid: "border border-vert bg-vert text-ivoire hover:bg-vert-profond",
-      outline:
-        "border border-ivoire/25 bg-transparent text-ivoire hover:border-vert hover:text-ivoire/80",
+    neon: {
+      solid: "border border-neon bg-neon text-encre hover:bg-neon-clair",
+      outline: "nubi-glass text-blanc hover:border-neon hover:text-neon",
     },
     ivoire: {
-      solid:
-        "border border-ivoire bg-ivoire text-noir hover:border-or hover:bg-or",
-      outline: "border border-ivoire/25 bg-transparent text-ivoire hover:bg-ivoire/10",
+      solid: "border border-blanc bg-blanc text-encre hover:bg-violet-clair",
+      outline: "nubi-glass text-blanc hover:border-blanc hover:text-blanc",
     },
   };
 
   const variants = {
     solid: skins[tone].solid,
     outline: skins[tone].outline,
-    ghost:
-      "border border-transparent bg-ivoire text-noir hover:border-rouge hover:bg-rouge hover:text-ivoire",
-    /* Deux rendus pour les sections claires : le plein noir remplace le
-       plein or, le contour reprend le filet au lieu du liseré ivoire. */
-    noir: "border border-noir bg-noir text-ivoire hover:border-vert hover:bg-vert",
+    ghost: "border border-transparent bg-blanc text-encre hover:bg-violet-clair",
+    /* Deux rendus pour les sections de jour : plein encre, ou filet
+       d'encre — jamais une couleur pâle. */
+    noir: "border border-encre bg-encre text-blanc hover:border-violet hover:bg-violet hover:text-blanc",
     contour:
-      "border border-noir/30 bg-transparent text-noir hover:border-noir hover:bg-noir hover:text-ivoire",
+      "border border-encre/25 bg-transparent text-encre hover:border-encre hover:bg-encre hover:text-blanc",
   };
 
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`group inline-flex items-center justify-center gap-4 rounded-full px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
     >
       {children}
 
@@ -326,29 +300,43 @@ export function Cta({
 export function UnderlineLink({
   children,
   href,
-  tone = "or",
+  tone = "brand",
+  surface = "noir",
+  newTab = false,
   className = "",
 }: {
   children: ReactNode;
   href: string;
   tone?: Accent;
+  surface?: SurfaceTone;
+  newTab?: boolean;
   className?: string;
 }) {
-  const tones: Record<Accent, string> = {
-    or: "hover:border-or hover:text-or",
-    /* #A9444E tombe à 2,97 sur noir ; seule sa variante claire s'y lit. */
-    rouge: "hover:border-rouge-clair hover:text-rouge-clair",
-    lumiere: "hover:border-lumiere hover:text-lumiere",
-    ciel: "hover:border-ciel hover:text-ciel",
-    violet: "hover:border-violet-clair hover:text-violet-clair",
-    vert: "hover:border-ivoire/60 hover:text-ivoire/80",
-    ivoire: "hover:border-ivoire hover:text-ivoire",
+  /* Sur l'encre, l'accent s'allume au survol. Sur une surface de jour, il
+     n'existe aucune teinte claire lisible : le survol prend l'encre
+     profonde du ton, jamais la teinte vive. */
+  const dark: Record<Accent, string> = {
+    brand:
+      "border-mauve/40 text-blanc hover:border-violet-clair hover:text-violet-clair",
+    neon: "border-mauve/40 text-blanc hover:border-neon hover:text-neon",
+    perle: "border-mauve/40 text-blanc hover:border-perle hover:text-perle",
+    ivoire: "border-mauve/40 text-blanc hover:border-blanc hover:text-blanc",
   };
+
+  const light: Record<Accent, string> = {
+    brand: "border-encre/25 text-encre hover:border-violet hover:text-violet",
+    neon: "border-encre/25 text-encre hover:border-neon-profond hover:text-neon-profond",
+    perle: "border-encre/25 text-encre hover:border-ombre hover:text-ombre",
+    ivoire: "border-encre/25 text-encre hover:border-encre hover:text-encre",
+  };
+
+  const map = SURFACES[surface].light ? light : dark;
 
   return (
     <Link
       href={href}
-      className={`inline-flex w-fit items-center gap-4 border-b border-ivoire/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 ${tones[tone]} ${className}`}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`inline-flex w-fit items-center gap-4 border-b pb-3 text-[10px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${map[tone]} ${className}`}
     >
       {children}
       <span aria-hidden="true">↗</span>
@@ -356,7 +344,70 @@ export function UnderlineLink({
   );
 }
 
-/* --- Hero pleine largeur commun à toutes les pages --- */
+/* --- Le plateau : une photo posée sur l'encre, dans un cadre ---
+
+   C'est la façon dont toutes les photos du lieu sont prises : un sujet,
+   un fond sombre, une seule couleur. La légende, elle, ne se pose jamais
+   sur l'image — elle prend sa propre bande de glace en dessous. --- */
+
+export type PhotoFocus = "haut" | "centre" | "bas";
+
+const CROP: Record<PhotoFocus, string> = {
+  haut: "nubi-crop-haut",
+  centre: "nubi-crop-centre",
+  bas: "nubi-crop-bas",
+};
+
+export function Plate({
+  src,
+  alt,
+  focus = "centre",
+  height = "h-[42vh] max-h-[460px] min-h-[240px] md:h-[56vh] md:max-h-[620px]",
+  caption,
+  surface = "noir",
+  className = "",
+  imgClassName = "",
+}: {
+  src: string;
+  alt: string;
+  focus?: PhotoFocus;
+  height?: string;
+  caption?: ReactNode;
+  surface?: SurfaceTone;
+  className?: string;
+  imgClassName?: string;
+}) {
+  const surface_ = SURFACES[surface];
+
+  return (
+    <figure
+      className={`relative overflow-hidden rounded-cadre ${surface_.hairline} border ${
+        surface_.light ? "bg-white/60" : "bg-panneau/40"
+      } ${className}`}
+    >
+      <div className={`relative overflow-hidden ${height}`}>
+        <img
+          src={src}
+          alt={alt}
+          className={`nubi-photo ${CROP[focus]} ${imgClassName}`}
+        />
+      </div>
+
+      {caption && (
+        <figcaption
+          className={`flex items-baseline justify-between gap-6 border-t ${surface_.hairline} bg-inherit px-6 py-5 text-[10px] uppercase tracking-[0.22em] ${surface_.muted}`}
+        >
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/* --- Hero de page : deux implantations, aucune ne écrit sur un visage ---
+
+   "bande"  — la photo en plateau, le titre sur l'encre en dessous.
+   "franc"  — le titre à gauche sur l'encre, le plateau à droite. --- */
 
 export function PageHero({
   image,
@@ -368,9 +419,14 @@ export function PageHero({
   ctaHref,
   secondary,
   secondaryHref,
-  tone = "or",
-  ctaTone = "or",
+  tone = "brand",
+  ctaTone = "brand",
+  scrim = "sombre",
   footer,
+  layout = "bande",
+  focus = "centre",
+  imageAlt = "",
+  plateHeight,
 }: {
   image: string;
   eyebrow: string;
@@ -379,79 +435,119 @@ export function PageHero({
   lead?: ReactNode;
   cta?: string;
   ctaHref?: string;
-  /* Deuxième action du hero : découvrir avant de réserver. */
   secondary?: string;
   secondaryHref?: string;
   tone?: Accent;
-  /* Les pages d'univers (terrasse, boîte) habillent leurs boutons de
-     leur accent ; les autres pages gardent l'or de la maison. */
   ctaTone?: Accent;
+  /* "clair" pose le hero sur le blanc froid de la terrasse : tout y est
+     écrit à l'encre profonde. */
+  scrim?: "sombre" | "clair";
   footer?: ReactNode;
+  layout?: "bande" | "franc";
+  focus?: PhotoFocus;
+  imageAlt?: string;
+  plateHeight?: string;
 }) {
-  const accentClass = SURFACES.noir.accent[tone];
+  const light = scrim === "clair";
+  const surface: SurfaceTone = light ? "clair" : "noir";
+  const surface_ = SURFACES[surface];
+  const accentClass = surface_.accent[tone];
 
   const hasActions =
     Boolean(cta && ctaHref) || Boolean(secondary && secondaryHref);
 
-  return (
-    <section className="relative min-h-[92vh] overflow-hidden bg-noir">
-      <img
-        src={image}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+  const heading = (
+    <>
+      <Eyebrow tone={tone} surface={surface} rule className="mb-8">
+        {eyebrow}
+      </Eyebrow>
 
-      <div className="absolute inset-0 bg-noir/60" />
-      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
-      <Glow color={GLOW_COLORS[tone]} opacity="22" className="-left-32 top-1/3" />
+      <h1
+        className={`font-revolve text-[clamp(2.9rem,8.5vw,7.5rem)] leading-[0.85] tracking-[-0.03em] ${surface_.body}`}
+      >
+        {title}
+        {accent && (
+          <>
+            <br />
+            <span className={accentClass}>{accent}</span>
+          </>
+        )}
+      </h1>
+    </>
+  );
 
-      <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
-        <div className="max-w-5xl">
-          <Eyebrow tone={tone} rule className="mb-8">
-            {eyebrow}
-          </Eyebrow>
+  const actions = (
+    <div className="flex flex-col gap-8">
+      {lead && (
+        <p className={`max-w-md text-sm leading-7 ${surface_.muted}`}>{lead}</p>
+      )}
 
-          <h1 className="font-revolve text-[clamp(3.6rem,11vw,10rem)] leading-[0.82] tracking-[-0.03em] text-ivoire">
-            {title}
-            {accent && (
-              <>
-                <br />
-                <span className={accentClass}>{accent}</span>
-              </>
-            )}
-          </h1>
+      {hasActions && (
+        <div className="flex flex-wrap gap-4">
+          {cta && ctaHref && (
+            <Cta href={ctaHref} tone={ctaTone} variant={light ? "noir" : "solid"}>
+              {cta}
+            </Cta>
+          )}
 
-          {(lead || hasActions) && (
-            <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              {lead && (
-                <p className="max-w-md text-sm leading-7 text-ivoire/60">
-                  {lead}
-                </p>
-              )}
-
-              {hasActions && (
-                <div className="flex flex-wrap gap-4">
-                  {cta && ctaHref && (
-                    <Cta href={ctaHref} tone={ctaTone}>
-                      {cta}
-                    </Cta>
-                  )}
-
-                  {secondary && secondaryHref && (
-                    <Cta href={secondaryHref} variant="outline" tone={ctaTone}>
-                      {secondary}
-                    </Cta>
-                  )}
-                </div>
-              )}
-            </div>
+          {secondary && secondaryHref && (
+            <Cta
+              href={secondaryHref}
+              variant={light ? "contour" : "outline"}
+              tone={ctaTone}
+            >
+              {secondary}
+            </Cta>
           )}
         </div>
+      )}
+    </div>
+  );
+
+  return (
+    <section className={`relative overflow-hidden ${surface_.shell}`}>
+      <div className="nubi-shell relative z-10 pb-16 pt-28 md:pb-24 md:pt-36">
+        {layout === "bande" ? (
+          <>
+            <Plate
+              src={image}
+              alt={imageAlt}
+              focus={focus}
+              surface={surface}
+              height={
+                plateHeight ??
+                "h-[46vh] max-h-[520px] min-h-[260px] md:h-[62vh] md:max-h-[660px]"
+              }
+            />
+
+            <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end md:gap-12">
+              <div className="md:col-span-7">{heading}</div>
+              <div className="md:col-span-5">{actions}</div>
+            </div>
+          </>
+        ) : (
+          <div className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
+            <div className="md:col-span-6">
+              {heading}
+              <div className="mt-12">{actions}</div>
+            </div>
+
+            <div className="md:col-span-6">
+              <Plate
+                src={image}
+                alt={imageAlt}
+                focus={focus}
+                surface={surface}
+                height={plateHeight ?? "h-[52vh] max-h-[620px] min-h-[320px]"}
+              />
+            </div>
+          </div>
+        )}
 
         {footer && (
-          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+          <div
+            className={`mt-16 flex flex-wrap items-end justify-between gap-6 border-t pt-5 text-[9px] uppercase tracking-[0.25em] ${surface_.hairline} ${light ? "text-encre/70" : "text-mauve-clair/75"}`}
+          >
             {footer}
           </div>
         )}
@@ -467,7 +563,7 @@ export function SectionHeading({
   title,
   accent,
   lead,
-  tone = "or",
+  tone = "brand",
   surface = "noir",
   align = "left",
   className = "",
@@ -485,13 +581,7 @@ export function SectionHeading({
   const accentClass = surface_.accent[tone];
 
   return (
-    <div
-      className={
-        align === "center"
-          ? `text-center ${className}`
-          : `${className}`
-      }
-    >
+    <div className={align === "center" ? `text-center ${className}` : className}>
       {eyebrow && (
         <Eyebrow
           tone={tone}
@@ -504,9 +594,7 @@ export function SectionHeading({
 
       <Display
         surface={surface}
-        className={`mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] ${
-          accent ? accentClass : ""
-        }`}
+        className={`mt-6 text-[clamp(2.4rem,6vw,5rem)] ${accent ? accentClass : ""}`}
       >
         {title}
         {accent && (
@@ -530,31 +618,66 @@ export function SectionHeading({
   );
 }
 
-/* --- Bandeau final de réservation, identique sur toutes les pages --- */
+/* --- Gabarit d'implantation ---
 
-/* --- Section habillée : fond, texte et filet d'un même ton ---
+   Le site n'a que trois largeurs de colonne : le gabarit de la page, la
+   colonne dirigée par un titre, et la colonne de lecture. Elles vivent
+   dans globals.css, donc aucune page n'a à inventer la sienne. */
 
-   Une page qui garde le même fond du haut en bas fatigue l'œil. Ce
-   conteneur rend l'alternance triviale : on choisit le ton, la
-   typographie suit. */
+export type ColumnWidth = "wide" | "column" | "read";
 
-export function SectionShell({
-  surface = "noir",
-  id,
+const COLUMN_CLASS: Record<ColumnWidth, string> = {
+  wide: "",
+  column: "nubi-column",
+  read: "nubi-read",
+};
+
+export function Container({
+  width = "wide",
   className = "",
   children,
 }: {
-  surface?: SurfaceTone;
-  id?: string;
+  width?: ColumnWidth;
   className?: string;
   children: ReactNode;
 }) {
   return (
+    <div className={`nubi-shell relative z-10 ${COLUMN_CLASS[width]} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export function SectionShell({
+  surface = "noir",
+  width = "wide",
+  id,
+  contour = false,
+  className = "",
+  children,
+}: {
+  surface?: SurfaceTone;
+  width?: ColumnWidth;
+  id?: string;
+  /* Le liseré d'ouverture : le seul ornement dont une section a besoin. */
+  contour?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const surface_ = SURFACES[surface];
+
+  return (
     <section
       id={id}
-      className={`relative overflow-hidden px-6 py-24 md:px-10 md:py-32 ${SURFACES[surface].shell} ${className}`}
+      className={`relative overflow-hidden py-28 md:py-40 ${surface_.shell} ${className}`}
     >
-      {children}
+      {contour && (
+        <div className="nubi-shell">
+          <Contour className="mb-20 md:mb-28" />
+        </div>
+      )}
+
+      <Container width={width}>{children}</Container>
     </section>
   );
 }
@@ -565,7 +688,7 @@ export function CtaPair({
   primary,
   secondary,
   surface = "noir",
-  tone = "or",
+  tone = "brand",
   align = "left",
   className = "",
 }: {
@@ -579,14 +702,15 @@ export function CtaPair({
   const { t } = useI18n();
 
   /* Réserver d'abord, découvrir ensuite : les deux appels restent les
-     mêmes sur tout le site, donc ils vivent dans la dictionnaire. */
+     mêmes sur tout le site, donc ils vivent dans le dictionnaire. */
   const primaryCta = primary ?? { label: t.ui.reserveTable, href: "/book" };
   const secondaryCta = secondary ?? { label: t.ui.viewCarte, href: "/carte" };
 
-  const variants =
-    surface === "clair"
-      ? { primary: "noir" as const, secondary: "contour" as const }
-      : { primary: "solid" as const, secondary: "outline" as const };
+  const lightSurface = SURFACES[surface].light;
+
+  const variants = lightSurface
+    ? { primary: "noir" as const, secondary: "contour" as const }
+    : { primary: "solid" as const, secondary: "outline" as const };
 
   return (
     <div
@@ -605,15 +729,18 @@ export function CtaPair({
   );
 }
 
-/* --- Bandeau final de réservation, identique sur toutes les pages --- */
+/* --- Bandeau final de réservation, identique sur toutes les pages ---
+
+   Le noir absolu des façades, ouvert et fermé par un liseré, et une dalle
+   de glace au centre : c'est la dernière image du lieu avant l'action. --- */
 
 export function ReserveBanner({
   eyebrow,
   title,
   accent,
   lead,
-  tone = "or",
-  ctaTone = "or",
+  tone = "brand",
+  ctaTone = "brand",
   primary,
   secondary,
 }: {
@@ -629,41 +756,44 @@ export function ReserveBanner({
   const { t } = useI18n();
 
   return (
-    <section className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
-      <Glow
-        color={GLOW_COLORS[tone]}
-        opacity="20"
-        className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        size={560}
-      />
-
-      <div className="relative mx-auto max-w-[1000px] text-center">
-        <Eyebrow tone={tone} className="justify-center">
-          {eyebrow ?? t.ui.bannerEyebrow}
-        </Eyebrow>
-
-        <Display tone={tone} className="mt-7 text-[clamp(3rem,8vw,6.8rem)]">
-          {title ?? t.ui.bannerTitle}
-          <br />
-          <span className={SURFACES.profond.accent[tone]}>
-            {accent ?? t.ui.bannerAccent}
-          </span>
-        </Display>
-
-        {lead && (
-          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/45">
-            {lead}
-          </p>
-        )}
-
-        <CtaPair
-          className="mt-12"
-          align="center"
-          tone={ctaTone}
-          primary={primary}
-          secondary={secondary}
-        />
+    <section className="relative overflow-hidden bg-noir-profond py-28 md:py-40">
+      <div className="nubi-shell">
+        <Contour className="mb-20 md:mb-28" />
       </div>
+
+      <Container width="read">
+        <div className="nubi-glass rounded-cadre px-7 py-14 text-center md:px-14 md:py-16">
+          <Eyebrow tone={tone} surface="profond" className="justify-center">
+            {eyebrow ?? t.ui.bannerEyebrow}
+          </Eyebrow>
+
+          <Display
+            tone={tone}
+            surface="profond"
+            className="mt-7 text-[clamp(2.8rem,7vw,6rem)]"
+          >
+            {title ?? t.ui.bannerTitle}
+            <br />
+            <span className={SURFACES.profond.accent[tone]}>
+              {accent ?? t.ui.bannerAccent}
+            </span>
+          </Display>
+
+          {lead && (
+            <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
+              {lead}
+            </p>
+          )}
+
+          <CtaPair
+            className="mt-12 justify-center"
+            align="center"
+            tone={ctaTone}
+            primary={primary}
+            secondary={secondary}
+          />
+        </div>
+      </Container>
     </section>
   );
 }

@@ -41,9 +41,9 @@ export async function sendEmailChangeCode({
               style="
                 margin: 0;
                 padding: 0;
-                background: #f5f3ee;
+                background: #eef3f7;
                 font-family: Arial, Helvetica, sans-serif;
-                color: #1c1b1a;
+                color: #0a0a0b;
               "
             >
               <div
@@ -55,14 +55,14 @@ export async function sendEmailChangeCode({
               >
                 <div
                   style="
-                    background: #1c1b1a;
+                    background: #0a0a0b;
                     padding: 28px;
                     text-align: center;
                   "
                 >
                   <div
                     style="
-                      color: #f5f3ee;
+                      color: #eef3f7;
                       font-size: 30px;
                       letter-spacing: 8px;
                       font-weight: 600;
@@ -101,7 +101,7 @@ export async function sendEmailChangeCode({
 
                   <div
                     style="
-                      background: #f5f3ee;
+                      background: #eef3f7;
                       padding: 22px;
                       text-align: center;
                       letter-spacing: 10px;

@@ -9,8 +9,8 @@ import {
   CtaPair,
   Display,
   Eyebrow,
-  Glow,
   PageHero,
+  Plate,
   ReserveBanner,
   UnderlineLink,
 } from "@/components/nubi-ui";
@@ -40,18 +40,18 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="bg-encre text-blanc">
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
         eyebrow={t.about.heroEyebrow}
         title={t.about.heroTitle}
         accent={t.about.heroAccent}
         lead={t.about.heroLead}
-        cta={t.nav.reserve}
+        cta={t.ui.reserveTable}
         ctaHref="/book"
         secondary={t.ui.viewCarte}
         secondaryHref="/carte"
-        tone="or"
+        tone="brand"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
@@ -60,20 +60,21 @@ export default function AboutPage() {
         }
       />
 
-      {/* Le manifeste passe sur ivoire : après le hero sombre, le blanc
-          cassé de la charte remet de l'air et rend le texte plus rapide
-          à lire. Les accents y sont verts, l'or n'y lit pas. */}
-      <section className="relative overflow-hidden bg-ivoire py-28 text-noir md:py-40">
-        <div className="nubi-shell relative">
+      {/* =========================================================
+          MANIFESTE — la page de jour
+      ========================================================== */}
+
+      <section className="bg-blanc py-32 text-encre md:py-44">
+        <div className="nubi-shell">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="vert" surface="clair" rule>
+              <Eyebrow surface="clair" tone="brand" rule>
                 {t.about.manifestoEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
-                className="mt-8 text-[clamp(2.2rem,5.2vw,4.6rem)]"
+                className="mt-8 text-[clamp(2.4rem,5.6vw,5rem)]"
               >
                 {t.about.manifestoTitle}
               </Display>
@@ -81,98 +82,96 @@ export default function AboutPage() {
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-sm leading-7 text-noir/65">
+                <p className="text-sm leading-8 text-encre/70">
                   {t.about.manifestoParagraphOne}
                 </p>
 
-                <p className="mt-6 text-sm leading-7 text-noir/65">
+                <p className="mt-6 text-sm leading-8 text-encre/70">
                   {t.about.manifestoParagraphTwo}
                 </p>
 
-                <CtaPair
-                  className="mt-10"
-                  surface="clair"
-                  primary={{ label: t.nav.reserve, href: "/book" }}
-                  secondary={{ label: t.ui.viewCarte, href: "/carte" }}
-                />
+                <CtaPair className="mt-10" surface="clair" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-ivoire/10 bg-noir-profond">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {principles.map((item, index) => (
-            <div
-              key={item.number}
-              className={`group relative min-h-[560px] overflow-hidden border-ivoire/10 ${
-                index !== principles.length - 1 ? "md:border-r" : ""
-              }`}
-            >
-              <img
-                src={item.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-30 saturate-[0.6] transition duration-1000 group-hover:scale-105 group-hover:opacity-50 group-hover:saturate-100"
-              />
+      {/* =========================================================
+          PRINCIPES — trois planches, la légende dessous
+      ========================================================== */}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/50 to-transparent" />
+      <section className="bg-encre py-28 md:py-36">
+        <div className="nubi-shell">
+          <div className="grid gap-14 md:grid-cols-3 md:gap-8">
+            {principles.map((item) => (
+              <div key={item.number}>
+                <Plate
+                  alt={item.title}
+                  focus="bas"
+                  height="aspect-[4/5]"
+                  src={item.image}
+                />
 
-              <div className="relative flex min-h-[560px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[10px] tracking-[0.25em] text-or">
-                  [{item.number}]
-                </span>
+                <div className="mt-7 flex items-center gap-3">
+                  <span className="text-[10px] tracking-[0.25em] text-feu">
+                    [{item.number}]
+                  </span>
 
-                <div>
-                  <h3 className="font-revolve text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[0.9] tracking-[-0.02em]">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-5 max-w-sm text-sm leading-7 text-ivoire/50">
-                    {item.text}
-                  </p>
+                  <span className="h-px w-8 bg-feu" />
                 </div>
+
+                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em]">
+                  {item.title}
+                </h3>
+
+                <p className="mt-5 text-sm leading-7 text-mauve-clair/75">
+                  {item.text}
+                </p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#D4A44B" opacity="14" className="right-0 top-1/4" />
+      {/* =========================================================
+          CUISINE — le comptoir, sa légende sur son bandeau d'encre
+      ========================================================== */}
 
-        <div className="nubi-shell relative">
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <div className="relative aspect-[4/5] overflow-hidden">
-              <img
-                src={NUBI_IMAGES.comptoirService}
+      <section className="bg-encre pb-28 md:pb-36">
+        <div className="nubi-shell">
+          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <Plate
                 alt={t.about.cuisineAlt}
-                className="h-full w-full object-cover saturate-[0.85] transition duration-1000 hover:scale-105"
+                caption={
+                  <>
+                    <span>{CONTACT.address.district}</span>
+                    <span>{CONTACT.address.city}</span>
+                  </>
+                }
+                focus="centre"
+                height="aspect-[4/5]"
+                src={NUBI_IMAGES.comptoirService}
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
-
-              <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                {CONTACT.address.district} · {CONTACT.address.city}
-              </span>
             </div>
 
-            <div>
-              <Eyebrow tone="or" rule className="mb-8">
+            <div className="lg:col-span-5 lg:col-start-8">
+              <Eyebrow tone="brand" rule>
                 {t.about.cuisineEyebrow}
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
                 {t.about.cuisineTitle}
                 <br />
-                <span className="text-or">{t.about.cuisineAccent}</span>
+                <span className="text-feu">{t.about.cuisineAccent}</span>
               </Display>
 
-              <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-9 max-w-md text-sm leading-8 text-mauve-clair/75">
                 {t.about.cuisineParagraphOne}
               </p>
 
-              <p className="mt-5 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-5 max-w-md text-sm leading-8 text-mauve-clair/75">
                 {t.about.cuisineParagraphTwo}
               </p>
 
@@ -184,68 +183,80 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="relative min-h-[85vh] overflow-hidden bg-noir">
-        <img
-          src={NUBI_IMAGES.terrasseFacadeJour}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover saturate-[0.8] brightness-[0.65]"
-        />
+      {/* =========================================================
+          LE LIEU — la terrasse de jour, posée sur son grès
 
-        <div className="absolute inset-0 bg-noir/55" />
-        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/50 to-transparent" />
+          L'adresse et les horaires ne se posent pas sur la photo : ils
+          prennent le sable du sol, en dessous.
+      ========================================================== */}
 
-        <div className="nubi-shell relative z-10 flex min-h-[85vh] flex-col justify-end py-28">
-          <div className="grid gap-14 lg:grid-cols-12">
+      <section className="bg-sable py-28 text-encre md:py-36">
+        <div className="nubi-shell">
+          <Plate
+            alt={t.about.placeTitle}
+            focus="centre"
+            height="h-[46vh] max-h-[560px] min-h-[260px] md:h-[62vh]"
+            src={NUBI_IMAGES.terrasseFacadeJour}
+            surface="perle"
+          />
+
+          <div className="mt-16 grid gap-14 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
-              <Eyebrow tone="or" rule className="mb-8">
+              <Eyebrow surface="perle" tone="brand" rule>
                 {t.about.placeEyebrow}
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              <Display
+                surface="perle"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
+              >
                 {t.about.placeTitle}
                 <br />
-                <span className="text-or">{t.about.placeAccent}</span>
+                <span className="text-cuir">{t.about.placeAccent}</span>
               </Display>
 
-              <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-8 max-w-md text-sm leading-8 text-encre/70">
                 {t.about.placeLead}
               </p>
 
-              <UnderlineLink href="/contact" className="mt-10">
+              <UnderlineLink
+                href="/contact"
+                surface="perle"
+                className="mt-10"
+              >
                 {t.about.placeLink}
               </UnderlineLink>
             </div>
 
-            <div className="lg:col-span-5 lg:col-start-8 lg:pt-24">
-              <div className="border-t border-ivoire/15 pt-6">
+            <div className="lg:col-span-5 lg:col-start-8 lg:pt-3">
+              <div className="border-t border-encre/25 pt-7">
                 <div className="flex items-start gap-4">
-                  <span className="mt-1 h-px w-8 bg-or" />
+                  <span className="mt-2 h-px w-8 bg-encre/40" />
 
                   <div>
-                    <p className="text-sm font-medium text-ivoire">
+                    <p className="text-sm font-medium text-encre">
                       {CONTACT.address.street}, {CONTACT.address.district}
                     </p>
 
-                    <p className="mt-1 text-sm text-ivoire/50">
+                    <p className="mt-1 text-sm text-encre/70">
                       {CONTACT.address.city}, {CONTACT.address.country}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-8 divide-y divide-ivoire/10 border-y border-ivoire/10">
+                <div className="mt-8 divide-y divide-encre/15 border-y border-encre/15">
                   {t.ui.hours.map((row, index) => (
                     <div
                       key={row.days}
                       className="flex items-center justify-between py-3.5 text-[10px] uppercase tracking-[0.2em]"
                     >
-                      <span className="text-ivoire/45">{row.days}</span>
+                      <span className="text-encre/70">{row.days}</span>
 
                       <span
                         className={
                           index === t.ui.hours.length - 1
-                            ? "text-ivoire/30"
-                            : "text-or"
+                            ? "text-encre/70"
+                            : "text-cuir"
                         }
                       >
                         {row.time}
@@ -259,23 +270,27 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-ivoire/10 bg-noir">
+      {/* =========================================================
+          ÉVÉNEMENTS — un bandeau de passage, rien de plus
+      ========================================================== */}
+
+      <section className="border-t border-mauve/25 bg-encre">
         <div className="nubi-shell">
           <Link
-            href="/events"
-            className="group flex items-center justify-between py-10"
+            href="/blog"
+            className="group flex items-center justify-between gap-8 py-12"
           >
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-or">
+              <p className="text-[10px] uppercase tracking-[0.28em] text-feu">
                 {t.about.eventsEyebrow}
               </p>
 
-              <p className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.9] tracking-[-0.02em]">
+              <p className="mt-4 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.92] tracking-[-0.02em] transition-colors duration-500 group-hover:text-feu">
                 {t.about.eventsTitle}
               </p>
             </div>
 
-            <div className="flex h-12 w-12 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-noir">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-mauve/35 text-mauve-clair transition-all duration-500 group-hover:border-feu group-hover:bg-feu group-hover:text-encre">
               <ArrowUpRight
                 size={19}
                 className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -290,7 +305,7 @@ export default function AboutPage() {
         title={t.about.bannerTitle}
         accent={t.about.bannerAccent}
         lead={t.about.bannerLead}
-        tone="or"
+        tone="brand"
       />
     </main>
   );

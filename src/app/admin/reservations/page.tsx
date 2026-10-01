@@ -39,6 +39,7 @@ import {
   PageHeader,
   StatGroup,
   useFlash,
+  type ChipTone,
 } from "@/app/admin/components/admin-ui";
 
 /* ============================================================
@@ -99,39 +100,40 @@ const STATUS_ORDER = [
   "NO_SHOW",
 ] as const;
 
-type ChipTone = "neutral" | "gold" | "muted" | "danger";
-
 type StatusMeta = {
   label: string;
   tone: ChipTone;
   dot: string;
 };
 
+/* Le bleu signe ce qui est validé, le brun ce qui attend,
+   le lie-de-vin ce qui est rompu. `feu` reste la seule
+   signalétique de marque. */
 const STATUS_META: Record<string, StatusMeta> = {
   PENDING: {
     label: "En attente",
-    tone: "gold",
-    dot: "bg-[#D4A44B]",
+    tone: "warm",
+    dot: "bg-cuir",
   },
   CONFIRMED: {
     label: "Confirmée",
-    tone: "neutral",
-    dot: "bg-[#18382D]",
+    tone: "calm",
+    dot: "bg-ciel-profond",
   },
   COMPLETED: {
     label: "Terminée",
-    tone: "muted",
-    dot: "bg-black/25",
+    tone: "neutral",
+    dot: "bg-encre/45",
   },
   CANCELLED: {
     label: "Annulée",
     tone: "danger",
-    dot: "bg-[#A9444E]",
+    dot: "bg-rouge-vin",
   },
   NO_SHOW: {
     label: "Non venu",
     tone: "danger",
-    dot: "bg-[#A9444E]",
+    dot: "bg-rouge-vin",
   },
 };
 
@@ -145,23 +147,23 @@ const PAYMENT_ORDER = [
 const PAYMENT_META: Record<string, StatusMeta> = {
   PENDING: {
     label: "Paiement en attente",
-    tone: "muted",
-    dot: "bg-black/25",
+    tone: "warm",
+    dot: "bg-cuir",
   },
   PAID: {
     label: "Payé",
-    tone: "gold",
-    dot: "bg-[#18382D]",
+    tone: "calm",
+    dot: "bg-ciel-profond",
   },
   FAILED: {
     label: "Échec de paiement",
     tone: "danger",
-    dot: "bg-[#A9444E]",
+    dot: "bg-rouge-vin",
   },
   REFUNDED: {
     label: "Remboursé",
     tone: "neutral",
-    dot: "bg-[#F1C75B]",
+    dot: "bg-encre/45",
   },
 };
 
@@ -191,7 +193,7 @@ function metaFor(
   return {
     label: value?.trim() || fallbackLabel,
     tone: "muted",
-    dot: "bg-black/25",
+    dot: "bg-encre/45",
   };
 }
 
@@ -707,7 +709,7 @@ export default function AdminReservationsPage() {
           <button
             type="button"
             onClick={() => void load("initial")}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-noir px-5 text-[11px] font-semibold text-ivoire"
+            className="mt-6 inline-flex h-10 items-center gap-2 bg-noir px-5 text-[11px] font-semibold text-ivoire"
           >
             <RefreshCw size={14} />
             Réessayer
@@ -784,7 +786,7 @@ export default function AdminReservationsPage() {
             FILTRES
         ------------------------------------------------------ */}
 
-        <div className="flex flex-col gap-4 border-b border-black/[0.07] py-5">
+        <div className="flex flex-col gap-4 border-b border-encre/20 py-5">
           <div className="flex gap-2 overflow-x-auto">
             <FilterPill
               active={statusFilter === "all"}
@@ -829,7 +831,7 @@ export default function AdminReservationsPage() {
               <Search
                 size={16}
                 strokeWidth={1.7}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/30"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-encre/60"
               />
 
               <input
@@ -837,7 +839,7 @@ export default function AdminReservationsPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Nom, email, téléphone, référence…"
-                className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
+                className="h-10 w-full border border-encre/20 bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-encre/60 focus:border-encre/20"
               />
 
               {query && (
@@ -845,7 +847,7 @@ export default function AdminReservationsPage() {
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Effacer la recherche"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black/30 transition hover:text-black/60"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-encre/60 transition hover:text-encre/70"
                 >
                   <X size={15} strokeWidth={1.8} />
                 </button>
@@ -871,13 +873,13 @@ export default function AdminReservationsPage() {
                   setFrom(localDay());
                   setTo(localDay());
                 }}
-                className="h-10 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-semibold text-black/55 transition hover:border-black/20 hover:text-black"
+                className="h-10 border border-encre/20 bg-white px-4 text-[11px] font-semibold text-encre/70 transition hover:border-encre/20 hover:text-encre"
               >
                 {"Aujourd'hui"}
               </button>
 
               <div className="w-[190px]">
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
                   Paiement
                 </p>
 
@@ -920,7 +922,7 @@ export default function AdminReservationsPage() {
             </div>
           </div>
 
-          <p className="text-[10px] leading-5 text-black/35">
+          <p className="text-[10px] leading-5 text-encre/60">
             {
               "La recherche s'applique à la liste affichée : l'API ne filtre pas côté texte. Les compteurs des pastilles portent sur l'ensemble des réservations."
             }
@@ -943,7 +945,7 @@ export default function AdminReservationsPage() {
         ------------------------------------------------------ */}
 
         {rows.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={ClipboardList}
               title={
@@ -978,12 +980,12 @@ export default function AdminReservationsPage() {
           </div>
         ) : (
           <div className="mt-7">
-            <div className="hidden grid-cols-[minmax(0,1.5fr)_170px_minmax(0,0.9fr)_150px_160px_132px] gap-4 border-b border-black/[0.07] px-2 pb-3 lg:grid">
+            <div className="hidden grid-cols-[minmax(0,1.5fr)_170px_minmax(0,0.9fr)_150px_160px_132px] gap-4 border-b border-encre/20 px-2 pb-3 lg:grid">
               {["Client", "Créneau", "Espace", "Statut", "Paiement", "Actions"].map(
                 (label) => (
                   <p
                     key={label}
-                    className={`text-[9px] font-medium uppercase tracking-[0.25em] text-black/30 ${
+                    className={`text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60 ${
                       label === "Actions" ? "text-right" : ""
                     }`}
                   >
@@ -993,7 +995,7 @@ export default function AdminReservationsPage() {
               )}
             </div>
 
-            <div className="divide-y divide-black/[0.06]">
+            <div className="divide-y divide-encre/10">
               {rows.map((row) => {
                 const status = statusMeta(row.status);
                 const payment = paymentMeta(row.paymentStatus);
@@ -1006,7 +1008,7 @@ export default function AdminReservationsPage() {
                 return (
                   <div
                     key={row.id}
-                    className="grid gap-4 px-2 py-5 transition hover:bg-black/[0.012] lg:grid-cols-[minmax(0,1.5fr)_170px_minmax(0,0.9fr)_150px_160px_132px] lg:items-center"
+                    className="grid gap-4 px-2 py-5 transition hover:bg-encre/[0.06] lg:grid-cols-[minmax(0,1.5fr)_170px_minmax(0,0.9fr)_150px_160px_132px] lg:items-center"
                   >
                     {/* Client */}
                     <div className="min-w-0">
@@ -1017,7 +1019,7 @@ export default function AdminReservationsPage() {
                             setDetail(row);
                             setDetailId(row.id);
                           }}
-                          className="truncate text-[14px] font-semibold tracking-[-0.02em] transition hover:text-or"
+                          className="truncate text-[14px] font-semibold tracking-[-0.02em] text-encre transition hover:text-brique"
                         >
                           {text(row.name) ?? "Client non nommé"}
                         </button>
@@ -1025,19 +1027,19 @@ export default function AdminReservationsPage() {
                         {busy && (
                           <Loader2
                             size={13}
-                            className="animate-spin text-black/25"
+                            className="animate-spin text-encre/60"
                           />
                         )}
                       </div>
 
-                      <p className="mt-1 truncate text-[11px] text-black/40">
+                      <p className="mt-1 truncate text-[11px] text-encre/60">
                         {text(row.email) ?? "email inconnu"}
                         {text(row.telephone)
                           ? ` · ${row.telephone}`
                           : ""}
                       </p>
 
-                      <p className="mt-1 font-mono text-[10px] text-black/25">
+                      <p className="mt-1 font-mono text-[10px] text-encre/60">
                         {text(row.reference) ??
                           "référence indisponible"}
                       </p>
@@ -1047,11 +1049,11 @@ export default function AdminReservationsPage() {
                     <div>
                       <MobileLabel>Créneau</MobileLabel>
 
-                      <p className="text-[12px] font-medium text-black/70">
+                      <p className="text-[12px] font-medium text-encre/85">
                         {formatDay(row.date) ?? "date inconnue"}
                       </p>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-black/40">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-encre/60">
                         <span className="inline-flex items-center gap-1">
                           <Clock3
                             size={10}
@@ -1075,12 +1077,12 @@ export default function AdminReservationsPage() {
                     <div>
                       <MobileLabel>Espace</MobileLabel>
 
-                      <p className="text-[12px] text-black/60">
+                      <p className="text-[12px] text-encre/70">
                         {spaceLabel(row)}
                       </p>
 
                       {text(row.occasion) && (
-                        <p className="mt-1 truncate text-[10px] text-black/35">
+                        <p className="mt-1 truncate text-[10px] text-encre/60">
                           {row.occasion}
                         </p>
                       )}
@@ -1097,7 +1099,7 @@ export default function AdminReservationsPage() {
                         {status.label}
                       </Chip>
 
-                      <p className="mt-1.5 text-[10px] text-black/30">
+                      <p className="mt-1.5 text-[10px] text-encre/60">
                         Reçue le{" "}
                         {formatStamp(row.createdAt) ?? "date inconnue"}
                       </p>
@@ -1111,7 +1113,7 @@ export default function AdminReservationsPage() {
                         {payment.label}
                       </Chip>
 
-                      <p className="mt-1.5 text-[10px] text-black/35">
+                      <p className="mt-1.5 text-[10px] text-encre/60">
                         {formatAmount(
                           row.depositAmount,
                           row.currency
@@ -1135,7 +1137,7 @@ export default function AdminReservationsPage() {
                       {actions.includes("confirm") && (
                         <IconButton
                           label="Confirmer la réservation"
-                          tone="gold"
+                          tone="brand"
                           disabled={busy}
                           onClick={() =>
                             setAction({
@@ -1190,7 +1192,7 @@ export default function AdminReservationsPage() {
               })}
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-black/[0.07] pt-5 text-[11px] text-black/35 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1 border-t border-encre/20 pt-5 text-[11px] text-encre/60 sm:flex-row sm:items-center sm:justify-between">
               <p>
                 {rows.length}
                 {" "}
@@ -1267,10 +1269,10 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-semibold transition ${
+      className={`flex h-10 shrink-0 items-center gap-2 px-4 text-[11px] font-semibold transition ${
         active
           ? "bg-noir text-ivoire"
-          : "border border-black/[0.08] bg-white text-black/55 hover:border-black/15 hover:text-black"
+          : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
       }`}
     >
       {label}
@@ -1278,7 +1280,7 @@ function FilterPill({
       {typeof count === "number" && (
         <span
           className={
-            active ? "text-or/70" : "text-black/30"
+            active ? "text-mauve-clair/75" : "text-encre/60"
           }
         >
           {count}
@@ -1307,7 +1309,7 @@ function LabeledInput({
     <div className="w-[150px]">
       <label
         htmlFor={id}
-        className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40"
+        className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60"
       >
         {label}
       </label>
@@ -1325,7 +1327,7 @@ function LabeledInput({
 
 function MobileLabel({ children }: { children: string }) {
   return (
-    <p className="mb-1.5 text-[9px] font-medium uppercase tracking-[0.25em] text-black/30 lg:hidden">
+    <p className="mb-1.5 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60 lg:hidden">
       {children}
     </p>
   );
@@ -1343,12 +1345,12 @@ function DetailBlock({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-[14px] border border-black/[0.07] bg-white px-5 py-4">
-      <p className="text-[9px] font-medium uppercase tracking-[0.25em] text-black/30">
+    <div className="border border-encre/20 bg-white px-5 py-4">
+      <p className="text-[9px] font-medium uppercase tracking-[0.25em] text-encre/60">
         {label}
       </p>
 
-      <div className="mt-2.5 text-[12px] leading-6 text-black/65">
+      <div className="mt-2.5 text-[12px] leading-6 text-encre/70">
         {children}
       </div>
     </div>
@@ -1364,11 +1366,11 @@ function DetailLine({
 }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <span className="text-[10px] uppercase tracking-[0.16em] text-black/30">
+      <span className="text-[10px] uppercase tracking-[0.16em] text-encre/60">
         {label}
       </span>
 
-      <span className="min-w-0 text-right font-medium text-black/70">
+      <span className="min-w-0 text-right font-medium text-encre/85">
         {value ?? "—"}
       </span>
     </div>
@@ -1443,7 +1445,7 @@ function ReservationDetail({
 
           {canRun(row, "confirm") && (
             <AdminButton
-              variant="gold"
+              variant="brand"
               size="sm"
               disabled={busy}
               onClick={() => onAction("confirm")}
@@ -1480,7 +1482,7 @@ function ReservationDetail({
 
         <Chip tone={payment.tone}>{payment.label}</Chip>
 
-        <span className="font-mono text-[10px] text-black/30">
+        <span className="font-mono text-[10px] text-encre/60">
           {text(row.reference) ?? "référence indisponible"}
         </span>
       </div>
@@ -1598,19 +1600,19 @@ function ReservationsSkeleton() {
   return (
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1500px] animate-pulse">
-        <div className="h-3 w-28 rounded bg-black/[0.06]" />
+        <div className="h-3 w-28 rounded bg-encre/[0.06]" />
 
-        <div className="mt-4 h-10 w-72 rounded bg-black/[0.07]" />
+        <div className="mt-4 h-10 w-72 rounded bg-encre/[0.06]" />
 
-        <div className="mt-3 h-3 w-96 rounded bg-black/[0.05]" />
+        <div className="mt-3 h-3 w-96 rounded bg-encre/[0.06]" />
 
-        <div className="mt-11 h-24 rounded bg-black/[0.04]" />
+        <div className="mt-11 h-24 rounded bg-encre/[0.06]" />
 
         <div className="mt-9 space-y-3">
           {[1, 2, 3, 4, 5].map((row) => (
             <div
               key={row}
-              className="h-24 rounded-[14px] bg-white"
+              className="h-24 bg-white"
             />
           ))}
         </div>

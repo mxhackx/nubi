@@ -89,12 +89,12 @@ export function MediaField({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
           {label}
         </span>
 
         {hint && (
-          <span className="text-[10px] text-black/35">
+          <span className="text-[10px] text-encre/60">
             {hint}
           </span>
         )}
@@ -102,7 +102,7 @@ export function MediaField({
 
       <div className="flex gap-4">
         <div
-          className={`relative w-[136px] shrink-0 overflow-hidden rounded-[12px] border border-black/[0.08] bg-black/[0.04] ${ratio}`}
+          className={`relative w-[136px] shrink-0 overflow-hidden border border-encre/20 bg-encre/[0.06] ${ratio}`}
         >
           {value?.url ? (
             <img
@@ -115,16 +115,16 @@ export function MediaField({
               <ImageIcon
                 size={20}
                 strokeWidth={1.4}
-                className="text-black/20"
+                className="text-encre/60"
               />
             </div>
           )}
 
           {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#1C1B1A]/55">
+            <div className="absolute inset-0 flex items-center justify-center bg-encre/55">
               <Loader2
                 size={18}
-                className="animate-spin text-white"
+                className="animate-spin text-blanc"
               />
             </div>
           )}
@@ -136,7 +136,7 @@ export function MediaField({
               type="button"
               disabled={disabled || uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-semibold text-black/65 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-semibold text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:cursor-not-allowed disabled:opacity-50"
             >
               {uploading ? (
                 <Loader2
@@ -155,7 +155,7 @@ export function MediaField({
                 type="button"
                 disabled={disabled || uploading}
                 onClick={() => onChange(null, null)}
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#9B2C2C]/15 px-4 text-[11px] font-semibold text-[#9B2C2C]/70 transition hover:bg-[#9B2C2C]/[0.05] hover:text-[#9B2C2C] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 border border-rouge-vin/15 px-4 text-[11px] font-semibold text-rouge-vin/70 transition hover:bg-rouge-vin/[0.05] hover:text-rouge-vin disabled:opacity-50"
               >
                 <Trash2 size={14} strokeWidth={1.7} />
                 Retirer
@@ -163,12 +163,12 @@ export function MediaField({
             )}
           </div>
 
-          <p className="mt-3 text-[10px] leading-4 text-black/35">
+          <p className="mt-3 text-[10px] leading-4 text-encre/60">
             JPEG, PNG, WEBP ou AVIF — 10 MB maximum.
           </p>
 
           {error && (
-            <p className="mt-2 text-[11px] leading-4 text-[#9B2C2C]">
+            <p className="mt-2 text-[11px] leading-4 text-rouge-vin">
               {error}
             </p>
           )}
@@ -200,7 +200,7 @@ export function Thumbnail({
   media,
   alt,
   className = "h-[52px] w-[72px]",
-  rounded = "rounded-[9px]",
+  rounded = "",
 }: {
   media: MediaSummary | null | undefined;
   alt: string;
@@ -209,7 +209,7 @@ export function Thumbnail({
 }) {
   return (
     <div
-      className={`${className} ${rounded} shrink-0 overflow-hidden bg-black/[0.045]`}
+      className={`${className} ${rounded} shrink-0 overflow-hidden bg-encre/[0.06]`}
     >
       {media?.url ? (
         <img
@@ -222,7 +222,7 @@ export function Thumbnail({
           <ImageIcon
             size={15}
             strokeWidth={1.5}
-            className="text-black/20"
+            className="text-encre/60"
           />
         </div>
       )}

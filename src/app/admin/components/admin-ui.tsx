@@ -11,6 +11,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import { Display, Eyebrow } from "@/components/nubi-ui";
 import { AdminButton, IconButton } from "./admin-fields";
 
 /* ============================================================
@@ -29,17 +30,17 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-6 border-b border-black/[0.07] pb-7 lg:flex-row lg:items-end lg:justify-between">
+    <header className="flex flex-col gap-6 border-b border-encre/10 pb-7 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
-          {eyebrow}
+        <div className="mb-3">
+          <Eyebrow surface="clair">{eyebrow}</Eyebrow>
         </div>
 
-        <h1 className="text-[30px] font-semibold tracking-[-0.035em] sm:text-[36px]">
+        <Display as="h1" surface="clair" className="text-[clamp(1.9rem,3.4vw,2.5rem)]">
           {title}
-        </h1>
+        </Display>
 
-        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-black/45">
+        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-encre/70">
           {description}
         </p>
       </div>
@@ -68,27 +69,27 @@ export function StatGroup({
 }) {
   return (
     <div
-      className={`grid grid-cols-2 border-b border-black/[0.07] sm:grid-cols-4 ${items.length > 4 ? "lg:grid-cols-4" : ""}`}
+      className={`grid grid-cols-2 border-b border-encre/10 sm:grid-cols-4 ${items.length > 4 ? "lg:grid-cols-4" : ""}`}
     >
       {items.map((item, index) => (
         <div
           key={item.label}
           className={`px-5 py-6 ${index === 0 ? "pl-0" : ""} ${
             index < items.length - 1
-              ? "border-r border-black/[0.07]"
+              ? "border-r border-encre/10"
               : ""
-          } ${index >= 2 ? "border-t border-black/[0.07] sm:border-t-0" : ""}`}
+          } ${index >= 2 ? "border-t border-encre/10 sm:border-t-0" : ""}`}
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-encre/60">
             {item.label}
           </p>
 
-          <p className="mt-2 text-[25px] font-semibold tracking-[-0.03em]">
+          <p className="mt-2 font-revolve text-[25px] leading-none tracking-[-0.02em] text-encre">
             {item.value}
           </p>
 
           {item.detail && (
-            <p className="mt-1 text-[10px] text-black/35">
+            <p className="mt-2 text-[10px] text-encre/60">
               {item.detail}
             </p>
           )}
@@ -111,17 +112,19 @@ export function Notice({
   children: ReactNode;
   onDismiss?: () => void;
 }) {
+  /* Le succès n'a pas de vert dans cette palette : il prend le bleu
+     profond du ciel de terrasse. L'erreur prend le vin. */
   const tones = {
-    info: "border-black/[0.07] bg-white text-black/55",
+    info: "border-encre/12 bg-white text-encre/70",
     success:
-      "border-[#D4A44B]/25 bg-[#D4A44B]/[0.07] text-[#7C5A16]",
+      "border-ciel-clair/30 bg-ciel-clair/[0.08] text-ciel-profond",
     error:
-      "border-[#9B2C2C]/20 bg-[#9B2C2C]/[0.04] text-[#9B2C2C]",
+      "border-rouge-vin/25 bg-rouge-vin/[0.05] text-rouge-vin",
   } as const;
 
   return (
     <div
-      className={`flex items-start gap-3 rounded-[12px] border px-4 py-3 text-[12px] leading-5 ${tones[tone]}`}
+      className={`flex items-start gap-3 border px-4 py-3 text-[12px] leading-5 ${tones[tone]}`}
     >
       {tone === "error" ? (
         <TriangleAlert
@@ -170,19 +173,19 @@ export function EmptyState({
 }) {
   return (
     <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/[0.04]">
+      <div className="flex h-12 w-12 items-center justify-center border border-encre/12 bg-white">
         <Icon
           size={20}
           strokeWidth={1.5}
-          className="text-black/25"
+          className="text-encre/60"
         />
       </div>
 
-      <h2 className="mt-5 text-[15px] font-semibold">
+      <Display as="h2" surface="clair" className="mt-5 text-[18px]">
         {title}
-      </h2>
+      </Display>
 
-      <p className="mt-2 max-w-md text-[12px] leading-5 text-black/40">
+      <p className="mt-2 max-w-md text-[12px] leading-5 text-encre/70">
         {text}
       </p>
 
@@ -195,24 +198,38 @@ export function EmptyState({
    ADMIN — PASTILLE
 ============================================================ */
 
+export type ChipTone =
+  | "neutral"
+  | "brand"
+  | "muted"
+  | "danger"
+  | "calm"
+  | "warm";
+
 export function Chip({
   children,
   tone = "neutral",
 }: {
   children: ReactNode;
-  tone?: "neutral" | "gold" | "muted" | "danger";
+  tone?: ChipTone;
 }) {
+  /* `feu` reste le seul signal de marque : les états de gestion
+     utilisent le bleu (validé), le brun (à traiter) et le lie-de-vin
+     (rompu). */
   const tones = {
-    neutral:
-      "border border-black/[0.07] bg-white text-black/55",
-    gold: "bg-[#D4A44B]/10 text-[#A27820]",
-    muted: "bg-black/[0.05] text-black/40",
-    danger: "bg-[#9B2C2C]/[0.07] text-[#9B2C2C]",
+    neutral: "border border-encre/12 bg-white text-encre/70",
+    brand: "border border-feu/30 bg-feu/[0.10] text-brique",
+    calm:
+      "border border-ciel-clair/35 bg-ciel-clair/[0.10] text-ciel-profond",
+    warm: "border border-cuir/25 bg-sable/[0.18] text-cuir",
+    muted: "border border-transparent bg-encre/[0.06] text-encre/70",
+    danger:
+      "border border-rouge-vin/25 bg-rouge-vin/[0.06] text-rouge-vin",
   } as const;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${tones[tone]}`}
+      className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-medium ${tones[tone]}`}
     >
       {children}
     </span>
@@ -267,7 +284,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
       <div
-        className="absolute inset-0 bg-[#1C1B1A]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-encre/60"
         onClick={onClose}
       />
 
@@ -275,16 +292,16 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative flex max-h-[92vh] w-full ${width} flex-col overflow-hidden rounded-t-[20px] border border-black/[0.08] bg-[#F5F3EE] shadow-[0_30px_80px_rgba(0,0,0,0.22)] sm:rounded-[20px]`}
+        className={`relative flex max-h-[92vh] w-full ${width} flex-col overflow-hidden border border-encre/15 bg-blanc shadow-[0_30px_80px_rgba(0,0,0,0.22)]`}
       >
-        <div className="flex shrink-0 items-start justify-between gap-6 border-b border-black/[0.07] px-6 py-5">
+        <div className="flex shrink-0 items-start justify-between gap-6 border-b border-encre/10 bg-white px-6 py-5">
           <div>
-            <h2 className="text-[17px] font-semibold tracking-[-0.02em]">
+            <Display as="h2" surface="clair" className="text-[19px]">
               {title}
-            </h2>
+            </Display>
 
             {description && (
-              <p className="mt-1 text-[11px] leading-5 text-black/40">
+              <p className="mt-1 text-[11px] leading-5 text-encre/70">
                 {description}
               </p>
             )}
@@ -298,12 +315,12 @@ export function Modal({
           </IconButton>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-6 py-6">
           {children}
         </div>
 
         {footer && (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-black/[0.07] bg-white px-6 py-4">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-encre/10 px-6 py-4">
             {footer}
           </div>
         )}
@@ -368,7 +385,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-[13px] leading-6 text-black/55">
+      <p className="text-[13px] leading-6 text-encre/70">
         {description}
       </p>
 

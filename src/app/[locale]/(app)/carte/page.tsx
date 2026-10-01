@@ -7,21 +7,26 @@ import { ArrowRight, Search } from "lucide-react";
 
 import {
   Eyebrow,
-  Glow,
   PageHero,
   ReserveBanner,
   SectionHeading,
+  UnderlineLink,
 } from "@/components/nubi-ui";
+import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 import { useCarte } from "./use-carte";
+
+/* Quatre références par section sur le site : la suite se lit sur le
+   site du bar. */
+const CARD_LIMIT = 4;
 
 /* Les prix ne sont pas publiés en ligne : la carte complète est
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
    Chaque visuel mène à la fiche du produit. */
 
-/* Les puces vivent sur le vert botanique de la barre de filtres :
-   la lumière #F1C75B y porte plus loin que l'or, qui s'y éteint. */
+/* Les puces vivent sur la nuit bleue de la barre de filtres : la braise
+   #EA622C du comptoir y porte plus loin qu'une couleur pâle. */
 function Chip({
   active,
   children,
@@ -38,8 +43,8 @@ function Chip({
       aria-pressed={active}
       className={`border px-4 py-2.5 text-[9px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${
         active
-          ? "border-lumiere bg-lumiere text-noir"
-          : "border-ivoire/20 text-ivoire/65 hover:border-lumiere hover:text-lumiere"
+          ? "border-perle bg-perle text-noir"
+          : "border-mauve/40 text-mauve-clair/75 hover:border-perle hover:text-perle"
       }`}
     >
       {children}
@@ -49,30 +54,30 @@ function Chip({
 
 function CardList({ items }: { items: MenuItem[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px border-y border-ivoire/10 bg-ivoire/10 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-px border-y border-mauve/25 bg-mauve/20 md:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <Link
-          key={item.slug}
           href={itemHref(item)}
-          className="group relative overflow-hidden bg-noir"
+          key={item.slug}
+          className="group flex flex-col bg-noir"
         >
-          <div className="aspect-[3/4] overflow-hidden">
+          {/* Le nom quitte la photo : la planche reste seule dans son cadre,
+              la légende prend sa bande d'encre dessous. */}
+          <div className="nubi-cadre aspect-[3/4] overflow-hidden">
             <img
-              src={item.image}
               alt={item.name}
+              className="nubi-photo transition-transform duration-1000 ease-out group-hover:scale-[1.05]"
               loading="lazy"
-              className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.06]"
+              src={item.image}
             />
           </div>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-transparent" />
-
-          <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
-            <h3 className="font-revolve text-xl leading-tight text-ivoire md:text-2xl">
+          <div className="flex flex-1 flex-col p-5">
+            <h3 className="font-revolve text-xl leading-tight transition-colors duration-500 group-hover:text-feu">
               {item.name}
             </h3>
 
-            <p className="mt-2 text-[11px] leading-5 text-ivoire/45">
+            <p className="mt-2 line-clamp-3 text-[11px] leading-5 text-mauve-clair/75">
               {item.description}
             </p>
           </div>
@@ -213,7 +218,7 @@ export default function CartePage() {
         title={t.carte.heroTitle}
         accent={t.carte.heroAccent}
         lead={t.carte.heroLead}
-        cta={t.carte.heroReserveCta}
+        cta={t.ui.reserveTable}
         ctaHref="/book"
         secondary={t.carte.heroSecondary}
         secondaryHref="#univers"
@@ -229,10 +234,10 @@ export default function CartePage() {
           FILTRES
       ========================================================= */}
 
-      <div className="sticky top-[88px] z-40 border-y border-ivoire/10 bg-vert/95 backdrop-blur-xl">
+      <div className="sticky top-[88px] z-40 border-y border-mauve/25 bg-nuit/95 backdrop-blur-xl">
         <div className="nubi-shell flex flex-col gap-6 py-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
+            <span className="mr-1 text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75">
               {t.carte.filterUnivers}
             </span>
 
@@ -251,8 +256,8 @@ export default function CartePage() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-3 border border-ivoire/20 px-4 py-3 transition-colors duration-500 focus-within:border-lumiere lg:w-[300px]">
-            <Search size={13} className="shrink-0 text-ivoire/50" />
+          <label className="flex w-full items-center gap-3 border border-mauve/40 px-4 py-3 transition-colors duration-500 focus-within:border-perle lg:w-[300px]">
+            <Search size={13} className="shrink-0 text-mauve-clair/75" />
 
             <input
               type="search"
@@ -260,15 +265,15 @@ export default function CartePage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t.carte.searchPlaceholder}
               aria-label={t.carte.searchAria}
-              className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-ivoire/40"
+              className="w-full bg-transparent text-[12px] text-ivoire outline-none placeholder:text-mauve-clair/75"
             />
           </label>
         </div>
 
         {families.length > 1 && (
-          <div className="border-t border-ivoire/10">
+          <div className="border-t border-mauve/25">
             <div className="nubi-shell flex flex-wrap items-center gap-2 py-4">
-              <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/50">
+              <span className="mr-2 text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75">
                 {t.carte.filterFamily}
               </span>
 
@@ -299,7 +304,7 @@ export default function CartePage() {
 
       {filtered && (
         <div className="nubi-shell flex items-center justify-between py-8">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
             {(total > 1 ? t.carte.resultMany : t.carte.resultOne).replace(
               "{n}",
               String(total)
@@ -314,7 +319,7 @@ export default function CartePage() {
                 setFamily("tout");
                 setQuery("");
               }}
-              className="text-[10px] uppercase tracking-[0.25em] text-or"
+              className="text-[10px] uppercase tracking-[0.25em] text-feu"
             >
               {t.carte.resetFilters}
             </button>
@@ -330,18 +335,10 @@ export default function CartePage() {
             key={section.slug}
             className={
               index > 0
-                ? "border-t border-ivoire/10 px-6 py-24 md:px-10 md:py-32"
-                : "px-6 py-24 md:px-10 md:py-32"
+                ? "border-t border-mauve/25 py-24 md:py-32"
+                : "py-24 md:py-32"
             }
           >
-            {index === 0 && (
-              <Glow
-                color="#18382D"
-                opacity="30"
-                className="-left-40 top-24"
-              />
-            )}
-
             <div className="nubi-shell relative">
               <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
                 <SectionHeading
@@ -351,22 +348,40 @@ export default function CartePage() {
                   lead={heading.lead}
                 />
 
-                <p className="max-w-xs text-sm leading-7 text-ivoire/45">
+                <p className="max-w-xs text-sm leading-7 text-mauve-clair/75">
                   {section.subtitle} · {section.items.length}{" "}
                   {t.carte.referencesUnit}
                 </p>
               </div>
 
-              <CardList items={section.items} />
+              {/* La carte affichée est une sélection : au-delà, c'est sur le
+                  site du bar que les références continuent. Un filtre ou une
+                  recherche est une demande précise, elle ne tronque rien. */}
+              <CardList
+                items={
+                  filtered ? section.items : section.items.slice(0, CARD_LIMIT)
+                }
+              />
+
+              {!filtered && section.items.length > CARD_LIMIT && (
+                <div className="mt-10 flex justify-end">
+                  <UnderlineLink
+                    href={FULL_MENU_URL}
+                    newTab
+                  >
+                    {t.ui.fullMenu}
+                  </UnderlineLink>
+                </div>
+              )}
             </div>
           </section>
         );
       })}
 
       {total === 0 && (
-        <section className="px-6 py-24 md:px-10 md:py-32">
+        <section className="py-24 md:py-32">
           <div className="nubi-shell">
-            <p className="border border-ivoire/15 px-6 py-8 text-sm leading-7 text-ivoire/55">
+            <p className="border border-mauve/35 px-6 py-8 text-sm leading-7 text-mauve-clair/75">
               {t.carte.emptyText}
             </p>
           </div>
@@ -376,17 +391,16 @@ export default function CartePage() {
       {/* =========================================================
           LES TROIS UNIVERS
 
-          Fond ivoire : la page respire après les visuels sombres,
-          et le texte passe en noir plutôt qu'en or, illisible sur
-          clair.
+          Fond blanc : la page respire après les visuels sombres, et le
+          texte y est à l'encre profonde.
       ========================================================= */}
 
       <section
         id="univers"
-        className="bg-ivoire px-6 py-28 text-noir md:px-10 md:py-36"
+        className="bg-ivoire py-28 text-noir md:py-36"
       >
         <div className="nubi-shell">
-          <Eyebrow tone="vert" rule className="mb-8">
+          <Eyebrow tone="brand" rule className="mb-8">
             {t.carte.universEyebrow}
           </Eyebrow>
 
@@ -402,13 +416,13 @@ export default function CartePage() {
                     src={item.image}
                     alt={item.name}
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04]"
+                    className="nubi-photo nubi-crop-centre transition duration-1000 group-hover:scale-[1.04]"
                   />
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between gap-6 p-7 md:p-8">
                   <div>
-                    <span className="text-[10px] tracking-[0.25em] text-vert">
+                    <span className="text-[10px] tracking-[0.25em] text-nuit">
                       [{item.number}]
                     </span>
 
@@ -416,12 +430,12 @@ export default function CartePage() {
                       {item.name}
                     </h3>
 
-                    <p className="mt-4 max-w-xs text-sm leading-7 text-noir/60">
+                    <p className="mt-4 max-w-xs text-sm leading-7 text-encre/70">
                       {item.text}
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir/45 transition-colors duration-500 group-hover:text-vert">
+                  <span className="inline-flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre/70 transition-colors duration-500 group-hover:text-nuit">
                     {t.carte.discover}
                     <ArrowRight size={13} />
                   </span>

@@ -33,12 +33,12 @@ export const eventFr = {
   loadError: "Erreur inattendue.",
 
   /* --- Rendez-vous passé --- */
-  pastEyebrow: "NUBI · À la une",
+  pastEyebrow: "NUBI · Événement",
   pastTitleBefore: "Ce rendez-vous est",
   pastTitleAccent: "passé.",
   pastLead:
-    "Cette actualité n'est plus publiée. Tous les rendez-vous du NUBI restent visibles sur la page à la une.",
-  pastCta: "Toutes les actualités",
+    "Ce rendez-vous n'est plus publié. Tous les événements du NUBI restent visibles dans l'agenda.",
+  pastCta: "Tous les événements",
 
   /* --- Bandeau final --- */
   bannerTitle: "On se retrouve",
@@ -71,12 +71,12 @@ export const eventEn: EventText = {
   loadError: "Unexpected error.",
 
   /* --- Past event --- */
-  pastEyebrow: "NUBI · News",
+  pastEyebrow: "NUBI · Event",
   pastTitleBefore: "This event has",
   pastTitleAccent: "passed.",
   pastLead:
-    "This story is no longer published. All NUBI get-togethers remain visible on the news page.",
-  pastCta: "All news",
+    "This event is no longer published. All NUBI get-togethers remain visible in the events list.",
+  pastCta: "All events",
 
   /* --- Final banner --- */
   bannerTitle: "See you",

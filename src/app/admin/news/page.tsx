@@ -17,18 +17,19 @@ export const dynamic = "force-dynamic";
 const statusConfig = {
   PUBLISHED: {
     label: "Publié",
-    dot: "bg-[#3A8B52]",
-    className: "bg-[#EAF4EC] text-[#28623A]",
+    dot: "bg-ciel-profond",
+    className:
+      "border border-ciel-clair/35 bg-ciel-clair/[0.12] text-ciel-profond",
   },
   DRAFT: {
     label: "Brouillon",
-    dot: "bg-black/25",
-    className: "bg-black/[0.045] text-black/45",
+    dot: "bg-cuir",
+    className: "border border-cuir/25 bg-sable/[0.18] text-cuir",
   },
   ARCHIVED: {
     label: "Archivé",
-    dot: "bg-[#A27820]",
-    className: "bg-[#FFF5DC] text-[#A27820]",
+    dot: "bg-encre/45",
+    className: "border border-encre/12 bg-encre/[0.04] text-encre/70",
   },
 } as const;
 
@@ -100,9 +101,9 @@ export default async function AdminNewsPage() {
   return (
     <div className="mx-auto w-full max-w-[1500px]">
       {/* Header */}
-      <div className="flex flex-col gap-6 border-b border-black/[0.07] pb-7 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-6 border-b border-encre/20 pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-black/30">
+          <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-encre/60">
             <FileText size={13} strokeWidth={1.7} />
 
             <span>Administration</span>
@@ -116,14 +117,14 @@ export default async function AdminNewsPage() {
             Actualités
           </h1>
 
-          <p className="mt-2 max-w-xl text-[13px] leading-6 text-black/45">
+          <p className="mt-2 max-w-xl text-[13px] leading-6 text-encre/70">
             Gérez les actualités, événements et contenus éditoriaux de NUBI.
           </p>
         </div>
 
         <Link
           href="/admin/news/new"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#141312] px-5 text-[12px] font-semibold text-white transition hover:bg-black"
+          className="inline-flex h-11 items-center justify-center gap-2 bg-noir-profond px-5 text-[12px] font-semibold text-blanc transition hover:bg-rouge-vin"
         >
           <Plus size={16} strokeWidth={1.8} />
           Nouvelle actualité
@@ -131,9 +132,9 @@ export default async function AdminNewsPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 border-b border-black/[0.07] sm:grid-cols-4">
-        <div className="border-r border-black/[0.07] px-5 py-6 first:pl-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+      <div className="grid grid-cols-2 border-b border-encre/20 sm:grid-cols-4">
+        <div className="border-r border-encre/20 px-5 py-6 first:pl-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
             Total
           </p>
 
@@ -142,8 +143,8 @@ export default async function AdminNewsPage() {
           </p>
         </div>
 
-        <div className="border-r border-black/[0.07] px-5 py-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+        <div className="border-r border-encre/20 px-5 py-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
             Publiés
           </p>
 
@@ -152,8 +153,8 @@ export default async function AdminNewsPage() {
           </p>
         </div>
 
-        <div className="border-r border-black/[0.07] px-5 py-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+        <div className="border-r border-encre/20 px-5 py-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
             Événements
           </p>
 
@@ -163,7 +164,7 @@ export default async function AdminNewsPage() {
         </div>
 
         <div className="px-5 py-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/30">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
             Brouillons
           </p>
 
@@ -174,50 +175,50 @@ export default async function AdminNewsPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 border-b border-black/[0.07] py-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-encre/20 py-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-[360px]">
           <Search
             size={16}
             strokeWidth={1.7}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/30"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-encre/60"
           />
 
           <input
             type="search"
             placeholder="Rechercher une actualité..."
-            className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-4 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
+            className="h-10 w-full border border-encre/20 bg-white pl-10 pr-4 text-[12px] outline-none transition placeholder:text-encre/60 focus:border-encre/20"
           />
         </div>
 
         <div className="flex gap-2 overflow-x-auto">
           <button
             type="button"
-            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white"
+            className="flex h-10 shrink-0 items-center gap-2 bg-noir-profond px-4 text-[11px] font-semibold text-blanc"
           >
             Tous
 
-            <span className="text-white/45">
+            <span className="text-mauve-clair/75">
               {total}
             </span>
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="h-10 shrink-0 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20"
           >
             Publiés
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="h-10 shrink-0 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20"
           >
             Brouillons
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="h-10 shrink-0 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20"
           >
             Archivés
           </button>
@@ -225,14 +226,14 @@ export default async function AdminNewsPage() {
       </div>
 
       {/* News */}
-      <div className="divide-y divide-black/[0.07]">
+      <div className="divide-y divide-encre/10">
         {news.length === 0 ? (
           <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/[0.04]">
+            <div className="flex h-12 w-12 items-center justify-center bg-encre/[0.06]">
               <FileText
                 size={20}
                 strokeWidth={1.5}
-                className="text-black/30"
+                className="text-encre/60"
               />
             </div>
 
@@ -240,13 +241,13 @@ export default async function AdminNewsPage() {
               Aucune actualité
             </h2>
 
-            <p className="mt-2 max-w-sm text-[12px] leading-5 text-black/40">
+            <p className="mt-2 max-w-sm text-[12px] leading-5 text-encre/60">
               Les actualités que vous créerez apparaîtront ici.
             </p>
 
             <Link
               href="/admin/news/new"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-4 text-[11px] font-semibold text-white"
+              className="mt-5 inline-flex h-10 items-center gap-2 bg-noir-profond px-4 text-[11px] font-semibold text-blanc"
             >
               <Plus size={14} />
               Nouvelle actualité
@@ -269,11 +270,11 @@ export default async function AdminNewsPage() {
             return (
               <article
                 key={item.id}
-                className="group py-6 transition hover:bg-black/[0.012]"
+                className="group py-6 transition hover:bg-encre/[0.06]"
               >
                 <div className="grid gap-5 lg:grid-cols-[110px_minmax(0,1fr)_220px_120px_42px] lg:items-center">
                   {/* Image */}
-                  <div className="relative h-[76px] w-[110px] overflow-hidden rounded-xl bg-black/[0.04]">
+                  <div className="relative h-[76px] w-[110px] overflow-hidden bg-encre/[0.06]">
                     {item.image?.url ? (
                       <img
                         src={item.image.url}
@@ -285,7 +286,7 @@ export default async function AdminNewsPage() {
                         <FileText
                           size={20}
                           strokeWidth={1.5}
-                          className="text-black/20"
+                          className="text-encre/60"
                         />
                       </div>
                     )}
@@ -295,7 +296,7 @@ export default async function AdminNewsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${status.className}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-semibold ${status.className}`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
@@ -305,7 +306,7 @@ export default async function AdminNewsPage() {
                       </span>
 
                       {isEvent && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[10px] font-medium text-black/50">
+                        <span className="inline-flex items-center gap-1.5 border border-encre/20 bg-white px-2.5 py-1 text-[10px] font-medium text-encre/70">
                           <CalendarDays
                             size={11}
                             strokeWidth={1.7}
@@ -316,7 +317,7 @@ export default async function AdminNewsPage() {
                       )}
 
                       {item.space && (
-                        <span className="rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[10px] font-medium text-black/50">
+                        <span className="border border-encre/20 bg-white px-2.5 py-1 text-[10px] font-medium text-encre/70">
                           {item.space.name}
                         </span>
                       )}
@@ -324,13 +325,13 @@ export default async function AdminNewsPage() {
 
                     <Link
                       href={`/admin/news/${item.slug}`}
-                      className="mt-3 block w-fit text-[17px] font-semibold tracking-[-0.02em] transition group-hover:text-[#A27820]"
+                      className="mt-3 block w-fit text-[17px] font-semibold tracking-[-0.02em] transition group-hover:text-brique"
                     >
                       {item.title}
                     </Link>
 
                     {item.excerpt && (
-                      <p className="mt-1.5 max-w-2xl truncate text-[12px] leading-5 text-black/40">
+                      <p className="mt-1.5 max-w-2xl truncate text-[12px] leading-5 text-encre/60">
                         {item.excerpt}
                       </p>
                     )}
@@ -340,22 +341,22 @@ export default async function AdminNewsPage() {
                   <div>
                     {eventDate ? (
                       <>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/25">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
                           Événement
                         </p>
 
-                        <div className="mt-2 flex items-center gap-2 text-[11px] font-medium text-black/60">
+                        <div className="mt-2 flex items-center gap-2 text-[11px] font-medium text-encre/70">
                           <CalendarDays
                             size={13}
                             strokeWidth={1.6}
-                            className="text-black/35"
+                            className="text-encre/60"
                           />
 
                           {eventDate}
                         </div>
 
                         {item.publishedAt && (
-                          <div className="mt-1 flex items-center gap-2 text-[10px] text-black/35">
+                          <div className="mt-1 flex items-center gap-2 text-[10px] text-encre/60">
                             <Clock3
                               size={11}
                               strokeWidth={1.6}
@@ -367,11 +368,11 @@ export default async function AdminNewsPage() {
                       </>
                     ) : (
                       <>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/25">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
                           Publication
                         </p>
 
-                        <p className="mt-2 text-[11px] font-medium text-black/60">
+                        <p className="mt-2 text-[11px] font-medium text-encre/70">
                           {item.publishedAt
                             ? formatDate(item.publishedAt)
                             : "Non publiée"}
@@ -382,11 +383,11 @@ export default async function AdminNewsPage() {
 
                   {/* Type */}
                   <div className="hidden lg:block">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/25">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-encre/60">
                       Type
                     </p>
 
-                    <p className="mt-2 text-[11px] font-medium text-black/60">
+                    <p className="mt-2 text-[11px] font-medium text-encre/70">
                       {isEvent ? "Événement" : "Actualité"}
                     </p>
                   </div>
@@ -395,7 +396,7 @@ export default async function AdminNewsPage() {
                   <div className="flex justify-end">
                     <button
                       type="button"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-black/35 transition hover:border-black/20 hover:text-black/70"
+                      className="flex h-9 w-9 items-center justify-center border border-encre/20 bg-white text-encre/60 transition hover:border-encre/20 hover:text-encre/85"
                       aria-label={`Actions pour ${item.title}`}
                     >
                       <MoreHorizontal
@@ -410,7 +411,7 @@ export default async function AdminNewsPage() {
                 <div className="mt-4 flex items-center justify-between lg:hidden">
                   <Link
                     href={`/admin/news/${item.slug}`}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/50 transition hover:text-black"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-encre/70 transition hover:text-encre"
                   >
                     Modifier
 
@@ -421,7 +422,7 @@ export default async function AdminNewsPage() {
                   </Link>
 
                   {item.space && (
-                    <span className="text-[10px] text-black/35">
+                    <span className="text-[10px] text-encre/60">
                       {item.space.name}
                     </span>
                   )}
@@ -434,7 +435,7 @@ export default async function AdminNewsPage() {
 
       {/* Footer */}
       {news.length > 0 && (
-        <div className="flex flex-col gap-3 border-t border-black/[0.07] py-6 text-[11px] text-black/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-encre/20 py-6 text-[11px] text-encre/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {total}{" "}
             {total > 1 ? "contenus" : "contenu"} au total
@@ -442,7 +443,7 @@ export default async function AdminNewsPage() {
 
           <Link
             href="/admin/news/new"
-            className="inline-flex items-center gap-2 self-start rounded-full border border-black/[0.08] bg-white px-4 py-2.5 font-medium text-black/55 transition hover:border-black/15 hover:text-black"
+            className="inline-flex items-center gap-2 self-start border border-encre/20 bg-white px-4 py-2.5 font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
           >
             Nouvelle actualité
 

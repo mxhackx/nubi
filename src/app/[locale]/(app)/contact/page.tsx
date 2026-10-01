@@ -12,6 +12,7 @@ import { useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import {
+  Display,
   Eyebrow,
   PageHero,
   ReserveBanner,
@@ -31,10 +32,10 @@ interface Form {
 }
 
 const inputClasses =
-  "w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or";
+  "w-full border border-mauve/35 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu";
 
 const labelClasses =
-  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
+  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75";
 
 export default function ContactPage() {
   const { t } = useI18n();
@@ -128,7 +129,7 @@ export default function ContactPage() {
       />
 
       {/* COORDONNÉES */}
-      <section className="nubi-shell border-t border-ivoire/10 py-28 md:py-40">
+      <section className="nubi-shell border-t border-mauve/25 py-28 md:py-40">
         <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <SectionHeading
@@ -138,28 +139,28 @@ export default function ContactPage() {
             />
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-ivoire/50 md:col-span-5">
+          <p className="max-w-sm text-sm leading-7 text-mauve-clair/75 md:col-span-5">
             {t.contact.infoLead}
           </p>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-xl border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
+        <div className="grid gap-px overflow-hidden border border-mauve/25 bg-ivoire/10 sm:grid-cols-3">
           {details.map(({ icon: Icon, label, title, description }, index) => (
             <div
               key={label}
               className="group bg-noir-profond p-8 transition-colors duration-500 hover:bg-noir md:p-10"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-noir">
+                <div className="flex h-10 w-10 items-center justify-center border border-mauve/35 text-feu transition-colors duration-500 group-hover:bg-perle group-hover:text-noir">
                   <Icon className="h-4 w-4 stroke-[1.5]" />
                 </div>
 
-                <span className="text-[9px] tracking-[0.2em] text-ivoire/30">
+                <span className="text-[9px] tracking-[0.2em] text-mauve-clair/75">
                   0{index + 1}
                 </span>
               </div>
 
-              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-ivoire/45">
+              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-mauve-clair/75">
                 {label}
               </p>
 
@@ -167,7 +168,7 @@ export default function ContactPage() {
                 {title}
               </p>
 
-              <p className="mt-2 text-xs leading-6 text-ivoire/40">
+              <p className="mt-2 text-xs leading-6 text-mauve-clair/75">
                 {description}
               </p>
             </div>
@@ -176,23 +177,23 @@ export default function ContactPage() {
       </section>
 
       {/* HORAIRES */}
-      <section className="border-y border-ivoire/10 bg-noir-profond">
+      <section className="border-y border-mauve/25 bg-noir-profond">
         <div className="nubi-shell flex flex-col gap-10 py-12 md:flex-row md:items-center md:justify-between md:py-14">
           <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-or/40 text-or">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-feu/40 text-feu">
               <Clock3 className="h-4 w-4 stroke-[1.5]" />
             </div>
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-ivoire/45">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-mauve-clair/75">
                 {t.contact.hoursLabel}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
                 {t.ui.hours.map((hour, index) => (
-                  <p key={hour.days} className="text-xs text-ivoire/55">
+                  <p key={hour.days} className="text-xs text-mauve-clair/75">
                     {hour.days}{" "}
-                    <span className={index === t.ui.hours.length - 1 ? "text-ivoire/30" : "text-or"}>
+                    <span className={index === t.ui.hours.length - 1 ? "text-mauve-clair/75" : "text-feu"}>
                       {hour.time}
                     </span>
                   </p>
@@ -217,14 +218,14 @@ export default function ContactPage() {
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
+            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-feu"
           >
             {t.contact.mapLink}
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
 
-        <div className="relative overflow-hidden rounded-xl border border-ivoire/15">
+        <div className="relative overflow-hidden border border-mauve/35">
           <div className="relative h-[390px] sm:h-[520px]">
             <iframe
               title={t.contact.mapFrameTitle}
@@ -234,9 +235,9 @@ export default function ContactPage() {
               referrerPolicy="no-referrer-when-downgrade"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-noir/20" />
-
-            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs rounded-xl border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
+            {/* Le cartouche d'adresse est une encre pleine posée sur la
+                carte : pas de voile, pas de flou. */}
+            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-mauve/35 bg-noir-profond p-5 sm:bottom-7 sm:left-7">
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <Eyebrow>
@@ -247,12 +248,12 @@ export default function ContactPage() {
                     {CONTACT.address.district} · {CONTACT.address.street}
                   </p>
 
-                  <p className="mt-1 text-xs leading-5 text-ivoire/40">
+                  <p className="mt-1 text-xs leading-5 text-mauve-clair/75">
                     {CONTACT.address.city} · {CONTACT.address.country}
                   </p>
                 </div>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-or text-noir">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-feu text-noir">
                   <MapPin className="h-4 w-4" />
                 </div>
               </div>
@@ -262,28 +263,28 @@ export default function ContactPage() {
       </section>
 
       {/* MESSAGE */}
-      <section className="border-t border-ivoire/10 bg-noir-profond">
+      <section className="border-t border-mauve/25 bg-noir-profond">
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
             <Eyebrow rule>{t.contact.messageEyebrow}</Eyebrow>
 
-            <h2 className="mt-6 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
+            <Display as="h2" className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]">
               {t.contact.messageTitle}
               <br />
-              <span className="text-or">{t.contact.messageAccent}</span>
-            </h2>
+              <span className="text-feu">{t.contact.messageAccent}</span>
+            </Display>
 
-            <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/50">
+            <p className="mt-8 max-w-sm text-sm leading-7 text-mauve-clair/75">
               {t.contact.messageLead}
             </p>
 
-            <div className="mt-12 border-t border-ivoire/10 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+            <div className="mt-12 border-t border-mauve/25 pt-6">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                 {t.contact.bookingCaption}
               </p>
 
               <UnderlineLink href="/book" className="mt-4">
-                {t.contact.bookingLink}
+                {t.ui.reserveTable}
               </UnderlineLink>
             </div>
           </div>
@@ -336,7 +337,7 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-[10px] text-ivoire/40">
+                <p className="mt-2 text-[10px] text-mauve-clair/75">
                   {t.contact.phoneHelper}
                 </p>
               </div>
@@ -385,26 +386,26 @@ export default function ContactPage() {
             </div>
 
             {errorMessage && (
-              <div className="mt-8 rounded-xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
+              <div className="mt-8 border border-perle/30 bg-perle/10 px-4 py-4 text-sm text-perle">
                 {errorMessage}
               </div>
             )}
 
             {successMessage && (
-              <div className="mt-8 rounded-xl border border-ivoire/15 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
+              <div className="mt-8 border border-mauve/35 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
                 {successMessage}
               </div>
             )}
 
             <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xs text-[10px] leading-5 text-ivoire/40">
+              <p className="max-w-xs text-[10px] leading-5 text-mauve-clair/75">
                 {t.contact.formNote}
               </p>
 
               <button
                 type="submit"
                 disabled={isSending}
-                className="group inline-flex items-center justify-center gap-3 rounded-xl bg-or px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                className="group inline-flex items-center justify-center gap-3 bg-feu px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-perle disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 

@@ -391,14 +391,14 @@ export function NewsEditor({ slug }: { slug: string | null }) {
     return (
       <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-[760px]">
-          <div className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-            <div className="flex items-center gap-3 border-b border-black/[0.06] bg-[#1C1B1A] px-6 py-5 text-white">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D4A44B] text-[#1C1B1A]">
+          <div className="overflow-hidden border border-encre/20 bg-white">
+            <div className="flex items-center gap-3 border-b border-encre/20 bg-encre px-6 py-5 text-blanc">
+              <div className="flex h-8 w-8 items-center justify-center bg-feu text-encre">
                 <Check size={16} strokeWidth={2} />
               </div>
 
               <div>
-                <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/40">
+                <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-mauve-clair/75">
                   Enregistré
                 </p>
 
@@ -409,7 +409,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
             </div>
 
             <div className="flex gap-5 px-6 py-6">
-              <div className="h-[92px] w-[130px] shrink-0 overflow-hidden rounded-[12px] bg-black/[0.05]">
+              <div className="h-[92px] w-[130px] shrink-0 overflow-hidden bg-encre/[0.06]">
                 {created.image?.url ? (
                   <img
                     src={created.image.url}
@@ -417,7 +417,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-black/20">
+                  <div className="flex h-full w-full items-center justify-center text-encre/60">
                     <ImageOff size={20} strokeWidth={1.5} />
                   </div>
                 )}
@@ -425,7 +425,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-[9px] font-medium text-black/55">
+                  <span className="bg-encre/[0.06] px-2.5 py-1 text-[9px] font-medium text-encre/70">
                     {
                       statusOptions.find(
                         (option) =>
@@ -435,14 +435,14 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                   </span>
 
                   {created.eventStartAt && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[9px] font-medium text-black/50">
+                    <span className="inline-flex items-center gap-1.5 border border-encre/20 bg-white px-2.5 py-1 text-[9px] font-medium text-encre/70">
                       <CalendarDays size={10} strokeWidth={1.7} />
                       Événement
                     </span>
                   )}
 
                   {created.space && (
-                    <span className="rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[9px] font-medium text-black/50">
+                    <span className="border border-encre/20 bg-white px-2.5 py-1 text-[9px] font-medium text-encre/70">
                       {created.space.name}
                     </span>
                   )}
@@ -452,20 +452,20 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                   {created.title}
                 </h2>
 
-                <p className="mt-1.5 text-[11px] text-black/40">
+                <p className="mt-1.5 text-[11px] text-encre/60">
                   slug&nbsp;
-                  <code className="rounded bg-black/[0.05] px-1.5 py-0.5 text-[11px]">
+                  <code className="rounded bg-encre/[0.06] px-1.5 py-0.5 text-[11px]">
                     {created.slug}
                   </code>
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-black/[0.06] px-6 py-5">
+            <div className="flex flex-wrap gap-2 border-t border-encre/20 px-6 py-5">
               <Link
                 href={`/events/${created.slug}`}
                 target="_blank"
-                className="flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+                className="flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin"
               >
                 <Eye size={14} />
                 Voir la publication
@@ -473,7 +473,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
               <Link
                 href="/admin/news"
-                className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-5 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black"
+                className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-5 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
               >
                 <ArrowLeft size={14} />
                 Toutes les actualités
@@ -487,7 +487,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                     setForm(emptyForm);
                     router.refresh();
                   }}
-                  className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-5 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black"
+                  className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-5 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
                 >
                   <Plus size={14} />
                   Nouvelle publication
@@ -496,7 +496,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
             </div>
           </div>
 
-          <p className="mt-5 text-[11px] leading-5 text-black/35">
+          <p className="mt-5 text-[11px] leading-5 text-encre/60">
             {editing
               ? "Les modifications sont enregistrées en base et visibles immédiatement sur le site."
               : "La fiche est enregistrée en base. Pour la corriger, ouvrez-la depuis la liste des actualités."}
@@ -512,7 +512,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
   if (loading) {
     return (
-      <div className="px-5 py-16 text-center text-[12px] text-black/40 sm:px-7">
+      <div className="px-5 py-16 text-center text-[12px] text-encre/60 sm:px-7">
         Chargement de la publication…
       </div>
     );
@@ -532,24 +532,24 @@ export function NewsEditor({ slug }: { slug: string | null }) {
         <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-feu" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Administration
               </span>
 
-              <span className="text-black/20">/</span>
+              <span className="text-encre/60">/</span>
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Actualités
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-encre sm:text-[38px]">
               {editing ? "Modifier la publication" : "Nouvelle publication"}
             </h1>
 
-            <p className="mt-2 max-w-xl text-[13px] leading-6 text-black/45">
+            <p className="mt-2 max-w-xl text-[13px] leading-6 text-encre/70">
               {editing
                 ? "Ajustez le titre, le contenu, l'image ou le statut. Rien n'est publié avant que le statut ne passe à « Publié »."
                 : "Rédigez une actualité ou un rendez-vous de NUBI. Tant que le statut reste « Brouillon », rien n'apparaît sur le site."}
@@ -558,7 +558,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
           <Link
             href="/admin/news"
-            className="flex h-10 items-center gap-2 self-start rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black"
+            className="flex h-10 items-center gap-2 self-start border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
           >
             <ArrowLeft size={14} />
             Retour aux actualités
@@ -572,10 +572,10 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
           <form
             onSubmit={handleSubmit}
-            className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
+            className="overflow-hidden border border-encre/20 bg-white"
           >
-            <div className="border-b border-black/[0.06] px-6 py-5">
-              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+            <div className="border-b border-encre/20 px-6 py-5">
+              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Publication
               </p>
 
@@ -667,7 +667,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                   RENDEZ-VOUS
               -------------------------------------------- */}
 
-              <div className="rounded-[14px] border border-black/[0.07] bg-black/[0.015] p-4">
+              <div className="border border-encre/20 bg-encre/[0.06] p-4">
                 <label className="flex cursor-pointer items-start gap-3">
                   <input
                     type="checkbox"
@@ -682,20 +682,20 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                         eventEndAt: "",
                       })
                     }
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#D4A44B]"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-feu"
                   />
 
                   <span>
-                    <span className="flex items-center gap-2 text-[12px] font-medium text-black/75">
+                    <span className="flex items-center gap-2 text-[12px] font-medium text-encre/85">
                       <CalendarDays
                         size={13}
                         strokeWidth={1.6}
-                        className="text-[#A27820]"
+                        className="text-brique"
                       />
                       C&apos;est un rendez-vous
                     </span>
 
-                    <span className="mt-1 block text-[10px] leading-5 text-black/40">
+                    <span className="mt-1 block text-[10px] leading-5 text-encre/60">
                       Renseignez les dates : la publication sera
                       signalée comme événement dans les listes.
                     </span>
@@ -736,12 +736,12 @@ export function NewsEditor({ slug }: { slug: string | null }) {
               -------------------------------------------- */}
 
               <div>
-                <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+                <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                   Image à la une
                 </span>
 
-                <div className="flex flex-col gap-4 rounded-[14px] border border-black/[0.07] bg-black/[0.015] p-4 sm:flex-row sm:items-center">
-                  <div className="h-[76px] w-[120px] shrink-0 overflow-hidden rounded-[10px] bg-black/[0.06]">
+                <div className="flex flex-col gap-4 border border-encre/20 bg-encre/[0.06] p-4 sm:flex-row sm:items-center">
+                  <div className="h-[76px] w-[120px] shrink-0 overflow-hidden bg-encre/[0.06]">
                     {form.mediaUrl ? (
                       <img
                         src={form.mediaUrl}
@@ -749,7 +749,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-black/25">
+                      <div className="flex h-full w-full items-center justify-center text-encre/60">
                         <ImageOff
                           size={18}
                           strokeWidth={1.5}
@@ -759,19 +759,19 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-black/65">
+                    <p className="text-[11px] font-medium text-encre/70">
                       {form.mediaId
                         ? "Image téléversée — elle sera liée à l'enregistrement"
                         : "Aucune image choisie"}
                     </p>
 
-                    <p className="mt-1 text-[10px] leading-5 text-black/35">
+                    <p className="mt-1 text-[10px] leading-5 text-encre/60">
                       JPEG, PNG, WEBP ou AVIF — 10 Mo maximum.
                     </p>
                   </div>
 
                   <div className="flex shrink-0 gap-2">
-                    <label className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black">
+                    <label className="flex h-10 cursor-pointer items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre">
                       {uploading ? (
                         <LoaderCircle
                           size={14}
@@ -810,7 +810,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                             mediaUrl: null,
                           })
                         }
-                        className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/45 transition hover:border-[#A9444E]/30 hover:text-[#A9444E]"
+                        className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-rouge/30 hover:text-rouge"
                       >
                         <ImageOff size={14} />
                         Retirer
@@ -825,7 +825,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
               -------------------------------------------- */}
 
               <div>
-                <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+                <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                   Statut à l&apos;enregistrement
                 </span>
 
@@ -844,23 +844,23 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                             status: option.value,
                           })
                         }
-                        className={`rounded-[12px] border px-4 py-3 text-left transition ${
+                        className={` border px-4 py-3 text-left transition ${
                           active
-                            ? "border-[#D4A44B]/50 bg-[#D4A44B]/[0.08]"
-                            : "border-black/[0.08] bg-white hover:border-black/20"
+                            ? "border-feu/50 bg-feu/[0.08]"
+                            : "border-encre/20 bg-white hover:border-encre/20"
                         }`}
                       >
                         <p
                           className={`text-[11px] font-medium ${
                             active
-                              ? "text-[#A27820]"
-                              : "text-black/65"
+                              ? "text-brique"
+                              : "text-encre/70"
                           }`}
                         >
                           {option.label}
                         </p>
 
-                        <p className="mt-1 text-[10px] leading-5 text-black/35">
+                        <p className="mt-1 text-[10px] leading-5 text-encre/60">
                           {option.description}
                         </p>
                       </button>
@@ -870,7 +870,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
               </div>
 
               {error && (
-                <p className="flex items-start gap-3 rounded-[12px] border border-[#A9444E]/25 bg-[#FBECEE] px-4 py-3 text-[12px] leading-5 text-[#8C3A42]">
+                <p className="flex items-start gap-3 border border-rouge/25 bg-rouge/[0.10] px-4 py-3 text-[12px] leading-5 text-rouge-vin">
                   <AlertCircle
                     size={14}
                     className="mt-0.5 shrink-0"
@@ -880,8 +880,8 @@ export function NewsEditor({ slug }: { slug: string | null }) {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] px-6 py-5">
-              <p className="text-[10px] text-black/35">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-encre/20 px-6 py-5">
+              <p className="text-[10px] text-encre/60">
                 {form.status === "PUBLISHED"
                   ? "Création visible immédiatement sur le site."
                   : "Création enregistrée sans publication."}
@@ -895,7 +895,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                     setError(null);
                   }}
                   disabled={submitting}
-                  className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/20 hover:text-black disabled:opacity-40"
+                  className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:opacity-40"
                 >
                   Vider le formulaire
                 </button>
@@ -903,7 +903,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                 <button
                   type="submit"
                   disabled={submitting || uploading}
-                  className="flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {submitting ? (
                     <LoaderCircle
@@ -928,9 +928,9 @@ export function NewsEditor({ slug }: { slug: string | null }) {
           ------------------------------------------------ */}
 
           <aside className="space-y-7">
-            <section className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-              <div className="border-b border-black/[0.06] px-6 py-5">
-                <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+            <section className="overflow-hidden border border-encre/20 bg-white">
+              <div className="border-b border-encre/20 px-6 py-5">
+                <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                   Aperçu
                 </p>
 
@@ -939,7 +939,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                 </h2>
               </div>
 
-              <div className="h-[150px] bg-black/[0.05]">
+              <div className="h-[150px] bg-encre/[0.06]">
                 {form.mediaUrl ? (
                   <img
                     src={form.mediaUrl}
@@ -947,7 +947,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-black/20">
+                  <div className="flex h-full w-full items-center justify-center text-encre/60">
                     <FileText size={22} strokeWidth={1.5} />
                   </div>
                 )}
@@ -955,7 +955,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
               <div className="px-6 py-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-[9px] font-medium text-black/55">
+                  <span className="bg-encre/[0.06] px-2.5 py-1 text-[9px] font-medium text-encre/70">
                     {
                       statusOptions.find(
                         (option) =>
@@ -966,7 +966,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
                   {form.isEvent &&
                     form.eventStartAt && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[9px] font-medium text-black/50">
+                      <span className="inline-flex items-center gap-1.5 border border-encre/20 bg-white px-2.5 py-1 text-[9px] font-medium text-encre/70">
                         <CalendarDays
                           size={10}
                           strokeWidth={1.7}
@@ -979,18 +979,18 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                     )}
 
                   {selectedSpace && (
-                    <span className="rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[9px] font-medium text-black/50">
+                    <span className="border border-encre/20 bg-white px-2.5 py-1 text-[9px] font-medium text-encre/70">
                       {selectedSpace.name}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-3 text-[15px] font-medium tracking-[-0.02em] text-black/80">
+                <p className="mt-3 text-[15px] font-medium tracking-[-0.02em] text-encre/85">
                   {form.title.trim() ||
                     "Titre de la publication"}
                 </p>
 
-                <p className="mt-1.5 line-clamp-3 text-[11px] leading-5 text-black/40">
+                <p className="mt-1.5 line-clamp-3 text-[11px] leading-5 text-encre/60">
                   {form.excerpt.trim() ||
                     form.content
                       .trim()
@@ -1000,8 +1000,8 @@ export function NewsEditor({ slug }: { slug: string | null }) {
               </div>
             </section>
 
-            <section className="rounded-[18px] border border-black/[0.07] bg-[#1C1B1A] px-6 py-5 text-white">
-              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/30">
+            <section className="border border-encre/20 bg-encre px-6 py-5 text-blanc">
+              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-mauve-clair/75">
                 Bon à savoir
               </p>
 
@@ -1009,28 +1009,28 @@ export function NewsEditor({ slug }: { slug: string | null }) {
                 Ce que l&apos;API accepte
               </h2>
 
-              <ul className="mt-4 space-y-2.5 text-[11px] leading-5 text-white/45">
+              <ul className="mt-4 space-y-2.5 text-[11px] leading-5 text-mauve-clair/75">
                 <li className="flex gap-2.5">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                   Titre et contenu sont obligatoires ; le reste
                   est optionnel.
                 </li>
 
                 <li className="flex gap-2.5">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                   Un slug déjà pris est automatiquement suffixé
                   par l&apos;API (-2, -3…).
                 </li>
 
                 <li className="flex gap-2.5">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                   La publication immédiate se déclenche avec le
                   statut « Publié » : la date de publication est
                   alors posée par le serveur.
                 </li>
 
                 <li className="flex gap-2.5">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                   La rubrique affichée sur « À la une » et la
                   mise en avant existent dans le modèle de
                   données mais l&apos;API de création ne les
@@ -1041,7 +1041,7 @@ export function NewsEditor({ slug }: { slug: string | null }) {
 
               <Link
                 href="/admin/news"
-                className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-[#D4A44B] transition hover:text-white"
+                className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-feu transition hover:text-blanc"
               >
                 Consulter les publications
                 <ArrowUpRight size={12} />
@@ -1080,17 +1080,17 @@ function Field({
   type?: string;
 }) {
   const labelClass =
-    "mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-black/40";
+    "mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60";
 
   const fieldClass =
-    "w-full rounded-[12px] border border-black/[0.09] bg-white px-4 text-[12px] text-black/80 outline-none transition placeholder:text-black/25 focus:border-[#D4A44B]/60";
+    "w-full border border-encre/20 bg-white px-4 text-[12px] text-encre/85 outline-none transition placeholder:text-encre/60 focus:border-feu/60";
 
   return (
     <label className="block">
       <span className={labelClass}>
         {label}
         {required && (
-          <span className="text-[#A27820]">*</span>
+          <span className="text-brique">*</span>
         )}
       </span>
 
@@ -1117,7 +1117,7 @@ function Field({
       )}
 
       {hint && (
-        <span className="mt-1.5 block text-[10px] leading-4 text-black/30">
+        <span className="mt-1.5 block text-[10px] leading-4 text-encre/60">
           {hint}
         </span>
       )}
@@ -1142,7 +1142,7 @@ function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+      <span className="mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
         {label}
       </span>
 
@@ -1150,7 +1150,7 @@ function SelectField({
         value={value}
         disabled={error}
         onChange={(event) => onChange(event.target.value)}
-        className="h-[42px] w-full rounded-[12px] border border-black/[0.09] bg-white px-3 text-[12px] text-black/80 outline-none transition focus:border-[#D4A44B]/60 disabled:opacity-50"
+        className="h-[42px] w-full border border-encre/20 bg-white px-3 text-[12px] text-encre/85 outline-none transition focus:border-feu/60 disabled:opacity-50"
       >
         {children}
       </select>
@@ -1159,12 +1159,12 @@ function SelectField({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-1.5 text-[10px] font-medium text-[#A27820] transition hover:text-black"
+          className="mt-1.5 text-[10px] font-medium text-brique transition hover:text-encre"
         >
           Les espaces n&apos;ont pas pu être chargés — réessayer
         </button>
       ) : (
-        <span className="mt-1.5 block text-[10px] text-black/30">
+        <span className="mt-1.5 block text-[10px] text-encre/60">
           rattache la publication à un univers
         </span>
       )}

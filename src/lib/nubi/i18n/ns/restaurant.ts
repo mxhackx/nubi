@@ -1,7 +1,7 @@
 /* =========================================================
    NUBI — Textes de la page Restaurant gastronomique.
 
-   L'univers restaurant est rouge (#A9444E) : la copie y est très
+   L'univers restaurant est rouge (#C84338) : la copie y est très
    typographiée, les titres display sont coupés autant de fois que le
    JSX les coupe, chaque morceau gardant sa propre clé.
 ========================================================= */
@@ -13,7 +13,7 @@ export const restaurantFr = {
   heroAccent: "de la table.",
   heroLead:
     "Une cuisine contemporaine où le produit, le feu et le temps composent une expérience pensée jusque dans les moindres détails.",
-  heroAddress: "Togbin · Route des Pêches · Bénin",
+  heroAddress: "Togbin · Route des Pêches · Cotonou",
   heroScroll: "Scroll to discover",
 
   /* --- Manifeste --- */
@@ -44,12 +44,10 @@ export const restaurantFr = {
   dishAccent: "compte.",
   dishLead:
     "Une assiette NUBI se construit comme une composition. Texture, température, acidité, profondeur et contraste trouvent leur équilibre autour du produit.",
-  dishCarteLink: "Découvrir la carte",
 
   /* --- Extrait de la carte (contenu servi par l'API, laissé en français) --- */
   carteEyebrow: "L'expérience",
   carteTitle: "La carte",
-  carteFullLink: "Découvrir toute la carte",
 
   /* --- Le lieu --- */
   placeEyebrow: "Le lieu",
@@ -82,7 +80,7 @@ export const restaurantEn: RestaurantText = {
   heroAccent: "of the table.",
   heroLead:
     "A contemporary cuisine where produce, fire and time compose an experience thought through to the smallest detail.",
-  heroAddress: "Togbin · Route des Pêches · Benin",
+  heroAddress: "Togbin · Route des Pêches · Cotonou",
   heroScroll: "Scroll to discover",
 
   /* --- Manifesto --- */
@@ -113,12 +111,10 @@ export const restaurantEn: RestaurantText = {
   dishAccent: "counts.",
   dishLead:
     "A NUBI plate is built like a composition. Texture, temperature, acidity, depth and contrast find their balance around the produce.",
-  dishCarteLink: "Discover the menu",
 
   /* --- Menu extract (served by the API, kept in French) --- */
   carteEyebrow: "The experience",
   carteTitle: "The menu",
-  carteFullLink: "Discover the full menu",
 
   /* --- The setting --- */
   placeEyebrow: "The setting",

@@ -36,24 +36,24 @@ export const terrasseFr = {
     "Le ciel de Cotonou fait office de plafond. Une table, un verre, l'air qui circule, et la soirée qui s'installe sans qu'on l'annonce.",
   atmosphereAlt: "Table extérieure",
 
-  /* --- Les moments de la journée --- */
-  momentsEyebrow: "Une journée à NUBI",
+  /* --- Les moments de la soirée --- */
+  momentsEyebrow: "Le soir à NUBI",
   momentsTitle: "Au fil",
   momentsAccent: "des heures.",
   momentsLead:
-    "La terrasse change naturellement de visage au fil de la journée.",
-  moment1Title: "Matin",
-  moment1Label: "Lumière douce",
+    "La terrasse change de visage à mesure que la soirée avance.",
+  moment1Title: "18:00",
+  moment1Label: "On s'installe",
   moment1Text:
-    "Un café, quelques saveurs fraîches et la terrasse qui s'éveille doucement.",
-  moment2Title: "Après-midi",
-  moment2Label: "Sous le soleil",
+    "Le ciel est encore clair, les premiers verres arrivent et la soirée prend place.",
+  moment2Title: "Sunset",
+  moment2Label: "Golden hour",
   moment2Text:
-    "Déjeuner, discuter, partager une assiette et laisser le temps ralentir.",
-  moment3Title: "Sunset",
-  moment3Label: "Golden hour",
+    "La lumière descend, les couleurs changent et la terrasse change de rythme.",
+  moment3Title: "La nuit",
+  moment3Label: "Après la tombée",
   moment3Text:
-    "La lumière descend, les verres arrivent et la terrasse change de rythme.",
+    "Les lumières baissent, la musique monte et la terrasse reste ouverte tard.",
 
   /* --- Rester un peu / l'expérience --- */
   momentLabel: "03 / Le moment",
@@ -65,12 +65,25 @@ export const terrasseFr = {
   experienceLead:
     "Une terrasse pensée pour les conversations qui s'étirent, les repas qui prennent leur temps et les couchers de soleil qu'on regarde jusqu'au bout.",
 
+  /* --- Les couleurs relevées sur place --- */
+  paletteEyebrow: "Les couleurs du lieu",
+  paletteTitle: "Sable,",
+  paletteAccent: "terre cuite, feuillage.",
+  paletteLead:
+    "La palette de la terrasse n'a pas été inventée : elle est prélevée sur place, dans ses sols, ses chaises et ses plantes.",
+  palette1Name: "Sable",
+  palette1Text: "Le carrelage clair, le bois des cabanes, la lumière du matin.",
+  palette2Name: "Terre cuite",
+  palette2Text: "Les chaises, les pots, les verres qui prennent le soleil.",
+  palette3Name: "Feuillage",
+  palette3Text: "L'ombre verte qui tombe sur les tables l'après-midi.",
+
   /* --- La journée autrement --- */
   dayEyebrow: "NUBI · Terrasse",
-  dayTitle: "La journée",
+  dayTitle: "La soirée",
   dayAccent: "autrement.",
   dayLead:
-    "Du premier café aux dernières lumières du sunset, la terrasse accompagne chaque moment sans jamais imposer son rythme.",
+    "De la première lumière du soir aux dernières lueurs du sunset, la terrasse accompagne chaque moment sans jamais imposer son rythme.",
   dayLink: "Voir aussi le restaurant",
 
   /* --- Fin de journée --- */
@@ -120,23 +133,23 @@ export const terrasseEn: TerrasseText = {
     "The Cotonou sky acts as the ceiling. A table, a glass, the air moving through, and the evening settling in without being announced.",
   atmosphereAlt: "Outdoor table",
 
-  /* --- Moments of the day --- */
-  momentsEyebrow: "A day at NUBI",
+  /* --- Moments of the evening --- */
+  momentsEyebrow: "An evening at NUBI",
   momentsTitle: "As the",
   momentsAccent: "hours pass.",
-  momentsLead: "The terrace naturally changes face as the day goes on.",
-  moment1Title: "Morning",
-  moment1Label: "Soft light",
+  momentsLead: "The terrace changes face as the evening moves on.",
+  moment1Title: "6 pm",
+  moment1Label: "Settling in",
   moment1Text:
-    "A coffee, a few fresh flavours and the terrace waking up slowly.",
-  moment2Title: "Afternoon",
-  moment2Label: "Under the sun",
+    "The sky is still bright, the first glasses arrive and the evening takes its place.",
+  moment2Title: "Sunset",
+  moment2Label: "Golden hour",
   moment2Text:
-    "Lunch, conversation, sharing a plate and letting time slow down.",
-  moment3Title: "Sunset",
-  moment3Label: "Golden hour",
+    "The light drops, the colours shift and the terrace changes rhythm.",
+  moment3Title: "Nightfall",
+  moment3Label: "After dark",
   moment3Text:
-    "The light drops, the glasses arrive and the terrace changes rhythm.",
+    "The lights go low, the music comes up and the terrace stays open late.",
 
   /* --- Staying a while / the experience --- */
   momentLabel: "03 / The moment",
@@ -148,12 +161,25 @@ export const terrasseEn: TerrasseText = {
   experienceLead:
     "A terrace made for conversations that stretch on, meals that take their time and sunsets watched to the very end.",
 
+  /* --- Colours sampled on site --- */
+  paletteEyebrow: "The colours of the place",
+  paletteTitle: "Sand,",
+  paletteAccent: "terracotta, foliage.",
+  paletteLead:
+    "The terrace palette wasn't invented — it was taken on site, from its floors, its chairs and its plants.",
+  palette1Name: "Sand",
+  palette1Text: "The pale tiling, the wood of the huts, the morning light.",
+  palette2Name: "Terracotta",
+  palette2Text: "The chairs, the pots, the glasses left in the sun.",
+  palette3Name: "Foliage",
+  palette3Text: "The green shadow that falls across the tables after lunch.",
+
   /* --- The day, differently --- */
   dayEyebrow: "NUBI · Terrace",
-  dayTitle: "The day",
+  dayTitle: "The evening",
   dayAccent: "differently.",
   dayLead:
-    "From the first coffee to the last lights of the sunset, the terrace follows every moment without ever imposing its rhythm.",
+    "From the first evening light to the last glow of the sunset, the terrace follows every moment without ever imposing its rhythm.",
   dayLink: "Also see the restaurant",
 
   /* --- End of day --- */

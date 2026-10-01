@@ -310,7 +310,7 @@ export default function AdminMenusPage() {
               La carte n’a pas pu être chargée
             </h1>
 
-            <p className="mt-2 max-w-md text-[13px] leading-6 text-black/45">
+            <p className="mt-2 max-w-md text-[13px] leading-6 text-encre/70">
               {loadError}
             </p>
 
@@ -320,7 +320,7 @@ export default function AdminMenusPage() {
                 setLoading(true);
                 void loadSections();
               }}
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-5 text-[11px] font-semibold text-white"
+              className="mt-6 inline-flex h-10 items-center gap-2 bg-noir-profond px-5 text-[11px] font-semibold text-blanc"
             >
               <RefreshCw size={14} />
               Réessayer
@@ -420,7 +420,7 @@ export default function AdminMenusPage() {
             OUTILS
         ------------------------------------------------------ */}
 
-        <div className="flex flex-col gap-3 border-b border-black/[0.07] py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-encre/20 py-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex gap-2 overflow-x-auto">
             <SpacePill
               active={spaceFilter === "all"}
@@ -444,7 +444,7 @@ export default function AdminMenusPage() {
             <Search
               size={16}
               strokeWidth={1.7}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/30"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-encre/60"
             />
 
             <input
@@ -452,7 +452,7 @@ export default function AdminMenusPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un plat, une famille…"
-              className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
+              className="h-10 w-full border border-encre/20 bg-white pl-10 pr-10 text-[12px] outline-none transition placeholder:text-encre/60 focus:border-encre/20"
             />
 
             {query && (
@@ -460,7 +460,7 @@ export default function AdminMenusPage() {
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Effacer la recherche"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-black/30 transition hover:text-black/60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-encre/60 transition hover:text-encre/70"
               >
                 <X size={15} strokeWidth={1.8} />
               </button>
@@ -481,7 +481,7 @@ export default function AdminMenusPage() {
         ------------------------------------------------------ */}
 
         {sections.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={Utensils}
               title={
@@ -514,10 +514,10 @@ export default function AdminMenusPage() {
           <div className="mt-7 grid gap-7 xl:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
             {/* Sections */}
 
-            <section className="h-fit overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-              <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-4">
+            <section className="h-fit overflow-hidden border border-encre/20 bg-white">
+              <div className="flex items-center justify-between border-b border-encre/20 px-5 py-4">
                 <div>
-                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                     Chapitres
                   </p>
 
@@ -535,14 +535,14 @@ export default function AdminMenusPage() {
                       section: null,
                     })
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] text-black/45 transition hover:border-black/20 hover:text-black"
+                  className="flex h-8 w-8 items-center justify-center border border-encre/20 text-encre/70 transition hover:border-encre/20 hover:text-encre"
                   aria-label="Nouvelle section"
                 >
                   <Plus size={15} strokeWidth={1.8} />
                 </button>
               </div>
 
-              <div className="divide-y divide-black/[0.06]">
+              <div className="divide-y divide-encre/10">
                 {sections.map((section, index) => {
                   const active = section.id === selectedSection?.id;
                   const busy = busyId === `section-${section.id}`;
@@ -552,12 +552,12 @@ export default function AdminMenusPage() {
                       key={section.id}
                       className={`relative transition ${
                         active
-                          ? "bg-[#D4A44B]/[0.06]"
-                          : "hover:bg-black/[0.015]"
+                          ? "bg-feu/[0.06]"
+                          : "hover:bg-encre/[0.06]"
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-0 h-full w-[2px] bg-[#D4A44B]" />
+                        <span className="absolute left-0 top-0 h-full w-[2px] bg-feu" />
                       )}
 
                       <button
@@ -572,7 +572,7 @@ export default function AdminMenusPage() {
                           <div className="min-w-0">
                             <p className="truncate text-[13px] font-semibold tracking-[-0.01em]">
                               {section.number && (
-                                <span className="mr-2 font-revolve text-[11px] text-[#A27820]">
+                                <span className="mr-2 font-revolve text-[11px] text-brique">
                                   {section.number}
                                 </span>
                               )}
@@ -580,7 +580,7 @@ export default function AdminMenusPage() {
                               {section.title}
                             </p>
 
-                            <p className="mt-1 text-[10px] text-black/35">
+                            <p className="mt-1 text-[10px] text-encre/60">
                               {section.space.name} · {section.items.length} plat
                               {section.items.length > 1 ? "s" : ""}
                             </p>
@@ -593,7 +593,7 @@ export default function AdminMenusPage() {
                           {busy && (
                             <Loader2
                               size={14}
-                              className="mt-1 animate-spin text-black/25"
+                              className="mt-1 animate-spin text-encre/60"
                             />
                           )}
                         </div>
@@ -649,7 +649,7 @@ export default function AdminMenusPage() {
                         <IconButton
                           label="Modifier la section"
                           disabled={busy}
-                          tone="gold"
+                          tone="brand"
                           onClick={() =>
                             setSectionDialog({
                               open: true,
@@ -682,10 +682,10 @@ export default function AdminMenusPage() {
 
             {/* Plats */}
 
-            <section className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-              <div className="flex flex-col gap-4 border-b border-black/[0.06] px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
+            <section className="overflow-hidden border border-encre/20 bg-white">
+              <div className="flex flex-col gap-4 border-b border-encre/20 px-6 py-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+                  <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                     {selectedSection?.space.name ?? "Carte"}
                   </p>
 
@@ -694,14 +694,14 @@ export default function AdminMenusPage() {
                   </h2>
 
                   {selectedSection?.subtitle && (
-                    <p className="mt-1 text-[11px] text-black/40">
+                    <p className="mt-1 text-[11px] text-encre/60">
                       {selectedSection.subtitle}
                     </p>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-black/40">
+                  <span className="text-[11px] text-encre/60">
                     {query
                       ? `${visibleItems.length} résultat${visibleItems.length > 1 ? "s" : ""}`
                       : `${selectedSection?.items.length ?? 0} plat${(selectedSection?.items.length ?? 0) > 1 ? "s" : ""}`}
@@ -751,14 +751,14 @@ export default function AdminMenusPage() {
                 />
               ) : visibleItems.length === 0 ? (
                 <div className="px-6 py-10">
-                  <p className="text-center text-[12px] text-black/40">
+                  <p className="text-center text-[12px] text-encre/60">
                     Aucun plat de «&nbsp;{selectedSection.title}
                     &nbsp;» ne porte ce nom.
                   </p>
 
                   {otherMatches.length > 0 && (
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                      <span className="text-[11px] text-black/35">
+                      <span className="text-[11px] text-encre/60">
                         Ailleurs dans la carte :
                       </span>
 
@@ -770,7 +770,7 @@ export default function AdminMenusPage() {
                             setSelectedSectionId(entry.section.id);
                             setQuery("");
                           }}
-                          className="rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-[11px] font-medium text-black/55 transition hover:border-black/20 hover:text-black"
+                          className="border border-encre/20 bg-white px-3 py-1.5 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
                         >
                           {entry.section.title} · {entry.count}
                         </button>
@@ -779,7 +779,7 @@ export default function AdminMenusPage() {
                   )}
                 </div>
               ) : (
-                <div className="divide-y divide-black/[0.06]">
+                <div className="divide-y divide-encre/10">
                   {visibleItems.map((item) => {
                     const index = selectedSection.items.findIndex(
                       (row) => row.id === item.id,
@@ -792,7 +792,7 @@ export default function AdminMenusPage() {
                     return (
                       <article
                         key={item.id}
-                        className="flex flex-col gap-4 px-6 py-5 transition hover:bg-black/[0.012] sm:flex-row sm:items-center"
+                        className="flex flex-col gap-4 px-6 py-5 transition hover:bg-encre/[0.06] sm:flex-row sm:items-center"
                       >
                         <Thumbnail media={item.image} alt={item.name} />
 
@@ -803,7 +803,7 @@ export default function AdminMenusPage() {
                             </h3>
 
                             {item.family && (
-                              <Chip tone="gold">{item.family}</Chip>
+                              <Chip tone="brand">{item.family}</Chip>
                             )}
 
                             {!item.isAvailable && (
@@ -813,16 +813,16 @@ export default function AdminMenusPage() {
                             {busy && (
                               <Loader2
                                 size={13}
-                                className="animate-spin text-black/25"
+                                className="animate-spin text-encre/60"
                               />
                             )}
                           </div>
 
-                          <p className="mt-1.5 line-clamp-2 max-w-2xl text-[12px] leading-5 text-black/45">
+                          <p className="mt-1.5 line-clamp-2 max-w-2xl text-[12px] leading-5 text-encre/70">
                             {item.description}
                           </p>
 
-                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-black/35">
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-encre/60">
                             <span>
                               /carte/{selectedSection.slug}/{item.slug}
                             </span>
@@ -839,7 +839,7 @@ export default function AdminMenusPage() {
                         </div>
 
                         <div className="w-[150px] shrink-0">
-                          <p className="text-[9px] font-medium uppercase tracking-[0.16em] text-black/25">
+                          <p className="text-[9px] font-medium uppercase tracking-[0.16em] text-encre/60">
                             Prix en ligne
                           </p>
 
@@ -849,7 +849,7 @@ export default function AdminMenusPage() {
                             </p>
                           ) : (
                             <p
-                              className="mt-1 text-[11px] text-black/35"
+                              className="mt-1 text-[11px] text-encre/60"
                               title="Aucun montant publié : la carte imprimée fait foi."
                             >
                               Pas de prix en ligne
@@ -896,7 +896,7 @@ export default function AdminMenusPage() {
                                 ? "Marquer comme non servi"
                                 : "Marquer comme servi"
                             }
-                            tone={item.isAvailable ? "default" : "gold"}
+                            tone={item.isAvailable ? "default" : "brand"}
                             disabled={busy}
                             onClick={() =>
                               void patchItem(
@@ -919,7 +919,7 @@ export default function AdminMenusPage() {
 
                           <IconButton
                             label="Modifier le plat"
-                            tone="gold"
+                            tone="brand"
                             disabled={busy}
                             onClick={() =>
                               setItemDialog({
@@ -1028,10 +1028,10 @@ export default function AdminMenusPage() {
                 perdre les plats, masquez-la plutôt.
               </Notice>
             ) : confirm?.kind === "item" ? (
-              <div className="rounded-[12px] border border-black/[0.08] bg-white px-4 py-3">
+              <div className="border border-encre/20 bg-white px-4 py-3">
                 <p className="text-[12px] font-semibold">{confirm.item.name}</p>
 
-                <p className="mt-1 text-[11px] text-black/40">
+                <p className="mt-1 text-[11px] text-encre/60">
                   {confirm.item.family ? `${confirm.item.family} · ` : ""}
                   {selectedSection?.title ?? "section"}
                 </p>
@@ -1066,16 +1066,16 @@ function SpacePill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-semibold transition ${
+      className={`flex h-10 shrink-0 items-center gap-2 px-4 text-[11px] font-semibold transition ${
         active
-          ? "bg-[#141312] text-white"
-          : "border border-black/[0.08] bg-white text-black/55 hover:border-black/15 hover:text-black"
+          ? "bg-noir-profond text-blanc"
+          : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
       }`}
     >
       {label}
 
       {typeof count === "number" && (
-        <span className={active ? "text-white/45" : "text-black/30"}>
+        <span className={active ? "text-mauve-clair/75" : "text-encre/60"}>
           {count}
         </span>
       )}
@@ -1091,20 +1091,20 @@ function MenusSkeleton() {
   return (
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1500px] animate-pulse">
-        <div className="h-3 w-28 rounded bg-black/[0.06]" />
+        <div className="h-3 w-28 rounded bg-encre/[0.06]" />
 
-        <div className="mt-4 h-10 w-56 rounded bg-black/[0.07]" />
+        <div className="mt-4 h-10 w-56 rounded bg-encre/[0.06]" />
 
-        <div className="mt-3 h-3 w-80 rounded bg-black/[0.05]" />
+        <div className="mt-3 h-3 w-80 rounded bg-encre/[0.06]" />
 
         <div className="mt-9 grid gap-7 xl:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
           <div className="space-y-3">
             {[1, 2, 3].map((row) => (
-              <div key={row} className="h-[96px] rounded-[18px] bg-white" />
+              <div key={row} className="h-[96px] bg-white" />
             ))}
           </div>
 
-          <div className="h-[330px] rounded-[18px] bg-white" />
+          <div className="h-[330px] bg-white" />
         </div>
       </div>
     </div>

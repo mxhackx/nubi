@@ -9,8 +9,7 @@ import { newsFr } from "./ns/news";
 import { eventFr } from "./ns/event";
 import { aboutFr } from "./ns/about";
 import { contactFr } from "./ns/contact";
-import { authFr } from "./ns/auth";
-import { accountFr } from "./ns/account";
+import { privatisationFr } from "./ns/privatisation";
 import { bookFr } from "./ns/book";
 import { notFoundFr } from "./ns/notFound";
 
@@ -32,8 +31,7 @@ export const fr = {
   event: eventFr,
   about: aboutFr,
   contact: contactFr,
-  auth: authFr,
-  account: accountFr,
+  privatisation: privatisationFr,
   book: bookFr,
   notFound: notFoundFr,
 };

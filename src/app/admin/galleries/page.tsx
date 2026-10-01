@@ -256,14 +256,14 @@ export default function AdminGalleriesPage() {
             Les galeries n’ont pas pu être chargées
           </h1>
 
-          <p className="mt-2 max-w-md text-[13px] leading-6 text-black/45">
+          <p className="mt-2 max-w-md text-[13px] leading-6 text-encre/70">
             {loadError}
           </p>
 
           <button
             type="button"
             onClick={refresh}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#141312] px-5 text-[11px] font-semibold text-white"
+            className="mt-6 inline-flex h-10 items-center gap-2 bg-noir-profond px-5 text-[11px] font-semibold text-blanc"
           >
             <RefreshCw size={14} />
             Réessayer
@@ -352,7 +352,7 @@ export default function AdminGalleriesPage() {
             OUTILS
         ------------------------------------------------------ */}
 
-        <div className="flex gap-2 overflow-x-auto border-b border-black/[0.07] py-5">
+        <div className="flex gap-2 overflow-x-auto border-b border-encre/20 py-5">
           <SpacePill
             active={spaceFilter === "all"}
             onClick={() => filterBySpace("all")}
@@ -388,7 +388,7 @@ export default function AdminGalleriesPage() {
 
         {albums.length === 0 &&
         hiddenAlbums.length === 0 ? (
-          <div className="mt-7 rounded-[18px] border border-black/[0.07] bg-white">
+          <div className="mt-7 border border-encre/20 bg-white">
             <EmptyState
               icon={GalleryHorizontal}
               title={
@@ -429,11 +429,11 @@ export default function AdminGalleriesPage() {
               return (
                 <article
                   key={album.id}
-                  className="group overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
+                  className="group overflow-hidden border border-encre/20 bg-white"
                 >
                   <Link
                     href={`/admin/galleries/${album.id}`}
-                    className="block aspect-[3/2] overflow-hidden bg-black/[0.04]"
+                    className="block aspect-[3/2] overflow-hidden bg-encre/[0.06]"
                   >
                     <Thumbnail
                       media={album.coverImage}
@@ -450,7 +450,7 @@ export default function AdminGalleriesPage() {
                           {album.title}
                         </h2>
 
-                        <p className="mt-1 text-[10px] text-black/35">
+                        <p className="mt-1 text-[10px] text-encre/60">
                           {album.space.name} · {album.slug}
                         </p>
                       </div>
@@ -458,19 +458,19 @@ export default function AdminGalleriesPage() {
                       {busy && (
                         <Loader2
                           size={14}
-                          className="mt-1 animate-spin text-black/25"
+                          className="mt-1 animate-spin text-encre/60"
                         />
                       )}
                     </div>
 
                     {album.description && (
-                      <p className="mt-3 line-clamp-2 text-[11px] leading-5 text-black/45">
+                      <p className="mt-3 line-clamp-2 text-[11px] leading-5 text-encre/70">
                         {album.description}
                       </p>
                     )}
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <Chip tone="gold">
+                      <Chip tone="brand">
                         <Layers
                           size={11}
                           strokeWidth={1.8}
@@ -486,12 +486,12 @@ export default function AdminGalleriesPage() {
                         </Chip>
                       )}
 
-                      <span className="text-[10px] text-black/30">
+                      <span className="text-[10px] text-encre/60">
                         position {album.position}
                       </span>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-4">
+                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-encre/20 pt-4">
                       <div className="flex items-center gap-1.5">
                         <IconButton
                           label={
@@ -527,7 +527,7 @@ export default function AdminGalleriesPage() {
 
                         <IconButton
                           label="Modifier l'album"
-                          tone="gold"
+                          tone="brand"
                           disabled={busy}
                           onClick={() =>
                             setDialog({
@@ -559,7 +559,7 @@ export default function AdminGalleriesPage() {
 
                       <Link
                         href={`/admin/galleries/${album.id}`}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/55 transition hover:text-black"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-encre/70 transition hover:text-encre"
                       >
                         Ouvrir
 
@@ -581,9 +581,9 @@ export default function AdminGalleriesPage() {
         ------------------------------------------------------ */}
 
         {hiddenAlbums.length > 0 && (
-          <section className="mt-9 overflow-hidden rounded-[18px] border border-black/[0.07] bg-white">
-            <div className="border-b border-black/[0.06] px-6 py-5">
-              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+          <section className="mt-9 overflow-hidden border border-encre/20 bg-white">
+            <div className="border-b border-encre/20 px-6 py-5">
+              <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Hors ligne
               </p>
 
@@ -591,13 +591,13 @@ export default function AdminGalleriesPage() {
                 Albums masqués
               </h2>
 
-              <p className="mt-2 text-[11px] leading-5 text-black/40">
+              <p className="mt-2 text-[11px] leading-5 text-encre/60">
                 Un album masqué ne se liste plus côté public : il
                 réapparaît ici dès qu’il porte au moins une image.
               </p>
             </div>
 
-            <div className="divide-y divide-black/[0.06]">
+            <div className="divide-y divide-encre/10">
               {hiddenAlbums.map((album) => {
                 const busy = busyId === album.id;
 
@@ -611,7 +611,7 @@ export default function AdminGalleriesPage() {
                         {album.title}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-black/35">
+                      <p className="mt-1 text-[10px] text-encre/60">
                         {album.space?.name ?? "Espace inconnu"} ·
                         position {album.position}
                       </p>
@@ -620,14 +620,14 @@ export default function AdminGalleriesPage() {
                     {busy && (
                       <Loader2
                         size={14}
-                        className="animate-spin text-black/25"
+                        className="animate-spin text-encre/60"
                       />
                     )}
 
                     <div className="flex items-center gap-1.5">
                       <IconButton
                         label="Publier de nouveau cet album"
-                        tone="gold"
+                        tone="brand"
                         disabled={busy}
                         onClick={() =>
                           void patchAlbum(
@@ -645,7 +645,7 @@ export default function AdminGalleriesPage() {
 
                       <Link
                         href={`/admin/galleries/${album.id}`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white text-black/45 transition hover:border-black/20 hover:text-black"
+                        className="flex h-9 w-9 items-center justify-center border border-encre/20 bg-white text-encre/70 transition hover:border-encre/20 hover:text-encre"
                         aria-label={`Ouvrir ${album.title}`}
                       >
                         <ChevronRight
@@ -736,10 +736,10 @@ function SpacePill({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-semibold transition ${
+      className={`flex h-10 shrink-0 items-center gap-2 px-4 text-[11px] font-semibold transition ${
         active
-          ? "bg-[#141312] text-white"
-          : "border border-black/[0.08] bg-white text-black/55 hover:border-black/15 hover:text-black"
+          ? "bg-noir-profond text-blanc"
+          : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
       }`}
     >
       {label}
@@ -747,7 +747,7 @@ function SpacePill({
       {typeof count === "number" && (
         <span
           className={
-            active ? "text-white/45" : "text-black/30"
+            active ? "text-mauve-clair/75" : "text-encre/60"
           }
         >
           {count}
@@ -765,17 +765,17 @@ function GalleriesSkeleton() {
   return (
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1500px] animate-pulse">
-        <div className="h-3 w-28 rounded bg-black/[0.06]" />
+        <div className="h-3 w-28 rounded bg-encre/[0.06]" />
 
-        <div className="mt-4 h-10 w-64 rounded bg-black/[0.07]" />
+        <div className="mt-4 h-10 w-64 rounded bg-encre/[0.06]" />
 
-        <div className="mt-3 h-3 w-96 rounded bg-black/[0.05]" />
+        <div className="mt-3 h-3 w-96 rounded bg-encre/[0.06]" />
 
         <div className="mt-11 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((card) => (
             <div
               key={card}
-              className="h-[420px] rounded-[18px] bg-white"
+              className="h-[420px] bg-white"
             />
           ))}
         </div>

@@ -21,10 +21,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  Contour,
   Cta,
   Display,
   Eyebrow,
-  Glow,
   UnderlineLink,
 } from "@/components/nubi-ui";
 import {
@@ -152,23 +152,23 @@ function StatusBadge({ status }: { status: ReservationStatus }) {
   const config = {
     confirmed: {
       icon: Check,
-      className: "border-or/50 bg-or/10 text-or",
+      className: "border-feu/50 bg-feu/10 text-feu",
     },
     pending: {
       icon: Clock3,
-      className: "border-lumiere/50 bg-lumiere/10 text-lumiere",
+      className: "border-perle/50 bg-perle/10 text-perle",
     },
     completed: {
       icon: Check,
-      className: "border-ivoire/20 text-ivoire/60",
+      className: "border-mauve/40 text-mauve-clair/75",
     },
     cancelled: {
       icon: X,
-      className: "border-ivoire/15 text-ivoire/35",
+      className: "border-mauve/35 text-mauve-clair/75",
     },
     no_show: {
       icon: X,
-      className: "border-ivoire/15 text-ivoire/35",
+      className: "border-mauve/35 text-mauve-clair/75",
     },
   };
 
@@ -177,7 +177,7 @@ function StatusBadge({ status }: { status: ReservationStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] ${current.className}`}
+      className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] ${current.className}`}
     >
       <Icon size={12} strokeWidth={2} />
       {t.account.statusLabels[status]}
@@ -190,11 +190,11 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
   const intlLocale = intlDateLocale(locale);
 
   return (
-    <div className="group border border-ivoire/10 bg-noir-profond transition-colors hover:border-or/40">
+    <div className="group border border-mauve/25 bg-noir-profond transition-colors hover:border-feu/40">
       <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-5">
-          <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center border border-ivoire/15 bg-noir">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-or">
+          <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center border border-mauve/35 bg-noir">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-feu">
               {new Intl.DateTimeFormat(intlLocale, {
                 month: "short",
               })
@@ -211,7 +211,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <StatusBadge status={reservation.status} />
 
-              <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                 {reservation.reference}
               </span>
             </div>
@@ -220,7 +220,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
               {formatDate(reservation.date, intlLocale)}
             </h3>
 
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm leading-7 text-ivoire/50">
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm leading-7 text-mauve-clair/75">
               <span className="inline-flex items-center gap-2">
                 <Clock3 size={15} />
                 {reservation.time}
@@ -235,7 +235,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
               </span>
 
               <span className="inline-flex items-center gap-2">
-                <span className="flex h-4 w-4 items-center justify-center rounded-full border border-or/60 text-[8px] text-or">
+                <span className="flex h-4 w-4 items-center justify-center border border-feu/60 text-[8px] text-feu">
                   {reservation.spaceLabel.charAt(0)}
                 </span>
                 {reservation.spaceLabel}
@@ -244,9 +244,9 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-6 border-t border-ivoire/10 pt-5 lg:min-w-[230px] lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+        <div className="flex items-center justify-between gap-6 border-t border-mauve/25 pt-5 lg:min-w-[230px] lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
               {t.account.paymentLabel}
             </p>
 
@@ -254,14 +254,14 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
               {t.account.paymentStatusLabels[reservation.paymentStatus]}
             </p>
 
-            <p className="mt-0.5 text-sm leading-7 text-ivoire/50">
+            <p className="mt-0.5 text-sm leading-7 text-mauve-clair/75">
               {formatAmount(reservation.amount)} FCFA
             </p>
           </div>
 
           <button
             type="button"
-            className="flex h-10 w-10 shrink-0 items-center justify-center border border-ivoire/15 text-ivoire/50 transition-colors hover:border-or hover:bg-or hover:text-noir"
+            className="flex h-10 w-10 shrink-0 items-center justify-center border border-mauve/35 text-mauve-clair/75 transition-colors hover:border-feu hover:bg-feu hover:text-noir"
             aria-label={t.account.viewReservationAria.replace(
               "{reference}",
               reservation.reference
@@ -407,32 +407,32 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="relative overflow-hidden bg-noir text-ivoire">
-      <Glow color="#D4A44B" opacity="12" className="-left-32 top-0" size={520} />
+    <main className="bg-encre text-blanc">
+      <div className="nubi-shell py-12 lg:py-16">
+        <Contour className="mb-10" />
 
-      <div className="nubi-shell relative py-12 lg:py-16">
-        <section className="border-b border-ivoire/10 pb-10">
+        <section className="border-b border-mauve/25 pb-10">
           <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-end">
             <div>
-              <Eyebrow tone="or" rule className="mb-7">
+              <Eyebrow tone="feu" rule className="mb-7">
                 {t.account.heroEyebrow}
               </Eyebrow>
 
               <Display as="h1" className="text-[clamp(2.8rem,7vw,5rem)]">
                 {t.account.heroTitle}
                 <br />
-                <span className="text-ivoire/25">{t.account.heroTitleAccent}</span>
+                <span className="text-mauve-clair/75">{t.account.heroTitleAccent}</span>
               </Display>
             </div>
 
             <div className="max-w-xl lg:justify-self-end">
-              <p className="text-sm leading-7 text-ivoire/50">
+              <p className="text-sm leading-7 text-mauve-clair/75">
                 {t.account.heroLead}
               </p>
 
               <Link
                 href="/"
-                className="mt-6 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/50 transition-colors hover:text-or"
+                className="mt-6 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:text-feu"
               >
                 {t.account.backToHome}
               </Link>
@@ -441,10 +441,10 @@ export default function AccountPage() {
         </section>
 
         <section className="grid gap-6 py-10 lg:grid-cols-[320px_1fr]">
-          <aside className="h-fit border border-ivoire/10 bg-noir-profond">
+          <aside className="h-fit border border-mauve/25 bg-noir-profond">
             <div className="p-6">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-or text-[11px] uppercase tracking-[0.1em] text-noir">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-feu text-[11px] uppercase tracking-[0.1em] text-noir">
                   {initials(fullName)}
                 </div>
 
@@ -453,14 +453,14 @@ export default function AccountPage() {
                     {fullName || t.account.visitor}
                   </h2>
 
-                  <p className="truncate text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+                  <p className="truncate text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                     {fullName ? t.account.memberBadge : t.account.notConnected}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-ivoire/10">
+            <div className="border-t border-mauve/25">
               {PROFILE_LINKS.map((item, index) => {
                 const Icon = item.icon;
 
@@ -468,9 +468,9 @@ export default function AccountPage() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center justify-between px-6 py-4 text-sm text-ivoire/70 transition-colors hover:bg-ivoire/5 hover:text-or ${
+                    className={`flex items-center justify-between px-6 py-4 text-sm text-mauve-clair/75 transition-colors hover:bg-ivoire/5 hover:text-feu ${
                       index < PROFILE_LINKS.length - 1
-                        ? "border-b border-ivoire/10"
+                        ? "border-b border-mauve/25"
                         : ""
                     }`}
                   >
@@ -479,19 +479,19 @@ export default function AccountPage() {
                       {t.account[item.labelKey]}
                     </span>
 
-                    <ChevronRight size={16} className="text-ivoire/30" />
+                    <ChevronRight size={16} className="text-mauve-clair/75" />
                   </Link>
                 );
               })}
             </div>
 
-            <div className="border-t border-ivoire/10 p-6">
+            <div className="border-t border-mauve/25 p-6">
               {user ? (
                 <button
                   type="button"
                   onClick={signOut}
                   disabled={isSigningOut}
-                  className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/50 transition-colors hover:text-or disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:text-feu disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSigningOut ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -503,7 +503,7 @@ export default function AccountPage() {
               ) : (
                 <Link
                   href="/login"
-                  className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/50 transition-colors hover:text-or"
+                  className="flex w-full items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:text-feu"
                 >
                   <User size={16} />
                   {t.account.signIn}
@@ -528,18 +528,18 @@ export default function AccountPage() {
                 </UnderlineLink>
               </div>
 
-              <div className="mb-5 flex border-b border-ivoire/10">
+              <div className="mb-5 flex border-b border-mauve/25">
                 <button
                   type="button"
                   onClick={() => setActiveTab("upcoming")}
                   className={`mr-7 border-b-2 px-1 pb-3 text-[10px] uppercase tracking-[0.25em] transition-colors ${
                     activeTab === "upcoming"
-                      ? "border-or text-ivoire"
-                      : "border-transparent text-ivoire/40 hover:text-ivoire"
+                      ? "border-feu text-ivoire"
+                      : "border-transparent text-mauve-clair/75 hover:text-ivoire"
                   }`}
                 >
                   {t.account.tabUpcoming}
-                  <span className="ml-2 text-ivoire/35">
+                  <span className="ml-2 text-mauve-clair/75">
                     {upcomingReservations.length}
                   </span>
                 </button>
@@ -549,12 +549,12 @@ export default function AccountPage() {
                   onClick={() => setActiveTab("history")}
                   className={`border-b-2 px-1 pb-3 text-[10px] uppercase tracking-[0.25em] transition-colors ${
                     activeTab === "history"
-                      ? "border-or text-ivoire"
-                      : "border-transparent text-ivoire/40 hover:text-ivoire"
+                      ? "border-feu text-ivoire"
+                      : "border-transparent text-mauve-clair/75 hover:text-ivoire"
                   }`}
                 >
                   {t.account.tabHistory}
-                  <span className="ml-2 text-ivoire/35">
+                  <span className="ml-2 text-mauve-clair/75">
                     {historyReservations.length}
                   </span>
                 </button>
@@ -566,7 +566,7 @@ export default function AccountPage() {
                     icon={
                       <Loader2
                         size={24}
-                        className="mx-auto animate-spin text-or"
+                        className="mx-auto animate-spin text-feu"
                         strokeWidth={1.5}
                       />
                     }
@@ -574,7 +574,7 @@ export default function AccountPage() {
                     text={t.account.loadingText}
                   />
                 ) : accountError ? (
-                  <div className="border border-lumiere/30 bg-lumiere/10 px-6 py-6 text-sm leading-7 text-lumiere">
+                  <div className="border border-perle/30 bg-perle/10 px-6 py-6 text-sm leading-7 text-perle">
                     {accountError}
                   </div>
                 ) : !user ? (
@@ -582,7 +582,7 @@ export default function AccountPage() {
                     icon={
                       <CalendarDays
                         size={24}
-                        className="mx-auto text-or"
+                        className="mx-auto text-feu"
                         strokeWidth={1.5}
                       />
                     }
@@ -594,7 +594,7 @@ export default function AccountPage() {
 
                       <Link
                         href="/register"
-                        className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
+                        className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-feu"
                       >
                         {t.account.createAccount}
                       </Link>
@@ -626,7 +626,7 @@ export default function AccountPage() {
 
             <section
               id="profile"
-              className="mt-14 border-t border-ivoire/10 pt-12"
+              className="mt-14 border-t border-mauve/25 pt-12"
             >
               <div className="mb-6 flex items-end justify-between gap-4">
                 <div>
@@ -644,7 +644,7 @@ export default function AccountPage() {
                         type="button"
                         onClick={closeProfileEditor}
                         disabled={isSavingProfile}
-                        className="inline-flex items-center gap-2 border-b border-ivoire/20 pb-1 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:border-or hover:text-or disabled:opacity-40"
+                        className="inline-flex items-center gap-2 border-b border-mauve/40 pb-1 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:border-feu hover:text-feu disabled:opacity-40"
                       >
                         <X size={15} />
                         {t.account.cancel}
@@ -654,7 +654,7 @@ export default function AccountPage() {
                         type="button"
                         onClick={saveProfile}
                         disabled={isSavingProfile}
-                        className="inline-flex items-center gap-2 border-b border-or pb-1 text-[10px] uppercase tracking-[0.25em] text-or transition-colors hover:text-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center gap-2 border-b border-feu pb-1 text-[10px] uppercase tracking-[0.25em] text-feu transition-colors hover:text-perle disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isSavingProfile ? (
                           <Loader2 size={15} className="animate-spin" />
@@ -670,7 +670,7 @@ export default function AccountPage() {
                     <button
                       type="button"
                       onClick={openProfileEditor}
-                      className="inline-flex items-center gap-2 border-b border-ivoire/20 pb-1 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:border-or hover:text-or"
+                      className="inline-flex items-center gap-2 border-b border-mauve/40 pb-1 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:border-feu hover:text-feu"
                     >
                       <Pencil size={15} />
                       {t.account.edit}
@@ -678,7 +678,7 @@ export default function AccountPage() {
                   ))}
               </div>
 
-              <div className="grid border border-ivoire/10 sm:grid-cols-2">
+              <div className="grid border border-mauve/25 sm:grid-cols-2">
                 <InfoItem
                   icon={<User size={16} />}
                   label={t.account.labelName}
@@ -730,7 +730,7 @@ export default function AccountPage() {
               </div>
 
               {profileError && (
-                <div className="mt-4 border border-lumiere/30 bg-lumiere/10 px-4 py-3 text-xs leading-6 text-lumiere">
+                <div className="mt-4 border border-perle/30 bg-perle/10 px-4 py-3 text-xs leading-6 text-perle">
                   {profileError}
                 </div>
               )}
@@ -738,7 +738,7 @@ export default function AccountPage() {
 
             <section
               id="payments"
-              className="mt-14 border-t border-ivoire/10 pt-12"
+              className="mt-14 border-t border-mauve/25 pt-12"
             >
               <div className="mb-6">
                 <Eyebrow>{t.account.paymentsEyebrow}</Eyebrow>
@@ -748,15 +748,15 @@ export default function AccountPage() {
                 </Display>
               </div>
 
-              <div className="overflow-hidden border border-ivoire/10 bg-noir-profond">
-                <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-ivoire/10 px-5 py-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/50 sm:grid-cols-[1fr_150px_130px]">
+              <div className="overflow-hidden border border-mauve/25 bg-noir-profond">
+                <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-mauve/25 px-5 py-4 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 sm:grid-cols-[1fr_150px_130px]">
                   <span>{t.account.thReservation}</span>
                   <span>{t.account.thDate}</span>
                   <span className="text-right">{t.account.thAmount}</span>
                 </div>
 
                 {paidReservations.length === 0 ? (
-                  <p className="px-5 py-6 text-sm leading-7 text-ivoire/40">
+                  <p className="px-5 py-6 text-sm leading-7 text-mauve-clair/75">
                     {user
                       ? t.account.noPaymentsMember
                       : t.account.noPaymentsGuest}
@@ -765,23 +765,23 @@ export default function AccountPage() {
                   paidReservations.map((reservation) => (
                     <div
                       key={reservation.id}
-                      className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-ivoire/10 px-5 py-5 last:border-b-0 sm:grid-cols-[1fr_150px_130px]"
+                      className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-mauve/25 px-5 py-5 last:border-b-0 sm:grid-cols-[1fr_150px_130px]"
                     >
                       <div>
                         <p className="text-sm text-ivoire">
                           {reservation.reference}
                         </p>
 
-                        <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+                        <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
                           {t.account.paymentConfirmed}
                         </p>
                       </div>
 
-                      <span className="text-sm leading-7 text-ivoire/50">
+                      <span className="text-sm leading-7 text-mauve-clair/75">
                         {formatShortDate(reservation.date, intlLocale)}
                       </span>
 
-                      <span className="text-right text-sm text-or">
+                      <span className="text-right text-sm text-feu">
                         {formatAmount(reservation.amount)} FCFA
                       </span>
                     </div>
@@ -792,7 +792,7 @@ export default function AccountPage() {
 
             <section
               id="settings"
-              className="mt-14 border-t border-ivoire/10 pt-12"
+              className="mt-14 border-t border-mauve/25 pt-12"
             >
               <div className="mb-6">
                 <Eyebrow>{t.account.settingsEyebrow}</Eyebrow>
@@ -802,7 +802,7 @@ export default function AccountPage() {
                 </Display>
               </div>
 
-              <div className="divide-y divide-ivoire/10 border border-ivoire/10 bg-noir-profond">
+              <div className="divide-y divide-mauve/25 border border-mauve/25 bg-noir-profond">
                 <SettingsRow
                   title={t.account.notificationsTitle}
                   description={t.account.notificationsDescription}
@@ -838,12 +838,12 @@ function InfoItem({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-ivoire/10 p-5 last:border-b-0 sm:nth-[2n+1]:border-r">
+    <div className="border-b border-mauve/25 p-5 last:border-b-0 sm:nth-[2n+1]:border-r">
       <div className="flex items-start gap-4">
-        <div className="mt-0.5 text-ivoire/35">{icon}</div>
+        <div className="mt-0.5 text-mauve-clair/75">{icon}</div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
             {label}
           </p>
 
@@ -874,7 +874,7 @@ function ProfileField({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.currentTarget.value)}
-      className="mt-2 w-full rounded-lg border border-ivoire/15 bg-noir px-3 py-2 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or disabled:opacity-50"
+      className="mt-2 w-full border border-mauve/35 bg-noir px-3 py-2 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu disabled:opacity-50"
     />
   );
 }
@@ -894,10 +894,10 @@ function SettingsRow({
       <div>
         <p className="text-sm text-ivoire">{title}</p>
 
-        <p className="mt-1 text-sm leading-7 text-ivoire/50">{description}</p>
+        <p className="mt-1 text-sm leading-7 text-mauve-clair/75">{description}</p>
       </div>
 
-      <ChevronRight size={18} className="text-ivoire/35" />
+      <ChevronRight size={18} className="text-mauve-clair/75" />
     </button>
   );
 }
@@ -916,14 +916,14 @@ function PanelState({
   children?: ReactNode;
 }) {
   return (
-    <div className="border border-ivoire/10 bg-noir-profond px-6 py-14 text-center">
+    <div className="border border-mauve/25 bg-noir-profond px-6 py-14 text-center">
       {icon}
 
       <Display className="mt-5 text-[clamp(1.7rem,3vw,2.2rem)]">
         {title}
       </Display>
 
-      <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-ivoire/50">
+      <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-mauve-clair/75">
         {text}
       </p>
 
@@ -938,7 +938,7 @@ function EmptyReservations() {
   return (
     <PanelState
       icon={
-        <CalendarDays size={24} className="mx-auto text-or" strokeWidth={1.5} />
+        <CalendarDays size={24} className="mx-auto text-feu" strokeWidth={1.5} />
       }
       title={t.account.emptyTitle}
       text={t.account.emptyText}

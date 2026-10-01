@@ -11,11 +11,10 @@ import {
   CalendarDays,
   InspectIcon as Instagram,
   MapPin,
-  Play,
   Sparkles,
 } from "lucide-react";
 import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
-import { COLORS, CONTACT } from "@/lib/nubi/brand";
+import { COLORS, CONTACT, FULL_MENU_URL } from "@/lib/nubi/brand";
 import {
   itemHref,
   menuSections,
@@ -31,13 +30,14 @@ import {
   Cta,
   Display,
   Eyebrow,
-  Glow,
+  Plate,
   ReserveBanner,
   SectionHeading,
   UnderlineLink,
 } from "@/components/nubi-ui";
 
-const MENU_LIMIT = 6;
+/* Quatre références du comptoir sur le site, la suite sur le site du bar. */
+const MENU_LIMIT = 4;
 
 /* Repli local : les mêmes données que le seed, le temps de la réponse de
    l'API (et si elle ne répond pas). Le prix n'est pas en base : aucune
@@ -49,9 +49,13 @@ const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
 const FALLBACK_GALLERY: string[] = [...NIGHT_GALLERY];
 
 /* Une seule palette d'univers pour les deux usages : les numéros des
-   cartes et les chapiteaux. Le violet médium (#7C5FB8) ne porte pas de
+   cartes et les chapiteaux. Le violet médium ne porte pas de
    texte : il reste réservé aux halos et aux contours. */
 const clubAccents = [COLORS.violetClair, COLORS.ivoire, COLORS.ivoireEteint];
+
+/* Sur les pastilles claires, la valeur profonde du néon et du violet
+   porte seule : leurs versions claires disparaîtraient sur ivoire. */
+const clubEncre = [COLORS.neonProfond, COLORS.violet, COLORS.nuitProfond];
 
 function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
   return [...albums]
@@ -66,9 +70,9 @@ function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
 }
 
 const pills = [
-  { number: "01", labelKey: "pillFood", color: clubAccents[0] },
-  { number: "02", labelKey: "pillMusic", color: clubAccents[1] },
-  { number: "03", labelKey: "pillPeople", color: clubAccents[2] },
+  { number: "01", labelKey: "pillFood", color: clubEncre[0] },
+  { number: "02", labelKey: "pillMusic", color: clubEncre[1] },
+  { number: "03", labelKey: "pillPeople", color: clubEncre[2] },
 ] as const;
 
 const galleryCells = [
@@ -130,7 +134,7 @@ function StrangeWord({
       </span>
 
       <span
-        className={`relative block ${outline ? "text-transparent" : "text-ivoire"}`}
+        className={`relative block ${outline ? "text-transparent" : "text-blanc"}`}
         style={{
           WebkitTextStroke: outline ? `2px ${COLORS.ivoire}` : "0px transparent",
         }}
@@ -200,31 +204,31 @@ export default function NubiNightPage() {
   const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="bg-nuit text-blanc">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(59,37,96,0.28),transparent_35%)]" />
+        {/* Les photos de la boîte ne sont pas grises : un bleu très sombre
+            traversé de magenta. Le fond de page le reprend. */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(59,37,96,0.32),transparent_35%)]" />
+
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(180,30,208,0.16),transparent_30%)]" />
 
         <div className="absolute inset-0 opacity-[0.03] [background-image:linear-gradient(rgba(245,243,238,0.8)_1px,transparent_1px),linear-gradient(90deg,rgba(245,243,238,0.8)_1px,transparent_1px)] [background-size:70px_70px]" />
 
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(20,19,18,0.7)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(8,12,27,0.72)_100%)]" />
       </div>
 
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden">
-        <div className="absolute inset-0">
-          <img
+      <section className="relative overflow-hidden bg-nuit pb-24 pt-14 md:pb-32">
+        {/* La file d'attente est pleine de visages : elle ouvre la page en
+            planche, elle ne sert plus de fond au titre. */}
+        <div className="nubi-shell relative z-10">
+          <Plate
+            alt={t.club.heroBrand}
+            focus="centre"
+            height="h-[36vh] max-h-[420px] min-h-[220px] md:h-[46vh]"
             src={NUBI_IMAGES.entreeFileDeNuit}
-            alt=""
-            className="h-full w-full object-cover"
+            surface="nuit"
           />
-
-          <div className="absolute inset-0 bg-noir/60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
         </div>
-
-        <Glow color={COLORS.violetProfond} opacity="45" size={400} className="left-[-15%] top-[15%]" />
-        <Glow color={COLORS.violetClair} opacity="22" size={350} className="right-[-10%] top-[25%]" />
-        <Glow color={COLORS.violetClair} opacity="12" size={400} className="bottom-[-15%] left-[40%]" />
 
         <motion.div
           animate={{
@@ -243,31 +247,31 @@ export default function NubiNightPage() {
               ease: "easeInOut",
             },
           }}
-          className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-ivoire/20 md:block"
+          className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-mauve/40 md:block"
         >
           <div
-            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-violet-clair shadow-[0_0_30px_#A78BE0]"
+            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-violet-clair shadow-[0_0_30px_var(--nubi-violet-clair)]"
             aria-hidden="true"
           />
 
           <div
-            className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-violet-clair shadow-[0_0_30px_#A78BE0]"
+            className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-violet-clair shadow-[0_0_30px_var(--nubi-violet-clair)]"
             aria-hidden="true"
           />
 
-          <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivoire shadow-[0_0_20px_#F5F3EE]" />
+          <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivoire shadow-[0_0_20px_var(--nubi-blanc)]" />
         </motion.div>
 
-        <div className="nubi-shell relative z-10 w-full pt-36 md:pt-28">
-          <div className="max-w-[1200px]">
+        <div className="nubi-shell relative z-10 mt-16 md:mt-24">
+          <div className="nubi-column relative mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-10 flex items-center gap-4"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-violet-clair shadow-[0_0_20px_#A78BE0]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-violet-clair shadow-[0_0_20px_var(--nubi-violet-clair)]" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
+              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-mauve-clair/75">
                 {t.club.heroEyebrow}
               </span>
             </motion.div>
@@ -317,7 +321,7 @@ export default function NubiNightPage() {
                     duration: 1.5,
                     repeat: Infinity,
                   }}
-                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-violet-clair shadow-[0_0_40px_#A78BE0] md:block"
+                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-violet-clair shadow-[0_0_40px_var(--nubi-violet-clair)] md:block"
                   aria-hidden="true"
                 />
               </div>
@@ -346,16 +350,16 @@ export default function NubiNightPage() {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="absolute bottom-[4%] right-[25%] hidden h-5 w-5 bg-violet-clair shadow-[0_0_30px_#A78BE0] md:block"
+                className="absolute bottom-[4%] right-[25%] hidden h-5 w-5 bg-violet-clair shadow-[0_0_30px_var(--nubi-violet-clair)] md:block"
                 aria-hidden="true"
               />
 
               <div
-                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-violet-clair shadow-[0_0_30px_#A78BE0]"
+                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-violet-clair shadow-[0_0_30px_var(--nubi-violet-clair)]"
                 aria-hidden="true"
               />
 
-              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-ivoire/30 md:block">
+              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-mauve-clair/75 md:block">
                 {t.club.heroNoSleep}{" "}
                 <span className="font-revolve">{t.club.heroBrand}</span>
               </div>
@@ -367,18 +371,18 @@ export default function NubiNightPage() {
               transition={{ delay: 0.5 }}
               className="mt-12 flex max-w-[750px] flex-col gap-7 md:flex-row md:items-end"
             >
-              <p className="max-w-[500px] text-sm leading-7 text-ivoire/60 md:text-base">
+              <p className="max-w-[500px] text-sm leading-7 text-mauve-clair/75 md:text-base">
                 {t.club.heroLead}
               </p>
 
-              <Cta href="/book" tone="violet">{t.club.heroCta}</Cta>
+              <Cta href="/book" tone="brand">{t.club.heroCta}</Cta>
             </motion.div>
           </div>
         </div>
 
         <div className="absolute bottom-10 right-6 z-10 hidden md:block">
           <div className="flex items-center gap-4 [writing-mode:vertical-rl]">
-            <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/40">
+            <span className="text-[10px] uppercase tracking-[0.35em] text-mauve-clair/75">
               {t.club.heroSide}
             </span>
 
@@ -391,11 +395,12 @@ export default function NubiNightPage() {
           transition={{ duration: 1.5, repeat: Infinity }}
           className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
         >
-          <ArrowDown className="text-ivoire/60" />
+          <ArrowDown className="text-mauve-clair/75" />
         </motion.div>
       </section>
 
-      <section className="relative z-10 overflow-hidden border-y border-noir/20 bg-violet-clair py-5 text-noir">
+      {/* Bandeau défilé à la couleur réelle de l'enseigne. */}
+      <section className="relative z-10 overflow-hidden border-y border-nuit/40 bg-neon py-5 text-encre">
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{
@@ -426,14 +431,12 @@ export default function NubiNightPage() {
       </section>
 
       <section className="relative overflow-hidden py-28 md:py-40">
-        <Glow color={COLORS.violetProfond} opacity="40" size={450} className="right-[-20%] top-[10%]" />
-        <Glow color={COLORS.violetClair} opacity="16" size={400} className="bottom-[-20%] left-[-15%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <span className="h-2 w-2 rounded-full bg-violet-clair shadow-[0_0_25px_#A78BE0]" />
+                <span className="h-2 w-2 rounded-full bg-violet-clair shadow-[0_0_25px_var(--nubi-violet-clair)]" />
 
                 <Eyebrow tone="ivoire">{t.club.aboutEyebrow}</Eyebrow>
               </div>
@@ -448,7 +451,7 @@ export default function NubiNightPage() {
             </div>
 
             <div>
-              <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
+              <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-blanc md:text-5xl">
                 <span className="font-revolve">{t.club.aboutBrand}</span>
                 {" "}
                 {t.club.aboutLead}{" "}
@@ -459,7 +462,7 @@ export default function NubiNightPage() {
                 {pills.map((pill) => (
                   <div
                     key={pill.number}
-                    className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-6 transition-all duration-500 hover:border-violet-clair"
+                    className="relative overflow-hidden border border-transparent bg-ivoire p-6 transition-all duration-500 hover:bg-sable"
                   >
                     <span
                       className="absolute -right-3 -top-6 text-8xl opacity-10"
@@ -485,9 +488,8 @@ export default function NubiNightPage() {
 
       <section
         id="carte"
-        className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond py-28 md:py-40"
+        className="relative overflow-hidden border-t border-mauve/25 bg-nuit-profond py-28 md:py-40"
       >
-        <Glow color={COLORS.violetClair} opacity="10" size={450} className="left-[-15%] top-[20%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
@@ -495,17 +497,17 @@ export default function NubiNightPage() {
               eyebrow={t.club.menuEyebrow}
               title={t.club.menuTitle}
               accent={t.club.menuAccent}
-              tone="violet"
+              tone="brand"
             />
 
             <div className="max-w-[350px]">
               {sections[0]?.intro ? (
-                <p className="text-sm leading-7 text-ivoire/50">
+                <p className="text-sm leading-7 text-mauve-clair/75">
                   {sections[0].intro}
                 </p>
               ) : null}
 
-              <UnderlineLink href="/carte" tone="violet" className="mt-7">
+              <UnderlineLink href="/carte" tone="brand" className="mt-7">
                 {t.ui.viewCarte}
               </UnderlineLink>
             </div>
@@ -516,11 +518,11 @@ export default function NubiNightPage() {
               ? [0, 1, 2].map((row) => (
                   <div
                     key={row}
-                    className={`border border-ivoire/10 bg-noir ${
+                    className={`border border-mauve/25 bg-nuit ${
                       row % 3 === 1 ? "md:-translate-y-10" : ""
                     }`}
                   >
-                    <div className="aspect-[0.9] animate-pulse bg-noir-profond" />
+                    <div className="aspect-[0.9] animate-pulse bg-nuit-profond" />
 
                     <div className="space-y-3 p-6">
                       <span className="block h-3 w-2/3 animate-pulse bg-ivoire/10" />
@@ -540,50 +542,47 @@ export default function NubiNightPage() {
                       y: -12,
                       rotate: index % 3 === 1 ? -1 : 1,
                     }}
-                    className={`group relative overflow-hidden border border-ivoire/10 bg-noir transition-all duration-500 hover:border-violet-clair ${
+                    className={`group relative overflow-hidden border border-mauve/25 bg-nuit transition-all duration-500 hover:border-neon ${
                       index % 3 === 1 ? "md:-translate-y-10" : ""
                     }`}
                   >
                     <Link href={itemHref(item)} className="block">
-                      <div className="relative aspect-[0.9] overflow-hidden">
+                      <div className="aspect-[0.9] overflow-hidden">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                          className="nubi-photo nubi-crop-centre transition duration-700 group-hover:scale-110"
                         />
+                      </div>
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
-
-                        <div
-                          className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
+                      {/* Le numéro est la seule tache de couleur du cartouche :
+                          il se lit sous la planche, pas dessus. */}
+                      <div className="p-6">
+                        <span
+                          className="text-[10px] font-medium uppercase tracking-[0.25em]"
                           style={{
-                            backgroundColor:
-                              clubAccents[index % clubAccents.length],
+                            color: clubAccents[index % clubAccents.length],
                           }}
                         >
                           0{index + 1}
-                        </div>
+                        </span>
 
-                        <div className="absolute bottom-5 left-5 right-5">
-                          <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
-                            {item.name}
-                          </h3>
-                        </div>
-                      </div>
+                        <h3 className="mt-4 font-revolve text-[clamp(1.7rem,2.4vw,2.2rem)] leading-none tracking-[-0.02em] transition-colors duration-500 group-hover:text-violet-clair">
+                          {item.name}
+                        </h3>
 
-                      <div className="p-6">
-                        <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
+                        <p className="mt-5 min-h-[75px] text-sm leading-7 text-mauve-clair/75">
                           {item.description}
                         </p>
 
-                        <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
-                          <span className="text-sm text-ivoire">
+                        <div className="mt-6 flex items-center justify-between border-t border-mauve/25 pt-5">
+                          <span className="text-sm text-blanc">
                             {item.categoryLabel}
                           </span>
 
                           <ArrowUpRight
                             size={20}
-                            className="text-ivoire/60 transition group-hover:rotate-45 group-hover:text-violet-clair"
+                            className="text-mauve-clair/75 transition group-hover:rotate-45 group-hover:text-violet-clair"
                           />
                         </div>
                       </div>
@@ -591,57 +590,50 @@ export default function NubiNightPage() {
                   </motion.article>
                 ))}
           </div>
+
+          <div className="mt-16 flex justify-center">
+            <UnderlineLink href={FULL_MENU_URL} newTab tone="brand">
+              {t.ui.fullMenu}
+            </UnderlineLink>
+          </div>
         </div>
       </section>
 
-      <section className="relative min-h-[80vh] overflow-hidden">
-        <img
-          src={NUBI_IMAGES.soireeNeon6}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      {/* La soirée est filmée de faces : le titre prend sa bande d'encre
+          sous la planche, jamais par-dessus. */}
+      <section className="bg-nuit py-28 md:py-36">
+        <div className="nubi-shell">
+          <Plate
+            alt={t.club.feelLine1}
+            focus="centre"
+            height="h-[46vh] max-h-[580px] min-h-[260px] md:h-[64vh]"
+            src={NUBI_IMAGES.soireeNeon6}
+            surface="nuit"
+          />
 
-        <div className="absolute inset-0 bg-noir/45" />
+          <div className="mt-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <Display
+              surface="nuit"
+              className="text-[clamp(2.6rem,6.5vw,5.5rem)]"
+            >
+              {t.club.feelLine1}
+              <br />
+              {t.club.feelLine2}
+              <span className="text-violet-clair">{t.club.feelLine3}</span>
+            </Display>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-violet-profond/70 via-transparent to-violet/40 mix-blend-screen" />
-
-        <div className="absolute inset-0 flex items-center justify-center">
-          <motion.div
-            whileHover={{
-              scale: 1.08,
-              rotate: 8,
-            }}
-            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-violet-clair shadow-[0_0_80px_rgba(167,139,224,0.5)] md:h-48 md:w-48"
-          >
-            <Play fill="currentColor" className="ml-2 text-noir" size={45} />
-          </motion.div>
-        </div>
-
-        <div className="absolute bottom-8 left-0 right-0 md:bottom-10">
-          <div className="nubi-shell">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                {t.club.feelLine1}
-                <br />
-                {t.club.feelLine2}
-                <span className="text-violet-clair">{t.club.feelLine3}</span>
-              </Display>
-
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                <span className="font-revolve">{t.club.feelBrand}</span>
-                {" "}
-                {t.club.feelCotonou}
-              </span>
-            </div>
+            <span className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+              <span className="font-revolve">{t.club.feelBrand}</span>{" "}
+              {t.club.feelCotonou}
+            </span>
           </div>
         </div>
       </section>
 
       <section
         id="gallery"
-        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
+        className="relative overflow-hidden border-t border-mauve/25 py-28 md:py-40"
       >
-        <Glow color={COLORS.violetClair} opacity="12" size={400} className="right-[-10%] top-[10%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="mb-20 flex items-end justify-between">
@@ -649,7 +641,7 @@ export default function NubiNightPage() {
               eyebrow={t.club.galleryEyebrow}
               title={t.club.galleryTitle}
               accent={t.club.galleryAccent}
-              tone="violet"
+              tone="brand"
             />
 
             <a
@@ -657,7 +649,7 @@ export default function NubiNightPage() {
               target="_blank"
               rel="noreferrer"
               aria-label={t.club.galleryInstagramAria}
-              className="text-ivoire/60 transition-colors duration-500 hover:text-violet-clair"
+              className="text-mauve-clair/75 transition-colors duration-500 hover:text-violet-clair"
             >
               <Instagram size={35} />
             </a>
@@ -668,19 +660,26 @@ export default function NubiNightPage() {
               ? galleryCells.map((cellClasses, index) => (
                   <div
                     key={`skeleton-${index}`}
-                    className={`animate-pulse border border-ivoire/10 bg-noir-profond ${cellClasses}`}
+                    className={`animate-pulse border border-mauve/25 bg-nuit-profond ${cellClasses}`}
                   />
                 ))
               : galleryCells.map((cellClasses, index) => (
                   <div
                     key={photo(index)}
-                    className={`overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-violet-clair ${cellClasses}`}
+                    className={`group relative overflow-hidden border border-mauve/25 transition-colors duration-500 hover:border-neon ${cellClasses}`}
                   >
                     <img
                       src={photo(index)}
                       alt=""
-                      className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                      className="nubi-photo nubi-crop-haut transition duration-700 group-hover:scale-105"
                     />
+
+                    {/* Duotone : du violet dans les ombres, un soupçon de
+                        néon dans les lumières. Il s'efface au survol et la
+                        photo reprend sa couleur. */}
+                    <div className="pointer-events-none absolute inset-0 bg-violet-profond/55 mix-blend-multiply transition-opacity duration-700 group-hover:opacity-0" />
+
+                    <div className="pointer-events-none absolute inset-0 bg-neon/15 mix-blend-screen transition-opacity duration-700 group-hover:opacity-0" />
                   </div>
                 ))}
           </div>
@@ -689,10 +688,8 @@ export default function NubiNightPage() {
 
       <section
         id="book"
-        className="relative overflow-hidden border-t border-ivoire/10 bg-violet-profond py-28 md:py-40"
+        className="relative overflow-hidden border-t border-mauve/25 bg-violet-profond py-28 md:py-40"
       >
-        <Glow color={COLORS.violetClair} opacity="18" size={500} className="left-[20%] top-[20%]" />
-        <Glow color={COLORS.violetClair} opacity="10" size={400} className="bottom-[-10%] right-[10%]" />
 
         <motion.div
           animate={{ rotate: [0, 10, -10, 0] }}
@@ -707,7 +704,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="grid gap-14 md:grid-cols-[1fr_0.7fr] md:items-end">
             <div>
-              <Eyebrow tone="violet" className="mb-6">
+              <Eyebrow tone="brand" className="mb-6">
                 {t.club.bookEyebrow}
               </Eyebrow>
 
@@ -720,14 +717,14 @@ export default function NubiNightPage() {
             </div>
 
             <div>
-              <p className="mb-8 max-w-[450px] text-sm leading-7 text-ivoire/70">
+              <p className="mb-8 max-w-[450px] text-sm leading-7 text-mauve-clair/75">
                 {t.club.bookLead}{" "}
                 <span className="font-revolve">{t.club.bookBrand}</span>.
               </p>
 
               <Link
                 href="/book"
-                className="group inline-flex items-center gap-4 border border-violet-clair bg-violet-clair px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-all duration-500 hover:border-violet hover:bg-violet hover:text-ivoire"
+                className="group inline-flex items-center gap-4 border border-violet-clair bg-violet-clair px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
               >
                 <CalendarDays size={20} />
                 {t.ui.reserveTable}
@@ -744,9 +741,8 @@ export default function NubiNightPage() {
 
       <section
         id="location"
-        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
+        className="relative overflow-hidden border-t border-mauve/25 py-28 md:py-40"
       >
-        <Glow color={COLORS.violetClair} opacity="14" size={400} className="bottom-[-20%] right-[-10%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-12 md:grid-cols-2 md:items-center">
@@ -764,16 +760,16 @@ export default function NubiNightPage() {
               </Display>
             </div>
 
-            <div className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-8 transition-all duration-500 hover:border-violet-clair md:p-12">
-              <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full bg-violet-clair text-noir shadow-[0_0_40px_rgba(167,139,224,0.35)]">
+            <div className="relative overflow-hidden border border-mauve/25 bg-nuit-profond p-8 transition-all duration-500 hover:border-neon md:p-12">
+              <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full bg-violet-clair text-noir shadow-[0_0_40px_rgba(185,140,232,0.3)]">
                 <MapPin size={30} />
               </div>
 
-              <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-ivoire">
+              <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-blanc">
                 {t.club.findCity}
               </h3>
 
-              <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/50">
+              <p className="mt-3 max-w-[400px] text-sm leading-7 text-mauve-clair/75">
                 {t.club.findLeadBefore}{" "}
                 <span className="font-revolve">{t.club.findBrand}</span>
                 {" "}
@@ -805,8 +801,8 @@ export default function NubiNightPage() {
         title={t.club.bannerTitle}
         accent={t.club.bannerAccent}
         lead={t.club.bannerLead}
-        tone="violet"
-        ctaTone="violet"
+        tone="brand"
+        ctaTone="brand"
       />
     </main>
   );

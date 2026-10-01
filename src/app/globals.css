@@ -1,54 +1,173 @@
 @import "tailwindcss";
 
 /* =========================================================
-   NUBI — TOKENS DE LA CHARTE GRAPHIQUE
-   Noir profond #1C1B1A · Blanc cassé #F5F3EE · Jaune lumière #F1C75B
-   Vert botanique #18382D · Or ambré #D4A44B
-   Rouge signature (restaurant) #A9444E
+   NUBI — PALETTE MESURÉE DANS LES PHOTOS DU LIEU
 
-   Chaque univers porte ensuite son propre accent, décliné comme le rouge
-   en trois valeurs (médium, clair pour les fonds sombres, profond pour
-   les fonds clairs) : bleu ciel pour la terrasse, violet pour la boîte.
+   La charte graphique est mise de côté : chaque valeur ci-dessous est
+   levée dans les 90 photographies réelles de public/images, groupe par
+   groupe (façades de nuit, bar et néons, piste, terrasse de jour,
+   soirées, cocktails, assiettes, événements).
+
+   Trois faits mesurés commandent tout le reste :
+
+   1. 72 % des photos sont à dominante sombre et 31,8 % de la surface
+      totale du corpus est sous RGB 10. Le noir de NUBI n'est pas un
+      choix graphique, c'est le ciel de Cotonou à 21 h : #020202.
+      À l'écran, on le rend à #0A0A0B pour que les filets restent visibles.
+
+   2. La teinte chaude du lieu est un ORANGE, pas un doré : #EA622C du
+      tungstène du bar, #C77035 des assiettes, #AD4C2E de la braise (37
+      photos sur 90 votent orange). Le violet de l'enseigne (12 photos) est
+      la griffe, pas la chair. Le doré et le vert de l'ancienne charte ne
+      se photographient nulle part : ils sont sortis du site.
+
+   3. Le blanc du lieu est FROID. La terrasse de jour mesure #D2D9DC à
+      #EEF3F7 sous un ciel voilé, jamais un crème chaud.
+
+   Échelle des accents, avec la règle relevée dans les photos :
+   une seule tache saturée par vue, dans une mer sombre.
 ========================================================= */
 
 :root {
-  --nubi-noir: #1c1b1a;
-  --nubi-noir-profond: #141312;
-  --nubi-ivoire: #f5f3ee;
-  --nubi-ivoire-eteint: #c8c3b9;
-  --nubi-or: #d4a44b;
-  --nubi-lumiere: #f1c75b;
-  --nubi-vert: #18382d;
-  --nubi-vert-profond: #10271f;
-  --nubi-rouge: #a9444e;
-  --nubi-rouge-profond: #5e1820;
-  --nubi-rouge-clair: #c15a65;
-  --nubi-ciel: #6fa6c0;
-  --nubi-ciel-clair: #a8cfe3;
-  --nubi-ciel-profond: #1f4658;
-  --nubi-violet: #7c5fb8;
-  --nubi-violet-clair: #a78be0;
-  --nubi-violet-profond: #3b2560;
+  /* --- Noirs : le ciel, pas un gris --- */
+  --nubi-encre: #0a0a0b; /* fond de page — noir de ciel mesuré à #020202 */
+  --nubi-panneau: #121011; /* bloc élevé, levé dans #0F1114 */
+  --nubi-ombre: #2a2222; /* l'ombre chaude des scènes éclairées */
+  --nubi-noir: var(--nubi-encre);
+  --nubi-noir-profond: #050505; /* le noir absolu des façades */
+
+  /* --- Blancs : froids, voilés, jamais crème --- */
+  --nubi-blanc: #eef3f7; /* lumière du jour, résine tressée */
+  --nubi-perle: #d2d9dc; /* ciel voilé, marbre */
+  --nubi-brume: #b09f95; /* béton, lin usé */
+  --nubi-ivoire: var(--nubi-blanc);
+  --nubi-ivoire-eteint: var(--nubi-perle);
+  --nubi-lin: #9aacaf; /* nappage vert-d'eau des tables d'événement */
+
+  /* --- Chaleur : l'orange des néons, des plats et des robes ---
+     Le doré de la charte et le vert des palmes sont sortis : le lieu ne
+     photographié donne qu'une seule chaleur, l'orange #EA622C du comptoir,
+     #C77035 des assiettes et #AD4C2E de la braise. */
+  --nubi-feu: #ea622c; /* tungstène du bar, robe orange — accent de maison */
+  --nubi-terre: #c77035; /* sauces, grill, cuir */
+  --nubi-cuir: #51422e; /* l'ombre chaude n° 4 du corpus */
+
+  /* --- Terrasse : le grès du sol --- */
+  --nubi-sable: #d5bca1; /* grès du sol de la terrasse */
+  --nubi-sable-profond: #af6d48; /* terracotta, bois de soirée */
+
+  /* --- Rouge : le tapis et la grenadine --- */
+  --nubi-rouge: #c84338; /* cocktail fraise, dahlia éclairé */
+  --nubi-rouge-clair: #d9614f;
+  --nubi-rouge-profond: #7a2620; /* tapis rouge, vin de nappe */
+  --nubi-rouge-vin: #840d1d; /* écarlate du photocall */
+  --nubi-brique: #ad4c2e; /* grillade, cuir de sac */
+  --nubi-rose: #d19c96; /* fleur pleine cadre */
+  --nubi-fuchsia: #b72537; /* rose profond des bouquets */
+
+  /* --- Néon : la griffe, et elle seule --- */
+  --nubi-violet: #8127cb; /* tube "NUBI BAR" au mur */
+  --nubi-violet-clair: #b98ce8; /* sa seule valeur lisible sur fond sombre */
+  --nubi-violet-profond: #130932; /* le mur bleu-violet entre les deux sources */
+  --nubi-neon: #ca16f6; /* magenta de la piste */
+  --nubi-neon-clair: #de7bea;
+  --nubi-neon-profond: #64378d;
+
+  /* --- Piste : cyan et vert-nuit, l'envers du décor violet --- */
+  --nubi-electrique: #0772ef; /* projection au sol */
+  --nubi-ciel: #2d7f9d; /* encre de la terrasse */
+  --nubi-ciel-clair: #46bce4; /* bleu de mer */
+  --nubi-ciel-profond: #1b4a5c;
+  --nubi-nuit: #0d1329; /* nuit bleutée mesurée sur les murs de la boîte */
+  --nubi-nuit-profond: #060a18;
+
+  /* --- Neutres levés dans les ombres mauves de la façade --- */
+  --nubi-mauve: #876c8b;
+  --nubi-mauve-clair: #bfadb3; /* marbre du comptoir */
+  --nubi-mauve-pale: #d1c6c4;
+
+  /* =========================================================
+     RÔLES DE LA MARQUE — violet, noir, blanc
+
+     Depuis la refonte, le site public ne joue plus d'un accent par
+     univers : les couleurs chaudes (orange, terre, brique, cuir, rouges)
+     et les bleus de terrasse sortent du markup et ne restent que comme
+     mémoire des mesures. Ce bloc définit les deux seules valeurs
+     d'accent qui comptent, choisies pour leurs contrastes mesurés :
+
+       accent      #B98CE8 sur l'encre  → 7,4:1
+       accent-in   #8127CB sur le blanc → 5,9:1
+
+     Une valeur unique ne peut pas servir les deux fonds : il en faut une
+     par surface, et c'est `SURFACES` dans nubi-ui.tsx qui la choisit.
+     Les nuances de fond violet viennent du mur mesuré à #130932 et de la
+     nuit de la boîte à #0D1329.
+  ========================================================= */
+  --nubi-accent: var(--nubi-violet-clair);
+  --nubi-accent-in: var(--nubi-violet);
+  --nubi-accent-soft: #6a3fa8; /* le violet moyen, liseré et survols */
+  --nubi-verre: rgb(238 243 247 / 0.06); /* la glace posée sur l'encre */
+  --nubi-verre-rive: rgb(238 243 247 / 0.14); /* son arête éclairée */
+  --nubi-verre-jour: rgb(19 9 50 / 0.04); /* la glace posée sur le blanc */
+  --nubi-verre-jour-rive: rgb(19 9 50 / 0.12);
 }
 
 @theme inline {
+  --color-encre: var(--nubi-encre);
+  --color-panneau: var(--nubi-panneau);
+  --color-ombre: var(--nubi-ombre);
   --color-noir: var(--nubi-noir);
   --color-noir-profond: var(--nubi-noir-profond);
+
+  --color-blanc: var(--nubi-blanc);
+  --color-perle: var(--nubi-perle);
+  --color-brume: var(--nubi-brume);
   --color-ivoire: var(--nubi-ivoire);
   --color-ivoire-eteint: var(--nubi-ivoire-eteint);
-  --color-or: var(--nubi-or);
-  --color-lumiere: var(--nubi-lumiere);
-  --color-vert: var(--nubi-vert);
-  --color-vert-profond: var(--nubi-vert-profond);
+  --color-lin: var(--nubi-lin);
+
+  --color-feu: var(--nubi-feu);
+  --color-terre: var(--nubi-terre);
+  --color-cuir: var(--nubi-cuir);
+
+  --color-sable: var(--nubi-sable);
+  --color-sable-profond: var(--nubi-sable-profond);
+
   --color-rouge: var(--nubi-rouge);
-  --color-rouge-profond: var(--nubi-rouge-profond);
   --color-rouge-clair: var(--nubi-rouge-clair);
-  --color-ciel: var(--nubi-ciel);
-  --color-ciel-clair: var(--nubi-ciel-clair);
-  --color-ciel-profond: var(--nubi-ciel-profond);
+  --color-rouge-profond: var(--nubi-rouge-profond);
+  --color-rouge-vin: var(--nubi-rouge-vin);
+  --color-brique: var(--nubi-brique);
+  --color-rose: var(--nubi-rose);
+  --color-fuchsia: var(--nubi-fuchsia);
+
   --color-violet: var(--nubi-violet);
   --color-violet-clair: var(--nubi-violet-clair);
   --color-violet-profond: var(--nubi-violet-profond);
+  --color-neon: var(--nubi-neon);
+  --color-neon-clair: var(--nubi-neon-clair);
+  --color-neon-profond: var(--nubi-neon-profond);
+
+  --color-electrique: var(--nubi-electrique);
+  --color-ciel: var(--nubi-ciel);
+  --color-ciel-clair: var(--nubi-ciel-clair);
+  --color-ciel-profond: var(--nubi-ciel-profond);
+  --color-nuit: var(--nubi-nuit);
+  --color-nuit-profond: var(--nubi-nuit-profond);
+
+  --color-mauve: var(--nubi-mauve);
+  --color-mauve-clair: var(--nubi-mauve-clair);
+  --color-mauve-pale: var(--nubi-mauve-pale);
+
+  --color-accent: var(--nubi-accent);
+  --color-accent-in: var(--nubi-accent-in);
+  --color-accent-soft: var(--nubi-accent-soft);
+
+  /* Rondeurs : trois rayons, un par nature de surface. Le cadre photo est
+     le plus généreux, la carte la plus tenue, le champ le plus étroit. */
+  --radius-champ: 0.75rem;
+  --radius-carte: 1.25rem;
+  --radius-cadre: 1.75rem;
 
   --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
@@ -60,8 +179,8 @@ html {
 }
 
 body {
-  background: var(--nubi-noir);
-  color: var(--nubi-ivoire);
+  background: var(--nubi-encre);
+  color: var(--nubi-blanc);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -73,7 +192,7 @@ body {
 }
 
 /* =========================================================
-   GRILLE ET ATMOSPHÈRE
+   IMPLANTATION
 ========================================================= */
 
 /* Largeur de colonne unique pour toutes les pages. */
@@ -96,14 +215,157 @@ body {
   }
 }
 
+/* Trois largeurs de colonne, définies par l'usage et rien d'autre : le
+   gabarit (1500) porte les grilles, la colonne (1200) porte les sections
+   dirigées par un titre, la lecture (760) porte le texte courant. Une
+   section ne choisit pas sa largeur, elle choisit son usage. */
+.nubi-column {
+  max-width: 1200px;
+}
+
+.nubi-read {
+  max-width: 880px;
+}
+
+/* =========================================================
+   LE LISÉRÉ — signature du lieu
+
+   Sur les photos de façade, l'architecture n'est pas éclairée : elle est
+   dessinée par un trait de LED blanc chaud qui suit chaque arête. C'est le
+   seul motif décoratif dont NUBI a besoin. Il remplace les halos.
+========================================================= */
+
+/* Filet horizontal qui s'allume au centre et s'éteint aux extrémités : le
+   tube de néon qui dessine l'enseigne sur les photos de façade. */
+.nubi-contour {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(185 140 232 / 0.55) 22%,
+    rgb(185 140 232 / 0.55) 78%,
+    transparent
+  );
+}
+
+/* Le même filet en lumière du jour : l'arête du mur violet, pas une flamme. */
+.nubi-contour-jour {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(19 9 50 / 0.24) 22%,
+    rgb(19 9 50 / 0.24) 78%,
+    transparent
+  );
+}
+
+/* Cadre de 1 px posé sur une surface sombre : le contour d'un bâtiment. */
+.nubi-cadre {
+  position: relative;
+}
+
+.nubi-cadre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(185 140 232 / 0.18);
+}
+
+/* Le même cadre, en lumière du jour : filet de béton sur enduit. */
+.nubi-cadre-jour::after {
+  box-shadow: inset 0 0 0 1px rgb(19 9 50 / 0.12);
+}
+
+/* =========================================================
+   LA GLACE
+
+   Une peau translucide posée sur la page, allumée sur son arête haute et
+   amortie dans l'ombre : c'est le verre du comptoir et le plexi de la
+   boîte. Elle remplace les aplats francs des bandeaux.
+========================================================= */
+
+.nubi-glass {
+  background: var(--nubi-verre);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--nubi-verre-rive);
+  box-shadow:
+    inset 0 1px 0 rgb(238 243 247 / 0.1),
+    0 30px 70px -40px rgb(0 0 0 / 0.85);
+}
+
+.nubi-glass-jour {
+  background: var(--nubi-verre-jour);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid var(--nubi-verre-jour-rive);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 24px 50px -35px rgb(19 9 50 / 0.32);
+}
+
+/* Le passage de l'encre au violet sans couture : une nappe, pas une bande.
+   Elle sert de fond aux sections qui doivent se distinguer sans changer de
+   couleur de page. */
+.nubi-voile {
+  background:
+    radial-gradient(
+      110% 70% at 50% -10%,
+      rgb(129 39 203 / 0.22),
+      transparent 62%
+    ),
+    linear-gradient(180deg, var(--nubi-encre), var(--nubi-violet-profond));
+}
+
+.nubi-voile-jour {
+  background:
+    radial-gradient(
+      110% 70% at 50% -10%,
+      rgb(129 39 203 / 0.1),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #ffffff, var(--nubi-perle));
+}
+
 /* Grain appliqué au-dessus de chaque page, calé sur la home. */
 .nubi-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
 
+/* =========================================================
+   PHOTOGRAPHIE
+
+   Les photos du lieu sont en basse lumière, à très fort contraste, avec
+   UNE seule tache saturée par cadre. Elles ne sont jamais désaturées :
+   les passer en niveaux de gris supprimerait l'unique couleur de l'image.
+========================================================= */
+
+.nubi-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cadrages : le visage reste dans le tiers haut, le texte jamais dessus. */
+.nubi-crop-haut {
+  object-position: center 16%;
+}
+
+.nubi-crop-centre {
+  object-position: center center;
+}
+
+.nubi-crop-bas {
+  object-position: center 82%;
+}
+
 ::selection {
-  background: var(--nubi-or);
-  color: var(--nubi-noir);
+  background: var(--nubi-violet);
+  color: var(--nubi-blanc);
 }
 
 button,
@@ -114,12 +376,16 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* L'anneau de focus est double : la couleur s'écarte du fond par un liseré
+   d'encre, elle reste donc visible sur l'encre comme sur le blanc. */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  border-color: var(--nubi-or);
+  border-color: var(--nubi-encre);
   outline: none;
-  box-shadow: 0 0 0 1px var(--nubi-or);
+  box-shadow:
+    0 0 0 1px var(--nubi-encre),
+    0 0 0 3px var(--nubi-violet-clair);
 }
 
 /* =========================================================
@@ -134,7 +400,7 @@ select:focus-visible {
   align-items: center;
 
   background: transparent;
-  border: 1px solid rgb(245 243 238 / 0.14);
+  border: 1px solid rgb(238 243 247 / 0.14);
   border-radius: 0.75rem;
 
   overflow: hidden;
@@ -160,7 +426,7 @@ select:focus-visible {
   height: 48px !important;
 
   border: 0 !important;
-  border-right: 1px solid rgb(245 243 238 / 0.14) !important;
+  border-right: 1px solid rgb(238 243 247 / 0.14) !important;
 
   border-radius: 0.75rem 0 0 0.75rem !important;
 
@@ -173,7 +439,7 @@ select:focus-visible {
 
 .phone-field
   .react-international-phone-country-selector-button:hover {
-  background: rgb(245 243 238 / 0.05) !important;
+  background: rgb(238 243 247 / 0.05) !important;
 }
 
 .phone-field .react-international-phone-input {
@@ -188,7 +454,7 @@ select:focus-visible {
   padding-left: 0.75rem !important;
   padding-right: 1rem !important;
 
-  color: var(--nubi-ivoire) !important;
+  color: var(--nubi-blanc) !important;
 
   font-size: 0.875rem !important;
 
@@ -198,7 +464,7 @@ select:focus-visible {
 
 .phone-field
   .react-international-phone-input::placeholder {
-  color: rgb(245 243 238 / 0.3) !important;
+  color: rgb(238 243 247 / 0.3) !important;
 }
 
 .phone-field
@@ -209,18 +475,18 @@ select:focus-visible {
 }
 
 .phone-field:focus-within {
-  border-color: var(--nubi-or);
-  box-shadow: 0 0 0 1px var(--nubi-or);
+  border-color: var(--nubi-violet-clair);
+  box-shadow: 0 0 0 1px var(--nubi-violet-clair);
 }
 
 .phone-field
   .react-international-phone-country-selector-dropdown {
   margin-top: 0.5rem;
 
-  border: 1px solid rgb(245 243 238 / 0.14) !important;
+  border: 1px solid rgb(238 243 247 / 0.14) !important;
   border-radius: 0.75rem !important;
 
-  background: var(--nubi-noir) !important;
+  background: var(--nubi-encre) !important;
 
   box-shadow:
     0 10px 30px rgb(0 0 0 / 0.45) !important;
@@ -231,16 +497,16 @@ select:focus-visible {
 .phone-field
   .react-international-phone-country-selector-dropdown
   input {
-  color: var(--nubi-ivoire) !important;
+  color: var(--nubi-blanc) !important;
 
-  border: 1px solid rgb(245 243 238 / 0.14) !important;
+  border: 1px solid rgb(238 243 247 / 0.14) !important;
   border-radius: 0.5rem !important;
 }
 
 .phone-field
   .react-international-phone-country-selector-dropdown
   li {
-  color: var(--nubi-ivoire) !important;
+  color: var(--nubi-blanc) !important;
 
   transition: background-color 120ms ease;
 }
@@ -248,11 +514,11 @@ select:focus-visible {
 .phone-field
   .react-international-phone-country-selector-dropdown
   li:hover {
-  background: rgb(245 243 238 / 0.05) !important;
+  background: rgb(238 243 247 / 0.05) !important;
 }
 
 /* =========================================================
-   ANIMATIONS
+   MOUVEMENT
 ========================================================= */
 
 @keyframes nubi-disc-spin {

@@ -400,7 +400,7 @@ export default function AdminSettingsPage() {
       <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
         <div className="mx-auto flex min-h-[55vh] max-w-md items-center justify-center text-center">
           <div>
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1B1A] text-white">
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center bg-encre text-blanc">
               <XCircle size={20} strokeWidth={1.5} />
             </div>
 
@@ -408,14 +408,14 @@ export default function AdminSettingsPage() {
               Impossible de charger les espaces
             </h1>
 
-            <p className="mt-2 text-[13px] leading-6 text-black/45">
+            <p className="mt-2 text-[13px] leading-6 text-encre/70">
               {loadError}
             </p>
 
             <button
               type="button"
               onClick={() => loadSpaces()}
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+              className="mt-6 inline-flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin"
             >
               <RefreshCw size={14} />
               Réessayer
@@ -436,26 +436,26 @@ export default function AdminSettingsPage() {
         <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-feu" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Administration
               </span>
 
-              <span className="text-black/20">/</span>
+              <span className="text-encre/60">/</span>
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-encre/60">
                 Paramètres
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-encre sm:text-[38px]">
               Les univers de NUBI
             </h1>
 
-            <p className="mt-2 max-w-xl text-[13px] leading-6 text-black/45">
+            <p className="mt-2 max-w-xl text-[13px] leading-6 text-encre/70">
               Chaque univers correspond à un enregistrement{" "}
-              <code className="rounded bg-black/[0.05] px-1.5 py-0.5 text-[12px]">
+              <code className="rounded bg-encre/[0.06] px-1.5 py-0.5 text-[12px]">
                 Space
               </code>{" "}
               de la base. Les modifications sont enregistrées
@@ -468,7 +468,7 @@ export default function AdminSettingsPage() {
             type="button"
             onClick={() => loadSpaces(true)}
             disabled={refreshing}
-            className="flex h-10 items-center gap-2 self-start rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 items-center gap-2 self-start border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={14}
@@ -479,8 +479,8 @@ export default function AdminSettingsPage() {
         </header>
 
         {spaces.length === 0 ? (
-          <div className="mt-10 flex min-h-[280px] flex-col items-center justify-center rounded-[18px] border border-black/[0.07] bg-white text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/[0.04] text-black/30">
+          <div className="mt-10 flex min-h-[280px] flex-col items-center justify-center border border-encre/20 bg-white text-center">
+            <div className="flex h-11 w-11 items-center justify-center bg-encre/[0.06] text-encre/60">
               <Building2 size={18} strokeWidth={1.5} />
             </div>
 
@@ -488,7 +488,7 @@ export default function AdminSettingsPage() {
               Aucun espace en base
             </h2>
 
-            <p className="mt-2 max-w-sm text-[11px] leading-5 text-black/40">
+            <p className="mt-2 max-w-sm text-[11px] leading-5 text-encre/60">
               La table Space est vide. Les trois univers
               (Restaurant, Terrasse, Boîte) sont normalement
               créés par le jeu de données initial.
@@ -518,13 +518,13 @@ export default function AdminSettingsPage() {
                     key={space.id}
                     type="button"
                     onClick={() => selectSpace(space)}
-                    className={`overflow-hidden rounded-[18px] border bg-white text-left transition ${
+                    className={`overflow-hidden border bg-white text-left transition ${
                       active
-                        ? "border-[#D4A44B]/50 shadow-[0_10px_30px_rgba(0,0,0,0.05)]"
-                        : "border-black/[0.07] hover:border-black/[0.15]"
+                        ? "border-feu/50 shadow-[0_10px_30px_rgba(0,0,0,0.05)]"
+                        : "border-encre/20 hover:border-encre/20"
                     }`}
                   >
-                    <div className="relative h-[120px] bg-[#1C1B1A]">
+                    <div className="relative h-[120px] bg-encre">
                       {space.image?.url ? (
                         <img
                           src={space.image.url}
@@ -534,23 +534,23 @@ export default function AdminSettingsPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-white/25">
+                        <div className="flex h-full w-full items-center justify-center text-mauve-clair/75">
                           <ImageOff size={20} strokeWidth={1.5} />
                         </div>
                       )}
 
                       <span
-                        className={`absolute right-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-medium ${
+                        className={`absolute right-3 top-3 flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-medium ${
                           space.isActive
-                            ? "bg-white/90 text-[#28623A]"
-                            : "bg-black/60 text-white/70"
+                            ? "bg-blanc/90 text-ciel-profond"
+                            : "bg-encre/80 text-blanc"
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             space.isActive
-                              ? "bg-[#3A8B52]"
-                              : "bg-white/40"
+                              ? "bg-ciel-profond"
+                              : "bg-blanc/40"
                           }`}
                         />
                         {space.isActive
@@ -560,11 +560,11 @@ export default function AdminSettingsPage() {
                     </div>
 
                     <div className="px-5 py-4">
-                      <div className="flex items-center gap-2 text-black/45">
+                      <div className="flex items-center gap-2 text-encre/70">
                         <Icon
                           size={13}
                           strokeWidth={1.6}
-                          className="text-[#A27820]"
+                          className="text-brique"
                         />
 
                         <span className="text-[9px] font-medium uppercase tracking-[0.18em]">
@@ -572,11 +572,11 @@ export default function AdminSettingsPage() {
                         </span>
                       </div>
 
-                      <p className="mt-2 text-[15px] font-medium tracking-[-0.02em] text-[#1C1B1A]">
+                      <p className="mt-2 text-[15px] font-medium tracking-[-0.02em] text-encre">
                         {space.name}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-black/35">
+                      <p className="mt-1 text-[10px] text-encre/60">
                         /{space.slug}
                         {space.capacity
                           ? ` · ${space.capacity} places`
@@ -584,8 +584,8 @@ export default function AdminSettingsPage() {
                       </p>
 
                       {active && isDirty && (
-                        <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-[#A27820]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+                        <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-brique">
+                          <span className="h-1.5 w-1.5 rounded-full bg-feu" />
                           Modifications non enregistrées
                         </p>
                       )}
@@ -605,11 +605,11 @@ export default function AdminSettingsPage() {
 
                 <form
                   onSubmit={handleSubmit}
-                  className="overflow-hidden rounded-[18px] border border-black/[0.07] bg-white"
+                  className="overflow-hidden border border-encre/20 bg-white"
                 >
-                  <div className="flex items-end justify-between gap-4 border-b border-black/[0.06] px-6 py-5">
+                  <div className="flex items-end justify-between gap-4 border-b border-encre/20 px-6 py-5">
                     <div>
-                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                         Édition
                       </p>
 
@@ -618,7 +618,7 @@ export default function AdminSettingsPage() {
                       </h2>
                     </div>
 
-                    <span className="rounded-full border border-black/[0.07] bg-black/[0.02] px-2.5 py-1 text-[9px] font-medium text-black/45">
+                    <span className="border border-encre/20 bg-encre/[0.06] px-2.5 py-1 text-[9px] font-medium text-encre/70">
                       type {selectedSpace.type}
                     </span>
                   </div>
@@ -733,7 +733,7 @@ export default function AdminSettingsPage() {
                       />
 
                       <div>
-                        <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+                        <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                           Visibilité
                         </span>
 
@@ -745,10 +745,10 @@ export default function AdminSettingsPage() {
                               isActive: !form.isActive,
                             })
                           }
-                          className={`flex h-[42px] w-full items-center justify-between rounded-[12px] border px-4 text-[11px] font-medium transition ${
+                          className={`flex h-[42px] w-full items-center justify-between border px-4 text-[11px] font-medium transition ${
                             form.isActive
-                              ? "border-[#D4A44B]/40 bg-[#D4A44B]/[0.08] text-[#A27820]"
-                              : "border-black/[0.09] bg-white text-black/45"
+                              ? "border-feu/40 bg-feu/[0.08] text-brique"
+                              : "border-encre/20 bg-white text-encre/70"
                           }`}
                         >
                           {form.isActive
@@ -756,14 +756,14 @@ export default function AdminSettingsPage() {
                             : "Masqué"}
 
                           <span
-                            className={`flex h-5 w-9 items-center rounded-full px-0.5 transition ${
+                            className={`flex h-5 w-9 items-center px-0.5 transition ${
                               form.isActive
-                                ? "bg-[#D4A44B]"
-                                : "bg-black/15"
+                                ? "bg-feu"
+                                : "bg-encre/[0.06]"
                             }`}
                           >
                             <span
-                              className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                              className={`h-4 w-4 bg-white shadow transition-transform ${
                                 form.isActive
                                   ? "translate-x-4"
                                   : ""
@@ -777,12 +777,12 @@ export default function AdminSettingsPage() {
                     {/* Image de couverture */}
 
                     <div>
-                      <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+                      <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                         Image de couverture
                       </span>
 
-                      <div className="flex flex-col gap-4 rounded-[14px] border border-black/[0.07] bg-black/[0.015] p-4 sm:flex-row sm:items-center">
-                        <div className="h-[76px] w-[120px] shrink-0 overflow-hidden rounded-[10px] bg-black/[0.06]">
+                      <div className="flex flex-col gap-4 border border-encre/20 bg-encre/[0.06] p-4 sm:flex-row sm:items-center">
+                        <div className="h-[76px] w-[120px] shrink-0 overflow-hidden bg-encre/[0.06]">
                           {coverPreview(selectedSpace, form) ? (
                             <img
                               src={
@@ -795,7 +795,7 @@ export default function AdminSettingsPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-black/25">
+                            <div className="flex h-full w-full items-center justify-center text-encre/60">
                               <ImageOff
                                 size={18}
                                 strokeWidth={1.5}
@@ -805,7 +805,7 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-medium text-black/65">
+                          <p className="text-[11px] font-medium text-encre/70">
                             {form.coverMode === "new"
                               ? "Nouvelle image prête à être enregistrée"
                               : form.coverMode === "remove"
@@ -816,14 +816,14 @@ export default function AdminSettingsPage() {
                                   : "Aucune image"}
                           </p>
 
-                          <p className="mt-1 text-[10px] leading-5 text-black/35">
+                          <p className="mt-1 text-[10px] leading-5 text-encre/60">
                             JPEG, PNG, WEBP ou AVIF — 10 Mo
                             maximum.
                           </p>
                         </div>
 
                         <div className="flex shrink-0 gap-2">
-                          <label className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black">
+                          <label className="flex h-10 cursor-pointer items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre">
                             {uploading ? (
                               <LoaderCircle
                                 size={14}
@@ -867,7 +867,7 @@ export default function AdminSettingsPage() {
                                   coverUrl: null,
                                 })
                               }
-                              className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/45 transition hover:border-[#A9444E]/30 hover:text-[#A9444E]"
+                              className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-rouge/30 hover:text-rouge"
                             >
                               <ImageOff size={14} />
                               Retirer
@@ -885,7 +885,7 @@ export default function AdminSettingsPage() {
                                   coverUrl: null,
                                 })
                               }
-                              className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/45 transition hover:border-black/20 hover:text-black"
+                              className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre"
                             >
                               Annuler l&apos;image
                             </button>
@@ -898,10 +898,10 @@ export default function AdminSettingsPage() {
 
                     {feedback && (
                       <div
-                        className={`flex items-start gap-3 rounded-[12px] border px-4 py-3 text-[12px] leading-5 ${
+                        className={`flex items-start gap-3 border px-4 py-3 text-[12px] leading-5 ${
                           feedback.kind === "success"
-                            ? "border-[#3A8B52]/25 bg-[#EAF4EC] text-[#28623A]"
-                            : "border-[#A9444E]/25 bg-[#FBECEE] text-[#8C3A42]"
+                            ? "border-ciel-profond/25 bg-ciel-clair/[0.12] text-ciel-profond"
+                            : "border-rouge/25 bg-rouge/[0.10] text-rouge-vin"
                         }`}
                       >
                         {feedback.kind === "success" ? (
@@ -921,8 +921,8 @@ export default function AdminSettingsPage() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] px-6 py-5">
-                    <p className="text-[10px] text-black/35">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-encre/20 px-6 py-5">
+                    <p className="text-[10px] text-encre/60">
                       {isDirty
                         ? "Des changements restent à enregistrer."
                         : "Aucun changement en attente."}
@@ -937,7 +937,7 @@ export default function AdminSettingsPage() {
                           )
                         }
                         disabled={!isDirty || saving}
-                        className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-10 items-center gap-2 border border-encre/20 bg-white px-4 text-[11px] font-medium text-encre/70 transition hover:border-encre/20 hover:text-encre disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Annuler
                       </button>
@@ -945,7 +945,7 @@ export default function AdminSettingsPage() {
                       <button
                         type="submit"
                         disabled={!isDirty || saving}
-                        className="flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-10 items-center gap-2 bg-encre px-5 text-[11px] font-medium text-blanc transition hover:bg-rouge-vin disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {saving ? (
                           <LoaderCircle
@@ -966,9 +966,9 @@ export default function AdminSettingsPage() {
                 {/* Contexte */}
 
                 <aside className="space-y-7">
-                  <section className="rounded-[18px] border border-black/[0.07] bg-white">
-                    <div className="border-b border-black/[0.06] px-6 py-5">
-                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-black/30">
+                  <section className="border border-encre/20 bg-white">
+                    <div className="border-b border-encre/20 px-6 py-5">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
                         Contenu lié
                       </p>
 
@@ -977,7 +977,7 @@ export default function AdminSettingsPage() {
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-px bg-black/[0.06]">
+                    <div className="grid grid-cols-2 gap-px bg-encre/[0.06]">
                       <CountTile
                         label="Réservations"
                         value={
@@ -1020,8 +1020,8 @@ export default function AdminSettingsPage() {
                       />
                     </div>
 
-                    <div className="border-t border-black/[0.06] px-6 py-5">
-                      <p className="text-[10px] leading-5 text-black/35">
+                    <div className="border-t border-encre/20 px-6 py-5">
+                      <p className="text-[10px] leading-5 text-encre/60">
                         La suppression d&apos;un espace est
                         bloquée tant qu&apos;il contient des
                         contenus liés&nbsp;: désactivez-le pour
@@ -1030,8 +1030,8 @@ export default function AdminSettingsPage() {
                     </div>
                   </section>
 
-                  <section className="rounded-[18px] border border-black/[0.07] bg-[#1C1B1A] px-6 py-5 text-white">
-                    <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/30">
+                  <section className="border border-encre/20 bg-encre px-6 py-5 text-blanc">
+                    <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-mauve-clair/75">
                       Périmètre
                     </p>
 
@@ -1039,9 +1039,9 @@ export default function AdminSettingsPage() {
                       Ce que ces réglages couvrent
                     </h2>
 
-                    <ul className="mt-4 space-y-2.5 text-[11px] leading-5 text-white/45">
+                    <ul className="mt-4 space-y-2.5 text-[11px] leading-5 text-mauve-clair/75">
                       <li className="flex gap-2.5">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                         Les trois univers sont des types uniques
                         en base&nbsp;: impossible d&apos;en
                         créer un quatrième ni d&apos;échanger
@@ -1049,7 +1049,7 @@ export default function AdminSettingsPage() {
                       </li>
 
                       <li className="flex gap-2.5">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                         Horaires, coordonnées, liens sociaux et
                         préférences générales du site n&apos;ont
                         pas encore de support de stockage&nbsp;:
@@ -1057,7 +1057,7 @@ export default function AdminSettingsPage() {
                       </li>
 
                       <li className="flex gap-2.5">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A44B]" />
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-feu" />
                         La carte se gère dans Menus, les photos
                         dans Galeries, les publications dans
                         Actualités.
@@ -1066,7 +1066,7 @@ export default function AdminSettingsPage() {
 
                     <Link
                       href="/admin/activity"
-                      className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-[#D4A44B] transition hover:text-white"
+                      className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-medium text-feu transition hover:text-blanc"
                     >
                       Voir l&apos;activité récente
                     </Link>
@@ -1191,17 +1191,17 @@ function Field({
   icon?: typeof MapPin;
 }) {
   const className =
-    "w-full rounded-[12px] border border-black/[0.09] bg-white px-4 text-[12px] text-black/80 outline-none transition placeholder:text-black/25 focus:border-[#D4A44B]/60";
+    "w-full border border-encre/20 bg-white px-4 text-[12px] text-encre/85 outline-none transition placeholder:text-encre/60 focus:border-feu/60";
 
   return (
     <label className="block">
-      <span className="mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-black/40">
+      <span className="mb-2 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-encre/60">
         {Icon && (
           <Icon size={11} strokeWidth={1.7} />
         )}
         {label}
         {required && (
-          <span className="text-[#A27820]">*</span>
+          <span className="text-brique">*</span>
         )}
       </span>
 
@@ -1224,12 +1224,12 @@ function Field({
           onChange={(event) =>
             onChange(event.target.value)
           }
-          className="h-[42px] w-full rounded-[12px] border border-black/[0.09] bg-white px-4 text-[12px] text-black/80 outline-none transition placeholder:text-black/25 focus:border-[#D4A44B]/60"
+          className="h-[42px] w-full border border-encre/20 bg-white px-4 text-[12px] text-encre/85 outline-none transition placeholder:text-encre/60 focus:border-feu/60"
         />
       )}
 
       {hint && (
-        <span className="mt-1.5 block text-[10px] text-black/30">
+        <span className="mt-1.5 block text-[10px] text-encre/60">
           {hint}
         </span>
       )}
@@ -1256,7 +1256,7 @@ function CountTile({
         {value !== null ? value : (text ?? "—")}
       </p>
 
-      <p className="mt-1 text-[9px] uppercase tracking-[0.14em] text-black/35">
+      <p className="mt-1 text-[9px] uppercase tracking-[0.14em] text-encre/60">
         {label}
       </p>
     </div>
@@ -1271,33 +1271,33 @@ function SettingsSkeleton() {
   return (
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1400px] animate-pulse">
-        <div className="mb-3 h-3 w-28 rounded bg-black/[0.06]" />
+        <div className="mb-3 h-3 w-28 rounded bg-encre/[0.06]" />
 
-        <div className="h-10 w-72 rounded bg-black/[0.07]" />
+        <div className="h-10 w-72 rounded bg-encre/[0.06]" />
 
-        <div className="mt-3 h-3 w-96 rounded bg-black/[0.05]" />
+        <div className="mt-3 h-3 w-96 rounded bg-encre/[0.06]" />
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="overflow-hidden rounded-[18px] bg-white"
+              className="overflow-hidden bg-white"
             >
-              <div className="h-[120px] bg-black/[0.05]" />
+              <div className="h-[120px] bg-encre/[0.06]" />
 
               <div className="space-y-2 p-5">
-                <div className="h-3 w-24 rounded bg-black/[0.05]" />
+                <div className="h-3 w-24 rounded bg-encre/[0.06]" />
 
-                <div className="h-4 w-32 rounded bg-black/[0.06]" />
+                <div className="h-4 w-32 rounded bg-encre/[0.06]" />
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.6fr_0.75fr]">
-          <div className="h-[560px] rounded-[18px] bg-white" />
+          <div className="h-[560px] bg-white" />
 
-          <div className="h-[560px] rounded-[18px] bg-white/60" />
+          <div className="h-[560px] bg-blanc/60" />
         </div>
       </div>
     </div>

@@ -11,16 +11,17 @@
 export const homeFr = {
   heroBrand: "NUBI",
   heroLocation: "Cotonou · Bénin",
-  heroKicker: "Urban · Gastronomy · Nightlife",
+  heroKicker: "Bar & Restaurant",
   heroLine1: "Un lieu qui change avec la lumière.",
-  heroLine2: "Trois univers, une même expérience.",
-  heroGastronomy: "Gastronomie",
-  heroTerrace: "Terrasse",
-  heroNightlife: "Nightlife",
+  heroLine2:
+    "Cocktails signatures, cuisine internationale, et la nuit qui prend le relais au comptoir.",
+  heroGastronomy: "Cuisine internationale",
+  heroTerrace: "Terrasse, sur le large",
+  heroNightlife: "Bar & nuits",
   heroExplore: "Explorer",
 
   /* --- Intro --- */
-  introEyebrow: "00 / NUBI",
+  introEyebrow: "02 / NUBI",
   introTitle: "THREE WORLDS.",
   introTitleAccent: "ONE EXPERIENCE.",
   introLead:
@@ -40,12 +41,6 @@ export const homeFr = {
     "MUSIC · ENERGY · MOVEMENT",
   ],
 
-  /* --- Statement --- */
-  statementEyebrow: "NUBI / 01",
-  statementLine1: "FEEL",
-  statementLine2: "THE",
-  statementLine3: "NIGHT.",
-
   /* --- Nuit --- */
   nightEyebrow: "After dark",
   nightLine1: "WHEN THE",
@@ -55,15 +50,8 @@ export const homeFr = {
     "Quand la nuit tombe, l'énergie monte. Musique, lumière, cocktails et silhouettes se mélangent pour créer une autre version de NUBI.",
   nightCta: "Découvrir la nuit",
 
-  /* --- Instinct --- */
-  instinctEyebrow: "The NUBI instinct",
-  instinctLine1: "NOT MADE",
-  instinctLine2: "TO FIT IN.",
-  instinctLead:
-    "Une identité brute, élégante et imprévisible. NUBI ne cherche pas à ressembler aux autres. Il crée son propre rythme entre gastronomie, lumière, musique et mouvement.",
-
   /* --- Événements --- */
-  eventsEyebrow: "04 / Events",
+  eventsEyebrow: "01 / Events",
   eventsTitle: "WHAT'S",
   eventsTitleAccent: "HAPPENING.",
   eventsLead:
@@ -77,6 +65,7 @@ export const homeFr = {
   reviewsVisit: "Visite",
   reviewsVisitSpace: "Visite · {space}",
   reviewsAria: "Avis {n}",
+  reviewsRatingAria: "{n} étoiles sur 5",
   reviewsNote:
     "Une expérience se raconte rarement en quelques mots. Merci à celles et ceux qui viennent vivre NUBI.",
 
@@ -89,8 +78,6 @@ export const homeFr = {
   ctaTitle: "ENTER",
   ctaTitleAccent: "NUBI.",
   ctaLead: "Choisissez votre univers. La table, la terrasse ou la nuit.",
-  ctaBook: "Réserver",
-  ctaCarte: "Voir la carte",
 };
 
 export type HomeText = typeof homeFr;
@@ -99,16 +86,17 @@ export const homeEn: HomeText = {
   /* --- Hero --- */
   heroBrand: "NUBI",
   heroLocation: "Cotonou · Benin",
-  heroKicker: "Urban · Gastronomy · Nightlife",
+  heroKicker: "Bar & Restaurant",
   heroLine1: "A place that changes with the light.",
-  heroLine2: "Three worlds, one experience.",
-  heroGastronomy: "Dining",
-  heroTerrace: "Terrace",
-  heroNightlife: "Nightlife",
+  heroLine2:
+    "Signature cocktails, international kitchen, and the night that takes over at the bar.",
+  heroGastronomy: "International kitchen",
+  heroTerrace: "Terrace, over the water",
+  heroNightlife: "Bar & nights",
   heroExplore: "Explore",
 
   /* --- Intro --- */
-  introEyebrow: "00 / NUBI",
+  introEyebrow: "02 / NUBI",
   introTitle: "THREE WORLDS.",
   introTitleAccent: "ONE EXPERIENCE.",
   introLead:
@@ -128,12 +116,6 @@ export const homeEn: HomeText = {
     "MUSIC · ENERGY · MOVEMENT",
   ],
 
-  /* --- Statement --- */
-  statementEyebrow: "NUBI / 01",
-  statementLine1: "FEEL",
-  statementLine2: "THE",
-  statementLine3: "NIGHT.",
-
   /* --- Nuit --- */
   nightEyebrow: "After dark",
   nightLine1: "WHEN THE",
@@ -143,15 +125,8 @@ export const homeEn: HomeText = {
     "When night falls, the energy rises. Music, light, cocktails and silhouettes blend into another version of NUBI.",
   nightCta: "Discover the night",
 
-  /* --- Instinct --- */
-  instinctEyebrow: "The NUBI instinct",
-  instinctLine1: "NOT MADE",
-  instinctLine2: "TO FIT IN.",
-  instinctLead:
-    "A raw, elegant and unpredictable identity. NUBI has no interest in looking like everyone else. It sets its own pace between food, light, music and movement.",
-
   /* --- Événements --- */
-  eventsEyebrow: "04 / Events",
+  eventsEyebrow: "01 / Events",
   eventsTitle: "WHAT'S",
   eventsTitleAccent: "HAPPENING.",
   eventsLead:
@@ -165,6 +140,7 @@ export const homeEn: HomeText = {
   reviewsVisit: "Visit",
   reviewsVisitSpace: "Visit · {space}",
   reviewsAria: "Review {n}",
+  reviewsRatingAria: "{n} out of 5 stars",
   reviewsNote:
     "An experience is rarely told in a few words. Thank you to everyone who comes to live NUBI.",
 
@@ -177,6 +153,4 @@ export const homeEn: HomeText = {
   ctaTitle: "ENTER",
   ctaTitleAccent: "NUBI.",
   ctaLead: "Choose your world. The table, the terrace or the night.",
-  ctaBook: "Book",
-  ctaCarte: "See the menu",
 };

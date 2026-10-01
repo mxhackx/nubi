@@ -13,7 +13,7 @@ export const aboutFr = {
   heroTitle: "Un lieu.",
   heroAccent: "Une culture.",
   heroLead:
-    "NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère.",
+    "À Cotonou, sur la Route des Pêches, NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère.",
   heroTagline: "Bar · Restaurant · Nightlife",
 
   /* --- Le manifeste --- */
@@ -31,7 +31,7 @@ export const aboutFr = {
     "Des assiettes pensées pour être découvertes, partagées et appréciées ensemble, au fil des produits et des saisons.",
   principle2Title: "Musique",
   principle2Text:
-    "Des rendez-vous et des sélections qui donnent au lieu son rythme, du premier verre jusqu'au bout de la nuit.",
+    "La musique tient le lieu : elle baisse d'un ton quand l'assiette arrive, monte quand la terrasse se vide. Des sélections et des rendez-vous donnent au NUBI son rythme, du premier verre jusqu'au bout de la nuit.",
   principle3Title: "Rencontre",
   principle3Text:
     "Un espace ouvert où les gens viennent manger, écouter, découvrir et se retrouver, sans jamais se croiser par hasard.",
@@ -52,7 +52,7 @@ export const aboutFr = {
   placeTitle: "Retrouvez-nous",
   placeAccent: "à Cotonou.",
   placeLead:
-    "Le lieu a été imaginé comme un espace vivant, capable d'accueillir aussi bien un dîner qu'une soirée, une rencontre ou un événement privé.",
+    "On nous reconnaît à l'adresse et au tube d'orange qui dessine la façade dès la nuit tombée. Le lieu a été imaginé comme un espace vivant, capable d'accueillir aussi bien un dîner qu'une soirée, une rencontre ou un événement privé.",
   placeLink: "Nous trouver",
 
   /* --- Lien événements --- */
@@ -74,7 +74,7 @@ export const aboutEn: AboutText = {
   heroTitle: "One place.",
   heroAccent: "One culture.",
   heroLead:
-    "NUBI is a place built around food, music, design and connection. One coherent experience, from the plate to the atmosphere.",
+    "In Cotonou, on the Route des Pêches, NUBI is a place built around food, music, design and connection. One coherent experience, from the plate to the atmosphere.",
   heroTagline: "Bar · Restaurant · Nightlife",
 
   /* --- The manifesto --- */
@@ -92,7 +92,7 @@ export const aboutEn: AboutText = {
     "Plates made to be discovered, shared and enjoyed together, carried by the produce and the seasons.",
   principle2Title: "Music",
   principle2Text:
-    "Nights and selections that give the place its rhythm, from the first drink to the end of the night.",
+    "Music holds the place: it drops a level when the plate arrives and rises when the terrace empties. Selections and nights give NUBI its rhythm, from the first drink to the end of the night.",
   principle3Title: "Encounter",
   principle3Text:
     "An open space where people come to eat, listen, discover and find each other — never by chance.",
@@ -113,7 +113,7 @@ export const aboutEn: AboutText = {
   placeTitle: "Meet us",
   placeAccent: "in Cotonou.",
   placeLead:
-    "The space was imagined as a living venue, just at home hosting a dinner as a night out, a gathering or a private event.",
+    "You'll know us by the address and the orange tube that draws the façade once night falls. The space was imagined as a living venue, just at home hosting a dinner as a night out, a gathering or a private event.",
   placeLink: "Find us",
 
   /* --- Events link --- */

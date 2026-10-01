@@ -23,7 +23,7 @@ export function LoadingVeil({ label }: { label: string }) {
       <div className="relative flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="absolute h-40 w-40 animate-pulse rounded-full bg-or/15 blur-[60px]"
+          className="absolute h-40 w-40 animate-pulse rounded-full bg-feu/15 blur-[60px]"
         />
 
         <img
@@ -46,22 +46,22 @@ export function LoadingVeil({ label }: { label: string }) {
         </span>
       </div>
 
-      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-or">
+      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-feu">
         {label}
       </p>
 
       <style jsx>{`
         .nubi-light-text {
-          color: #f1c75b;
+          color: #ea622c;
 
-          text-shadow: 0 0 18px rgba(212, 164, 75, 0.65);
+          text-shadow: 0 0 18px rgba(234, 98, 44, 0.45);
 
           -webkit-mask-image: linear-gradient(
             90deg,
             transparent 0%,
             transparent 44%,
-            #f5f3ee 49%,
-            #f5f3ee 51%,
+            #eef3f7 49%,
+            #eef3f7 51%,
             transparent 56%,
             transparent 100%
           );
@@ -70,8 +70,8 @@ export function LoadingVeil({ label }: { label: string }) {
             90deg,
             transparent 0%,
             transparent 44%,
-            #f5f3ee 49%,
-            #f5f3ee 51%,
+            #eef3f7 49%,
+            #eef3f7 51%,
             transparent 56%,
             transparent 100%
           );

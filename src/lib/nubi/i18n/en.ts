@@ -9,8 +9,7 @@ import { newsEn } from "./ns/news";
 import { eventEn } from "./ns/event";
 import { aboutEn } from "./ns/about";
 import { contactEn } from "./ns/contact";
-import { authEn } from "./ns/auth";
-import { accountEn } from "./ns/account";
+import { privatisationEn } from "./ns/privatisation";
 import { bookEn } from "./ns/book";
 import { notFoundEn } from "./ns/notFound";
 import type { Dictionary } from "./fr";
@@ -32,8 +31,7 @@ export const en: Dictionary = {
   event: eventEn,
   about: aboutEn,
   contact: contactEn,
-  auth: authEn,
-  account: accountEn,
+  privatisation: privatisationEn,
   book: bookEn,
   notFound: notFoundEn,
 };

@@ -18,10 +18,9 @@ export const carteFr = {
   heroAccent: "servons.",
   heroLead:
     "Dix-sept cocktails signatures, une cuisine de produits et de partage. La carte complète est remise sur place.",
-  heroReserveCta: "Réserver une table",
   heroSecondary: "Nos trois univers",
   footerCity: "Cotonou",
-  footerService: "Service jusqu'à 03:00",
+  footerService: "Jusqu'à 03:00 le vendredi et le samedi",
 
   /* --- Filtres espace et famille --- */
   filterUnivers: "Univers",
@@ -58,10 +57,10 @@ export const carteFr = {
     "Une cuisine de produits, servie jusqu'à une heure du matin.",
   universTerrasseName: "La terrasse",
   universTerrasseText:
-    "Cocktails, lumière du jour et brunch les week-ends.",
+    "Cocktails, tables dehors et la lumière du soir sur Cotonou.",
   universNuitName: "La nuit",
   universNuitText:
-    "Le bar prend le relais jusqu'à trois heures du matin.",
+    "Le bar prend le relais, jusqu'à 01:00 — 03:00 le vendredi et le samedi.",
   discover: "Découvrir",
 
   /* --- Bandeau de réservation de la carte --- */
@@ -121,7 +120,6 @@ export const carteEn: CarteText = {
   heroAccent: "serve.",
   heroLead:
     "Seventeen signature cocktails, a cuisine of produce and of sharing. The full menu is handed to you in the room.",
-  heroReserveCta: "Book a table",
   heroSecondary: "Our three worlds",
   footerCity: "Cotonou",
   footerService: "Service until 03:00",
@@ -161,7 +159,7 @@ export const carteEn: CarteText = {
     "A cuisine of produce, served until one in the morning.",
   universTerrasseName: "The terrace",
   universTerrasseText:
-    "Cocktails, daylight and brunch on weekends.",
+    "Cocktails, open-air tables and the evening light over Cotonou.",
   universNuitName: "The night",
   universNuitText:
     "The bar takes over until three in the morning.",

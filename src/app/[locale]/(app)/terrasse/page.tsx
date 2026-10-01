@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, Martini, Sun, Waves } from "lucide-react";
+import { ArrowDown, Martini, Sun, Waves } from "lucide-react";
 import { NUBI_IMAGES, TERRACE_GALLERY } from "@/lib/nubi/images";
 import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
 import { useI18n } from "@/lib/nubi/i18n/use-i18n";
@@ -10,8 +9,8 @@ import {
   Cta,
   Display,
   Eyebrow,
-  Glow,
   PageHero,
+  Plate,
   ReserveBanner,
   UnderlineLink,
 } from "@/components/nubi-ui";
@@ -39,7 +38,6 @@ export default function TerrassePage() {
   const { t } = useI18n();
 
   const [gallery, setGallery] = useState<string[] | null>(null);
-  const [isGalleryLoading, setIsGalleryLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,9 +54,7 @@ export default function TerrassePage() {
         /* FALLBACK_GALLERY prend le relais. */
       })
       .finally(() => {
-        if (!cancelled) {
-          setIsGalleryLoading(false);
-        }
+        /* Sans réponse de l'API, le repli local reste à l'écran. */
       });
 
     return () => {
@@ -94,8 +90,31 @@ export default function TerrassePage() {
     },
   ];
 
+  const palette = [
+    {
+      name: t.terrasse.palette1Name,
+      text: t.terrasse.palette1Text,
+      swatch: "bg-sable",
+      edge: "border-encre/20",
+    },
+    {
+      name: t.terrasse.palette2Name,
+      text: t.terrasse.palette2Text,
+      swatch: "bg-rouge",
+      edge: "border-transparent",
+    },
+    {
+      name: t.terrasse.palette3Name,
+      text: t.terrasse.palette3Text,
+      swatch: "bg-brique",
+      edge: "border-transparent",
+    },
+  ];
+
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="bg-encre text-blanc">
+      {/* La photo du jour est claire : on la voile de sable et le titre
+          s'écrit à l'encre, au lieu de noyer la lumière sous du noir. */}
       <PageHero
         image={NUBI_IMAGES.terrasseVueJour}
         eyebrow={t.terrasse.heroEyebrow}
@@ -106,8 +125,8 @@ export default function TerrassePage() {
         ctaHref="/book"
         secondary={t.ui.viewCarte}
         secondaryHref="/carte"
-        tone="ciel"
-        ctaTone="ciel"
+        tone="brand"
+        scrim="clair"
         footer={
           <>
             <span>{t.terrasse.heroLocation}</span>
@@ -123,48 +142,48 @@ export default function TerrassePage() {
           L'ESPRIT — respiration claire
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 bg-ivoire py-28 text-noir md:py-40">
+      <section className="border-t border-encre/12 bg-blanc py-32 text-encre md:py-40">
         <div className="nubi-shell">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
             <div className="lg:col-span-4">
-              <Eyebrow tone="ciel" surface="clair" rule>
+              <Eyebrow tone="brand" surface="clair" rule>
                 {t.terrasse.spiritEyebrow}
               </Eyebrow>
 
               <div className="mt-8 h-px w-16 bg-ciel-profond/40" />
 
-              <p className="mt-8 max-w-xs text-sm leading-7 text-noir/50">
+              <p className="mt-8 max-w-xs text-sm leading-7 text-encre/70">
                 {t.terrasse.spiritKicker}
               </p>
 
               <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
                 <span className="text-ciel-profond">01</span>
-                <span className="mx-3 text-noir/30">/</span>
-                <span className="text-noir/50">
+                <span className="mx-3 text-encre/40">/</span>
+                <span className="text-encre/70">
                   {t.terrasse.spiritIndexLabel}
                 </span>
               </div>
             </div>
 
             <div className="lg:col-span-8">
-              <h2 className="font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-noir">
+              <h2 className="font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-encre">
                 {t.terrasse.spiritTitleOne}
                 <br />
                 <span className="text-ciel-profond">
                   {t.terrasse.spiritTitleTwo}
                 </span>
                 <br />
-                <span className="text-noir/30">
+                <span className="text-encre/55">
                   {t.terrasse.spiritTitleThree}
                 </span>
               </h2>
 
-              <div className="mt-12 grid gap-8 border-t border-noir/10 pt-8 md:grid-cols-2">
-                <p className="text-sm leading-7 text-noir/50">
+              <div className="mt-12 grid gap-8 border-t border-encre/12 pt-8 md:grid-cols-2">
+                <p className="text-sm leading-7 text-encre/70">
                   {t.terrasse.spiritParagraphOne}
                 </p>
 
-                <p className="text-sm leading-7 text-noir/50">
+                <p className="text-sm leading-7 text-encre/70">
                   {t.terrasse.spiritParagraphTwo}
                 </p>
               </div>
@@ -174,117 +193,214 @@ export default function TerrassePage() {
       </section>
 
       {/* =========================================================
-          LES MOMENTS — trois panneaux photo haute couture
+          LES COULEURS DU LIEU — la palette prélevée dans les photos
       ========================================================= */}
 
-      <section className="border-y border-ivoire/10 bg-noir-profond">
-        <div className="mx-auto max-w-[1200px] px-6 pb-4 pt-20 md:px-10 md:pb-8 md:pt-28">
-          <Eyebrow tone="ciel" rule>
-            {t.terrasse.momentsEyebrow}
-          </Eyebrow>
+      <section className="bg-sable py-28 text-encre md:py-36">
+        <div className="nubi-shell">
+          <div className="grid gap-14 lg:grid-cols-12 lg:gap-20">
+            <div className="lg:col-span-5">
+              <Eyebrow tone="brand" surface="perle" rule>
+                {t.terrasse.paletteEyebrow}
+              </Eyebrow>
 
-          <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-              {t.terrasse.momentsTitle}{" "}
-              <span className="text-ciel">{t.terrasse.momentsAccent}</span>
-            </Display>
+              <h2 className="mt-7 font-revolve text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[0.88] tracking-[-0.02em] text-encre">
+                {t.terrasse.paletteTitle}
+                <br />
+                <span className="text-ciel-profond">
+                  {t.terrasse.paletteAccent}
+                </span>
+              </h2>
+            </div>
 
-            <p className="max-w-sm text-sm leading-7 text-ivoire/45">
-              {t.terrasse.momentsLead}
-            </p>
-          </div>
-        </div>
+            <div className="lg:col-span-7">
+              <p className="max-w-md text-sm leading-7 text-encre/70">
+                {t.terrasse.paletteLead}
+              </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {moments.map((moment, index) => (
-            <div
-              key={moment.number}
-              className={`group relative min-h-[620px] overflow-hidden ${
-                index !== moments.length - 1 ? "md:border-r md:border-ivoire/10" : ""
-              }`}
-            >
-              <Image
-                src={photo(index)}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 33vw, 100vw"
-                className="object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
-              />
+              <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-3">
+                {palette.map((item) => (
+                  <div key={item.name}>
+                    <div
+                      className={`h-24 w-full border ${item.edge} ${item.swatch}`}
+                    />
 
-              {isGalleryLoading ? (
-                <div className="absolute inset-0 animate-pulse bg-noir" />
-              ) : null}
+                    <h3 className="mt-6 font-revolve text-2xl leading-none tracking-[-0.02em]">
+                      {item.name}
+                    </h3>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" />
-
-              <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] tracking-[0.25em] text-ciel">
-                    [{moment.number}]
-                  </span>
-
-                  <moment.Icon className="h-5 w-5 text-ciel" strokeWidth={1} />
-                </div>
-
-                <div>
-                  <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/40">
-                    {moment.label}
-                  </p>
-
-                  <h3 className="mt-3 font-revolve text-[48px] leading-none tracking-[-0.02em]">
-                    {moment.title}
-                  </h3>
-
-                  <p className="mt-5 max-w-sm text-sm leading-7 text-ivoire/55">
-                    {moment.text}
-                  </p>
-                </div>
+                    <p className="mt-4 text-[13px] leading-6 text-encre/70">
+                      {item.text}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
       {/* =========================================================
-          À CIEL OUVERT — le visuel signature
-      ========================================================= */}
+          LES MOMENTS — trois planches de jour, la légende dessous
+      ========================================================== */}
 
-      <section className="px-6 py-28 md:px-10 md:py-40">
-        <div className="mx-auto max-w-[1300px]">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-20">
-            <div className="relative order-2 aspect-[4/5] overflow-hidden border border-ivoire/10 lg:order-1 lg:col-span-6">
-              <Image
-                src={photo(3)}
+      <section className="border-t border-mauve/25 bg-nuit pb-28 pt-20 md:pb-36 md:pt-28">
+        <div className="nubi-shell">
+          <Eyebrow surface="nuit" tone="brand" rule>
+            {t.terrasse.momentsEyebrow}
+          </Eyebrow>
+
+          <div className="mt-6 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
+            <Display
+              surface="nuit"
+              className="text-[clamp(2.6rem,6.5vw,5.5rem)] md:col-span-7"
+            >
+              {t.terrasse.momentsTitle}{" "}
+              <span className="text-ciel-clair">{t.terrasse.momentsAccent}</span>
+            </Display>
+
+            <p className="text-sm leading-8 text-mauve-clair/75 md:col-span-4 md:col-start-9">
+              {t.terrasse.momentsLead}
+            </p>
+          </div>
+
+          <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-8">
+            {moments.map((moment, index) => (
+              <div key={moment.number}>
+                <Plate
+                  alt={moment.title}
+                  focus="centre"
+                  height="aspect-[4/5]"
+                  src={photo(index)}
+                  surface="nuit"
+                />
+
+                <div className="mt-7 flex items-center justify-between">
+                  <span className="text-[10px] tracking-[0.25em] text-ciel-clair">
+                    [{moment.number}]
+                  </span>
+
+                  <moment.Icon
+                    aria-hidden="true"
+                    className="h-5 w-5 text-ciel-clair"
+                    strokeWidth={1}
+                  />
+                </div>
+
+                <p className="mt-6 text-[10px] uppercase tracking-[0.28em] text-mauve-clair">
+                  {moment.label}
+                </p>
+
+                <h3 className="mt-3 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em]">
+                  {moment.title}
+                </h3>
+
+                <p className="mt-5 text-sm leading-7 text-mauve-clair/75">
+                  {moment.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          À CIEL OUVERT — le visuel signature, sa légende sur son bandeau
+      ========================================================== */}
+
+      <section className="bg-blanc py-32 text-encre md:py-40">
+        <div className="nubi-shell">
+          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-6">
+              <Plate
                 alt={t.terrasse.atmosphereAlt}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
+                caption={
+                  <>
+                    <span>{t.terrasse.atmosphereLabel}</span>
+                    <span>Cotonou</span>
+                  </>
+                }
+                focus="centre"
+                height="aspect-[4/5]"
+                src={photo(3)}
+                surface="clair"
               />
-
-              {isGalleryLoading ? (
-                <div className="absolute inset-0 animate-pulse bg-noir-profond" />
-              ) : null}
-
-              <div className="absolute inset-0 bg-gradient-to-t from-noir/60 to-transparent" />
-
-              <span className="absolute bottom-6 left-6 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
-                {t.terrasse.atmosphereLabel}
-              </span>
             </div>
 
-            <div className="flex flex-col justify-center lg:order-2 lg:col-span-6">
-              <Eyebrow tone="ciel">{t.terrasse.atmosphereEyebrow}</Eyebrow>
+            <div className="lg:col-span-5 lg:col-start-8">
+              <Eyebrow tone="brand" surface="clair" rule>
+                {t.terrasse.atmosphereEyebrow}
+              </Eyebrow>
 
-              <h2 className="mt-7 font-revolve text-[clamp(3rem,7vw,5.6rem)] leading-[0.88] tracking-[-0.025em]">
+              <Display
+                surface="clair"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.2rem)]"
+              >
                 {t.terrasse.atmosphereTitle}
-              </h2>
+              </Display>
 
-              <p className="mt-9 max-w-md text-[15px] leading-8 text-ivoire/55">
+              <p className="mt-9 max-w-md text-sm leading-8 text-encre/70">
                 {t.terrasse.atmosphereLead}
               </p>
 
-              <UnderlineLink href="/carte" tone="ciel" className="mt-9">
+              <Cta href="/carte" variant="noir" className="mt-10">
                 {t.ui.viewCarte}
+              </Cta>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          RESTER UN PEU — la planche, puis le grès du sol
+      ========================================================== */}
+
+      <section className="bg-sable pb-3 pt-28 text-encre md:pb-5 md:pt-36">
+        <div className="nubi-shell">
+          <div className="grid gap-14 md:grid-cols-12 md:gap-8">
+            <div className="md:col-span-7">
+              <Plate
+                alt={t.terrasse.momentPhotoAlt}
+                caption={
+                  <>
+                    <span>{t.terrasse.momentLabel}</span>
+                    <span>{t.terrasse.momentTitle}</span>
+                  </>
+                }
+                focus="centre"
+                height="h-[380px] md:h-[560px]"
+                src={photo(4)}
+                surface="perle"
+              />
+            </div>
+
+            <div className="md:col-span-4 md:col-start-9 md:pt-2">
+              <Eyebrow surface="perle" tone="brand" rule>
+                {t.terrasse.experienceLabel}
+              </Eyebrow>
+
+              <Display
+                surface="perle"
+                className="mt-7 text-[clamp(2.2rem,5vw,4rem)]"
+              >
+                {t.terrasse.experienceTitle}
+                <br />
+                <span className="text-ciel-profond">
+                  {t.terrasse.experienceAccent}
+                </span>
+              </Display>
+
+              <p className="mt-8 text-sm leading-8 text-encre/70">
+                {t.terrasse.experienceLead}
+              </p>
+
+              <UnderlineLink
+                href="/book"
+                surface="perle"
+                tone="brand"
+                className="mt-9"
+              >
+                {t.ui.reserveTable}
               </UnderlineLink>
             </div>
           </div>
@@ -292,107 +408,34 @@ export default function TerrassePage() {
       </section>
 
       {/* =========================================================
-          RESTER UN PEU — grand visuel + carte d'expérience
-      ========================================================= */}
-
-      <section className="py-3 md:py-5">
-        <div className="nubi-shell">
-          <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-12">
-            <div className="group relative h-[650px] overflow-hidden border border-ivoire/10 md:col-span-7">
-              <Image
-                src={photo(4)}
-                alt={t.terrasse.momentPhotoAlt}
-                fill
-                sizes="60vw"
-                className="object-cover transition duration-1000 group-hover:scale-105"
-              />
-
-              {isGalleryLoading ? (
-                <div className="absolute inset-0 animate-pulse bg-noir-profond" />
-              ) : null}
-
-              <div className="absolute inset-0 bg-gradient-to-t from-ciel-profond/70 via-transparent to-noir/20" />
-
-              <div className="absolute left-7 top-7 md:left-10 md:top-10">
-                <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
-                  {t.terrasse.momentLabel}
-                </span>
-              </div>
-
-              <div className="absolute bottom-8 left-8 md:bottom-10 md:left-10">
-                <p className="font-revolve text-4xl leading-[0.86] tracking-[-0.02em] text-ivoire md:text-6xl">
-                  {t.terrasse.momentTitle}
-                </p>
-              </div>
-            </div>
-
-            <div className="relative min-h-[650px] overflow-hidden border border-ivoire/10 bg-noir-profond p-8 md:col-span-5 md:p-12">
-              <Glow
-                color="#1F4658"
-                opacity="40"
-                size={420}
-                className="right-[-40%] top-[-20%]"
-              />
-
-              <div className="relative flex h-full flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <Eyebrow tone="ciel">{t.terrasse.experienceLabel}</Eyebrow>
-
-                  <span className="h-2 w-2 bg-ciel" />
-                </div>
-
-                <div>
-                  <Display className="text-[clamp(2.2rem,5vw,4.2rem)]">
-                    {t.terrasse.experienceTitle}
-                    <br />
-                    <span className="text-ciel">
-                      {t.terrasse.experienceAccent}
-                    </span>
-                  </Display>
-
-                  <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/60">
-                    {t.terrasse.experienceLead}
-                  </p>
-
-                  <UnderlineLink href="/book" tone="ciel" className="mt-9">
-                    {t.nav.reserve}
-                  </UnderlineLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
           LA JOURNÉE AUTREMENT — respiration claire
-      ========================================================= */}
+      ========================================================== */}
 
-      <section className="border-y border-ivoire/10 bg-ivoire py-28 text-noir md:py-40">
+      <section className="border-t border-encre/12 bg-blanc py-32 text-encre md:py-40">
         <div className="nubi-shell">
-          <div className="relative mx-auto max-w-[1100px] text-center">
-            <div className="flex items-center justify-center gap-4">
-              <span className="h-px w-14 bg-ciel-profond/50" />
+          <div className="nubi-read mx-auto text-center">
+            <Eyebrow
+              surface="clair"
+              tone="brand"
+              rule
+              className="justify-center"
+            >
+              {t.terrasse.dayEyebrow}
+            </Eyebrow>
 
-              <Eyebrow tone="ciel" surface="clair">
-                {t.terrasse.dayEyebrow}
-              </Eyebrow>
-
-              <span className="h-px w-14 bg-ciel-profond/50" />
-            </div>
-
-            <h2 className="mt-8 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-noir">
+            <Display
+              surface="clair"
+              className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)]"
+            >
               {t.terrasse.dayTitle}
               <br />
-              <span className="text-ciel-profond">{t.terrasse.dayAccent}</span>
-            </h2>
+              <span className="text-encre/55">{t.terrasse.dayAccent}</span>
+            </Display>
 
-            <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-noir/50">
+            <p className="mx-auto mt-9 max-w-md text-sm leading-8 text-encre/70">
               {t.terrasse.dayLead}
             </p>
 
-            {/* Sur ivoire, le suivez-moi ivoire ne se lirait pas : le
-                contour reprend le filet noir de la section claire. */}
             <div className="mt-10 flex justify-center">
               <Cta href="/restaurant" variant="contour">
                 {t.terrasse.dayLink}
@@ -403,39 +446,40 @@ export default function TerrassePage() {
       </section>
 
       {/* =========================================================
-          FIN DE JOURNÉE — pleine largeur vers la nuit
-      ========================================================= */}
+          FIN DE JOURNÉE — la terrasse passe la main à la boîte
+      ========================================================== */}
 
-      <section className="relative min-h-[720px] overflow-hidden">
-        <Image
-          src={NUBI_IMAGES.soireeTerrasseBar}
-          alt={t.terrasse.eveningAlt}
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+      <section className="bg-nuit py-28 md:py-36">
+        <div className="nubi-shell">
+          <Plate
+            alt={t.terrasse.eveningAlt}
+            focus="centre"
+            height="h-[46vh] max-h-[560px] min-h-[260px] md:h-[64vh]"
+            src={NUBI_IMAGES.soireeTerrasseBar}
+            surface="nuit"
+          />
 
-        <div className="absolute inset-0 bg-noir/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-ciel-profond/25" />
+          <div className="nubi-read mx-auto mt-16 text-center">
+            <Eyebrow surface="nuit" tone="brand" rule className="justify-center">
+              {t.terrasse.eveningEyebrow}
+            </Eyebrow>
 
-        <div className="relative z-10 flex min-h-[720px] flex-col items-center justify-end px-6 pb-14 text-center md:pb-20">
-          <Eyebrow tone="ciel" rule>
-            {t.terrasse.eveningEyebrow}
-          </Eyebrow>
+            <Display
+              surface="nuit"
+              className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]"
+            >
+              {t.terrasse.eveningTitle}
+            </Display>
 
-          <Display className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]">
-            {t.terrasse.eveningTitle}
-          </Display>
+            <p className="mx-auto mt-7 max-w-md text-sm leading-8 text-mauve-clair/75">
+              {t.terrasse.eveningLead}
+            </p>
 
-          <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
-            {t.terrasse.eveningLead}
-          </p>
-
-          <div className="mt-9">
-            <UnderlineLink href="/club" tone="violet">
-              {t.terrasse.eveningLink}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </UnderlineLink>
+            <div className="mt-9 flex justify-center">
+              <UnderlineLink href="/club" surface="nuit" tone="neon">
+                {t.terrasse.eveningLink}
+              </UnderlineLink>
+            </div>
           </div>
         </div>
       </section>
@@ -445,8 +489,8 @@ export default function TerrassePage() {
         title={t.terrasse.bannerTitle}
         accent={t.terrasse.bannerAccent}
         lead={t.terrasse.bannerLead}
-        tone="ciel"
-        ctaTone="ciel"
+        tone="brand"
+        ctaTone="brand"
       />
     </main>
   );

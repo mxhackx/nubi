@@ -11,12 +11,13 @@ import {
 /* ============================================================
    ADMIN — CHAMPS DE FORMULAIRE
 
-   Le back-office a sa propre grammaire visuelle : blanc sur
-   #F5F3EE, bordures noires très légères, or #D4A44B en signal.
+   La même grammaire que le site, côté bureau : le jour froid de
+   `blanc` porte des cartes blanches, les filets sont de l'encre à
+   faible alpha, `feu` reste le seul signal. Rien n'est arrondi.
 ============================================================ */
 
 const inputClassName =
-  "w-full rounded-[10px] border border-black/[0.09] bg-white px-3.5 py-2.5 text-[13px] leading-5 text-[#1C1B1A] outline-none transition placeholder:text-black/25 focus:border-black/25 focus:ring-2 focus:ring-[#D4A44B]/15 disabled:cursor-not-allowed disabled:bg-black/[0.03] disabled:text-black/35";
+  "w-full border border-encre/[0.14] bg-white px-3.5 py-2.5 text-[13px] leading-5 text-encre outline-none transition placeholder:text-encre/60 focus:border-feu disabled:cursor-not-allowed disabled:bg-encre/[0.03] disabled:text-encre/60";
 
 /* ------------------------------------------------------------
    FIELD
@@ -44,17 +45,17 @@ export function Field({
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <label
           htmlFor={htmlFor}
-          className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/40"
+          className="text-[10px] uppercase tracking-[0.18em] text-encre/60"
         >
           {label}
 
           {required && (
-            <span className="ml-1 text-[#A27820]">*</span>
+            <span className="ml-1 text-brique">*</span>
           )}
         </label>
 
         {hint && (
-          <span className="text-[10px] text-black/35">
+          <span className="text-[10px] text-encre/60">
             {hint}
           </span>
         )}
@@ -63,7 +64,7 @@ export function Field({
       {children}
 
       {error && (
-        <p className="mt-2 text-[11px] leading-4 text-[#9B2C2C]">
+        <p className="mt-2 text-[11px] leading-4 text-rouge-vin">
           {error}
         </p>
       )}
@@ -145,28 +146,30 @@ export function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 rounded-[12px] border border-black/[0.08] bg-white px-4 py-3 text-left transition hover:border-black/15 disabled:cursor-not-allowed disabled:opacity-55"
+      className="flex w-full items-center justify-between gap-4 border border-encre/[0.12] bg-white px-4 py-3 text-left transition hover:border-feu disabled:cursor-not-allowed disabled:opacity-55"
     >
       <span className="min-w-0">
-        <span className="block text-[12px] font-semibold text-black/75">
+        <span className="block text-[12px] font-semibold text-encre">
           {label}
         </span>
 
         {description && (
-          <span className="mt-0.5 block text-[11px] leading-4 text-black/40">
+          <span className="mt-0.5 block text-[11px] leading-4 text-encre/70">
             {description}
           </span>
         )}
       </span>
 
       <span
-        className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? "bg-[#D4A44B]" : "bg-black/[0.12]"
+        className={`relative h-6 w-11 shrink-0 border transition ${
+          checked
+            ? "border-feu bg-feu"
+            : "border-encre/[0.2] bg-encre/[0.06]"
         }`}
       >
         <span
-          className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-all ${
-            checked ? "left-[23px]" : "left-[3px]"
+          className={`absolute top-[2px] h-[18px] w-[18px] bg-white transition-all ${
+            checked ? "left-[23px]" : "left-[2px]"
           }`}
         />
       </span>
@@ -180,12 +183,12 @@ export function Toggle({
 
 const buttonVariants = {
   primary:
-    "bg-[#141312] text-white hover:bg-black disabled:bg-black/25",
+    "bg-encre text-blanc hover:bg-rouge-vin disabled:bg-encre/25",
   outline:
-    "border border-black/[0.09] bg-white text-black/65 hover:border-black/20 hover:text-black disabled:opacity-50",
-  gold: "bg-[#D4A44B] text-[#1C1B1A] hover:bg-[#c9963c] disabled:opacity-50",
+    "border border-encre/[0.14] bg-white text-encre/70 hover:border-encre hover:text-encre disabled:opacity-50",
+  brand: "bg-feu text-encre hover:bg-brique hover:text-blanc disabled:opacity-50",
   danger:
-    "border border-[#9B2C2C]/20 bg-[#9B2C2C]/[0.05] text-[#9B2C2C] hover:bg-[#9B2C2C]/[0.09] disabled:opacity-50",
+    "border border-rouge-vin/30 bg-rouge-vin/[0.06] text-rouge-vin hover:bg-rouge-vin hover:text-blanc disabled:opacity-50",
 } as const;
 
 export function AdminButton({
@@ -204,7 +207,7 @@ export function AdminButton({
     <button
       {...props}
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 border font-semibold uppercase tracking-[0.12em] transition disabled:cursor-not-allowed ${
         size === "sm"
           ? "h-9 px-4 text-[11px]"
           : "h-11 px-5 text-[12px]"
@@ -225,15 +228,15 @@ export function IconButton({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;
-  tone?: "default" | "danger" | "gold";
+  tone?: "default" | "danger" | "brand";
   children: ReactNode;
 }) {
   const tones = {
     default:
-      "border-black/[0.08] text-black/35 hover:border-black/20 hover:text-black/75",
+      "border-encre/[0.12] text-encre/60 hover:border-encre/40 hover:text-encre",
     danger:
-      "border-[#9B2C2C]/15 text-[#9B2C2C]/60 hover:border-[#9B2C2C]/35 hover:text-[#9B2C2C]",
-    gold: "border-[#D4A44B]/30 text-[#A27820] hover:bg-[#D4A44B]/10",
+      "border-rouge-vin/20 text-rouge-vin/70 hover:border-rouge-vin/50 hover:text-rouge-vin",
+    brand: "border-feu/35 text-brique hover:bg-feu/10",
   } as const;
 
   return (
@@ -242,7 +245,7 @@ export function IconButton({
       type={type}
       title={label}
       aria-label={label}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-white transition disabled:cursor-not-allowed disabled:opacity-30 ${tones[tone]} ${className ?? ""}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center border bg-white transition disabled:cursor-not-allowed disabled:opacity-30 ${tones[tone]} ${className ?? ""}`}
     >
       {children}
     </button>

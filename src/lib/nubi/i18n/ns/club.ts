@@ -12,7 +12,7 @@
 
 export const clubFr = {
   /* --- Hero --- */
-  heroEyebrow: "Cotonou · Bénin · Every Night",
+  heroEyebrow: "Cotonou · Bénin · Chaque nuit",
   heroBrand: "NUBI",
   heroAfter: "AFTER",
   heroDark: "DARK",

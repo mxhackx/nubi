@@ -10,10 +10,10 @@
 export const contactFr = {
   /* --- Hero --- */
   heroEyebrow: "Contact · NUBI",
-  heroTitle: "Parlons",
-  heroAccent: "ensemble.",
+  heroTitle: "Une table,",
+  heroAccent: "un message.",
   heroLead:
-    "Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue.",
+    "Réserver une table, fêter un anniversaire, privatiser le lieu ou demander une précision : écrivez-nous. L'équipe répond rapidement, et la réservation en ligne prend une minute.",
   heroLocation: "Cotonou",
 
   /* --- Coordonnées --- */
@@ -39,12 +39,11 @@ export const contactFr = {
 
   /* --- Message --- */
   messageEyebrow: "Message",
-  messageTitle: "Une question ?",
-  messageAccent: "Écrivez-nous.",
+  messageTitle: "Votre demande",
+  messageAccent: "en une fois.",
   messageLead:
     "Une demande particulière, un événement privé ou une question concernant NUBI ? Laissez-nous un message, l'équipe vous répond.",
   bookingCaption: "Pour une réservation",
-  bookingLink: "Réserver directement",
 
   /* --- Formulaire --- */
   nameLabel: "Nom",
@@ -67,7 +66,7 @@ export const contactFr = {
   bannerTitle: "À bientôt",
   bannerAccent: "chez NUBI.",
   bannerLead:
-    "La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Togbin.",
+    "La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Cotonou.",
 };
 
 export type ContactText = typeof contactFr;
@@ -75,10 +74,10 @@ export type ContactText = typeof contactFr;
 export const contactEn: ContactText = {
   /* --- Hero --- */
   heroEyebrow: "Contact · NUBI",
-  heroTitle: "Let's",
-  heroAccent: "talk.",
+  heroTitle: "A table,",
+  heroAccent: "a message.",
   heroLead:
-    "A reservation, a question, a special request or simply the wish to write to us. Our team is with you before, during and after your visit.",
+    "Book a table, celebrate a birthday, take over the venue or ask for a detail: write to us. The team replies quickly, and booking online takes a minute.",
   heroLocation: "Cotonou",
 
   /* --- Details --- */
@@ -109,7 +108,6 @@ export const contactEn: ContactText = {
   messageLead:
     "A special request, a private event or something you would like to know about NUBI? Leave us a message and the team will reply.",
   bookingCaption: "For a reservation",
-  bookingLink: "Book directly",
 
   /* --- Form --- */
   nameLabel: "Name",
@@ -131,5 +129,5 @@ export const contactEn: ContactText = {
   bannerTitle: "See you",
   bannerAccent: "at NUBI.",
   bannerLead:
-    "The table, the terrace or the night — your next evening starts here, in Togbin.",
+    "The table, the terrace or the night — your next evening starts here, in Cotonou.",
 };

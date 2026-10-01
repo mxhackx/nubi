@@ -22,6 +22,7 @@ import {
   Notice,
   PageHeader,
   StatGroup,
+  type ChipTone,
 } from "@/app/admin/components/admin-ui";
 import { AdminButton } from "@/app/admin/components/admin-fields";
 
@@ -71,9 +72,12 @@ const spaceFilters: { value: string; label: string }[] = [
   { value: "BOITE", label: "Boîte de nuit" },
 ];
 
-const statusChip: Record<ReviewStatus, { tone: "gold" | "neutral" | "muted"; label: string }> = {
-  PENDING: { tone: "gold", label: "En attente" },
-  PUBLISHED: { tone: "neutral", label: "Publié" },
+const statusChip: Record<
+  ReviewStatus,
+  { tone: ChipTone; label: string }
+> = {
+  PENDING: { tone: "warm", label: "En attente" },
+  PUBLISHED: { tone: "calm", label: "Publié" },
   HIDDEN: { tone: "muted", label: "Masqué" },
 };
 
@@ -168,6 +172,32 @@ export default function AdminReviewsPage() {
     }
   }
 
+  /* La note est une saisie de l'équipe : un avis importé sans étoiles ne
+     serait pas créditant, et l'accueil n'affiche que les avis notés. */
+  async function changeRating(review: Review, rating: number) {
+    if (review.rating === rating) return;
+
+    setPendingId(review.id);
+    setError(null);
+
+    try {
+      await adminFetch(`/api/reviews/${review.id}`, {
+        method: "PATCH",
+        body: { rating },
+      });
+
+      setReviews((current) =>
+        current.map((item) =>
+          item.id === review.id ? { ...item, rating } : item
+        )
+      );
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setPendingId(null);
+    }
+  }
+
   async function confirmDelete() {
     if (!toDelete) return;
 
@@ -212,7 +242,7 @@ export default function AdminReviewsPage() {
       <PageHeader
         eyebrow="Modération"
         title="Avis clients"
-        description="Publiez, masquez ou supprimez les avis laissés pour la terrasse, le restaurant et la boîte de nuit."
+        description="Publiez, masquez ou supprimez les avis laissés pour la terrasse, le restaurant et la boîte de nuit. Attribuez une note : seuls les avis notés apparaissent sur la page d'accueil."
       />
 
       <StatGroup
@@ -238,10 +268,10 @@ export default function AdminReviewsPage() {
                 type="button"
                 onClick={() => setStatus(filter.value)}
                 aria-pressed={active}
-                className={`h-9 rounded-full px-4 text-[11px] font-medium transition ${
+                className={`h-9 px-4 text-[11px] font-medium transition ${
                   active
-                    ? "bg-[#1C1B1A] text-white"
-                    : "border border-black/[0.08] bg-white text-black/55 hover:border-black/20 hover:text-black"
+                    ? "bg-encre text-blanc"
+                    : "border border-encre/20 bg-white text-encre/70 hover:border-encre/20 hover:text-encre"
                 }`}
               >
                 {filter.label}
@@ -254,7 +284,7 @@ export default function AdminReviewsPage() {
           value={space}
           onChange={(event) => setSpace(event.target.value)}
           aria-label="Filtrer par espace"
-          className="h-9 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] text-black/60 outline-none transition focus:border-black/25"
+          className="h-9 border border-encre/20 bg-white px-4 text-[11px] text-encre/70 outline-none transition focus:border-encre/20"
         >
           {spaceFilters.map((filter) => (
             <option key={filter.value} value={filter.value}>
@@ -268,7 +298,7 @@ export default function AdminReviewsPage() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Rechercher un avis"
           aria-label="Rechercher dans les avis"
-          className="h-9 min-w-[200px] flex-1 rounded-full border border-black/[0.08] bg-white px-4 text-[12px] text-black/70 outline-none transition placeholder:text-black/30 focus:border-black/25"
+          className="h-9 min-w-[200px] flex-1 border border-encre/20 bg-white px-4 text-[12px] text-encre/85 outline-none transition placeholder:text-encre/60 focus:border-encre/20"
         />
       </div>
 
@@ -282,7 +312,7 @@ export default function AdminReviewsPage() {
 
       <div className="mt-6 space-y-4">
         {loading && (
-          <div className="flex items-center gap-3 px-1 py-10 text-[12px] text-black/40">
+          <div className="flex items-center gap-3 px-1 py-10 text-[12px] text-encre/60">
             <Loader2 size={15} className="animate-spin" />
             Chargement des avis…
           </div>
@@ -304,7 +334,7 @@ export default function AdminReviewsPage() {
             return (
               <article
                 key={review.id}
-                className="rounded-[16px] border border-black/[0.07] bg-white p-5 sm:p-6"
+                className="border border-encre/20 bg-white p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-start gap-5">
                   {review.image?.url && (
@@ -312,34 +342,54 @@ export default function AdminReviewsPage() {
                       src={review.image.url}
                       alt={review.image.alt ?? ""}
                       loading="lazy"
-                      className="h-[72px] w-[100px] shrink-0 rounded-[10px] object-cover"
+                      className="h-[72px] w-[100px] shrink-0 object-cover"
                     />
                   )}
 
                   <div className="min-w-[220px] flex-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1C1B1A]">
+                      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-encre">
                         {review.name}
                       </h2>
 
-                      {review.rating !== null && (
-                        <span
-                          className="flex items-center gap-0.5"
-                          title={`${review.rating} sur 5`}
-                        >
-                          {Array.from({ length: 5 }, (_, index) => (
-                            <Star
-                              key={index}
-                              size={13}
-                              className={
-                                index < review.rating!
-                                  ? "fill-[#D4A44B] text-[#D4A44B]"
-                                  : "text-black/15"
-                              }
-                            />
-                          ))}
-                        </span>
-                      )}
+                      <span
+                        className="flex items-center gap-0.5"
+                        role="group"
+                        aria-label={`Note de ${review.name}`}
+                        title={
+                          review.rating === null
+                            ? "Sans note — masqué sur l'accueil"
+                            : `${review.rating} sur 5`
+                        }
+                      >
+                        {Array.from({ length: 5 }, (_, index) => {
+                          const rating = index + 1;
+
+                          return (
+                            <button
+                              key={rating}
+                              type="button"
+                              disabled={busy}
+                              onClick={() => changeRating(review, rating)}
+                              aria-label={`${rating} étoile${
+                                rating > 1 ? "s" : ""
+                              }`}
+                              aria-pressed={review.rating === rating}
+                              className="p-0.5 transition disabled:opacity-40"
+                            >
+                              <Star
+                                size={14}
+                                className={
+                                  review.rating !== null &&
+                                  index < review.rating
+                                    ? "fill-violet text-violet"
+                                    : "text-encre/25 hover:text-violet"
+                                }
+                              />
+                            </button>
+                          );
+                        })}
+                      </span>
 
                       <Chip tone={chip.tone}>{chip.label}</Chip>
 
@@ -349,16 +399,16 @@ export default function AdminReviewsPage() {
                     </div>
 
                     {review.title && (
-                      <p className="mt-2 text-[13px] font-medium text-black/70">
+                      <p className="mt-2 text-[13px] font-medium text-encre/85">
                         {review.title}
                       </p>
                     )}
 
-                    <p className="mt-2 text-[13px] leading-6 text-black/55">
+                    <p className="mt-2 text-[13px] leading-6 text-encre/70">
                       {review.content}
                     </p>
 
-                    <p className="mt-3 text-[10px] uppercase tracking-[0.14em] text-black/30">
+                    <p className="mt-3 text-[10px] uppercase tracking-[0.14em] text-encre/60">
                       Reçu le {dateLabel.format(new Date(review.createdAt))}
                       {review.publishedAt &&
                         ` · publié le ${dateLabel.format(
@@ -425,7 +475,7 @@ export default function AdminReviewsPage() {
         description="L'avis disparaît définitivement de la base et du site."
         details={
           toDelete ? (
-            <p className="text-[12px] leading-5 text-black/50">
+            <p className="text-[12px] leading-5 text-encre/70">
               {toDelete.name} — «&nbsp;
               {toDelete.content.slice(0, 140)}
               {toDelete.content.length > 140 ? "…" : ""}&nbsp;»
@@ -438,7 +488,7 @@ export default function AdminReviewsPage() {
       />
 
       {!loading && visible.length > 0 && (
-        <p className="mt-6 flex items-center gap-2 text-[11px] text-black/35">
+        <p className="mt-6 flex items-center gap-2 text-[11px] text-encre/60">
           <Clock size={13} />
           {visible.length} avis affiché{visible.length > 1 ? "s" : ""}.
         </p>
