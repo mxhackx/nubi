@@ -359,15 +359,6 @@ export function ReviewsSection() {
 
   const review =
     activeTestimonials[activeReview] ?? activeTestimonials[0];
-
-  const total = testimonials.length;
-
-  const stepReview = (dir: number) =>
-    setActiveReview((current) => (current + dir + total) % total);
-
-  const reviewArrow =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
-
   const total = testimonials.length;
 
   const stepReview = (dir: number) =>
