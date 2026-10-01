@@ -15,9 +15,9 @@ export const homeFr = {
   heroLine1: "Un lieu qui change avec la lumière.",
   heroLine2:
     "Cocktails signatures, cuisine internationale, et la nuit qui prend le relais au comptoir.",
-  heroGastronomy: "Cuisine internationale",
-  heroTerrace: "Terrasse, sur le large",
-  heroNightlife: "Bar & nuits",
+  heroGastronomy: "Restaurant gastronomique",
+  heroTerrace: "Les terrasses",
+  heroNightlife: "Boîte de nuit",
   heroExplore: "Explorer",
 
   /* --- Intro --- */
@@ -92,9 +92,9 @@ export const homeEn: HomeText = {
   heroLine1: "A place that changes with the light.",
   heroLine2:
     "Signature cocktails, international kitchen, and the night that takes over at the bar.",
-  heroGastronomy: "International kitchen",
-  heroTerrace: "Terrace, over the water",
-  heroNightlife: "Bar & nights",
+  heroGastronomy: "Fine dining",
+  heroTerrace: "Terraces",
+  heroNightlife: "Night club",
   heroExplore: "Explore",
 
   /* --- Intro --- */

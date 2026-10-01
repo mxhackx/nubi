@@ -176,11 +176,14 @@ export default function GastronomicPage() {
         <div className="nubi-shell nubi-vue">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="brand" rule>
+              <Eyebrow tone="brand" surface="clair" rule>
                 {t.restaurant.manifestoEyebrow}
               </Eyebrow>
 
-              <Display className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
+              <Display
+                surface="clair"
+                className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]"
+              >
                 {t.restaurant.manifestoTitle}
                 <br />
                 <span className="text-rouge-clair">
@@ -191,11 +194,11 @@ export default function GastronomicPage() {
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-sm leading-8 text-mauve-clair/75">
+                <p className="text-sm leading-8 text-encre/70">
                   {t.restaurant.manifestoLeadOne}
                 </p>
 
-                <p className="mt-6 text-sm leading-8 text-mauve-clair/75">
+                <p className="mt-6 text-sm leading-8 text-encre/70">
                   {t.restaurant.manifestoLeadTwo}
                 </p>
               </div>

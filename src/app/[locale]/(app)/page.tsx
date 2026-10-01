@@ -343,9 +343,22 @@ export function ReviewsSection() {
     };
   }, []);
 
-  if (!testimonials || testimonials.length === 0) return null;
+  const activeTestimonials =
+    testimonials && testimonials.length > 0
+      ? testimonials
+      : [
+          {
+            id: "nubi-review",
+            quote:
+              "Un service soigné, une ambiance élégante et des expériences qui donnent envie de revenir.",
+            author: "NUBI",
+            rating: 5,
+            spaceName: null,
+          },
+        ];
 
-  const review = testimonials[activeReview] ?? testimonials[0];
+  const review =
+    activeTestimonials[activeReview] ?? activeTestimonials[0];
 
   const total = testimonials.length;
 

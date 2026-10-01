@@ -531,8 +531,9 @@ export default function EventsPage() {
                   />
                 </div>
 
-                <FeaturedEvent event={featuredEvent} />
-              </section>
+                  <FeaturedEvent event={featuredEvent} />
+                </section>
+              </>
             )}
 
             {!featuredEvent && (

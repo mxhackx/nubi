@@ -48,10 +48,10 @@ export const carteFr = {
   universTableName: "La table",
   universTableText:
     "Une cuisine de produits, servie jusqu'à une heure du matin.",
-  universTerrasseName: "La terrasse",
+  universTerrasseName: "Les terrasses",
   universTerrasseText:
     "Cocktails, tables dehors et la lumière du soir sur Cotonou.",
-  universNuitName: "La nuit",
+  universNuitName: "Boîte de nuit",
   universNuitText:
     "Le bar prend le relais, jusqu'à 01:00 — 03:00 le vendredi et le samedi.",
   discover: "Découvrir",
@@ -143,10 +143,10 @@ export const carteEn: CarteText = {
   universTableName: "The table",
   universTableText:
     "A cuisine of produce, served until one in the morning.",
-  universTerrasseName: "The terrace",
+  universTerrasseName: "Terraces",
   universTerrasseText:
     "Cocktails, open-air tables and the evening light over Cotonou.",
-  universNuitName: "The night",
+  universNuitName: "Night club",
   universNuitText:
     "The bar takes over until three in the morning.",
   discover: "Discover",
