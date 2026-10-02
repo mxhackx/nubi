@@ -41,7 +41,11 @@ export const carteFr = {
 
   /* --- Les trois univers --- */
   universEyebrow: "Trois façons de vivre NUBI",
-  universTableName: "Restaurant gastronomique",
+  universTitle: "Un lieu,",
+  universAccent: "trois cartes.",
+  universLead:
+    "Chaque univers a sa lumière, son rythme et sa sélection. Le reste se lit sur place.",
+  universTableName: "La table",
   universTableText:
     "Une cuisine de produits, servie jusqu'à une heure du matin.",
   universTerrasseName: "Les terrasses",
@@ -132,7 +136,11 @@ export const carteEn: CarteText = {
 
   /* --- The three worlds --- */
   universEyebrow: "Three ways to live NUBI",
-  universTableName: "Fine dining",
+  universTitle: "One place,",
+  universAccent: "three menus.",
+  universLead:
+    "Each world has its own light, its own rhythm and its own selection. The rest is read on site.",
+  universTableName: "The table",
   universTableText:
     "A cuisine of produce, served until one in the morning.",
   universTerrasseName: "Terraces",

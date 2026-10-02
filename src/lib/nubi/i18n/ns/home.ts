@@ -34,11 +34,7 @@ export const homeFr = {
   worldsLead:
     "Trois espaces. Trois atmosphères. Une destination qui ne ressemble à aucune autre.",
   worldsDiscover: "Découvrir",
-  worldTitles: [
-    "RESTAURANT GASTRONOMIQUE",
-    "LES TERRASSES",
-    "BOÎTE DE NUIT",
-  ],
+  worldTitles: ["LE RESTAURANT GASTRONOMIQUE", "LES TERRASSES", "LA BOÎTE DE NUIT"],
   worldSubtitles: [
     "GASTRONOMIE",
     "AIR · LUMIÈRE · COCKTAILS",
@@ -115,7 +111,7 @@ export const homeEn: HomeText = {
   worldsLead:
     "Three spaces. Three atmospheres. One destination like no other.",
   worldsDiscover: "Discover",
-  worldTitles: ["FINE DINING", "THE TERRACES", "NIGHT CLUB"],
+  worldTitles: ["THE RESTAURANT", "THE TERRACES", "THE NIGHT"],
   worldSubtitles: [
     "GASTRONOMY",
     "AIR · LIGHT · COCKTAILS",

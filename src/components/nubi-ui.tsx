@@ -674,18 +674,7 @@ export function PageHero({
       >
         {layout === "bande" ? (
           <>
-            <div
-              className={`relative left-1/2 w-screen -translate-x-1/2 overflow-hidden ${
-                plateHeight ??
-                "h-[46vh] max-h-[520px] min-h-[260px] md:h-[62vh] md:max-h-[660px]"
-              }`}
-            >
-              <img
-                src={image}
-                alt={imageAlt}
-                className={`nubi-photo ${CROP[focus]} h-full w-full`}
-              />
-            </div>
+            {!fullBleed && plate}
 
             <div className={fullBleed ? pane : `mt-12 md:mt-16 ${pane}`}>
               {headline}

@@ -520,15 +520,16 @@ export default function EventsPage() {
         !error && (
           <>
             {featuredEvent && (
-              <>
-                <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
-                  <div className="mb-12">
-                    <SectionHeading
-                      eyebrow={t.news.featuredEyebrow}
-                      title={t.news.featuredTitle}
-                      accent={t.news.featuredAccent}
-                    />
-                  </div>
+              <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
+                <div className="mb-12">
+                  <SectionHeading
+                    eyebrow={t.news.featuredEyebrow}
+                    title={t.news.featuredTitle}
+                    accent={t.news.featuredAccent}
+                    surface="clair"
+                    tone="brand"
+                  />
+                </div>
 
                   <FeaturedEvent event={featuredEvent} />
                 </section>
@@ -658,86 +659,11 @@ export default function EventsPage() {
           </>
         )}
 
-      <section className="border-b border-mauve/25 bg-noir-profond py-16 md:py-20">
-        <div className="nubi-shell flex flex-col gap-3 lg:flex-row">
-          <div className="relative flex-1">
-            <Search
-              size={17}
-              strokeWidth={1.4}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-feu"
-            />
+      {/* =========================================================
+          LES GENRES DE SOIRÉE
+      ========================================================== */}
 
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setVisibleCount(3);
-              }}
-              placeholder={t.news.searchPlaceholder}
-              className="h-12 w-full border border-mauve/35 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu"
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-mauve-clair/75 transition-colors hover:text-perle"
-              >
-                <X size={15} strokeWidth={1.4} />
-              </button>
-            )}
-          </div>
-
-          <SelectField
-            value={month}
-            onChange={(value) => {
-              setMonth(value);
-              setVisibleCount(3);
-            }}
-            options={monthFilters}
-          />
-
-          <SelectField
-            value={weekday}
-            onChange={(value) => {
-              setWeekday(value);
-              setVisibleCount(3);
-            }}
-            options={weekdayFilters}
-          />
-
-          <SelectField
-            value={category}
-            onChange={(value) => {
-              setCategory(value);
-              setVisibleCount(3);
-            }}
-            options={categoryFilters}
-          />
-        </div>
-
-        {hasActiveFilters && (
-          <div className="nubi-shell flex items-center justify-between border-t border-mauve/25 py-4">
-            <p className="text-xs text-mauve-clair/75">
-              {(filteredEvents.length > 1
-                ? t.news.foundOther
-                : t.news.foundOne
-              ).replace("{n}", String(filteredEvents.length))}
-            </p>
-
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-perle"
-            >
-              {t.news.reset}
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="nubi-shell border-b border-mauve/25 py-20 md:py-28">
+      <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">
           <SectionHeading
             eyebrow={t.news.typesEyebrow}

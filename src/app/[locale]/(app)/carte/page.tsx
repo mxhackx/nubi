@@ -2,7 +2,6 @@
 
 import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
 import { useI18n } from "@/lib/nubi/i18n/use-i18n";
-import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 
 import {
@@ -26,6 +25,8 @@ const CARD_LIMIT = 4;
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
    Chaque visuel mène à la fiche du produit. */
 
+/* La planche seule dans son cadre de glace, la légende dessous : rien
+   d'écrit sur une photo. */
 function CardList({ items }: { items: MenuItem[] }) {
   return (
     <div className="nubi-cascade grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
@@ -132,8 +133,6 @@ export default function CartePage() {
     );
   }
 
-  const visible = useMemo(() => sections, [sections]);
-
   return (
     <main className="bg-blanc text-encre">
       <PageHero
@@ -147,6 +146,9 @@ export default function CartePage() {
         secondary={t.carte.heroSecondary}
         secondaryHref="#univers"
         scrim="clair"
+        tone="brand"
+        ctaTone="brand"
+        imageAlt={t.carte.heroTitle}
         footer={
           <>
             <span>{t.carte.footerCity}</span>
@@ -155,7 +157,14 @@ export default function CartePage() {
         }
       />
 
-      {visible.map((section, index) => {
+      {/* =========================================================
+          LES SECTIONS DE LA CARTE
+
+          Une section sur deux pose sa glace sur le perle : la page
+          avance par respirations, pas par cases.
+      ========================================================= */}
+
+      {sections.map((section, index) => {
         const heading = headingFor(section);
         const onPerle = index % 2 === 1;
 
@@ -163,9 +172,9 @@ export default function CartePage() {
           <section
             key={section.slug}
             className={
-              index > 0
-                ? "border-t border-encre/12 py-24 md:py-32"
-                : "py-24 md:py-32"
+              onPerle
+                ? "border-t border-encre/12 bg-perle py-24 md:py-32"
+                : "border-t border-encre/12 py-24 md:py-32"
             }
           >
             <div className="nubi-shell nubi-vue relative">
@@ -175,7 +184,8 @@ export default function CartePage() {
                   title={heading.title}
                   accent={heading.accent}
                   lead={heading.lead}
-                  surface="clair"
+                  surface={onPerle ? "perle" : "clair"}
+                  tone="brand"
                 />
 
                 <p className="max-w-xs text-sm leading-7 text-encre/70">
@@ -184,18 +194,17 @@ export default function CartePage() {
                 </p>
               </div>
 
-              {/* La carte affichée est une sélection : au-delà, c'est sur le
-                  site du bar que les références continuent. Un filtre ou une
-                  recherche est une demande précise, elle ne tronque rien. */}
+              {/* La carte affichée est une sélection : au-delà de quatre
+                  références, c'est sur le site du bar que la suite se lit. */}
               <CardList items={section.items.slice(0, CARD_LIMIT)} />
 
               {section.items.length > CARD_LIMIT && (
-                <div className="mt-10 flex justify-end">
-                  <UnderlineLink
-                    href={FULL_MENU_URL}
-                    newTab
-                    surface="clair"
-                  >
+                <div className="mt-12 flex items-center justify-between gap-8">
+                  <p className="hidden text-[10px] uppercase tracking-[0.25em] text-encre/70 sm:block">
+                    {t.carte.showingSelection}
+                  </p>
+
+                  <UnderlineLink href={FULL_MENU_URL} surface="clair">
                     {t.ui.fullMenu}
                   </UnderlineLink>
                 </div>

@@ -208,8 +208,9 @@ export default function NubiNightPage() {
         </div>
       </section>
 
-      {/* Bandeau défilé pro : noir + violet, en rendu verre. */}
-      <section className="relative z-10 overflow-hidden border-y border-violet/25 bg-nuit-profond py-5 text-violet-clair">
+      {/* Le bandeau défilé prend la couleur de l'enseigne, mais sur une
+          bande d'encre : c'est un signature, pas une fête foraine. */}
+      <section className="relative overflow-hidden border-y border-violet/35 bg-violet-profond py-5 text-blanc">
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{
@@ -231,7 +232,10 @@ export default function NubiNightPage() {
                     {item}
                   </span>
 
-                  <Sparkles size={20} className="text-violet/80" />
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-violet-clair/70"
+                  />
                 </div>
               ))}
             </div>

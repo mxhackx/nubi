@@ -137,6 +137,10 @@ export default function GastronomicPage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-blanc text-encre">
+      {/* La page du restaurant gastro se lit sur le jour : blanc et marbre,
+          le rouge des tables en signal, le violet de la maison en réponse,
+          et deux bandes d'encre seulement — le manifeste et la salle. */}
+
       {/* =========================================================
           HERO — la grande table, posée sur le jour
       ========================================================== */}
@@ -153,8 +157,9 @@ export default function GastronomicPage() {
         secondary={t.ui.viewCarte}
         secondaryHref="/carte"
         title={t.restaurant.heroTitle}
-        tone="brand"
         scrim="clair"
+        tone="rouge"
+        ctaTone="brand"
         footer={
           <>
             <span>{t.restaurant.heroAddress}</span>
@@ -167,8 +172,8 @@ export default function GastronomicPage() {
           MANIFESTE — la seule entrée sombre, pour planter le décor
       ========================================================== */}
 
-      <section className="bg-blanc py-32 md:py-44">
-        <div className="nubi-shell">
+      <section className="nubi-voile py-32 md:py-44">
+        <div className="nubi-shell nubi-vue">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <Eyebrow tone="brand" surface="clair" rule>
@@ -244,55 +249,54 @@ export default function GastronomicPage() {
           PLAT SIGNATURE — la glace posée sur le marbre
       ========================================================== */}
 
-      <section className="bg-perle py-28 md:py-36 text-encre">
-        <div className="nubi-shell">
-          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <Plate
-                alt={t.restaurant.dishTitleOne}
-                caption={
-                  <>
-                    <span>{t.restaurant.dishTag}</span>
-                    <span>Cotonou</span>
-                  </>
-                }
-                focus="centre"
-                height="aspect-[4/5]"
-                src={NUBI_IMAGES.plats.calamars}
-                surface="perle"
-              />
-            </div>
+      <section className="bg-perle py-28 text-encre md:py-36">
+        <div className="nubi-shell nubi-vue">
+          <div className="nubi-glass-jour rounded-cadre px-7 py-12 md:px-10 md:py-14">
+            <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-6">
+                <Plate
+                  alt={t.restaurant.dishTitleOne}
+                  caption={
+                    <>
+                      <span>{t.restaurant.dishTag}</span>
+                      <span>Cotonou</span>
+                    </>
+                  }
+                  focus="centre"
+                  height="aspect-[4/5]"
+                  src={NUBI_IMAGES.plats.calamars}
+                  surface="perle"
+                />
+              </div>
 
-            <div className="lg:col-span-5 lg:col-start-8">
-              <Eyebrow tone="brand" surface="perle" rule>
-                {t.restaurant.dishEyebrow}
-              </Eyebrow>
+              <div className="lg:col-span-5 lg:col-start-8">
+                <Eyebrow tone="rouge" surface="perle" rule>
+                  {t.restaurant.dishEyebrow}
+                </Eyebrow>
 
-              <Display
-                surface="perle"
-                className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]"
-              >
-                {t.restaurant.dishTitleOne}
-                <br />
-                {t.restaurant.dishTitleTwo}
-                <br />
-                <span className="text-rouge-clair">
-                  {t.restaurant.dishAccent}
-                </span>
-              </Display>
+                <Display surface="perle" className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
+                  {t.restaurant.dishTitleOne}
+                  <br />
+                  {t.restaurant.dishTitleTwo}
+                  <br />
+                  <span className="text-violet-profond">
+                    {t.restaurant.dishAccent}
+                  </span>
+                </Display>
 
-              <p className="mt-9 max-w-md text-sm leading-8 text-encre/70">
-                {t.restaurant.dishLead}
-              </p>
+                <p className="mt-9 max-w-md text-sm leading-8 text-encre/70">
+                  {t.restaurant.dishLead}
+                </p>
 
-              <UnderlineLink
-                href="/carte"
-                tone="brand"
-                surface="perle"
-                className="mt-10"
-              >
-                {t.ui.viewCarte}
-              </UnderlineLink>
+                <UnderlineLink
+                  href="/carte"
+                  surface="perle"
+                  tone="rouge"
+                  className="mt-10"
+                >
+                  {t.ui.viewCarte}
+                </UnderlineLink>
+              </div>
             </div>
           </div>
         </div>

@@ -65,19 +65,6 @@ export const terrasseFr = {
   experienceLead:
     "Une terrasse pensée pour les conversations qui s'étirent, les repas qui prennent leur temps et les couchers de soleil qu'on regarde jusqu'au bout.",
 
-  /* --- Les couleurs relevées sur place --- */
-  paletteEyebrow: "Les couleurs du lieu",
-  paletteTitle: "Bleu,",
-  paletteAccent: "violet, lumière.",
-  paletteLead:
-    "La palette de la terrasse n'a pas été inventée : elle est prélevée sur place, dans ses sols, ses chaises et ses plantes.",
-  palette1Name: "Blanc",
-  palette1Text: "Les surfaces lumineuses qui gardent la terrasse claire du matin au soir.",
-  palette2Name: "Bleu",
-  palette2Text: "Le ciel, la mer et les reflets frais qui accompagnent les longues journées.",
-  palette3Name: "Violet",
-  palette3Text: "La signature NUBI qui arrive au coucher du soleil et accompagne la nuit.",
-
   /* --- La journée autrement --- */
   dayEyebrow: "NUBI · Terrasse",
   dayTitle: "La soirée",
@@ -160,19 +147,6 @@ export const terrasseEn: TerrasseText = {
   experienceAccent: "to hurry.",
   experienceLead:
     "A terrace made for conversations that stretch on, meals that take their time and sunsets watched to the very end.",
-
-  /* --- Colours sampled on site --- */
-  paletteEyebrow: "The colours of the place",
-  paletteTitle: "Blue,",
-  paletteAccent: "violet, light.",
-  paletteLead:
-    "The terrace palette wasn't invented — it was taken on site, from its floors, its chairs and its plants.",
-  palette1Name: "White",
-  palette1Text: "Bright surfaces that keep the terrace clear from morning to late evening.",
-  palette2Name: "Blue",
-  palette2Text: "Sky, sea and cool reflections that follow the long days.",
-  palette3Name: "Violet",
-  palette3Text: "The NUBI signature that appears at sunset and carries into the night.",
 
   /* --- The day, differently --- */
   dayEyebrow: "NUBI · Terrace",
