@@ -3,6 +3,7 @@
 import { NubiLink as Link } from "@/lib/nubi/i18n/nubi-link";
 import { useI18n } from "@/lib/nubi/i18n/use-i18n";
 import { ArrowUpRight } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
 import type { ReactNode } from "react";
 
 /* =========================================================
@@ -39,6 +40,54 @@ export function Grain() {
   );
 }
 
+/* --- L'apparition : une section s'écrit quand elle arrive ---
+
+   `once` : on ne rejoue jamais un titre déjà lu. Et `reducedMotion="user"`
+   pose les déplacements quand la personne le demande — l'animation habille
+   la lecture, elle ne la porte jamais. */
+
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  distance = 26,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  distance?: number;
+}) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className={className}
+        initial={{ opacity: 0, y: distance }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay }}
+        viewport={{ amount: 0.22, once: true }}
+        whileInView={{ opacity: 1, y: 0 }}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
+  );
+}
+
+/* --- La lumière du lieu ---
+
+   La nappe de violet ne se peint plus sur un fond : elle est une veilleuse
+   qui respire derrière le voile, lente et jamais éteinte. */
+
+export function Halo({ jour = false }: { jour?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`nubi-halo pointer-events-none absolute inset-x-0 -top-24 z-0 h-[60%] ${
+        jour ? "nubi-halo-jour" : ""
+      }`}
+    />
+  );
+}
+
 /* --- Ton des sections ---
 
    Chaque ton porte sa propre écriture : un accent qui s'y lit vraiment
@@ -51,11 +100,15 @@ export function Grain() {
    surface, elle reste dans les photographies.
 --------------------------------------------------------- */
 
-export type SurfaceTone = "noir" | "clair" | "perle" | "profond" | "nuit";
+export type SurfaceTone = "noir" | "clair" | "perle" | "profond" | "prune" | "nuit";
 
-/* Un accent de maison (le violet des néons), un accent de piste (le
-   magenta, réservé à la boîte), et deux neutres de service. */
-type Accent = "brand" | "neon" | "perle" | "ivoire";
+/* Le premier accent est celui de la maison (le violet des néons), le second
+   celui de la piste (le magenta, réservé à la boîte). Les deux derniers
+   portent les univers qui ont leur propre lumière : le rouge des tables
+   gastro, le bleu du ciel de terrasse. Chaque ton choisit la variante qui
+   s'y lit — aucune teinte claire ne se pose sur le blanc, aucune sombre sur
+   l'encre. Deux neutres de service ferment la liste. */
+type Accent = "brand" | "neon" | "rouge" | "ciel" | "perle" | "ivoire";
 
 export const SURFACES: Record<
   SurfaceTone,
@@ -82,6 +135,8 @@ export const SURFACES: Record<
     accent: {
       brand: "text-violet-clair",
       neon: "text-neon",
+      rouge: "text-rouge-clair",
+      ciel: "text-ciel-clair",
       perle: "text-perle",
       ivoire: "text-mauve-clair",
     },
@@ -97,6 +152,8 @@ export const SURFACES: Record<
     accent: {
       brand: "text-violet",
       neon: "text-neon-profond",
+      rouge: "text-rouge-vin",
+      ciel: "text-ciel-profond",
       perle: "text-ombre",
       ivoire: "text-encre/70",
     },
@@ -111,6 +168,8 @@ export const SURFACES: Record<
     accent: {
       brand: "text-violet-profond",
       neon: "text-neon-profond",
+      rouge: "text-rouge-vin",
+      ciel: "text-ciel-profond",
       perle: "text-ombre",
       ivoire: "text-encre/70",
     },
@@ -125,6 +184,25 @@ export const SURFACES: Record<
     accent: {
       brand: "text-violet-clair",
       neon: "text-neon",
+      rouge: "text-rouge-clair",
+      ciel: "text-ciel-clair",
+      perle: "text-perle",
+      ivoire: "text-mauve-clair",
+    },
+  },
+  /* La nuit tombée sur la terrasse : le violet profond des néons éteints.
+     C'est le seul fond sombre de la page de jour. */
+  prune: {
+    shell: "bg-violet-profond text-blanc",
+    body: "text-blanc",
+    muted: "text-mauve-clair/75",
+    hairline: "border-violet-clair/25",
+    light: false,
+    accent: {
+      brand: "text-violet-clair",
+      neon: "text-neon-clair",
+      rouge: "text-rouge-clair",
+      ciel: "text-ciel-clair",
       perle: "text-perle",
       ivoire: "text-mauve-clair",
     },
@@ -140,6 +218,8 @@ export const SURFACES: Record<
     accent: {
       brand: "text-violet-clair",
       neon: "text-neon-clair",
+      rouge: "text-rouge-clair",
+      ciel: "text-ciel-clair",
       perle: "text-perle",
       ivoire: "text-mauve-clair",
     },
@@ -175,12 +255,16 @@ export function Eyebrow({
     ? {
         brand: "bg-violet",
         neon: "bg-neon-profond",
+        rouge: "bg-rouge-vin",
+        ciel: "bg-ciel-profond",
         perle: "bg-encre/40",
         ivoire: "bg-encre/30",
       }
     : {
         brand: "bg-violet-clair",
         neon: "bg-neon",
+        rouge: "bg-rouge-clair",
+        ciel: "bg-ciel-clair",
         perle: "bg-perle",
         ivoire: "bg-mauve-clair/50",
       };
@@ -188,11 +272,13 @@ export function Eyebrow({
   return (
     <div className={`flex items-center gap-4 ${className}`}>
       {rule && (
-        <span className={`h-px w-14 rounded-full ${rules[tone]}`} />
+        <span
+          className={`nubi-filet h-px w-14 rounded-full ${rules[tone]}`}
+        />
       )}
 
       <span
-        className={`text-[10px] font-medium uppercase tracking-[0.32em] ${surface_.accent[tone]}`}
+        className={`nubi-rise nubi-retard-1 text-[10px] font-medium uppercase tracking-[0.32em] ${surface_.accent[tone]}`}
       >
         {children}
       </span>
@@ -262,6 +348,20 @@ export function Cta({
       solid: "border border-neon bg-neon text-encre hover:bg-neon-clair",
       outline: "nubi-glass text-blanc hover:border-neon hover:text-neon",
     },
+    /* Les deux accents d'univers ne servent que sur leur page : le rouge des
+       tables gastro, le bleu du ciel de terrasse. */
+    rouge: {
+      solid:
+        "border border-rouge-clair bg-rouge-clair text-encre hover:border-rouge-vin hover:bg-rouge-vin hover:text-blanc",
+      outline:
+        "nubi-glass text-blanc hover:border-rouge-clair hover:text-rouge-clair",
+    },
+    ciel: {
+      solid:
+        "border border-ciel-clair bg-ciel-clair text-encre hover:border-ciel-profond hover:bg-ciel-profond hover:text-blanc",
+      outline:
+        "nubi-glass text-blanc hover:border-ciel-clair hover:text-ciel-clair",
+    },
     ivoire: {
       solid: "border border-blanc bg-blanc text-encre hover:bg-violet-clair",
       outline: "nubi-glass text-blanc hover:border-blanc hover:text-blanc",
@@ -283,7 +383,7 @@ export function Cta({
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`group inline-flex items-center justify-center gap-4 rounded-full px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
+      className={`nubi-eclair group inline-flex items-center justify-center gap-4 rounded-full px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
     >
       {children}
 
@@ -319,6 +419,9 @@ export function UnderlineLink({
     brand:
       "border-mauve/40 text-blanc hover:border-violet-clair hover:text-violet-clair",
     neon: "border-mauve/40 text-blanc hover:border-neon hover:text-neon",
+    rouge:
+      "border-mauve/40 text-blanc hover:border-rouge-clair hover:text-rouge-clair",
+    ciel: "border-mauve/40 text-blanc hover:border-ciel-clair hover:text-ciel-clair",
     perle: "border-mauve/40 text-blanc hover:border-perle hover:text-perle",
     ivoire: "border-mauve/40 text-blanc hover:border-blanc hover:text-blanc",
   };
@@ -326,6 +429,8 @@ export function UnderlineLink({
   const light: Record<Accent, string> = {
     brand: "border-encre/25 text-encre hover:border-violet hover:text-violet",
     neon: "border-encre/25 text-encre hover:border-neon-profond hover:text-neon-profond",
+    rouge: "border-encre/25 text-encre hover:border-rouge-vin hover:text-rouge-vin",
+    ciel: "border-encre/25 text-encre hover:border-ciel-profond hover:text-ciel-profond",
     perle: "border-encre/25 text-encre hover:border-ombre hover:text-ombre",
     ivoire: "border-encre/25 text-encre hover:border-encre hover:text-encre",
   };
@@ -339,7 +444,9 @@ export function UnderlineLink({
       className={`inline-flex w-fit items-center gap-4 border-b pb-3 text-[10px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${map[tone]} ${className}`}
     >
       {children}
-      <span aria-hidden="true">↗</span>
+      {/* La flèche dit où l'on va : oblique quand l'onglet se dédouble,
+          droite quand la page prend la place de la session en cours. */}
+      <span aria-hidden="true">{newTab ? "↗" : "→"}</span>
     </Link>
   );
 }
@@ -367,6 +474,7 @@ export function Plate({
   surface = "noir",
   className = "",
   imgClassName = "",
+  radius = "rounded-cadre",
 }: {
   src: string;
   alt: string;
@@ -376,12 +484,15 @@ export function Plate({
   surface?: SurfaceTone;
   className?: string;
   imgClassName?: string;
+  /* Une planche qui recouvre toute la largeur de l'écran n'a pas d'angle :
+     le rayon se retire à l'appel, pas dans une variante de classe. */
+  radius?: string;
 }) {
   const surface_ = SURFACES[surface];
 
   return (
     <figure
-      className={`relative overflow-hidden rounded-cadre ${surface_.hairline} border ${
+      className={`relative overflow-hidden ${radius} ${surface_.hairline} border ${
         surface_.light ? "bg-white/60" : "bg-panneau/40"
       } ${className}`}
     >
@@ -404,9 +515,10 @@ export function Plate({
   );
 }
 
-/* --- Hero de page : deux implantations, aucune ne écrit sur un visage ---
+/* --- Hero de page : trois implantations, aucune ne écrit sur un visage ---
 
    "bande"  — la photo en plateau, le titre sur l'encre en dessous.
+   "bande" + bleed — la photo recouvre toute la largeur de l'écran.
    "franc"  — le titre à gauche sur l'encre, le plateau à droite. --- */
 
 export function PageHero({
@@ -424,6 +536,7 @@ export function PageHero({
   scrim = "sombre",
   footer,
   layout = "bande",
+  bleed = false,
   focus = "centre",
   imageAlt = "",
   plateHeight,
@@ -444,6 +557,9 @@ export function PageHero({
   scrim?: "sombre" | "clair";
   footer?: ReactNode;
   layout?: "bande" | "franc";
+  /* La photo du jour prend toute la largeur : elle sort de la gouttière
+     du gabarit et n'a plus d'angle. */
+  bleed?: boolean;
   focus?: PhotoFocus;
   imageAlt?: string;
   plateHeight?: string;
@@ -463,7 +579,7 @@ export function PageHero({
       </Eyebrow>
 
       <h1
-        className={`font-revolve text-[clamp(2.9rem,8.5vw,7.5rem)] leading-[0.85] tracking-[-0.03em] ${surface_.body}`}
+        className={`nubi-velum nubi-retard-1 font-revolve text-[clamp(2.9rem,8.5vw,7.5rem)] leading-[0.85] tracking-[-0.03em] ${surface_.body}`}
       >
         {title}
         {accent && (
@@ -479,11 +595,15 @@ export function PageHero({
   const actions = (
     <div className="flex flex-col gap-8">
       {lead && (
-        <p className={`max-w-md text-sm leading-7 ${surface_.muted}`}>{lead}</p>
+        <p
+          className={`nubi-rise nubi-retard-3 max-w-md text-sm leading-7 ${surface_.muted}`}
+        >
+          {lead}
+        </p>
       )}
 
       {hasActions && (
-        <div className="flex flex-wrap gap-4">
+        <div className="nubi-rise nubi-retard-4 flex flex-wrap gap-4">
           {cta && ctaHref && (
             <Cta href={ctaHref} tone={ctaTone} variant={light ? "noir" : "solid"}>
               {cta}
@@ -504,36 +624,72 @@ export function PageHero({
     </div>
   );
 
+  const fullBleed = layout === "bande" && bleed;
+
+  /* La vitrine du titre : la même dalle de verre que le hero de l'accueil.
+     Le fond voile, lui, est la nappe du lieu — encre qui monte vers le
+     violet la nuit, blanc voilé le jour. Un seul style de hero pour tout
+     le site, trois implantations selon la page. */
+  const ground = light ? "nubi-voile-jour" : "nubi-voile";
+  const pane = `${light ? "nubi-glass-jour" : "nubi-glass"} rounded-cadre px-6 py-10 md:px-10 md:py-12`;
+
+  const headline = (
+    <div className="grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
+      <div className="md:col-span-7">{heading}</div>
+      <div className="md:col-span-5">{actions}</div>
+    </div>
+  );
+
+  const plate = (
+    <Plate
+      alt={imageAlt}
+      focus={focus}
+      height={
+        plateHeight ??
+        (fullBleed
+          ? "h-[52vh] max-h-[640px] min-h-[280px] md:h-[64vh] md:max-h-[720px]"
+          : "h-[46vh] max-h-[520px] min-h-[260px] md:h-[62vh] md:max-h-[660px]")
+      }
+      imgClassName="nubi-ampleur"
+      radius={fullBleed ? "rounded-none" : "rounded-cadre"}
+      src={image}
+      surface={surface}
+    />
+  );
+
   return (
-    <section className={`relative overflow-hidden ${surface_.shell}`}>
-      <div className="nubi-shell relative z-10 pb-16 pt-28 md:pb-24 md:pt-36">
+    <section className={`relative overflow-hidden ${surface_.shell} ${ground}`}>
+      <Halo jour={light} />
+
+      {fullBleed && (
+        /* La photo du jour recouvre toute la largeur : elle prend la place
+           du gabarit, et le titre s'écrit en dessous, sur le jour. */
+        <div className="pt-24 md:pt-28">{plate}</div>
+      )}
+
+      <div
+        className={`nubi-shell relative z-10 pb-16 md:pb-24 ${
+          fullBleed ? "pt-14 md:pt-20" : "pt-28 md:pt-36"
+        }`}
+      >
         {layout === "bande" ? (
           <>
-            <Plate
-              src={image}
-              alt={imageAlt}
-              focus={focus}
-              surface={surface}
-              height={
-                plateHeight ??
-                "h-[46vh] max-h-[520px] min-h-[260px] md:h-[62vh] md:max-h-[660px]"
-              }
-            />
+            {!fullBleed && plate}
 
-            <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end md:gap-12">
-              <div className="md:col-span-7">{heading}</div>
-              <div className="md:col-span-5">{actions}</div>
+            <div className={fullBleed ? pane : `mt-12 md:mt-16 ${pane}`}>
+              {headline}
             </div>
           </>
         ) : (
           <div className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
-            <div className="md:col-span-6">
+            <div className={`md:col-span-6 ${pane}`}>
               {heading}
               <div className="mt-12">{actions}</div>
             </div>
 
             <div className="md:col-span-6">
               <Plate
+                imgClassName="nubi-ampleur"
                 src={image}
                 alt={imageAlt}
                 focus={focus}
@@ -546,7 +702,7 @@ export function PageHero({
 
         {footer && (
           <div
-            className={`mt-16 flex flex-wrap items-end justify-between gap-6 border-t pt-5 text-[9px] uppercase tracking-[0.25em] ${surface_.hairline} ${light ? "text-encre/70" : "text-mauve-clair/75"}`}
+            className={`nubi-rise nubi-retard-6 mt-16 flex flex-wrap items-end justify-between gap-6 border-t pt-5 text-[9px] uppercase tracking-[0.25em] ${surface_.hairline} ${light ? "text-encre/70" : "text-mauve-clair/75"}`}
           >
             {footer}
           </div>
@@ -581,7 +737,9 @@ export function SectionHeading({
   const accentClass = surface_.accent[tone];
 
   return (
-    <div className={align === "center" ? `text-center ${className}` : className}>
+    <Reveal
+      className={align === "center" ? `text-center ${className}` : className}
+    >
       {eyebrow && (
         <Eyebrow
           tone={tone}
@@ -614,7 +772,7 @@ export function SectionHeading({
           {lead}
         </p>
       )}
-    </div>
+    </Reveal>
   );
 }
 
@@ -677,7 +835,9 @@ export function SectionShell({
         </div>
       )}
 
-      <Container width={width}>{children}</Container>
+      <Container className="nubi-vue" width={width}>
+        {children}
+      </Container>
     </section>
   );
 }
@@ -757,42 +917,46 @@ export function ReserveBanner({
 
   return (
     <section className="relative overflow-hidden bg-noir-profond py-28 md:py-40">
-      <div className="nubi-shell">
-        <Contour className="mb-20 md:mb-28" />
+      <Halo />
+
+      <div className="nubi-shell relative z-10">
+        <Contour className="nubi-filet mb-20 md:mb-28" />
       </div>
 
       <Container width="read">
-        <div className="nubi-glass rounded-cadre px-7 py-14 text-center md:px-14 md:py-16">
-          <Eyebrow tone={tone} surface="profond" className="justify-center">
-            {eyebrow ?? t.ui.bannerEyebrow}
-          </Eyebrow>
+        <Reveal distance={34}>
+          <div className="nubi-glass nubi-levite rounded-cadre px-7 py-14 text-center md:px-14 md:py-16">
+            <Eyebrow tone={tone} surface="profond" className="justify-center">
+              {eyebrow ?? t.ui.bannerEyebrow}
+            </Eyebrow>
 
-          <Display
-            tone={tone}
-            surface="profond"
-            className="mt-7 text-[clamp(2.8rem,7vw,6rem)]"
-          >
-            {title ?? t.ui.bannerTitle}
-            <br />
-            <span className={SURFACES.profond.accent[tone]}>
-              {accent ?? t.ui.bannerAccent}
-            </span>
-          </Display>
+            <Display
+              tone={tone}
+              surface="profond"
+              className="mt-7 text-[clamp(2.8rem,7vw,6rem)]"
+            >
+              {title ?? t.ui.bannerTitle}
+              <br />
+              <span className={SURFACES.profond.accent[tone]}>
+                {accent ?? t.ui.bannerAccent}
+              </span>
+            </Display>
 
-          {lead && (
-            <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
-              {lead}
-            </p>
-          )}
+            {lead && (
+              <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
+                {lead}
+              </p>
+            )}
 
-          <CtaPair
-            className="mt-12 justify-center"
-            align="center"
-            tone={ctaTone}
-            primary={primary}
-            secondary={secondary}
-          />
-        </div>
+            <CtaPair
+              className="mt-12 justify-center"
+              align="center"
+              tone={ctaTone}
+              primary={primary}
+              secondary={secondary}
+            />
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

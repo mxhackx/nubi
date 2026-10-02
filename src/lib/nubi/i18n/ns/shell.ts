@@ -25,6 +25,7 @@ export const navFr = {
   summary: "Sommaire",
   summaryAria: "Sommaire du site",
   logoAria: "NUBI — accueil",
+  callAria: "Appeler NUBI",
 };
 
 export type NavText = typeof navFr;
@@ -51,6 +52,7 @@ export const navEn: NavText = {
   summary: "Contents",
   summaryAria: "Site contents",
   logoAria: "NUBI — home",
+  callAria: "Call NUBI",
 };
 
 export const footerFr = {

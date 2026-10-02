@@ -17,7 +17,6 @@ export const clubFr = {
   heroAfter: "AFTER",
   heroDark: "DARK",
   heroNoSleep: "No sleep / No rules / Just",
-  heroSide: "Music · Food · People · Energy",
   heroLead:
     "Un lieu où la cuisine, les cocktails, la musique et les nuits de Cotonou se rencontrent.",
   heroCta: "Entrer dans la nuit",
@@ -104,7 +103,6 @@ export const clubEn: ClubText = {
   heroAfter: "AFTER",
   heroDark: "DARK",
   heroNoSleep: "No sleep / No rules / Just",
-  heroSide: "Music · Food · People · Energy",
   heroLead:
     "Where the food, the cocktails, the music and the nights of Cotonou meet.",
   heroCta: "Enter the night",

@@ -138,8 +138,8 @@ export function AddToSelection({
         aria-label={t.carte.addToSelectionAria.replace("{name}", item.name)}
         className={
           compact
-            ? "flex h-9 w-9 shrink-0 items-center justify-center border border-mauve/40 text-ivoire/70 transition-colors duration-500 hover:border-feu hover:bg-feu hover:text-noir"
-            : "group/btn inline-flex items-center gap-3 border border-mauve/40 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-feu hover:bg-feu hover:text-noir"
+            ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-encre/25 text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+            : "group/btn inline-flex items-center gap-3 rounded-full border border-encre/25 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
         }
       >
         <Plus size={13} />
@@ -153,15 +153,15 @@ export function AddToSelection({
     <div
       className={
         compact
-          ? "flex h-9 shrink-0 items-center border border-feu bg-feu/10 text-feu"
-          : "inline-flex items-center border border-feu bg-feu/10 text-feu"
+          ? "flex h-9 shrink-0 items-center rounded-full border border-violet bg-violet/8 text-violet"
+          : "inline-flex items-center rounded-full border border-violet bg-violet/8 text-violet"
       }
     >
       <button
         type="button"
         onClick={() => decrease(item.slug)}
         aria-label={t.carte.removeOneAria.replace("{name}", item.name)}
-        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-feu hover:text-noir"
+        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 hover:bg-violet hover:text-blanc"
       >
         <Minus size={13} />
       </button>
@@ -174,7 +174,7 @@ export function AddToSelection({
         type="button"
         onClick={() => add({ slug: item.slug, name: item.name })}
         aria-label={t.carte.addOneMoreAria.replace("{name}", item.name)}
-        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-feu hover:text-noir"
+        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 hover:bg-violet hover:text-blanc"
       >
         <Plus size={13} />
       </button>
@@ -195,18 +195,18 @@ export function SelectionTray() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="mx-auto max-w-[680px] border border-feu/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <div className="nubi-glass mx-auto max-w-[680px] rounded-carte border-violet/35 bg-encre/92 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
         >
           <span className="flex items-center gap-4">
-            <span className="flex h-9 w-9 items-center justify-center border border-feu/40 text-feu">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-clair/45 text-violet-clair">
               <ShoppingBag size={14} />
             </span>
 
-            <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire">
+            <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-blanc">
               {(count > 1 ? t.carte.trayCountMany : t.carte.trayCountOne).replace(
                 "{n}",
                 String(count)
@@ -229,7 +229,7 @@ export function SelectionTray() {
                 >
                   <span className="truncate">
                     {entry.name}
-                    <span className="ml-2 text-feu">×{entry.quantity}</span>
+                    <span className="ml-2 text-violet-clair">×{entry.quantity}</span>
                   </span>
                 </li>
               ))}
@@ -239,7 +239,7 @@ export function SelectionTray() {
               <button
                 type="button"
                 onClick={clear}
-                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors duration-300 hover:text-rouge-clair"
+                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors duration-300 hover:text-blanc"
               >
                 <X size={12} />
                 {t.carte.trayClear}
@@ -247,7 +247,7 @@ export function SelectionTray() {
 
               <Link
                 href="/book"
-                className="inline-flex items-center gap-3 bg-feu px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir transition-colors duration-500 hover:bg-perle"
+                className="inline-flex items-center gap-3 rounded-full bg-violet px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-blanc transition-colors duration-500 hover:bg-violet-clair hover:text-encre"
               >
                 <Check size={13} />
                 {t.carte.trayReserve}

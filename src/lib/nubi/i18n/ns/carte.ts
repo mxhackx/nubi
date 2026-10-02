@@ -1,12 +1,12 @@
 /* =========================================================
    NUBI — Textes de la carte.
 
-   Couvre la page /carte (filtres espace et famille, recherche,
-   résultats, section des trois univers), l'état introuvable partagé
-   et la fiche d'un plat. Les données de la carte elles-mêmes — noms,
-   descriptions, catégories et intitulés d'espace servis par /api/menu
-   — restent en français : choix produit assumé. Seuls les libellés
-   autour de la carte sont traduits ici.
+   Couvre la page /carte (sélections de références, section des trois
+   univers), l'état introuvable partagé et la fiche d'un plat. Les
+   données de la carte elles-mêmes — noms, descriptions, catégories et
+   intitulés d'espace servis par /api/menu — restent en français : choix
+   produit assumé. Seuls les libellés autour de la carte sont traduits
+   ici.
 ========================================================= */
 
 export const carteFr = {
@@ -22,21 +22,10 @@ export const carteFr = {
   footerCity: "Cotonou",
   footerService: "Jusqu'à 03:00 le vendredi et le samedi",
 
-  /* --- Filtres espace et famille --- */
-  filterUnivers: "Univers",
-  filterAll: "Toute la carte",
-  filterFamily: "Famille",
-  filterAllFamilies: "Toutes",
-  searchPlaceholder: "Rechercher une référence",
-  searchAria: "Rechercher une référence sur la carte",
-
-  /* --- Résultats et état vide --- */
-  resultOne: "{n} référence",
-  resultMany: "{n} références",
-  resetFilters: "Réinitialiser",
+  /* --- La sélection présentée --- */
+  showingSelection: "Sélection présentée en ligne",
+  wholeCarte: "Toute la carte",
   referencesUnit: "références.",
-  emptyText:
-    "Aucune référence ne correspond à cette combinaison. La carte complète est remise en salle — et nos équipes se feront un plaisir de vous conseiller.",
 
   /* --- Titres écrits pour les deux sections --- */
   cocktailsEyebrow: "Bar",
@@ -52,6 +41,10 @@ export const carteFr = {
 
   /* --- Les trois univers --- */
   universEyebrow: "Trois façons de vivre NUBI",
+  universTitle: "Un lieu,",
+  universAccent: "trois cartes.",
+  universLead:
+    "Chaque univers a sa lumière, son rythme et sa sélection. Le reste se lit sur place.",
   universTableName: "La table",
   universTableText:
     "Une cuisine de produits, servie jusqu'à une heure du matin.",
@@ -124,21 +117,10 @@ export const carteEn: CarteText = {
   footerCity: "Cotonou",
   footerService: "Service until 03:00",
 
-  /* --- Space and category filters --- */
-  filterUnivers: "Universe",
-  filterAll: "The full menu",
-  filterFamily: "Category",
-  filterAllFamilies: "All",
-  searchPlaceholder: "Search a reference",
-  searchAria: "Search a reference on the menu",
-
-  /* --- Results and empty state --- */
-  resultOne: "{n} reference",
-  resultMany: "{n} references",
-  resetFilters: "Reset",
+  /* --- What is shown online --- */
+  showingSelection: "Selection presented online",
+  wholeCarte: "The whole menu",
   referencesUnit: "references.",
-  emptyText:
-    "No reference matches this combination. The full menu is handed to you in the room — and our teams will be glad to advise you.",
 
   /* --- Headings written for the two sections --- */
   cocktailsEyebrow: "Bar",
@@ -154,6 +136,10 @@ export const carteEn: CarteText = {
 
   /* --- The three worlds --- */
   universEyebrow: "Three ways to live NUBI",
+  universTitle: "One place,",
+  universAccent: "three menus.",
+  universLead:
+    "Each world has its own light, its own rhythm and its own selection. The rest is read on site.",
   universTableName: "The table",
   universTableText:
     "A cuisine of produce, served until one in the morning.",

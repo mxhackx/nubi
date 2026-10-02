@@ -469,22 +469,27 @@ async function seedNews(spaceIds: Map<string, string>) {
    AVIS
 ========================================================= */
 
+/* La note se merite : cinq pour les deux soirées pleines, quatre là où la
+   leçon est moins unanime. Rien au-dessus de ce que disent les verbatims. */
 const reviews = [
   {
     name: "Sarah A.",
     spaceType: "RESTAURANT" as const,
+    rating: 5,
     content:
       "Une atmosphère complètement différente de ce qu'on peut trouver à Cotonou. On vient pour dîner et finalement on reste toute la nuit.",
   },
   {
     name: "Kevin M.",
     spaceType: "BOITE" as const,
+    rating: 5,
     content:
       "Le lieu change complètement entre le début de soirée et la nuit. L'ambiance est incroyable.",
   },
   {
     name: "Mélanie D.",
     spaceType: "TERRASSE" as const,
+    rating: 4,
     content:
       "La terrasse est magnifique, la cuisine est soignée et le service crée vraiment une expérience.",
   },
@@ -495,7 +500,7 @@ async function seedReviews(spaceIds: Map<string, string>) {
     const data = {
       name: review.name,
       content: review.content,
-      rating: null,
+      rating: review.rating,
       status: "PUBLISHED" as const,
       publishedAt: cotonou(2026, 9, 1, 12),
       spaceId: spaceIds.get(review.spaceType) ?? null,

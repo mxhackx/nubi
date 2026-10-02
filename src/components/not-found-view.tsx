@@ -43,18 +43,18 @@ export default function NotFoundView() {
         </div>
 
         <div className="lg:col-span-6">
-          <Eyebrow rule tone="feu">
+          <Eyebrow rule tone="brand">
             {t.notFound.eyebrow}
           </Eyebrow>
 
-          <p className="mt-8 font-revolve text-[clamp(5rem,13vw,10rem)] leading-[0.82] tracking-[-0.03em] text-feu">
+          <p className="mt-8 font-revolve text-[clamp(5rem,13vw,10rem)] leading-[0.82] tracking-[-0.03em] text-violet-clair">
             404
           </p>
 
           <Display className="mt-6 text-[clamp(2.2rem,5.5vw,4rem)]">
             {t.notFound.titleOne}
             <br />
-            <span className="text-feu">{t.notFound.titleAccent}</span>
+            <span className="text-violet-clair">{t.notFound.titleAccent}</span>
           </Display>
 
           <p className="mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
@@ -72,21 +72,21 @@ export default function NotFoundView() {
           <div className="mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-mauve/25 pt-8 text-[10px] uppercase tracking-[0.25em]">
             <Link
               href="/carte"
-              className="text-mauve-clair/75 transition-colors hover:text-feu"
+              className="text-mauve-clair/75 transition-colors hover:text-violet-clair"
             >
               {t.notFound.linkCarte}
             </Link>
 
             <Link
               href="/blog"
-              className="text-mauve-clair/75 transition-colors hover:text-feu"
+              className="text-mauve-clair/75 transition-colors hover:text-violet-clair"
             >
               {t.notFound.linkEvents}
             </Link>
 
             <Link
               href="/about"
-              className="text-mauve-clair/75 transition-colors hover:text-feu"
+              className="text-mauve-clair/75 transition-colors hover:text-violet-clair"
             >
               {t.notFound.linkAbout}
             </Link>

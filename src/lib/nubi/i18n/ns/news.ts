@@ -20,6 +20,9 @@ export const newsFr = {
   heroFooterCity: "Cotonou",
 
   /* --- Filtres --- */
+  filterEyebrow: "NUBI · Filtres",
+  filterTitle: "Trouver sa soirée",
+  filterActive: "Filtres actifs",
   searchPlaceholder: "Rechercher un événement",
   filterAllMonths: "Tous les mois",
   filterAllDays: "Tous les jours",
@@ -109,6 +112,9 @@ export const newsEn: NewsText = {
   heroFooterCity: "Cotonou",
 
   /* --- Filters --- */
+  filterEyebrow: "NUBI · Filters",
+  filterTitle: "Find your night",
+  filterActive: "Filters applied",
   searchPlaceholder: "Search an event",
   filterAllMonths: "All months",
   filterAllDays: "All days",

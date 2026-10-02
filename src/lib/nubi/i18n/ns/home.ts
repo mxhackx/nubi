@@ -25,7 +25,7 @@ export const homeFr = {
   introTitle: "THREE WORLDS.",
   introTitleAccent: "ONE EXPERIENCE.",
   introLead:
-    "NUBI est un espace qui refuse de rester immobile. La table, la terrasse et la nuit possèdent chacun leur propre rythme. Trois expériences différentes réunies par une même identité.",
+    "La table, la terrasse et la nuit possèdent chacun leur propre rythme. Trois expériences différentes réunies par une même identité.",
 
   /* --- Univers --- */
   worldsEyebrow: "The experiences",
@@ -34,7 +34,7 @@ export const homeFr = {
   worldsLead:
     "Trois espaces. Trois atmosphères. Une destination qui ne ressemble à aucune autre.",
   worldsDiscover: "Découvrir",
-  worldTitles: ["LA TABLE", "LA TERRASSE", "LA NUIT"],
+  worldTitles: ["LE RESTAURANT GASTRONOMIQUE", "LES TERRASSES", "LA BOÎTE DE NUIT"],
   worldSubtitles: [
     "GASTRONOMIE",
     "AIR · LUMIÈRE · COCKTAILS",
@@ -65,6 +65,8 @@ export const homeFr = {
   reviewsVisit: "Visite",
   reviewsVisitSpace: "Visite · {space}",
   reviewsAria: "Avis {n}",
+  reviewsPrevAria: "Avis précédent",
+  reviewsNextAria: "Avis suivant",
   reviewsRatingAria: "{n} étoiles sur 5",
   reviewsNote:
     "Une expérience se raconte rarement en quelques mots. Merci à celles et ceux qui viennent vivre NUBI.",
@@ -109,7 +111,7 @@ export const homeEn: HomeText = {
   worldsLead:
     "Three spaces. Three atmospheres. One destination like no other.",
   worldsDiscover: "Discover",
-  worldTitles: ["THE TABLE", "THE TERRACE", "THE NIGHT"],
+  worldTitles: ["THE RESTAURANT", "THE TERRACES", "THE NIGHT"],
   worldSubtitles: [
     "GASTRONOMY",
     "AIR · LIGHT · COCKTAILS",
@@ -140,6 +142,8 @@ export const homeEn: HomeText = {
   reviewsVisit: "Visit",
   reviewsVisitSpace: "Visit · {space}",
   reviewsAria: "Review {n}",
+  reviewsPrevAria: "Previous review",
+  reviewsNextAria: "Next review",
   reviewsRatingAria: "{n} out of 5 stars",
   reviewsNote:
     "An experience is rarely told in a few words. Thank you to everyone who comes to live NUBI.",

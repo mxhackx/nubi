@@ -136,9 +136,13 @@ export default function GastronomicPage() {
   ];
 
   return (
-    <main className="min-h-screen overflow-hidden bg-encre text-blanc">
+    <main className="min-h-screen overflow-hidden bg-blanc text-encre">
+      {/* La page du restaurant gastro se lit sur le jour : blanc et marbre,
+          le rouge des tables en signal, le violet de la maison en réponse,
+          et deux bandes d'encre seulement — le manifeste et la salle. */}
+
       {/* =========================================================
-          HERO — la grande table, posée sur l'encre
+          HERO — la grande table, posée sur le jour
       ========================================================== */}
 
       <PageHero
@@ -153,7 +157,9 @@ export default function GastronomicPage() {
         secondary={t.ui.viewCarte}
         secondaryHref="/carte"
         title={t.restaurant.heroTitle}
-        tone="brand"
+        scrim="clair"
+        tone="rouge"
+        ctaTone="brand"
         footer={
           <>
             <span>{t.restaurant.heroAddress}</span>
@@ -163,11 +169,11 @@ export default function GastronomicPage() {
       />
 
       {/* =========================================================
-          MANIFESTE
+          MANIFESTE — la seule entrée sombre, pour planter le décor
       ========================================================== */}
 
-      <section className="bg-encre py-32 md:py-44">
-        <div className="nubi-shell">
+      <section className="nubi-voile py-32 md:py-44">
+        <div className="nubi-shell nubi-vue">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <Eyebrow tone="brand" rule>
@@ -202,9 +208,9 @@ export default function GastronomicPage() {
           TROIS PRINCIPES — trois planches, la légende dessous
       ========================================================== */}
 
-      <section className="bg-noir-profond py-28 md:py-36">
-        <div className="nubi-shell">
-          <div className="grid gap-14 md:grid-cols-3 md:gap-8">
+      <section className="bg-blanc py-28 text-encre md:py-36">
+        <div className="nubi-shell nubi-vue">
+          <div className="nubi-cascade grid gap-14 md:grid-cols-3 md:gap-8">
             {dishes.map((item) => (
               <div key={item.number}>
                 <Plate
@@ -212,22 +218,22 @@ export default function GastronomicPage() {
                   focus="bas"
                   height="aspect-[4/5]"
                   src={item.image}
-                  surface="profond"
+                  surface="clair"
                 />
 
                 <div className="mt-7 flex items-center gap-3">
-                  <span className="text-[10px] tracking-[0.25em] text-rouge-clair">
+                  <span className="text-[10px] tracking-[0.25em] text-rouge-vin">
                     [{item.number}]
                   </span>
 
-                  <span className="h-px w-8 bg-rouge-clair" />
+                  <span className="h-px w-8 bg-rouge-vin" />
                 </div>
 
-                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em]">
+                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
                   {item.title}
                 </h3>
 
-                <p className="mt-5 text-sm leading-7 text-mauve-clair/75">
+                <p className="mt-5 text-sm leading-7 text-encre/70">
                   {item.text}
                 </p>
               </div>
@@ -237,49 +243,57 @@ export default function GastronomicPage() {
       </section>
 
       {/* =========================================================
-          PLAT SIGNATURE — la photo garde sa légende pour elle
+          PLAT SIGNATURE — la glace posée sur le marbre
       ========================================================== */}
 
-      <section className="bg-encre py-28 md:py-36">
-        <div className="nubi-shell">
-          <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <Plate
-                alt={t.restaurant.dishTitleOne}
-                caption={
-                  <>
-                    <span>{t.restaurant.dishTag}</span>
-                    <span>Cotonou</span>
-                  </>
-                }
-                focus="centre"
-                height="aspect-[4/5]"
-                src={NUBI_IMAGES.plats.calamars}
-              />
-            </div>
+      <section className="bg-perle py-28 text-encre md:py-36">
+        <div className="nubi-shell nubi-vue">
+          <div className="nubi-glass-jour rounded-cadre px-7 py-12 md:px-10 md:py-14">
+            <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-6">
+                <Plate
+                  alt={t.restaurant.dishTitleOne}
+                  caption={
+                    <>
+                      <span>{t.restaurant.dishTag}</span>
+                      <span>Cotonou</span>
+                    </>
+                  }
+                  focus="centre"
+                  height="aspect-[4/5]"
+                  src={NUBI_IMAGES.plats.calamars}
+                  surface="perle"
+                />
+              </div>
 
-            <div className="lg:col-span-5 lg:col-start-8">
-              <Eyebrow tone="brand" rule>
-                {t.restaurant.dishEyebrow}
-              </Eyebrow>
+              <div className="lg:col-span-5 lg:col-start-8">
+                <Eyebrow tone="rouge" surface="perle" rule>
+                  {t.restaurant.dishEyebrow}
+                </Eyebrow>
 
-              <Display className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
-                {t.restaurant.dishTitleOne}
-                <br />
-                {t.restaurant.dishTitleTwo}
-                <br />
-                <span className="text-rouge-clair">
-                  {t.restaurant.dishAccent}
-                </span>
-              </Display>
+                <Display surface="perle" className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
+                  {t.restaurant.dishTitleOne}
+                  <br />
+                  {t.restaurant.dishTitleTwo}
+                  <br />
+                  <span className="text-violet-profond">
+                    {t.restaurant.dishAccent}
+                  </span>
+                </Display>
 
-              <p className="mt-9 max-w-md text-sm leading-8 text-mauve-clair/75">
-                {t.restaurant.dishLead}
-              </p>
+                <p className="mt-9 max-w-md text-sm leading-8 text-encre/70">
+                  {t.restaurant.dishLead}
+                </p>
 
-              <UnderlineLink href="/carte" tone="brand" className="mt-10">
-                {t.ui.viewCarte}
-              </UnderlineLink>
+                <UnderlineLink
+                  href="/carte"
+                  surface="perle"
+                  tone="rouge"
+                  className="mt-10"
+                >
+                  {t.ui.viewCarte}
+                </UnderlineLink>
+              </div>
             </div>
           </div>
         </div>
@@ -290,7 +304,7 @@ export default function GastronomicPage() {
       ========================================================== */}
 
       <section className="bg-blanc py-32 text-encre md:py-40">
-        <div className="nubi-shell nubi-column">
+        <div className="nubi-shell nubi-vue nubi-column">
           <div className="text-center">
             <Eyebrow surface="clair" tone="brand" className="justify-center">
               {t.restaurant.carteEyebrow}
@@ -339,7 +353,7 @@ export default function GastronomicPage() {
                     </span>
 
                     <div>
-                      <h3 className="font-revolve text-[clamp(1.8rem,3vw,2.4rem)] leading-none transition-colors duration-500 group-hover:text-brique">
+                      <h3 className="font-revolve text-[clamp(1.8rem,3vw,2.4rem)] leading-none transition-colors duration-500 group-hover:text-rouge-vin">
                         {item.name}
                       </h3>
 
@@ -350,7 +364,7 @@ export default function GastronomicPage() {
 
                     <span
                       aria-hidden="true"
-                      className="ml-5 text-xl transition-transform duration-500 group-hover:translate-x-2"
+                      className="ml-5 text-xl text-encre/70 transition-transform duration-500 group-hover:translate-x-2"
                     >
                       →
                     </span>
@@ -361,9 +375,8 @@ export default function GastronomicPage() {
           <div className="mt-12 flex justify-center">
             <UnderlineLink
               href={FULL_MENU_URL}
-              newTab
               surface="clair"
-              tone="brand"
+              tone="rouge"
             >
               {t.ui.fullMenu}
             </UnderlineLink>
@@ -376,29 +389,28 @@ export default function GastronomicPage() {
       </section>
 
       {/* =========================================================
-          LA SALLE — la lumière bleue, dans son cadre
+          LA SALLE — la seconde bande d'encre, le cadre de la soirée
       ========================================================== */}
 
-      <section className="bg-nuit py-28 md:py-36">
-        <div className="nubi-shell">
+      <section className="nubi-voile py-28 text-blanc md:py-36">
+        <div className="nubi-shell nubi-vue">
           <Plate
             alt={t.restaurant.placeTitle}
             focus="centre"
             height="h-[46vh] max-h-[560px] min-h-[260px] md:h-[64vh]"
             src={NUBI_IMAGES.salleLumiereBleue}
-            surface="nuit"
           />
 
           <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow surface="nuit" tone="brand" rule>
+              <Eyebrow tone="rouge" rule>
                 {t.restaurant.placeEyebrow}
               </Eyebrow>
 
-              <Display surface="nuit" className="mt-7 text-[clamp(2.6rem,6.5vw,5.8rem)]">
+              <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.8rem)]">
                 {t.restaurant.placeTitle}
                 <br />
-                <span className="text-rouge-clair">
+                <span className="text-violet-clair">
                   {t.restaurant.placeAccent}
                 </span>
               </Display>
@@ -415,24 +427,27 @@ export default function GastronomicPage() {
           GALERIE — des planches, jamais de titre sur une photo
       ========================================================== */}
 
-      <section className="bg-encre py-28 md:py-36">
-        <div className="nubi-shell">
+      <section className="bg-blanc py-28 text-encre md:py-36">
+        <div className="nubi-shell nubi-vue">
           <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow tone="brand" rule>
+              <Eyebrow surface="clair" tone="rouge" rule>
                 {t.restaurant.galleryEyebrow}
               </Eyebrow>
 
-              <Display className="mt-7 text-[clamp(2.4rem,5.6vw,5rem)]">
+              <Display
+                surface="clair"
+                className="mt-7 text-[clamp(2.4rem,5.6vw,5rem)]"
+              >
                 {t.restaurant.galleryTitle}
                 <br />
-                <span className="text-rouge-clair">
+                <span className="text-violet">
                   {t.restaurant.galleryAccent}
                 </span>
               </Display>
             </div>
 
-            <p className="text-sm leading-8 text-mauve-clair/75 md:col-span-4 md:col-start-9">
+            <p className="text-sm leading-8 text-encre/70 md:col-span-4 md:col-start-9">
               {t.restaurant.galleryLead}
             </p>
           </div>
@@ -440,11 +455,11 @@ export default function GastronomicPage() {
           <div className="grid gap-6 md:grid-cols-12 md:gap-8">
             {isGalleryLoading ? (
               <Fragment>
-                <div className="h-[520px] animate-pulse bg-mauve/20 md:col-span-7" />
+                <div className="h-[520px] animate-pulse bg-encre/10 md:col-span-7" />
 
                 <div className="grid gap-6 md:col-span-5 md:grid-cols-1 md:gap-8">
-                  <div className="h-[248px] animate-pulse bg-mauve/20" />
-                  <div className="h-[248px] animate-pulse bg-mauve/20" />
+                  <div className="h-[248px] animate-pulse bg-encre/10" />
+                  <div className="h-[248px] animate-pulse bg-encre/10" />
                 </div>
               </Fragment>
             ) : (
@@ -456,6 +471,7 @@ export default function GastronomicPage() {
                       height="h-[380px] md:h-[520px]"
                       imgClassName="transition-transform duration-1000 ease-out hover:scale-[1.04]"
                       src={row[0]}
+                      surface="clair"
                     />
                   </div>
 
@@ -467,6 +483,7 @@ export default function GastronomicPage() {
                         imgClassName="transition-transform duration-1000 ease-out hover:scale-[1.04]"
                         key={image}
                         src={image}
+                        surface="clair"
                       />
                     ))}
                   </div>

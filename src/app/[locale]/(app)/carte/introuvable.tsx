@@ -17,20 +17,24 @@ export function CarteIntrovable({
   const { t } = useI18n();
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="bg-blanc text-encre">
       <section className="py-40 md:py-56">
-        <div className="nubi-shell">
-          <Eyebrow className="mb-8">{t.carte.heroEyebrow}</Eyebrow>
+        <div className="nubi-shell nubi-vue">
+          <Eyebrow surface="clair" rule className="mb-8">
+            {t.carte.heroEyebrow}
+          </Eyebrow>
 
-          <Display as="h1" className="text-[clamp(3rem,8vw,7rem)]">
-            {title} <span className="text-feu">{accent}</span>
+          <Display
+            as="h1"
+            surface="clair"
+            className="text-[clamp(3rem,8vw,7rem)]"
+          >
+            {title} <span className="text-violet">{accent}</span>
           </Display>
 
-          <p className="mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
-            {lead}
-          </p>
+          <p className="mt-8 max-w-md text-sm leading-7 text-encre/70">{lead}</p>
 
-          <Cta href="/carte" variant="outline" className="mt-12">
+          <Cta href="/carte" variant="noir" className="mt-12">
             {t.carte.viewCarte}
           </Cta>
         </div>

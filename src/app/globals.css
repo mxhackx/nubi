@@ -285,26 +285,31 @@ body {
    Une peau translucide posée sur la page, allumée sur son arête haute et
    amortie dans l'ombre : c'est le verre du comptoir et le plexi de la
    boîte. Elle remplace les aplats francs des bandeaux.
+
+   Le verre se déclare en couche `components` : écrit hors de toute couche,
+   son fond et sa bordure battraient chaque utilitaire Tailwind posé sur le
+   même élément, et aucun état survolé ne s'allumerait.
 ========================================================= */
+@layer components {
+  .nubi-glass {
+    background: var(--nubi-verre);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--nubi-verre-rive);
+    box-shadow:
+      inset 0 1px 0 rgb(238 243 247 / 0.1),
+      0 30px 70px -40px rgb(0 0 0 / 0.85);
+  }
 
-.nubi-glass {
-  background: var(--nubi-verre);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid var(--nubi-verre-rive);
-  box-shadow:
-    inset 0 1px 0 rgb(238 243 247 / 0.1),
-    0 30px 70px -40px rgb(0 0 0 / 0.85);
-}
-
-.nubi-glass-jour {
-  background: var(--nubi-verre-jour);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  backdrop-filter: blur(18px) saturate(125%);
-  border: 1px solid var(--nubi-verre-jour-rive);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 24px 50px -35px rgb(19 9 50 / 0.32);
+  .nubi-glass-jour {
+    background: var(--nubi-verre-jour);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    border: 1px solid var(--nubi-verre-jour-rive);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 24px 50px -35px rgb(19 9 50 / 0.32);
+  }
 }
 
 /* Le passage de l'encre au violet sans couture : une nappe, pas une bande.
@@ -517,8 +522,77 @@ select:focus-visible {
   background: rgb(238 243 247 / 0.05) !important;
 }
 
+/* --- Le même champ sur une surface de jour ---
+
+   Les pages blanches posent leurs saisies sur le blanc froid : l'écriture
+   prend l'encre profonde, l'arête un filet d'encre, et le focus s'allume
+   du violet de la maison — jamais une teinte pâle. */
+.phone-field-jour {
+  background: var(--nubi-blanc);
+  border-color: rgb(10 10 11 / 0.2);
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-button {
+  border-right-color: rgb(10 10 11 / 0.14) !important;
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-button:hover {
+  background: rgb(10 10 11 / 0.04) !important;
+}
+
+.phone-field-jour .react-international-phone-input {
+  color: var(--nubi-encre) !important;
+}
+
+.phone-field-jour
+  .react-international-phone-input::placeholder {
+  color: rgb(10 10 11 / 0.55) !important;
+}
+
+.phone-field-jour:focus-within {
+  border-color: var(--nubi-violet);
+  box-shadow: 0 0 0 1px var(--nubi-violet);
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-dropdown {
+  border-color: rgb(10 10 11 / 0.18) !important;
+  background: var(--nubi-blanc) !important;
+  box-shadow: 0 10px 30px rgb(10 10 11 / 0.18) !important;
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-dropdown
+  input {
+  color: var(--nubi-encre) !important;
+  border-color: rgb(10 10 11 / 0.18) !important;
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-dropdown
+  li {
+  color: var(--nubi-encre) !important;
+}
+
+.phone-field-jour
+  .react-international-phone-country-selector-dropdown
+  li:hover {
+  background: rgb(129 39 203 / 0.08) !important;
+}
+
 /* =========================================================
    MOUVEMENT
+
+   Trois familles, jamais plus :
+   · l'entrée — une chose s'écrit quand elle arrive (velum, filet, ampleur) ;
+   · le souffle — le lieu ne s'éteint jamais (disque, halo, onde) ;
+   · la main — une action répond à ce qu'on touche (éclair, lévite).
+
+   Le retard d'une cascade se règle à la classe près (`nubi-retard-*`), pas
+   par un style en ligne : les pages restent des serveurs qui rendent du
+   texte, et le mouvement ne doit rien coût à hydrater.
 ========================================================= */
 
 @keyframes nubi-disc-spin {
@@ -552,13 +626,277 @@ select:focus-visible {
   animation: nubi-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Le titre de hero se dégage comme une enseigne qui s'allume : du flou,
+   puis le net. Le flou ne descend jamais sous 100 ms de moins que la
+   montée, sinon l'attente se lit comme un défaut d'affichage. */
+@keyframes nubi-velum {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.nubi-velum {
+  animation: nubi-velum 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Le filet de LED s'allume d'un bord à l'autre. */
+@keyframes nubi-filet {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.nubi-filet {
+  animation: nubi-filet 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: left center;
+}
+
+/* La photo prend sa place : un cadrage large qui se repose, une fois. */
+@keyframes nubi-ampleur {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nubi-ampleur {
+  animation: nubi-ampleur 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* La lumière du lieu respire, lentement, sans jamais s'éteindre. */
+@keyframes nubi-halo {
+  from {
+    opacity: 0.5;
+    transform: translate3d(-4%, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0.9;
+    transform: translate3d(4%, 3%, 0) scale(1.14);
+  }
+}
+
+.nubi-halo {
+  background: radial-gradient(
+    58% 48% at 50% 46%,
+    rgb(129 39 203 / 0.4),
+    transparent 68%
+  );
+  animation: nubi-halo 18s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.nubi-halo-jour {
+  background: radial-gradient(
+    58% 48% at 50% 46%,
+    rgb(129 39 203 / 0.16),
+    transparent 68%
+  );
+}
+
+/* L'invitation à descendre : une pulse de quelques pixels. */
+@keyframes nubi-onde {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.nubi-onde {
+  animation: nubi-onde 2600ms ease-in-out infinite;
+}
+
+/* Une étoile après l'autre, comme on note une soirée. */
+@keyframes nubi-etoile {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.nubi-etoile {
+  animation: nubi-etoile 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nubi-retard-1 {
+  animation-delay: 90ms;
+}
+
+.nubi-retard-2 {
+  animation-delay: 180ms;
+}
+
+.nubi-retard-3 {
+  animation-delay: 270ms;
+}
+
+.nubi-retard-4 {
+  animation-delay: 360ms;
+}
+
+.nubi-retard-5 {
+  animation-delay: 450ms;
+}
+
+.nubi-retard-6 {
+  animation-delay: 540ms;
+}
+
+.nubi-retard-8 {
+  animation-delay: 720ms;
+}
+
+/* Le liseré qui passe sous une action, au survol : le néon du comptoir.
+   Écrites hors couche, ces deux règles ne peuvent être écrasées par un
+   utilitaire posé sur le même bouton. */
+.nubi-eclair {
+  position: relative;
+  overflow: hidden;
+}
+
+.nubi-eclair::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.3) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nubi-eclair:hover::after {
+  transform: translateX(130%);
+}
+
+/* L'apparition au défilement, sans une ligne de JavaScript : la section
+   s'écrit quand elle entre dans la page. Écrite sous `@supports`, elle
+   tombe d'elle-même sur les navigateurs qui ne la connaissent pas — le
+   texte reste simplement posé. Et sous un ancêtre `overflow-hidden`, la
+   section est déjà toute entière dans son « viewport » : l'animation est
+   finie avant de commencer, donc jamais de contenu retenu invisible. */
+@keyframes nubi-emerge {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* La plage s'écrit en `cover`, jamais en `entry` : une section plus haute
+       que l'écran ne s'entre jamais tout à fait, et son texte resterait à demi
+       éteint pendant qu'on le lit. */
+    .nubi-vue {
+      animation: nubi-emerge 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 16%;
+    }
+
+    /* Une rangee de cartes ne se lève pas d'un bloc : chacune entre sur sa
+       ligne, décalée par la seule plage de défilement — `animation-delay`
+       n'a plus de prise sur une timeline de défilement. */
+    .nubi-cascade > * {
+      animation: nubi-emerge 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: cover 6% cover 22%;
+    }
+
+    .nubi-cascade > :nth-child(2) {
+      animation-range: cover 14% cover 30%;
+    }
+
+    .nubi-cascade > :nth-child(3) {
+      animation-range: cover 22% cover 38%;
+    }
+
+    .nubi-cascade > :nth-child(4) {
+      animation-range: cover 30% cover 46%;
+    }
+
+    .nubi-cascade > :nth-child(5) {
+      animation-range: cover 38% cover 54%;
+    }
+
+    /* Une rangee qui se lève carte par carte n'a pas besoin que sa section
+       lève avec elle : la nappe reste posée, les planches montent seules. */
+    .nubi-vue:has(.nubi-cascade) {
+      animation: none;
+    }
+  }
+}
+
+/* Une carte qui se soulève : le plateau quitté du comptoir. */
+.nubi-levite {
+  transition:
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 500ms ease;
+}
+
+.nubi-levite:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 40px 80px -46px rgb(19 9 50 / 0.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .nubi-disc,
-  .nubi-rise {
+  .nubi-rise,
+  .nubi-velum,
+  .nubi-filet,
+  .nubi-ampleur,
+  .nubi-halo,
+  .nubi-onde,
+  .nubi-etoile {
     animation: none;
+  }
+
+  .nubi-eclair::after {
+    display: none;
+  }
+
+  .nubi-levite,
+  .nubi-levite:hover {
+    transform: none;
+    transition: none;
   }
 }

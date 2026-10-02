@@ -31,11 +31,13 @@ interface Form {
   message: string;
 }
 
+/* Une saisie de jour : le blanc froid du lieu, l'écriture à l'encre,
+   l'arête violet au focus. */
 const inputClasses =
-  "w-full border border-mauve/35 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-mauve-clair/75 focus:border-feu";
+  "w-full rounded-champ border border-encre/20 bg-white px-4 py-3.5 text-sm text-encre outline-none transition-colors placeholder:text-encre/55 focus:border-violet";
 
 const labelClasses =
-  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75";
+  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-encre/70";
 
 export default function ContactPage() {
   const { t } = useI18n();
@@ -109,7 +111,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
         eyebrow={t.contact.heroEyebrow}
@@ -120,6 +122,10 @@ export default function ContactPage() {
         ctaHref="/book"
         secondary={t.ui.viewCarte}
         secondaryHref="/carte"
+        scrim="clair"
+        tone="brand"
+        ctaTone="brand"
+        imageAlt={t.contact.heroTitle}
         footer={
           <>
             <span>{CONTACT.address.full}</span>
@@ -129,58 +135,60 @@ export default function ContactPage() {
       />
 
       {/* COORDONNÉES */}
-      <section className="nubi-shell border-t border-mauve/25 py-28 md:py-40">
-        <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <SectionHeading
-              eyebrow={t.contact.infoEyebrow}
-              title={t.contact.infoTitle}
-              accent={t.contact.infoAccent}
-            />
+      <section className="border-t border-encre/12 py-28 md:py-40">
+        <div className="nubi-shell nubi-vue">
+          <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-7">
+              <SectionHeading
+                eyebrow={t.contact.infoEyebrow}
+                title={t.contact.infoTitle}
+                accent={t.contact.infoAccent}
+                surface="clair"
+                tone="brand"
+              />
+            </div>
+
+            <p className="max-w-sm text-sm leading-7 text-encre/70 md:col-span-5">
+              {t.contact.infoLead}
+            </p>
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-mauve-clair/75 md:col-span-5">
-            {t.contact.infoLead}
-          </p>
-        </div>
+          <div className="grid gap-5 sm:grid-cols-3 md:gap-6">
+            {details.map(({ icon: Icon, label, title, description }, index) => (
+              <div
+                key={label}
+                className="nubi-glass-jour group rounded-cadre p-8 transition-colors duration-500 hover:border-violet/45 md:p-9"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-encre/20 text-violet transition-colors duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
+                    <Icon className="h-4 w-4 stroke-[1.5]" />
+                  </div>
 
-        <div className="grid gap-px overflow-hidden border border-mauve/25 bg-ivoire/10 sm:grid-cols-3">
-          {details.map(({ icon: Icon, label, title, description }, index) => (
-            <div
-              key={label}
-              className="group bg-noir-profond p-8 transition-colors duration-500 hover:bg-noir md:p-10"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center border border-mauve/35 text-feu transition-colors duration-500 group-hover:bg-perle group-hover:text-noir">
-                  <Icon className="h-4 w-4 stroke-[1.5]" />
+                  <span className="text-[9px] tracking-[0.2em] text-encre/70">
+                    0{index + 1}
+                  </span>
                 </div>
 
-                <span className="text-[9px] tracking-[0.2em] text-mauve-clair/75">
-                  0{index + 1}
-                </span>
+                <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-encre/70">
+                  {label}
+                </p>
+
+                <p className="mt-3 break-words text-sm text-encre">{title}</p>
+
+                <p className="mt-2 text-xs leading-6 text-encre/70">
+                  {description}
+                </p>
               </div>
-
-              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-mauve-clair/75">
-                {label}
-              </p>
-
-              <p className="mt-3 break-words text-sm text-ivoire">
-                {title}
-              </p>
-
-              <p className="mt-2 text-xs leading-6 text-mauve-clair/75">
-                {description}
-              </p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* HORAIRES */}
-      <section className="border-y border-mauve/25 bg-noir-profond">
-        <div className="nubi-shell flex flex-col gap-10 py-12 md:flex-row md:items-center md:justify-between md:py-14">
+      {/* HORAIRES — le peu de noir de la page */}
+      <section className="nubi-voile py-12 md:py-14">
+        <div className="nubi-shell nubi-vue flex flex-col gap-10 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-feu/40 text-feu">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-clair/45 text-violet-clair">
               <Clock3 className="h-4 w-4 stroke-[1.5]" />
             </div>
 
@@ -193,7 +201,13 @@ export default function ContactPage() {
                 {t.ui.hours.map((hour, index) => (
                   <p key={hour.days} className="text-xs text-mauve-clair/75">
                     {hour.days}{" "}
-                    <span className={index === t.ui.hours.length - 1 ? "text-mauve-clair/75" : "text-feu"}>
+                    <span
+                      className={
+                        index === t.ui.hours.length - 1
+                          ? "text-mauve-clair/75"
+                          : "text-violet-clair"
+                      }
+                    >
                       {hour.time}
                     </span>
                   </p>
@@ -207,54 +221,58 @@ export default function ContactPage() {
       </section>
 
       {/* CARTE */}
-      <section className="nubi-shell py-28 md:py-40">
-        <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading
-            eyebrow={t.contact.mapEyebrow}
-            title={t.contact.mapTitle}
-          />
-
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-feu"
-          >
-            {t.contact.mapLink}
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
-
-        <div className="relative overflow-hidden border border-mauve/35">
-          <div className="relative h-[390px] sm:h-[520px]">
-            <iframe
-              title={t.contact.mapFrameTitle}
-              src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
-              className="absolute inset-0 h-full w-full border-0 opacity-80 grayscale-[0.85] contrast-[0.95]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+      <section className="border-t border-encre/12 bg-perle py-28 md:py-40">
+        <div className="nubi-shell nubi-vue">
+          <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow={t.contact.mapEyebrow}
+              title={t.contact.mapTitle}
+              surface="perle"
+              tone="brand"
             />
 
-            {/* Le cartouche d'adresse est une encre pleine posée sur la
-                carte : pas de voile, pas de flou. */}
-            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-mauve/35 bg-noir-profond p-5 sm:bottom-7 sm:left-7">
-              <div className="flex items-start justify-between gap-5">
-                <div>
-                  <Eyebrow>
-                    <span className="font-revolve">NUBI</span>
-                  </Eyebrow>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-encre/70 transition-colors hover:text-violet"
+            >
+              {t.contact.mapLink}
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          </div>
 
-                  <p className="mt-3 text-sm text-ivoire">
-                    {CONTACT.address.district} · {CONTACT.address.street}
-                  </p>
+          <div className="relative overflow-hidden rounded-cadre border border-encre/15">
+            <div className="relative h-[390px] sm:h-[520px]">
+              <iframe
+                title={t.contact.mapFrameTitle}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
+                className="absolute inset-0 h-full w-full border-0 opacity-90 grayscale-[0.7] contrast-[0.98]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
 
-                  <p className="mt-1 text-xs leading-5 text-mauve-clair/75">
-                    {CONTACT.address.city} · {CONTACT.address.country}
-                  </p>
-                </div>
+              {/* Le cartouche d'adresse est une encre pleine posée sur la
+                  carte : pas de voile, pas de flou. */}
+              <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs rounded-carte bg-encre p-5 sm:bottom-7 sm:left-7">
+                <div className="flex items-start justify-between gap-5">
+                  <div>
+                    <Eyebrow>
+                      <span className="font-revolve">NUBI</span>
+                    </Eyebrow>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-feu text-noir">
-                  <MapPin className="h-4 w-4" />
+                    <p className="mt-3 text-sm text-blanc">
+                      {CONTACT.address.district} · {CONTACT.address.street}
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-mauve-clair/75">
+                      {CONTACT.address.city} · {CONTACT.address.country}
+                    </p>
+                  </div>
+
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet text-blanc">
+                    <MapPin className="h-4 w-4" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -263,33 +281,44 @@ export default function ContactPage() {
       </section>
 
       {/* MESSAGE */}
-      <section className="border-t border-mauve/25 bg-noir-profond">
-        <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
+      <section className="border-t border-encre/12 py-28 md:py-40">
+        <div className="nubi-shell nubi-vue grid gap-16 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
-            <Eyebrow rule>{t.contact.messageEyebrow}</Eyebrow>
+            <Eyebrow surface="clair" rule>
+              {t.contact.messageEyebrow}
+            </Eyebrow>
 
-            <Display as="h2" className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]">
+            <Display
+              surface="clair"
+              as="h2"
+              className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]"
+            >
               {t.contact.messageTitle}
               <br />
-              <span className="text-feu">{t.contact.messageAccent}</span>
+              <span className="text-violet">{t.contact.messageAccent}</span>
             </Display>
 
-            <p className="mt-8 max-w-sm text-sm leading-7 text-mauve-clair/75">
+            <p className="mt-8 max-w-sm text-sm leading-7 text-encre/70">
               {t.contact.messageLead}
             </p>
 
-            <div className="mt-12 border-t border-mauve/25 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75">
+            <div className="mt-12 border-t border-encre/12 pt-6">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-encre/70">
                 {t.contact.bookingCaption}
               </p>
 
-              <UnderlineLink href="/book" className="mt-4">
+              <UnderlineLink
+                href="/book"
+                surface="clair"
+                tone="brand"
+                className="mt-4"
+              >
                 {t.ui.reserveTable}
               </UnderlineLink>
             </div>
           </div>
 
-          <form onSubmit={sendContact}>
+          <form onSubmit={sendContact} className="nubi-glass-jour rounded-cadre px-6 py-8 md:px-9 md:py-10">
             <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
               <div>
                 <label htmlFor="name" className={labelClasses}>
@@ -317,7 +346,7 @@ export default function ContactPage() {
                   {t.contact.phoneLabel}
                 </label>
 
-                <div className="phone-field">
+                <div className="phone-field phone-field-jour">
                   <PhoneInput
                     defaultCountry="bj"
                     value={form.telephone}
@@ -337,7 +366,7 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-[10px] text-mauve-clair/75">
+                <p className="mt-2 text-[10px] text-encre/70">
                   {t.contact.phoneHelper}
                 </p>
               </div>
@@ -386,26 +415,26 @@ export default function ContactPage() {
             </div>
 
             {errorMessage && (
-              <div className="mt-8 border border-perle/30 bg-perle/10 px-4 py-4 text-sm text-perle">
+              <div className="mt-8 rounded-champ border border-encre/35 bg-encre/6 px-4 py-4 text-sm text-encre">
                 {errorMessage}
               </div>
             )}
 
             {successMessage && (
-              <div className="mt-8 border border-mauve/35 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
+              <div className="mt-8 rounded-champ border border-violet/35 bg-violet/6 px-4 py-4 text-sm text-violet-profond">
                 {successMessage}
               </div>
             )}
 
             <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xs text-[10px] leading-5 text-mauve-clair/75">
+              <p className="max-w-xs text-[10px] leading-5 text-encre/70">
                 {t.contact.formNote}
               </p>
 
               <button
                 type="submit"
                 disabled={isSending}
-                className="group inline-flex items-center justify-center gap-3 bg-feu px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-perle disabled:cursor-not-allowed disabled:opacity-50"
+                className="group inline-flex items-center justify-center gap-3 rounded-full border border-encre bg-encre px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-blanc transition-colors hover:border-violet hover:bg-violet hover:text-blanc disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 

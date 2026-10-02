@@ -15,6 +15,7 @@ import {
   MapPin,
   InspectIcon as Instagram,
   ChevronDown,
+  Phone,
   Wine,
   Sparkles,
 } from "lucide-react";
@@ -30,6 +31,14 @@ interface NavLink {
   href: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
+
+/* Le liseré d'onglet : absent au repos, il se tend au survol et se contracte
+   en une barre courte et centrée quand la page est ouverte — l'arête allumée,
+   pas un soulignement. */
+const navTick = (active: boolean) =>
+  `absolute bottom-1 left-1/2 -translate-x-1/2 bg-violet-clair transition-all duration-300 ${
+    active ? "h-[2px] w-6 rounded-full" : "h-px w-0 group-hover:w-full"
+  }`;
 
 /* =========================================================
    NUBI — DIRECTION ARTISTIQUE
@@ -201,21 +210,7 @@ export function Header() {
               >
                 {t.nav.home}
 
-                <span
-                  className={`
-                    absolute
-                    bottom-1
-                    left-0
-                    h-px
-                    bg-feu
-                    transition-all duration-300
-                    ${
-                      pathname === path("/")
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }
-                  `}
-                />
+                <span className={navTick(pathname === path("/"))} />
               </NubiLink>
 
               {/* =================================================
@@ -254,21 +249,7 @@ export function Header() {
                     `}
                   />
 
-                  <span
-                    className={`
-                      absolute
-                      bottom-1
-                      left-0
-                      h-px
-                      bg-feu
-                      transition-all duration-300
-                      ${
-                        isExperienceActive
-                          ? "w-full"
-                          : "w-0 group-hover:w-full"
-                      }
-                    `}
-                  />
+                  <span className={navTick(isExperienceActive)} />
                 </button>
 
                 {/* DROPDOWN */}
@@ -287,6 +268,7 @@ export function Header() {
                       border
                       border-mauve/25
                       bg-noir-profond/98
+                      rounded-carte
                       p-2
                       shadow-[0_25px_80px_rgba(0,0,0,0.35)]
                       backdrop-blur-2xl
@@ -297,7 +279,7 @@ export function Header() {
 
                     <div className="px-4 pb-3 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-feu">
+                      <span className="text-[8px] uppercase tracking-[0.3em] text-violet-clair">
                         {t.nav.universes}
                       </span>
 
@@ -335,7 +317,7 @@ export function Header() {
                             {active && (
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-y-2 left-0 w-px bg-feu"
+                                className="absolute inset-y-2 left-0 w-px bg-violet-clair"
                               />
                             )}
 
@@ -344,8 +326,8 @@ export function Header() {
                                 h-4 w-4
                                 ${
                                   active
-                                    ? "text-feu"
-                                    : "text-mauve-clair/75 group-hover/item:text-feu"
+                                    ? "text-violet-clair"
+                                    : "text-mauve-clair/75 group-hover/item:text-violet-clair"
                                 }
                               `}
                             />
@@ -403,21 +385,7 @@ export function Header() {
                   >
                     {name}
 
-                    <span
-                      className={`
-                        absolute
-                        bottom-1
-                        left-0
-                        h-px
-                        bg-feu
-                        transition-all duration-300
-                        ${
-                          active
-                            ? "w-full"
-                            : "w-0 group-hover:w-full"
-                        }
-                      `}
-                    />
+                    <span className={navTick(active)} />
                   </NubiLink>
                 );
               })}
@@ -430,6 +398,42 @@ export function Header() {
 
             <div className="ml-1 flex items-center gap-5">
 
+              {/* La ligne de jonction : le numéro vit dans le chrome, pas au
+                  bout du site. Une table se retient d'un appel. Elle
+                  n'apparaît qu'à partir de 1440 : avant, elle forcerait la
+                  navigation à se serrer. */}
+
+              <div className="hidden items-center gap-5 min-[1440px]:flex">
+                <a
+                  aria-label={t.nav.callAria}
+                  className="
+                    group
+                    flex items-center gap-2.5
+                    whitespace-nowrap
+                    text-[10px]
+                    font-medium
+                    tracking-[0.06em]
+                    text-mauve-clair/75
+                    transition-colors duration-300
+                    hover:text-ivoire
+                  "
+                  href={`tel:${CONTACT.phoneDial}`}
+                >
+                  <Phone
+                    className="
+                      h-3.5 w-3.5
+                      text-violet-clair
+                      transition-transform duration-500
+                      group-hover:-rotate-12
+                    "
+                  />
+
+                  {CONTACT.phoneDisplay}
+                </a>
+
+                <span aria-hidden="true" className="h-5 w-px bg-ivoire/15" />
+              </div>
+
               <LanguageSwitcher />
 
               {/* RESERVER */}
@@ -441,8 +445,9 @@ export function Header() {
                   inline-flex
                   items-center gap-4
                   border
-                  border-feu
-                  bg-feu
+                  border-violet-clair
+                  bg-violet-clair
+                  rounded-full
                   px-5 py-3
                   text-[9px]
                   font-semibold
@@ -482,8 +487,9 @@ export function Header() {
               href="/book"
               className="
                 border
-                border-feu
-                bg-feu
+                border-violet-clair
+                bg-violet-clair
+                rounded-full
                 px-4 py-2.5
                 text-[9px]
                 font-semibold
@@ -508,11 +514,12 @@ export function Header() {
                 border
                 border-mauve/35
                 bg-ivoire/5
+                rounded-champ
                 p-2.5
                 text-blanc
                 transition-all duration-300
-                hover:border-feu
-                hover:text-feu
+                hover:border-violet-clair
+                hover:text-violet-clair
               "
             >
               {open ? (
@@ -551,7 +558,7 @@ export function Header() {
 
             <div className="relative flex flex-1 flex-col overflow-y-auto px-6 pb-8 pt-6">
 
-              <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-feu">
+              <span className="nubi-rise text-[8px] uppercase tracking-[0.35em] text-violet-clair">
                 {t.nav.summary}
               </span>
 
@@ -571,7 +578,7 @@ export function Header() {
                       <div className="flex items-baseline gap-5 py-4">
                         <span
                           className={`shrink-0 text-[9px] tracking-[0.2em] tabular-nums ${
-                            active ? "text-feu" : "text-mauve-clair/75"
+                            active ? "text-violet-clair" : "text-mauve-clair/75"
                           }`}
                         >
                           {number}
@@ -612,7 +619,7 @@ export function Header() {
                                   onClick={() => setOpen(false)}
                                   className={`flex items-baseline gap-3 text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${
                                     childActive
-                                      ? "text-feu"
+                                      ? "text-violet-clair"
                                       : "text-mauve-clair/75 hover:text-ivoire"
                                   }`}
                                 >
@@ -620,7 +627,7 @@ export function Header() {
                                     aria-hidden="true"
                                     className={`h-px w-4 shrink-0 ${
                                       childActive
-                                        ? "bg-feu"
+                                        ? "bg-violet-clair"
                                         : "bg-ivoire/25"
                                     }`}
                                   />
@@ -643,6 +650,14 @@ export function Header() {
                 style={{ animationDelay: "420ms" }}
               >
                 <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
+                  <a
+                    href={`tel:${CONTACT.phoneDial}`}
+                    aria-label={t.nav.callAria}
+                    className="text-[10px] uppercase tracking-[0.2em] text-ivoire transition-colors hover:text-violet-clair"
+                  >
+                    {CONTACT.phoneDisplay}
+                  </a>
+
                   <a
                     href={`mailto:${CONTACT.email}`}
                     className="text-[10px] uppercase tracking-[0.2em] text-mauve-clair/75 transition-colors hover:text-ivoire"
@@ -677,7 +692,7 @@ export function Header() {
                 <NubiLink
                   href="/book"
                   onClick={() => setOpen(false)}
-                  className="group mt-6 flex items-center justify-between border border-feu/45 px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-feu transition-colors duration-300 hover:border-feu hover:bg-feu hover:text-noir"
+                  className="group mt-6 flex items-center justify-between border border-violet-clair/45 rounded-carte px-5 py-4 text-[10px] uppercase tracking-[0.22em] text-violet-clair transition-colors duration-300 hover:border-violet-clair hover:bg-violet-clair hover:text-noir"
                 >
                   {t.nav.reserveTable}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -726,7 +741,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               aria-current={active ? "true" : undefined}
               className={`text-[9px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300 ${
                 active
-                  ? "border-b border-feu/60 pb-0.5 text-feu"
+                  ? "border-b border-violet-clair/60 pb-0.5 text-violet-clair"
                   : "text-mauve-clair/75 hover:text-ivoire"
               }`}
             >
@@ -832,7 +847,7 @@ export function Footer() {
                 text-mauve-clair
               "
             >
-              <MapPin className="h-4 w-4 text-feu" />
+              <MapPin className="h-4 w-4 text-violet-clair" />
 
               {t.footer.addressLine}
 
@@ -852,7 +867,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-feu
+                text-violet-clair
               "
             >
               {t.footer.experienceTitle}
@@ -928,7 +943,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-feu
+                text-violet-clair
               "
             >
               {t.footer.infoTitle}
@@ -968,7 +983,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-feu
+                text-violet-clair
               "
             >
               {t.footer.findTitle}
@@ -1010,7 +1025,7 @@ export function Footer() {
                   hover:text-ivoire
                 "
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-feu" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet-clair" />
 
                 <span>
                   {t.footer.streetLine}
@@ -1033,7 +1048,7 @@ export function Footer() {
                   hover:text-ivoire
                 "
               >
-                <Instagram className="h-4 w-4 text-feu" />
+                <Instagram className="h-4 w-4 text-violet-clair" />
 
                 {t.footer.instagram}
               </a>
@@ -1067,7 +1082,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-feu
+                text-violet-clair
               "
             >
               {t.footer.ctaEyebrow}
@@ -1108,8 +1123,9 @@ export function Footer() {
               items-center
               gap-5
               border
-              border-feu
-              bg-feu
+              border-violet-clair
+              bg-violet-clair
+              rounded-full
               px-7 py-5
               text-[9px]
               font-semibold
@@ -1169,7 +1185,7 @@ export function Footer() {
               href="/book"
               className="
                 flex items-center gap-2
-                text-feu
+                text-violet-clair
                 transition-colors
                 hover:text-perle
               "

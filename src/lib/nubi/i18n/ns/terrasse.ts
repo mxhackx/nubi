@@ -65,19 +65,6 @@ export const terrasseFr = {
   experienceLead:
     "Une terrasse pensée pour les conversations qui s'étirent, les repas qui prennent leur temps et les couchers de soleil qu'on regarde jusqu'au bout.",
 
-  /* --- Les couleurs relevées sur place --- */
-  paletteEyebrow: "Les couleurs du lieu",
-  paletteTitle: "Sable,",
-  paletteAccent: "terre cuite, feuillage.",
-  paletteLead:
-    "La palette de la terrasse n'a pas été inventée : elle est prélevée sur place, dans ses sols, ses chaises et ses plantes.",
-  palette1Name: "Sable",
-  palette1Text: "Le carrelage clair, le bois des cabanes, la lumière du matin.",
-  palette2Name: "Terre cuite",
-  palette2Text: "Les chaises, les pots, les verres qui prennent le soleil.",
-  palette3Name: "Feuillage",
-  palette3Text: "L'ombre verte qui tombe sur les tables l'après-midi.",
-
   /* --- La journée autrement --- */
   dayEyebrow: "NUBI · Terrasse",
   dayTitle: "La soirée",
@@ -160,19 +147,6 @@ export const terrasseEn: TerrasseText = {
   experienceAccent: "to hurry.",
   experienceLead:
     "A terrace made for conversations that stretch on, meals that take their time and sunsets watched to the very end.",
-
-  /* --- Colours sampled on site --- */
-  paletteEyebrow: "The colours of the place",
-  paletteTitle: "Sand,",
-  paletteAccent: "terracotta, foliage.",
-  paletteLead:
-    "The terrace palette wasn't invented — it was taken on site, from its floors, its chairs and its plants.",
-  palette1Name: "Sand",
-  palette1Text: "The pale tiling, the wood of the huts, the morning light.",
-  palette2Name: "Terracotta",
-  palette2Text: "The chairs, the pots, the glasses left in the sun.",
-  palette3Name: "Foliage",
-  palette3Text: "The green shadow that falls across the tables after lunch.",
 
   /* --- The day, differently --- */
   dayEyebrow: "NUBI · Terrace",

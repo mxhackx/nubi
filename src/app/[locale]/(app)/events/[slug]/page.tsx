@@ -137,19 +137,19 @@ function toEventDetail(news: ApiNews, formatters: DetailFormatters): EventDetail
 
 function EventSkeleton() {
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
-      <section className="nubi-shell animate-pulse border-b border-mauve/25 py-36 md:py-44">
-        <div className="h-3 w-32 bg-ivoire/10" />
-        <div className="mt-8 h-16 w-2/3 bg-ivoire/10" />
-        <div className="mt-6 h-3 w-1/2 bg-ivoire/10" />
-        <div className="mt-16 aspect-[16/9] w-full bg-noir-profond" />
+    <main className="min-h-screen bg-blanc text-encre">
+      <section className="nubi-shell nubi-vue animate-pulse border-b border-encre/12 py-36 md:py-44">
+        <div className="h-3 w-32 bg-encre/10" />
+        <div className="mt-8 h-16 w-2/3 bg-encre/10" />
+        <div className="mt-6 h-3 w-1/2 bg-encre/10" />
+        <div className="mt-16 aspect-[16/9] w-full rounded-cadre bg-perle" />
       </section>
 
-      <section className="nubi-shell animate-pulse space-y-6 border-b border-mauve/25 py-24 md:py-32">
-        <div className="h-3 w-40 bg-ivoire/10" />
-        <div className="h-10 w-64 bg-ivoire/10" />
-        <div className="h-3 w-full bg-ivoire/10" />
-        <div className="h-3 w-5/6 bg-ivoire/10" />
+      <section className="nubi-shell nubi-vue animate-pulse space-y-6 border-b border-encre/12 py-24 md:py-32">
+        <div className="h-3 w-40 bg-encre/10" />
+        <div className="h-10 w-64 bg-encre/10" />
+        <div className="h-3 w-full bg-encre/10" />
+        <div className="h-3 w-5/6 bg-encre/10" />
       </section>
     </main>
   );
@@ -157,9 +157,9 @@ function EventSkeleton() {
 
 function EventError({ message }: { message: string }) {
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
-      <section className="nubi-shell py-24">
-        <p className="border border-mauve/35 px-6 py-5 text-sm text-mauve-clair/75">
+    <main className="min-h-screen bg-blanc text-encre">
+      <section className="nubi-shell nubi-vue py-24">
+        <p className="nubi-glass-jour rounded-cadre px-6 py-5 text-sm text-encre/70">
           {message}
         </p>
       </section>
@@ -221,22 +221,24 @@ export default function EventPage({
 
   if (missing) {
     return (
-      <main className="min-h-screen bg-noir text-ivoire">
-        <section className="nubi-shell py-24">
-          <Eyebrow className="mb-8">{t.event.pastEyebrow}</Eyebrow>
+      <main className="min-h-screen bg-blanc text-encre">
+        <section className="nubi-shell nubi-vue py-24 md:py-32">
+          <Eyebrow surface="clair" rule className="mb-8">
+            {t.event.pastEyebrow}
+          </Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em]">
+          <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em] text-encre">
             {t.event.pastTitleBefore}{" "}
-            <span className="text-feu">{t.event.pastTitleAccent}</span>
+            <span className="text-violet">{t.event.pastTitleAccent}</span>
           </h1>
 
-          <p className="mt-6 max-w-md text-sm leading-7 text-mauve-clair/75">
+          <p className="mt-6 max-w-md text-sm leading-7 text-encre/70">
             {t.event.pastLead}
           </p>
 
           <Link
             href="/blog"
-            className="mt-10 inline-flex items-center gap-3 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-feu hover:text-feu"
+            className="mt-10 inline-flex items-center gap-3 rounded-full border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
           >
             <ArrowLeft size={14} />
             {t.event.pastCta}
@@ -264,12 +266,16 @@ export default function EventPage({
       : null;
 
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
+    <main className="min-h-screen bg-blanc text-encre">
       <PageHero
         image={event.heroImage}
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}
+        scrim="clair"
+        tone="brand"
+        ctaTone="brand"
+        imageAlt={event.title}
         cta={t.event.heroCta}
         ctaHref="/book"
         secondary={t.event.allEvents}
@@ -278,7 +284,7 @@ export default function EventPage({
           <>
             <Link
               href="/blog"
-              className="flex items-center gap-2 transition-colors hover:text-feu"
+              className="flex items-center gap-2 transition-colors hover:text-violet"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t.event.allEvents}
@@ -289,12 +295,14 @@ export default function EventPage({
         }
       />
 
-      <section className="nubi-shell border-b border-mauve/25 py-24 md:py-32">
+      <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
         <div className="mb-16">
           <SectionHeading
             eyebrow={`${event.day} ${event.month} · ${event.category}`}
             title={t.event.experienceTitle}
             accent={t.event.experienceAccent}
+            surface="clair"
+            tone="brand"
           />
         </div>
 
@@ -303,14 +311,15 @@ export default function EventPage({
             alt=""
             height="aspect-[4/5] md:h-[430px]"
             src={event.sideImageLeft}
+            surface="clair"
           />
 
           <div className="max-w-2xl">
-            <Eyebrow rule className="mb-8">
+            <Eyebrow surface="clair" rule className="mb-8">
               {t.event.momentEyebrow}
             </Eyebrow>
 
-            <p className="text-sm leading-7 text-mauve-clair/75">
+            <p className="text-sm leading-7 text-encre/70">
               {event.description[0]}
             </p>
           </div>
@@ -318,21 +327,21 @@ export default function EventPage({
 
         <div className="mt-16 grid items-center gap-10 md:mt-20 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
           <div className="order-2 max-w-2xl md:order-1">
-            <Eyebrow rule className="mb-8">
+            <Eyebrow surface="clair" rule className="mb-8">
               {t.event.moodEyebrow}
             </Eyebrow>
 
-            <p className="text-sm leading-7 text-mauve-clair/75">
+            <p className="text-sm leading-7 text-encre/70">
               {event.description[1]}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-mauve/25 pt-6 text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
-              <span className="flex items-center gap-3 text-feu">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-encre/12 pt-6 text-[10px] uppercase tracking-[0.25em] text-encre/70">
+              <span className="flex items-center gap-3 text-violet">
                 <MapPin size={14} />
                 {event.location}
               </span>
 
-              <span className="flex items-center gap-3 text-feu">
+              <span className="flex items-center gap-3 text-violet">
                 <CalendarDays size={14} />
                 {event.date}
               </span>
@@ -344,16 +353,17 @@ export default function EventPage({
               alt=""
               height="aspect-[4/5] md:h-[430px]"
               src={event.sideImageRight}
+              surface="clair"
             />
           </div>
         </div>
 
         {event.description.length > 2 && (
-          <div className="mx-auto mt-20 max-w-3xl space-y-6 border-t border-mauve/25 pt-10 text-center">
+          <div className="nubi-read mx-auto mt-20 space-y-6 border-t border-encre/12 pt-10 text-center">
             {event.description.slice(2).map((paragraph) => (
               <p
                 key={paragraph}
-                className="text-sm leading-7 text-mauve-clair/75"
+                className="text-sm leading-7 text-encre/70"
               >
                 {paragraph}
               </p>
@@ -362,61 +372,69 @@ export default function EventPage({
         )}
       </section>
 
-      <section className="nubi-shell border-b border-mauve/25 py-16">
-        <div className="grid divide-y divide-mauve/25 border border-mauve/25 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
-              {t.event.dateLabel}
-            </p>
+      {/* Le peu de noir de la fiche : le cartouche des horaires prend
+          l'encre profonde, jamais une couleur pâle sur le blanc. */}
+      <section className="nubi-voile py-16 md:py-20">
+        <div className="nubi-shell nubi-vue">
+          <div className="nubi-glass grid divide-y divide-mauve/25 rounded-carte sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-6 md:p-7">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                {t.event.dateLabel}
+              </p>
 
-            <div className="mt-3 flex items-center gap-3">
-              <CalendarDays className="h-4 w-4 text-feu" />
+              <div className="mt-3 flex items-center gap-3">
+                <CalendarDays className="h-4 w-4 text-violet-clair" />
 
-              <span className="text-sm text-ivoire">{event.date}</span>
+                <span className="text-sm text-blanc">{event.date}</span>
+              </div>
             </div>
-          </div>
 
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
-              {t.event.hoursLabel}
-            </p>
+            <div className="p-6 md:p-7">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                {t.event.hoursLabel}
+              </p>
 
-            <div className="mt-3 flex items-center gap-3">
-              <Clock3 className="h-4 w-4 text-feu" />
+              <div className="mt-3 flex items-center gap-3">
+                <Clock3 className="h-4 w-4 text-violet-clair" />
 
-              <span className="text-sm text-ivoire">{event.time}</span>
+                <span className="text-sm text-blanc">{event.time}</span>
+              </div>
             </div>
-          </div>
 
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
-              {t.event.placeLabel}
-            </p>
+            <div className="p-6 md:p-7">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                {t.event.placeLabel}
+              </p>
 
-            <div className="mt-3 flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-feu" />
+              <div className="mt-3 flex items-center gap-3">
+                <MapPin className="h-4 w-4 text-violet-clair" />
 
-              <span className="text-sm text-ivoire">{event.location}</span>
+                <span className="text-sm text-blanc">{event.location}</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {previousEvent && nextEvent && (
-        <section className="nubi-shell border-b border-mauve/25 py-10">
+        <section className="nubi-shell nubi-vue border-b border-encre/12 py-12 md:py-16">
           <div className="flex items-center justify-between gap-6">
             <Link
               href={`/events/${previousEvent.slug}`}
               className="group flex min-w-0 items-center gap-4"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0 text-mauve-clair/75 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-feu" />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-encre/70 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-violet" />
 
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-encre/70">
                   {t.event.previousLabel}
                 </p>
 
-                <Display as="h3" className="mt-1 truncate text-xl leading-tight">
+                <Display
+                  as="h3"
+                  surface="clair"
+                  className="mt-1 truncate text-xl leading-tight"
+                >
                   {previousEvent.title}
                 </Display>
               </div>
@@ -424,7 +442,7 @@ export default function EventPage({
 
             <Link
               href="/blog"
-              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75 transition-colors hover:text-feu sm:flex"
+              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-encre/70 transition-colors hover:text-violet sm:flex"
             >
               {t.event.allEvents}
             </Link>
@@ -434,16 +452,20 @@ export default function EventPage({
               className="group flex min-w-0 items-center gap-4 text-right"
             >
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-mauve-clair/75">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-encre/70">
                   {t.event.nextLabel}
                 </p>
 
-                <Display as="h3" className="mt-1 truncate text-xl leading-tight">
+                <Display
+                  as="h3"
+                  surface="clair"
+                  className="mt-1 truncate text-xl leading-tight"
+                >
                   {nextEvent.title}
                 </Display>
               </div>
 
-              <ArrowRight className="h-4 w-4 shrink-0 text-mauve-clair/75 transition-all duration-500 group-hover:translate-x-1 group-hover:text-feu" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-encre/70 transition-all duration-500 group-hover:translate-x-1 group-hover:text-violet" />
             </Link>
           </div>
         </section>
