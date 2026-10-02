@@ -368,6 +368,14 @@ export function ReviewsSection() {
   const reviewArrow =
     "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
 
+  const total = testimonials.length;
+
+  const stepReview = (dir: number) =>
+    setActiveReview((current) => (current + dir + total) % total);
+
+  const reviewArrow =
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
+
   return (
     <section id="reviews" className="relative bg-blanc py-32 text-encre md:py-44">
       <div className="nubi-shell nubi-column relative">
