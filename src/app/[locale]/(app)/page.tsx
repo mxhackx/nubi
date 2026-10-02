@@ -51,7 +51,7 @@ const worldLabels: {
 }[] = [
   {
     number: "01",
-    type: "LES TERRASSES",
+    type: "TERRASSE",
     href: "/terrasse",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
     tone: "text-ciel-clair",
@@ -61,7 +61,7 @@ const worldLabels: {
   },
   {
     number: "02",
-    type: "RESTAURANT GASTRONOMIQUE",
+    type: "RESTAURANT",
     href: "/restaurant",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
     tone: "text-rouge-clair",
@@ -71,7 +71,7 @@ const worldLabels: {
   },
   {
     number: "03",
-    type: "BOITE DE NUIT",
+    type: "BOITE",
     href: "/club",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
     tone: "text-violet-clair",
