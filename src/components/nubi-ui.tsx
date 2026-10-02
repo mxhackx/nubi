@@ -35,7 +35,7 @@ export function Grain() {
   return (
     <div
       aria-hidden="true"
-      className="nubi-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.02] mix-blend-screen"
+      className="nubi-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.025] mix-blend-screen"
     />
   );
 }
@@ -232,51 +232,27 @@ export function Contour({ className = "" }: { className?: string }) {
   return <div aria-hidden="true" className={`nubi-contour ${className}`} />;
 }
 
-/* --- Surtitre : filet + capitales espacées --- */
+/* --- Surtitre : capitales espacées seules ---
+
+   Le petit trait qu'on posait devant a été retiré : un capitales espacées
+   se lit sans béquille, et le liseré complet (`Contour`) reste le seul
+   ornement de la maison. */
 
 export function Eyebrow({
   children,
   tone = "brand",
   surface = "noir",
-  rule = false,
   className = "",
 }: {
   children: ReactNode;
   tone?: Accent;
   surface?: SurfaceTone;
-  rule?: boolean;
   className?: string;
 }) {
   const surface_ = SURFACES[surface];
 
-  /* Le filet suit l'encre du ton : sur un fond pâle, aucune teinte claire
-     ne porte sous 2:1. */
-  const rules: Record<Accent, string> = surface_.light
-    ? {
-        brand: "bg-violet",
-        neon: "bg-neon-profond",
-        rouge: "bg-rouge-vin",
-        ciel: "bg-ciel-profond",
-        perle: "bg-encre/40",
-        ivoire: "bg-encre/30",
-      }
-    : {
-        brand: "bg-violet-clair",
-        neon: "bg-neon",
-        rouge: "bg-rouge-clair",
-        ciel: "bg-ciel-clair",
-        perle: "bg-perle",
-        ivoire: "bg-mauve-clair/50",
-      };
-
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
-      {rule && (
-        <span
-          className={`nubi-filet h-px w-14 rounded-full ${rules[tone]}`}
-        />
-      )}
-
+    <div className={`inline-flex items-center gap-4 ${className}`}>
       <span
         className={`nubi-rise nubi-retard-1 text-[10px] font-medium uppercase tracking-[0.32em] ${surface_.accent[tone]}`}
       >
@@ -303,7 +279,7 @@ export function Display({
 }) {
   return (
     <Tag
-      className={`font-revolve leading-[0.86] tracking-[-0.02em] ${
+      className={`nubi-essuyage font-revolve leading-[0.86] tracking-[-0.02em] ${
         tone ? SURFACES[surface].accent[tone] : SURFACES[surface].body
       } ${className}`}
     >
@@ -383,7 +359,7 @@ export function Cta({
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`nubi-eclair group inline-flex items-center justify-center gap-4 rounded-full px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
+      className={`nubi-seuil group relative inline-flex items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] transition-all duration-500 ${variants[variant]} ${className}`}
     >
       {children}
 
@@ -441,12 +417,17 @@ export function UnderlineLink({
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex w-fit items-center gap-4 border-b pb-3 text-[10px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${map[tone]} ${className}`}
+      className={`nubi-souligne group relative inline-flex w-fit items-center gap-4 border-b pb-3 text-[10px] font-medium uppercase tracking-[0.25em] transition-colors duration-500 ${map[tone]} ${className}`}
     >
       {children}
       {/* La flèche dit où l'on va : oblique quand l'onglet se dédouble,
           droite quand la page prend la place de la session en cours. */}
-      <span aria-hidden="true">{newTab ? "↗" : "→"}</span>
+      <span
+        aria-hidden="true"
+        className="transition-transform duration-500 group-hover:translate-x-1"
+      >
+        {newTab ? "↗" : "→"}
+      </span>
     </Link>
   );
 }
@@ -492,9 +473,7 @@ export function Plate({
 
   return (
     <figure
-      className={`relative overflow-hidden ${radius} ${surface_.hairline} border ${
-        surface_.light ? "bg-white/60" : "bg-panneau/40"
-      } ${className}`}
+      className={`nubi-rideau relative overflow-hidden ${radius} ${className}`}
     >
       <div className={`relative overflow-hidden ${height}`}>
         <img
@@ -506,7 +485,7 @@ export function Plate({
 
       {caption && (
         <figcaption
-          className={`flex items-baseline justify-between gap-6 border-t ${surface_.hairline} bg-inherit px-6 py-5 text-[10px] uppercase tracking-[0.22em] ${surface_.muted}`}
+          className={`flex items-baseline justify-between gap-6 border-t ${surface_.hairline} px-6 py-5 text-[10px] uppercase tracking-[0.22em] ${surface_.muted}`}
         >
           {caption}
         </figcaption>
@@ -574,12 +553,12 @@ export function PageHero({
 
   const heading = (
     <>
-      <Eyebrow tone={tone} surface={surface} rule className="mb-8">
+      <Eyebrow tone={tone} surface={surface} className="mb-8">
         {eyebrow}
       </Eyebrow>
 
       <h1
-        className={`nubi-velum nubi-retard-1 font-revolve text-[clamp(2.9rem,8.5vw,7.5rem)] leading-[0.85] tracking-[-0.03em] ${surface_.body}`}
+        className={`nubi-velum nubi-retard-1 font-revolve text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em] ${surface_.body}`}
       >
         {title}
         {accent && (
@@ -633,10 +612,13 @@ export function PageHero({
   const ground = light ? "nubi-voile-jour" : "nubi-voile";
   const pane = `${light ? "nubi-glass-jour" : "nubi-glass"} rounded-cadre px-6 py-10 md:px-10 md:py-12`;
 
+  /* Le titrage en deux temps : le titre occupe la majeure de la grille, le
+     chapô et les portes se tiennent à droite, calés sur sa ligne de pied.
+     C'est la coupe des pages éditoriales — aucune colonne centrée. */
   const headline = (
     <div className="grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
-      <div className="md:col-span-7">{heading}</div>
-      <div className="md:col-span-5">{actions}</div>
+      <div className="md:col-span-8">{heading}</div>
+      <div className="md:col-span-4 md:col-start-9">{actions}</div>
     </div>
   );
 
@@ -647,8 +629,8 @@ export function PageHero({
       height={
         plateHeight ??
         (fullBleed
-          ? "h-[52vh] max-h-[640px] min-h-[280px] md:h-[64vh] md:max-h-[720px]"
-          : "h-[46vh] max-h-[520px] min-h-[260px] md:h-[62vh] md:max-h-[660px]")
+          ? "h-[58vh] max-h-[720px] min-h-[300px] md:h-[72vh] md:max-h-[880px]"
+          : "h-[52vh] max-h-[660px] min-h-[280px] md:h-[66vh] md:max-h-[800px]")
       }
       imgClassName="nubi-ampleur"
       radius={fullBleed ? "rounded-none" : "rounded-cadre"}
@@ -708,6 +690,15 @@ export function PageHero({
           </div>
         )}
       </div>
+
+      {/* Le liseré vertical : l'arête du hero descend dans la page, la
+          colonne reste ouverte. Un trait, pas un fleuve. */}
+      <span
+        aria-hidden="true"
+        className={`nubi-tige ${
+          light ? "nubi-tige-jour" : ""
+        } pointer-events-none absolute bottom-0 left-1/2 hidden h-28 w-px md:block`}
+      />
     </section>
   );
 }
@@ -750,9 +741,12 @@ export function SectionHeading({
         </Eyebrow>
       )}
 
+      {/* Le fronton de section prend l'échelle des titres courants du lieu :
+          jusqu'à cinq fois et demie la racine, le géant restant réservé au
+          hero et à la bande d'ouverture. */}
       <Display
         surface={surface}
-        className={`mt-6 text-[clamp(2.4rem,6vw,5rem)] ${accent ? accentClass : ""}`}
+        className={`mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] ${accent ? accentClass : ""}`}
       >
         {title}
         {accent && (
@@ -891,8 +885,9 @@ export function CtaPair({
 
 /* --- Bandeau final de réservation, identique sur toutes les pages ---
 
-   Le noir absolu des façades, ouvert et fermé par un liseré, et une dalle
-   de glace au centre : c'est la dernière image du lieu avant l'action. --- */
+   Le noir absolu des façades, ouvert par un liseré, et une coupe en deux
+   temps : l'enseigne géante à gauche, la dalle de glace et ses deux portes
+   à droite. C'est la dernière image du lieu avant l'action. --- */
 
 export function ReserveBanner({
   eyebrow,
@@ -916,45 +911,46 @@ export function ReserveBanner({
   const { t } = useI18n();
 
   return (
-    <section className="relative overflow-hidden bg-noir-profond py-28 md:py-40">
+    <section className="relative overflow-hidden bg-noir-profond py-32 md:py-44">
       <Halo />
 
       <div className="nubi-shell relative z-10">
-        <Contour className="nubi-filet mb-20 md:mb-28" />
+        <Contour className="nubi-filet mb-14 md:mb-20" />
       </div>
 
-      <Container width="read">
+      <Container>
         <Reveal distance={34}>
-          <div className="nubi-glass nubi-levite rounded-cadre px-7 py-14 text-center md:px-14 md:py-16">
-            <Eyebrow tone={tone} surface="profond" className="justify-center">
-              {eyebrow ?? t.ui.bannerEyebrow}
-            </Eyebrow>
+          <div className="grid gap-12 md:grid-cols-12 md:items-end md:gap-x-12">
+            <div className="md:col-span-7">
+              <Eyebrow tone={tone} surface="profond">
+                {eyebrow ?? t.ui.bannerEyebrow}
+              </Eyebrow>
 
-            <Display
-              tone={tone}
-              surface="profond"
-              className="mt-7 text-[clamp(2.8rem,7vw,6rem)]"
-            >
-              {title ?? t.ui.bannerTitle}
-              <br />
-              <span className={SURFACES.profond.accent[tone]}>
-                {accent ?? t.ui.bannerAccent}
-              </span>
-            </Display>
+              <Display
+                tone={tone}
+                surface="profond"
+                className="mt-7 text-[clamp(3.6rem,11vw,10rem)]"
+              >
+                {title ?? t.ui.bannerTitle}
+                <br />
+                <span className={SURFACES.profond.accent[tone]}>
+                  {accent ?? t.ui.bannerAccent}
+                </span>
+              </Display>
+            </div>
 
-            {lead && (
-              <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-mauve-clair/75">
-                {lead}
-              </p>
-            )}
+            <div className="nubi-glass rounded-cadre px-7 py-10 md:col-span-5 md:px-9 md:py-11">
+              {lead && (
+                <p className="text-sm leading-7 text-mauve-clair/75">{lead}</p>
+              )}
 
-            <CtaPair
-              className="mt-12 justify-center"
-              align="center"
-              tone={ctaTone}
-              primary={primary}
-              secondary={secondary}
-            />
+              <CtaPair
+                className="mt-9 flex-wrap"
+                tone={ctaTone}
+                primary={primary}
+                secondary={secondary}
+              />
+            </div>
           </div>
         </Reveal>
       </Container>

@@ -163,11 +163,12 @@
   --color-accent-in: var(--nubi-accent-in);
   --color-accent-soft: var(--nubi-accent-soft);
 
-  /* Rondeurs : trois rayons, un par nature de surface. Le cadre photo est
-     le plus généreux, la carte la plus tenue, le champ le plus étroit. */
+  /* Rondeurs : deux natures seulement. Les surfaces posées au sol et au mur
+     — la carte, le cadre photo — sont d'angle droit. La saisie, elle, se
+     tient sous la main : elle garde son rayon d'un demi-pouce. */
   --radius-champ: 0.75rem;
-  --radius-carte: 1.25rem;
-  --radius-cadre: 1.75rem;
+  --radius-carte: 0rem;
+  --radius-cadre: 0rem;
 
   --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
@@ -195,7 +196,10 @@ body {
    IMPLANTATION
 ========================================================= */
 
-/* Largeur de colonne unique pour toutes les pages. */
+/* Largeur de colonne unique pour toutes les pages. La gouttière est celle
+   du chrome : 24 px sur mobile, 40 px dès le moyen écran, 64 px sur le grand
+   — les bandeaux de page et l'enseigne du haut tombent ainsi exactement au
+   même plug, et la colonne respire par sa largeur, pas par son marge. */
 .nubi-shell {
   margin-inline: auto;
   width: 100%;
@@ -216,11 +220,11 @@ body {
 }
 
 /* Trois largeurs de colonne, définies par l'usage et rien d'autre : le
-   gabarit (1500) porte les grilles, la colonne (1200) porte les sections
-   dirigées par un titre, la lecture (760) porte le texte courant. Une
+   gabarit (1500) porte les bandes, la colonne (1400) porte les sections
+   dirigées par un titre, la lecture (880) porte le texte courant. Une
    section ne choisit pas sa largeur, elle choisit son usage. */
 .nubi-column {
-  max-width: 1200px;
+  max-width: 1400px;
 }
 
 .nubi-read {
@@ -228,35 +232,101 @@ body {
 }
 
 /* =========================================================
-   LE LISÉRÉ — signature du lieu
+   LE FILET — signature du lieu
 
-   Sur les photos de façade, l'architecture n'est pas éclairée : elle est
-   dessinée par un trait de LED blanc chaud qui suit chaque arête. C'est le
-   seul motif décoratif dont NUBI a besoin. Il remplace les halos.
+   Un trait d'un pixel, tendu d'un bord à l'autre de la colonne, de la
+   couleur de la page posée à demi-teinte. Rien ne s'allume, rien ne
+   s'éteint : la séparation suffit.
 ========================================================= */
 
-/* Filet horizontal qui s'allume au centre et s'éteint aux extrémités : le
-   tube de néon qui dessine l'enseigne sur les photos de façade. */
 .nubi-contour {
+  position: relative;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(185 140 232 / 0.55) 22%,
-    rgb(185 140 232 / 0.55) 78%,
-    transparent
-  );
+  background: rgb(185 140 232 / 0.28);
 }
 
-/* Le même filet en lumière du jour : l'arête du mur violet, pas une flamme. */
-.nubi-contour-jour {
-  height: 1px;
-  background: linear-gradient(
+/* Le filet de LED n'est pas une ligne morte : une veille s'y promène,
+   lente, d'un bout à l'autre, comme le néon d'une façade qui respire. */
+.nubi-contour::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
     90deg,
     transparent,
-    rgb(19 9 50 / 0.24) 22%,
-    rgb(19 9 50 / 0.24) 78%,
+    rgb(185 140 232 / 0.75),
     transparent
+  );
+  background-repeat: no-repeat;
+  background-size: 42% 100%;
+  animation: nubi-baleine 7.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes nubi-baleine {
+  0% {
+    background-position: -60% 0;
+  }
+
+  100% {
+    background-position: 160% 0;
+  }
+}
+
+/* Le même filet en lumière du jour : l'arête du mur violet, pas une flamme.
+   Sa veille y reste plus pâle que le jour lui-même. */
+.nubi-contour-jour {
+  position: relative;
+  height: 1px;
+  background: rgb(19 9 50 / 0.18);
+}
+
+.nubi-contour-jour::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(129 39 203 / 0.4),
+    transparent
+  );
+  background-repeat: no-repeat;
+  background-size: 42% 100%;
+  animation: nubi-baleine 7.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Le liseré vertical : le trait de LED qui descend du hero dans la page. Il
+   marque le milieu de la colonne et engage le défilement, sans fleuve. Une
+   lumière court dessus, du haut vers le bas : c'est le sens de la page. */
+.nubi-tige {
+  width: 1px;
+  background-image: linear-gradient(
+    180deg,
+    rgb(185 140 232 / 0),
+    rgb(185 140 232 / 0.5) 45%,
+    rgb(185 140 232 / 0)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 240%;
+  animation: nubi-coulis 6.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes nubi-coulis {
+  0% {
+    background-position: 50% -160%;
+  }
+
+  100% {
+    background-position: 50% 160%;
+  }
+}
+
+.nubi-tige-jour {
+  background-image: linear-gradient(
+    180deg,
+    rgb(19 9 50 / 0),
+    rgb(19 9 50 / 0.28) 45%,
+    rgb(19 9 50 / 0)
   );
 }
 
@@ -280,35 +350,25 @@ body {
 }
 
 /* =========================================================
-   LA GLACE
+   LES PANNEAUX
 
-   Une peau translucide posée sur la page, allumée sur son arête haute et
-   amortie dans l'ombre : c'est le verre du comptoir et le plexi de la
-   boîte. Elle remplace les aplats francs des bandeaux.
+   Une surface posée sur la page, d'angle droit, teintée d'un voile de
+   lumière et tenue par un seul filet. Ni verre dépoli, ni ombre portée :
+   le lieu ne projette rien, il est éclairé de plain-pied.
 
-   Le verre se déclare en couche `components` : écrit hors de toute couche,
-   son fond et sa bordure battraient chaque utilitaire Tailwind posé sur le
-   même élément, et aucun état survolé ne s'allumerait.
+   Le panneau se déclare en couche `components` : écrit hors de toute
+   couche, son fond battrait chaque utilitaire Tailwind posé sur le même
+   élément, et aucun état survolé ne s'allumerait.
 ========================================================= */
 @layer components {
   .nubi-glass {
-    background: var(--nubi-verre);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid var(--nubi-verre-rive);
-    box-shadow:
-      inset 0 1px 0 rgb(238 243 247 / 0.1),
-      0 30px 70px -40px rgb(0 0 0 / 0.85);
+    background: rgb(238 243 247 / 0.045);
+    border: 1px solid rgb(238 243 247 / 0.1);
   }
 
   .nubi-glass-jour {
-    background: var(--nubi-verre-jour);
-    -webkit-backdrop-filter: blur(18px) saturate(125%);
-    backdrop-filter: blur(18px) saturate(125%);
-    border: 1px solid var(--nubi-verre-jour-rive);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.55),
-      0 24px 50px -35px rgb(19 9 50 / 0.32);
+    background: rgb(19 9 50 / 0.035);
+    border: 1px solid rgb(19 9 50 / 0.12);
   }
 }
 
@@ -505,7 +565,7 @@ select:focus-visible {
   color: var(--nubi-blanc) !important;
 
   border: 1px solid rgb(238 243 247 / 0.14) !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0.75rem !important;
 }
 
 .phone-field
@@ -586,14 +646,98 @@ select:focus-visible {
    MOUVEMENT
 
    Trois familles, jamais plus :
-   · l'entrée — une chose s'écrit quand elle arrive (velum, filet, ampleur) ;
-   · le souffle — le lieu ne s'éteint jamais (disque, halo, onde) ;
-   · la main — une action répond à ce qu'on touche (éclair, lévite).
+   · l'entrée — une chose s'écrit quand elle arrive (velum, filet, ampleur,
+     rideau, essuyage) ;
+   · le souffle — le lieu ne s'éteint jamais (disque, halo, onde, baleine,
+     coulis) ;
+   · la main — une action répond à ce qu'on touche (zoom, panneau, seuil,
+     soulignement).
 
    Le retard d'une cascade se règle à la classe près (`nubi-retard-*`), pas
    par un style en ligne : les pages restent des serveurs qui rendent du
    texte, et le mouvement ne doit rien coût à hydrater.
+
+   Ce que la main déplace reste minimal : deux pixels, une échelle, un
+   trait. Rien qui fasse bouger la page sous le lecteur, rien qui
+   dérobasse la navigation.
 ========================================================= */
+
+/* --- La main : ce qui répond quand on l'approche ---
+
+   La photographie use de la propriété `scale`, le panneau de `translate` :
+   deux propriétés indépendantes de `transform`, donc un survol peut jouer
+   sans être écrasé par l'animation d'entrée qui garde sa place avec
+   `both`. */
+
+.nubi-photo {
+  transition:
+    scale 1200ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 700ms ease-out;
+}
+
+/* Une carte qu'on approche prend son ampleur ; la légende, elle, ne bouge
+   pas : rien ne se dérobe sous le texte. */
+.group:hover .nubi-photo {
+  scale: 1.045;
+}
+
+/* Le panneau s'allume sur son filet et se décolle de deux pixels. Les
+   boutons (`nubi-seuil`) restent hors de la règle : leur survol à eux se
+   joue sur leur propre accent, et l'empreinte d'un univers ne doit pas
+   virer au violet sous le curseur. */
+.nubi-glass,
+.nubi-glass-jour {
+  transition:
+    border-color 500ms ease-out,
+    background-color 500ms ease-out,
+    translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover :is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil),
+.group:is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil):hover {
+  border-color: rgb(129 39 203 / 0.45);
+  translate: 0 -2px;
+}
+
+/* Le seuil du bouton : à son pied, une LED s'allume de gauche à droite. */
+.nubi-seuil::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.8;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nubi-seuil:hover::after,
+.nubi-seuil:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Le suivez-moi : son trait se tend depuis la gauche au lieu de s'allumer
+   d'un bloc. */
+.nubi-souligne::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nubi-souligne:hover::after,
+.nubi-souligne:focus-visible::after {
+  transform: scaleX(1);
+}
 
 @keyframes nubi-disc-spin {
   from {
@@ -678,6 +822,31 @@ select:focus-visible {
 
 .nubi-ampleur {
   animation: nubi-ampleur 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* La planche se découvre comme un store : le cadre descend sur l'image, il
+   ne la remplace pas. */
+@keyframes nubi-rideau {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Et un titre s'essuie de gauche à droite, comme une enseigne qu'on découvre
+   mètre par mètre. Les marges négatives laissent passer les jambages et
+   les accents. */
+@keyframes nubi-essuyage {
+  from {
+    clip-path: inset(-0.5em 100% -0.5em -0.5em);
+  }
+
+  to {
+    clip-path: inset(-0.5em -0.5em -0.5em -0.5em);
+  }
 }
 
 /* La lumière du lieu respire, lentement, sans jamais s'éteindre. */
@@ -772,33 +941,6 @@ select:focus-visible {
   animation-delay: 720ms;
 }
 
-/* Le liseré qui passe sous une action, au survol : le néon du comptoir.
-   Écrites hors couche, ces deux règles ne peuvent être écrasées par un
-   utilitaire posé sur le même bouton. */
-.nubi-eclair {
-  position: relative;
-  overflow: hidden;
-}
-
-.nubi-eclair::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 42%,
-    rgb(255 255 255 / 0.3) 50%,
-    transparent 58%
-  );
-  transform: translateX(-130%);
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.nubi-eclair:hover::after {
-  transform: translateX(130%);
-}
-
 /* L'apparition au défilement, sans une ligne de JavaScript : la section
    s'écrit quand elle entre dans la page. Écrite sous `@supports`, elle
    tombe d'elle-même sur les navigateurs qui ne la connaissent pas — le
@@ -853,25 +995,40 @@ select:focus-visible {
       animation-range: cover 38% cover 54%;
     }
 
+    .nubi-cascade > :nth-child(6) {
+      animation-range: cover 46% cover 62%;
+    }
+
+    .nubi-cascade > :nth-child(7) {
+      animation-range: cover 54% cover 70%;
+    }
+
+    .nubi-cascade > :nth-child(8) {
+      animation-range: cover 62% cover 78%;
+    }
+
+    /* Une photo ne se montre pas : elle se découvre, store par store, à
+       mesure que son cadre entre dans la page. */
+    .nubi-rideau {
+      animation: nubi-rideau 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 26%;
+    }
+
+    /* Le même geste, à l'horizontale, pour les titres : l'enseigne
+       s'essuie depuis la gauche. */
+    .nubi-essuyage {
+      animation: nubi-essuyage 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: cover 4% cover 26%;
+    }
+
     /* Une rangee qui se lève carte par carte n'a pas besoin que sa section
        lève avec elle : la nappe reste posée, les planches montent seules. */
     .nubi-vue:has(.nubi-cascade) {
       animation: none;
     }
   }
-}
-
-/* Une carte qui se soulève : le plateau quitté du comptoir. */
-.nubi-levite {
-  transition:
-    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 600ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 500ms ease;
-}
-
-.nubi-levite:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 40px 80px -46px rgb(19 9 50 / 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -886,17 +1043,29 @@ select:focus-visible {
   .nubi-ampleur,
   .nubi-halo,
   .nubi-onde,
-  .nubi-etoile {
+  .nubi-etoile,
+  .nubi-tige,
+  .nubi-contour::after,
+  .nubi-contour-jour::after {
     animation: none;
   }
 
-  .nubi-eclair::after {
-    display: none;
+  /* La main ne répond plus que par la couleur : ni échelle, ni décollement,
+     ni trait qui se tend. La page reste immobile sous le curseur. */
+  .nubi-photo,
+  .nubi-glass,
+  .nubi-glass-jour,
+  .nubi-seuil::after,
+  .nubi-souligne::after {
+    transition: none;
   }
 
-  .nubi-levite,
-  .nubi-levite:hover {
-    transform: none;
-    transition: none;
+  .group:hover .nubi-photo {
+    scale: 1;
+  }
+
+  .group:hover :is(.nubi-glass, .nubi-glass-jour),
+  .group:is(.nubi-glass, .nubi-glass-jour):hover {
+    translate: 0;
   }
 }

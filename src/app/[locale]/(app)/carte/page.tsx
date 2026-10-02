@@ -25,16 +25,17 @@ const CARD_LIMIT = 4;
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
    Chaque visuel mène à la fiche du produit. */
 
-/* La planche seule dans son cadre de glace, la légende dessous : rien
-   d'écrit sur une photo. */
+/* La mosaïque rainurée : les planches se touchent et ne sont séparées que
+   par le filet de la grille, comme les carreaux du sol du bar. La légende
+   reste sous la photo — rien d'écrit sur une image. */
 function CardList({ items }: { items: MenuItem[] }) {
   return (
-    <div className="nubi-cascade grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+    <div className="nubi-cascade grid grid-cols-2 gap-px border-y border-encre/12 bg-encre/12 md:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <Link
           href={itemHref(item)}
           key={item.slug}
-          className="nubi-glass-jour nubi-levite group flex flex-col overflow-hidden rounded-cadre transition-colors duration-500 hover:border-violet/45"
+          className="group flex flex-col overflow-hidden bg-blanc transition-colors duration-500 hover:bg-perle/60"
         >
           <div className="aspect-[3/4] overflow-hidden">
             <img
@@ -46,14 +47,7 @@ function CardList({ items }: { items: MenuItem[] }) {
           </div>
 
           <div className="flex flex-1 flex-col border-t border-encre/12 p-5 md:p-6">
-            <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.25em] text-encre/70">
-              {/* L'onglet de famille : un liseré qui se tend au survol, comme
-                  la languette d'un dossier de carte. */}
-              <span
-                aria-hidden="true"
-                className="h-px w-5 shrink-0 bg-violet/60 transition-all duration-500 group-hover:w-9"
-              />
-
+            <span className="text-[9px] uppercase tracking-[0.25em] text-encre/70">
               {item.categoryLabel}
             </span>
 
@@ -173,8 +167,8 @@ export default function CartePage() {
             key={section.slug}
             className={
               onPerle
-                ? "border-t border-encre/12 bg-perle py-24 md:py-32"
-                : "border-t border-encre/12 py-24 md:py-32"
+                ? "border-t border-encre/12 bg-perle py-28 md:py-40"
+                : "border-t border-encre/12 py-28 md:py-40"
             }
           >
             <div className="nubi-shell nubi-vue relative">
@@ -221,17 +215,17 @@ export default function CartePage() {
           les visuels des univers gardent leur lumière propre.
       ========================================================= */}
 
-      <section id="univers" className="nubi-voile scroll-mt-32 py-28 md:py-36">
+      <section id="univers" className="nubi-voile scroll-mt-32 py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <Eyebrow tone="brand" rule className="mb-7">
+              <Eyebrow tone="brand" className="mb-7">
                 {t.carte.universEyebrow}
               </Eyebrow>
 
               <Display
                 surface="noir"
-                className="text-[clamp(2.2rem,5.5vw,4.2rem)]"
+                className="text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.carte.universTitle}
                 <br />
@@ -268,7 +262,7 @@ export default function CartePage() {
                       [{item.number}]
                     </span>
 
-                    <h3 className="mt-4 font-revolve text-4xl leading-none text-blanc transition-colors duration-500 group-hover:text-violet-clair md:text-5xl">
+                    <h3 className="mt-4 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.94] text-blanc transition-colors duration-500 group-hover:text-violet-clair">
                       {item.name}
                     </h3>
 

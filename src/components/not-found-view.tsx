@@ -43,7 +43,7 @@ export default function NotFoundView() {
         </div>
 
         <div className="lg:col-span-6">
-          <Eyebrow rule tone="brand">
+          <Eyebrow tone="brand">
             {t.notFound.eyebrow}
           </Eyebrow>
 

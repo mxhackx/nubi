@@ -79,7 +79,7 @@ const galleryCells = [
 /* Le cartel d'une planche de comptoir : la même dalle de verre que sur
    l'accueil, posée sur la nuit violette du lieu. */
 const panelEdge =
-  "nubi-glass nubi-levite rounded-cadre transition-colors duration-500 hover:border-violet-clair/45";
+  "nubi-glass rounded-cadre transition-colors duration-500 hover:border-violet-clair/45";
 
 export default function NubiNightPage() {
   const { t } = useI18n();
@@ -169,11 +169,11 @@ export default function NubiNightPage() {
           {/* La meme vitrine que le hero de l'accueil, posee sur la nuit. */}
           <div className="nubi-rise nubi-retard-6 nubi-glass grid gap-12 rounded-cadre px-6 py-10 md:grid-cols-12 md:items-end md:gap-14 md:px-10 md:py-12">
             <div className="md:col-span-7">
-              <Eyebrow surface="profond" tone="brand" rule>
+              <Eyebrow surface="profond" tone="brand">
                 {t.club.heroEyebrow}
               </Eyebrow>
 
-              <h1 className="nubi-velum nubi-retard-2 mt-8 font-revolve text-[clamp(3.4rem,11vw,9rem)] leading-[0.78] tracking-[-0.035em] text-blanc">
+              <h1 className="nubi-velum nubi-retard-2 mt-8 font-revolve text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em] text-blanc">
                 {t.club.heroBrand}
                 <br />
                 <span className="text-violet-clair">{t.club.heroAfter}</span>
@@ -234,7 +234,7 @@ export default function NubiNightPage() {
 
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-violet-clair/70"
+                    className="h-1.5 w-1.5 bg-violet-clair/70"
                   />
                 </div>
               ))}
@@ -251,7 +251,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell nubi-vue relative z-10">
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div>
-              <Eyebrow surface="profond" tone="brand" rule>
+              <Eyebrow surface="profond" tone="brand">
                 {t.club.aboutEyebrow}
               </Eyebrow>
 
@@ -265,7 +265,7 @@ export default function NubiNightPage() {
             </div>
 
             <div>
-              <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-blanc md:text-5xl">
+              <p className="max-w-[850px] font-revolve text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[1.05] tracking-[-0.02em] text-blanc">
                 <span className="font-revolve">{t.club.aboutBrand}</span>{" "}
                 {t.club.aboutLead}{" "}
                 <span className="text-violet-clair">
@@ -330,7 +330,7 @@ export default function NubiNightPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="nubi-cascade grid gap-6 md:grid-cols-3">
             {isCarteLoading
               ? [0, 1, 2].map((row) => (
                   <div key={row} className={`overflow-hidden ${panelEdge}`}>
@@ -368,7 +368,7 @@ export default function NubiNightPage() {
                           0{index + 1}
                         </span>
 
-                        <h3 className="mt-4 font-revolve text-[clamp(1.7rem,2.4vw,2.2rem)] leading-none tracking-[-0.02em] transition-colors duration-500 group-hover:text-violet-clair">
+                        <h3 className="mt-4 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-none tracking-[-0.02em] transition-colors duration-500 group-hover:text-violet-clair">
                           {item.name}
                         </h3>
 
@@ -404,7 +404,7 @@ export default function NubiNightPage() {
           LA SOIRÉE — filmée de face, titre sous la planche
       ========================================================== */}
 
-      <section className="border-t border-mauve/25 py-28 md:py-36">
+      <section className="border-t border-mauve/25 py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <Plate
             alt={t.club.feelLine1}
@@ -464,7 +464,7 @@ export default function NubiNightPage() {
             </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-5">
+          <div className="nubi-cascade grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-5">
             {isGalleryLoading
               ? galleryCells.map((cellClasses, index) => (
                   <div
@@ -528,7 +528,7 @@ export default function NubiNightPage() {
 
               <Link
                 href="/book"
-                className="group inline-flex items-center gap-4 rounded-full border border-violet-clair bg-violet-clair px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-blanc hover:bg-blanc"
+                className="group inline-flex items-center gap-4 border border-violet-clair bg-violet-clair px-8 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-blanc hover:bg-blanc"
               >
                 <CalendarDays size={20} />
                 {t.ui.reserveTable}
@@ -554,7 +554,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell nubi-vue relative z-10">
           <div className="nubi-cascade grid gap-12 md:grid-cols-2 md:items-center">
             <div>
-              <Eyebrow surface="profond" rule tone="brand" className="mb-6">
+              <Eyebrow surface="profond" tone="brand" className="mb-6">
                 {t.club.findEyebrow}
               </Eyebrow>
 

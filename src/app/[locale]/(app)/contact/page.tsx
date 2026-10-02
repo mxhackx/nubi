@@ -153,14 +153,16 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-3 md:gap-6">
+          {/* Les trois alvéoles se touchent : la grille ne se sépare que par
+              son filet d'encre, comme au sol du bar. */}
+          <div className="nubi-cascade grid gap-px border-y border-encre/12 bg-encre/12 sm:grid-cols-3">
             {details.map(({ icon: Icon, label, title, description }, index) => (
               <div
                 key={label}
-                className="nubi-glass-jour group rounded-cadre p-8 transition-colors duration-500 hover:border-violet/45 md:p-9"
+                className="group bg-blanc p-8 transition-colors duration-500 hover:bg-perle/60 md:p-10"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-encre/20 text-violet transition-colors duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-champ border border-encre/20 text-violet transition-colors duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
                     <Icon className="h-4 w-4 stroke-[1.5]" />
                   </div>
 
@@ -188,7 +190,7 @@ export default function ContactPage() {
       <section className="nubi-voile py-12 md:py-14">
         <div className="nubi-shell nubi-vue flex flex-col gap-10 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-clair/45 text-violet-clair">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-violet-clair/45 text-violet-clair">
               <Clock3 className="h-4 w-4 stroke-[1.5]" />
             </div>
 
@@ -270,7 +272,7 @@ export default function ContactPage() {
                     </p>
                   </div>
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet text-blanc">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-violet text-blanc">
                     <MapPin className="h-4 w-4" />
                   </div>
                 </div>
@@ -284,7 +286,7 @@ export default function ContactPage() {
       <section className="border-t border-encre/12 py-28 md:py-40">
         <div className="nubi-shell nubi-vue grid gap-16 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
-            <Eyebrow surface="clair" rule>
+            <Eyebrow surface="clair">
               {t.contact.messageEyebrow}
             </Eyebrow>
 
@@ -434,7 +436,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isSending}
-                className="group inline-flex items-center justify-center gap-3 rounded-full border border-encre bg-encre px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-blanc transition-colors hover:border-violet hover:bg-violet hover:text-blanc disabled:cursor-not-allowed disabled:opacity-50"
+                className="group inline-flex items-center justify-center gap-3 border border-encre bg-encre px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-blanc transition-colors hover:border-violet hover:bg-violet hover:text-blanc disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 

@@ -172,17 +172,17 @@ export default function GastronomicPage() {
           MANIFESTE — la seule entrée sombre, pour planter le décor
       ========================================================== */}
 
-      <section className="nubi-voile py-32 md:py-44">
+      <section className="nubi-voile py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="brand" surface="clair" rule>
+              <Eyebrow tone="brand" surface="clair">
                 {t.restaurant.manifestoEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
-                className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.restaurant.manifestoTitle}
                 <br />
@@ -224,15 +224,11 @@ export default function GastronomicPage() {
                   surface="clair"
                 />
 
-                <div className="mt-7 flex items-center gap-3">
-                  <span className="text-[10px] tracking-[0.25em] text-rouge-vin">
-                    [{item.number}]
-                  </span>
+                <p className="mt-7 text-[10px] tracking-[0.25em] text-rouge-vin">
+                  [{item.number}]
+                </p>
 
-                  <span className="h-px w-8 bg-rouge-vin" />
-                </div>
-
-                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
+                <h3 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
                   {item.title}
                 </h3>
 
@@ -270,11 +266,11 @@ export default function GastronomicPage() {
               </div>
 
               <div className="lg:col-span-5 lg:col-start-8">
-                <Eyebrow tone="rouge" surface="perle" rule>
+                <Eyebrow tone="rouge" surface="perle">
                   {t.restaurant.dishEyebrow}
                 </Eyebrow>
 
-                <Display surface="perle" className="mt-7 text-[clamp(2.4rem,6vw,5.4rem)]">
+                <Display surface="perle" className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
                   {t.restaurant.dishTitleOne}
                   <br />
                   {t.restaurant.dishTitleTwo}
@@ -315,7 +311,7 @@ export default function GastronomicPage() {
 
             <Display
               surface="clair"
-              className="mt-7 text-[clamp(2.6rem,7vw,6rem)]"
+              className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
             >
               {t.restaurant.carteTitle}
             </Display>
@@ -356,7 +352,7 @@ export default function GastronomicPage() {
                     </span>
 
                     <div>
-                      <h3 className="font-revolve text-[clamp(1.8rem,3vw,2.4rem)] leading-none transition-colors duration-500 group-hover:text-rouge-vin">
+                      <h3 className="font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-none transition-colors duration-500 group-hover:text-rouge-vin">
                         {item.name}
                       </h3>
 
@@ -406,11 +402,11 @@ export default function GastronomicPage() {
 
           <div className="mt-14 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow tone="rouge" rule>
+              <Eyebrow tone="rouge">
                 {t.restaurant.placeEyebrow}
               </Eyebrow>
 
-              <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.8rem)]">
+              <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
                 {t.restaurant.placeTitle}
                 <br />
                 <span className="text-violet-clair">
@@ -434,13 +430,13 @@ export default function GastronomicPage() {
         <div className="nubi-shell nubi-vue">
           <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow surface="clair" tone="rouge" rule>
+              <Eyebrow surface="clair" tone="rouge">
                 {t.restaurant.galleryEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
-                className="mt-7 text-[clamp(2.4rem,5.6vw,5rem)]"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.restaurant.galleryTitle}
                 <br />
@@ -478,7 +474,7 @@ export default function GastronomicPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-6 md:col-span-5 md:grid-cols-1 md:gap-8">
+                  <div className="nubi-cascade grid grid-cols-2 gap-6 md:col-span-5 md:grid-cols-1 md:gap-8">
                     {row.slice(1).map((image) => (
                       <Plate
                         alt={t.restaurant.galleryTitle}

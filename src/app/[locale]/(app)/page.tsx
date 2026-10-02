@@ -45,37 +45,33 @@ const worldLabels: {
      la boîte enfin. Chaque univers garde la teinte levée dans ses photos,
      mais la section est sombre — ce sont donc ses valeurs claires. */
   tone: string;
-  rule: string;
   hover: string;
   focus: "haut" | "centre" | "bas";
 }[] = [
   {
     number: "01",
-    type: "LES TERRASSES",
-    href: "/terrasse",
-    fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
-    tone: "text-ciel-clair",
-    rule: "bg-ciel-clair",
-    hover: "group-hover:text-ciel-clair",
-    focus: "haut",
-  },
-  {
-    number: "02",
-    type: "RESTAURANT GASTRONOMIQUE",
+    type: "RESTAURANT",
     href: "/restaurant",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
     tone: "text-rouge-clair",
-    rule: "bg-rouge-clair",
     hover: "group-hover:text-rouge-clair",
     focus: "centre",
   },
   {
+    number: "02",
+    type: "TERRASSE",
+    href: "/terrasse",
+    fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
+    tone: "text-ciel-clair",
+    hover: "group-hover:text-ciel-clair",
+    focus: "haut",
+  },
+  {
     number: "03",
-    type: "BOITE DE NUIT",
+    type: "BOITE",
     href: "/club",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
     tone: "text-violet-clair",
-    rule: "bg-violet-clair",
     hover: "group-hover:text-violet-clair",
     focus: "centre",
   },
@@ -163,13 +159,13 @@ export function EventsSection() {
         <Reveal className="mb-16 md:mb-24" distance={20}>
           <div className="grid gap-10 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
-              <Eyebrow surface="clair" tone="brand" rule>
+              <Eyebrow surface="clair" tone="brand">
                 {t.home.eventsEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
-                className="mt-7 text-[clamp(3rem,7vw,7.5rem)]"
+                className="mt-7 text-[clamp(3rem,8vw,6.8rem)]"
               >
                 {t.home.eventsTitle}
                 <br />
@@ -243,7 +239,7 @@ export function EventsSection() {
                       {event.category}
                     </Eyebrow>
 
-                    <h3 className="mt-4 font-revolve text-2xl leading-[0.9] tracking-[-0.02em] text-encre transition-colors duration-500 group-hover:text-violet md:text-4xl">
+                    <h3 className="mt-4 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.94] tracking-[-0.02em] text-encre transition-colors duration-500 group-hover:text-violet">
                       {event.title}
                     </h3>
 
@@ -254,7 +250,7 @@ export function EventsSection() {
 
                   {/* ARROW — en tête de ligne sur mobile, en queue sur desktop */}
 
-                  <div className="absolute right-0 top-8 flex h-11 w-11 items-center justify-center rounded-full border border-encre/20 text-encre/70 transition-all duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc md:static">
+                  <div className="absolute right-0 top-8 flex h-11 w-11 items-center justify-center border border-encre/20 text-encre/70 transition-all duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc md:static">
                     <ArrowUpRight className="h-4 w-4" />
                   </div>
                 </article>
@@ -332,7 +328,9 @@ export function ReviewsSection() {
 
     fetchReviews()
       .then((reviews) => {
-        if (!cancelled) setTestimonials(reviews.map(toTestimonial));
+        if (!cancelled) {
+          setTestimonials(reviews.map(toTestimonial));
+        }
       })
       .catch(() => {
         if (!cancelled) setTestimonials([]);
@@ -357,29 +355,44 @@ export function ReviewsSection() {
           },
         ];
 
-  const review =
-    activeTestimonials[activeReview] ?? activeTestimonials[0];
-  const total = testimonials.length;
+  // Évite qu'un index devenu invalide casse la navigation.
+  const safeActiveReview = Math.min(
+    activeReview,
+    activeTestimonials.length - 1
+  );
 
-  const stepReview = (dir: number) =>
-    setActiveReview((current) => (current + dir + total) % total);
+  const review = activeTestimonials[safeActiveReview];
+  const total = activeTestimonials.length;
+
+  const stepReview = (dir: number) => {
+    setActiveReview(
+      (current) => (current + dir + total) % total
+    );
+  };
 
   const reviewArrow =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
+    "flex h-11 w-11 shrink-0 items-center justify-center border border-violet/30 text-violet transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc";
 
   return (
-    <section id="reviews" className="relative bg-blanc py-32 text-encre md:py-44">
+    <section
+      id="reviews"
+      className="relative bg-blanc py-32 text-encre md:py-44"
+    >
       <div className="nubi-shell nubi-column relative">
         {/* HEADER */}
 
         <Reveal className="text-center" distance={20}>
-          <Eyebrow surface="clair" tone="brand" className="justify-center">
+          <Eyebrow
+            surface="clair"
+            tone="brand"
+            className="justify-center"
+          >
             {t.home.reviewsEyebrow}
           </Eyebrow>
 
           <Display
             surface="clair"
-            className="mt-7 text-[clamp(3rem,7.5vw,8rem)]"
+            className="mt-7 text-[clamp(3rem,8vw,6.8rem)]"
           >
             {t.home.reviewsTitle}
             <br />
@@ -389,9 +402,12 @@ export function ReviewsSection() {
           </Display>
         </Reveal>
 
-        {/* QUOTE — la vitrine s'allume a chaque avis choisi */}
+        {/* QUOTE */}
 
-        <Reveal className="mx-auto mt-20 max-w-4xl md:mt-24" distance={30}>
+        <Reveal
+          className="mx-auto mt-20 max-w-4xl md:mt-24"
+          distance={30}
+        >
           <div
             className="nubi-glass-jour rounded-cadre px-7 py-14 text-center md:px-14 md:py-16"
             key={review.id}
@@ -403,7 +419,10 @@ export function ReviewsSection() {
               “
             </span>
 
-            <Stars rating={review.rating} label={t.home.reviewsRatingAria} />
+            <Stars
+              rating={review.rating}
+              label={t.home.reviewsRatingAria}
+            />
 
             <blockquote className="nubi-velum mt-8 font-revolve text-[clamp(1.6rem,3.4vw,3.25rem)] leading-[1.15] tracking-[-0.02em] text-encre">
               {review.quote}
@@ -426,8 +445,7 @@ export function ReviewsSection() {
           </div>
         </Reveal>
 
-        {/* NAVIGATION — les pastilles disent où l'on est, les flèches
-            laissent avancer sans viser. */}
+        {/* NAVIGATION */}
 
         <div className="mt-14 flex items-center justify-center gap-5">
           <button
@@ -440,7 +458,7 @@ export function ReviewsSection() {
           </button>
 
           <div className="flex items-center">
-            {testimonials.map((item, index) => (
+            {activeTestimonials.map((item, index) => (
               <button
                 key={item.id}
                 onClick={() => setActiveReview(index)}
@@ -448,12 +466,13 @@ export function ReviewsSection() {
                   "{n}",
                   String(index + 1)
                 )}
-                aria-current={index === activeReview}
+                aria-current={index === safeActiveReview}
                 className="group flex items-center p-3"
+                type="button"
               >
                 <span
-                  className={`h-1.5 rounded-full transition-all duration-500 ${
-                    index === activeReview
+                  className={`h-1.5 transition-all duration-500 ${
+                    index === safeActiveReview
                       ? "w-10 bg-violet"
                       : "w-4 bg-encre/20 group-hover:bg-encre/45"
                   }`}
@@ -541,11 +560,11 @@ export default function NubiHome() {
           {/* COLONNE DE GAUCHE — l'enseigne et sa vitrine */}
 
           <div className="md:col-span-6">
-            <Eyebrow surface="clair" tone="brand" rule className="mb-8">
+            <Eyebrow surface="clair" tone="brand" className="mb-8">
               {t.home.heroLocation}
             </Eyebrow>
 
-            <h1 className="nubi-velum nubi-retard-2 font-revolve text-[26vw] leading-[0.7] tracking-[-0.05em] text-encre md:text-[13vw] lg:text-[8.5rem]">
+            <h1 className="nubi-velum nubi-retard-2 font-revolve text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em] text-encre">
               {t.home.heroBrand}
             </h1>
 
@@ -614,7 +633,7 @@ export default function NubiHome() {
           >
             {t.home.heroExplore}
 
-            <span className="nubi-onde flex h-11 w-11 items-center justify-center rounded-full border border-violet/35 transition-colors duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
+            <span className="nubi-onde flex h-11 w-11 items-center justify-center border border-violet/35 transition-colors duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
               <ArrowDown size={15} />
             </span>
           </a>
@@ -631,19 +650,19 @@ export default function NubiHome() {
           INTRO — le jour du lieu : une nappe de blanc à marbre
       ========================================================== */}
 
-      <section id="nubi" className="nubi-voile-jour relative overflow-hidden py-32 md:py-44">
+      <section id="nubi" className="nubi-voile-jour relative overflow-hidden py-28 md:py-40">
         <Halo jour />
 
         <div className="nubi-shell relative">
           <div className="grid gap-16 md:grid-cols-12 md:gap-12">
             <Reveal className="md:col-span-3" distance={16}>
-              <Eyebrow surface="clair" tone="brand" rule>
+              <Eyebrow surface="clair" tone="brand">
                 {t.home.introEyebrow}
               </Eyebrow>
             </Reveal>
 
             <Reveal className="md:col-span-8 md:col-start-5" delay={0.12}>
-              <Display surface="clair" className="text-[clamp(3rem,8vw,7rem)]">
+              <Display surface="clair" className="text-[clamp(3rem,8vw,6.8rem)]">
                 {t.home.introTitle}
                 <br />
                 <span className="text-encre/55">
@@ -679,13 +698,11 @@ export default function NubiHome() {
             {worldCards.map((world, index) => (
               <Reveal className="h-full" delay={0.1 + index * 0.12} key={world.title}>
                 <Link className="group block h-full" href={world.href}>
-                  <article className="nubi-glass nubi-levite flex h-full flex-col rounded-cadre p-4 md:p-5">
-                    <div className="mb-5 flex items-center gap-4 px-1">
+                  <article className="nubi-glass flex h-full flex-col rounded-cadre p-4 md:p-5">
+                    <div className="mb-5 flex items-baseline gap-4 px-1">
                       <span className="text-[10px] tracking-[0.25em] text-mauve-clair">
                         {world.number}
                       </span>
-
-                      <span className={`h-px w-8 ${world.rule}`} />
 
                       <span
                         className={`text-[9px] uppercase tracking-[0.28em] ${world.tone}`}
@@ -704,7 +721,7 @@ export default function NubiHome() {
                     />
 
                     <h3
-                      className={`mt-7 px-1 font-revolve text-[clamp(1.9rem,3.4vw,3rem)] leading-[0.94] tracking-[-0.02em] transition-colors duration-500 ${world.hover}`}
+                      className={`mt-7 px-1 font-revolve text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[0.94] tracking-[-0.02em] transition-colors duration-500 ${world.hover}`}
                     >
                       {world.title}
                     </h3>
@@ -744,11 +761,11 @@ export default function NubiHome() {
             <Halo />
             <div className="grid gap-14 md:grid-cols-12 md:items-end md:gap-12">
               <Reveal className="md:col-span-6">
-                <Eyebrow tone="brand" rule>
+                <Eyebrow tone="brand">
                   {t.home.nightEyebrow}
                 </Eyebrow>
 
-                <Display className="mt-7 text-[clamp(2.8rem,6.6vw,6rem)]">
+                <Display className="mt-7 text-[clamp(3rem,8vw,6.8rem)]">
                   {t.home.nightLine1}
                   <br />
                   <span className="text-blanc/45">{t.home.nightLine2}</span>
@@ -793,7 +810,7 @@ export default function NubiHome() {
           les boutons.
       ========================================================== */}
 
-      <section id="contact" className="nubi-voile relative overflow-hidden py-32 md:py-44">
+      <section id="contact" className="nubi-voile relative overflow-hidden py-28 md:py-40">
         <Halo />
 
         <div className="nubi-shell relative z-10">
@@ -801,11 +818,11 @@ export default function NubiHome() {
 
           <Reveal className="mt-16 grid gap-14 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow tone="brand" rule>
+              <Eyebrow tone="brand">
                 {t.home.ctaEyebrow}
               </Eyebrow>
 
-              <Display className="mt-7 text-[clamp(3rem,8vw,7.5rem)]">
+              <Display className="mt-7 text-[clamp(3.6rem,11vw,10rem)]">
                 {t.home.ctaTitle}
                 <br />
                 <span className="text-blanc/45">{t.home.ctaTitleAccent}</span>

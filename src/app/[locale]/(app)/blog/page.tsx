@@ -187,7 +187,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
 
   return (
     <Link href={`/events/${event.slug}`} className="group block">
-      <article className="nubi-glass-jour nubi-levite overflow-hidden rounded-cadre lg:grid lg:grid-cols-[1.5fr_1fr]">
+      <article className="nubi-glass-jour overflow-hidden rounded-cadre lg:grid lg:grid-cols-[1.5fr_1fr]">
         <div className="relative min-h-[300px] overflow-hidden">
           <img
             src={event.image}
@@ -216,7 +216,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               <span className="text-encre">{event.date}</span>
             </p>
 
-            <Display surface="clair" className="text-[clamp(2.8rem,6vw,4.6rem)]">
+            <Display surface="clair" className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
               {event.title}
             </Display>
 
@@ -235,7 +235,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               <p className="mt-2 text-sm text-encre">{event.time}</p>
             </div>
 
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-encre/20 text-encre transition-all duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
+            <span className="flex h-11 w-11 items-center justify-center border border-encre/20 text-encre transition-all duration-500 group-hover:border-violet group-hover:bg-violet group-hover:text-blanc">
               <ArrowRight
                 size={16}
                 strokeWidth={1.5}
@@ -294,7 +294,7 @@ function SelectField({
 
 function EventsSkeleton() {
   return (
-    <section className="nubi-shell nubi-vue animate-pulse border-b border-encre/12 py-20 md:py-28">
+    <section className="nubi-shell nubi-vue animate-pulse border-b border-encre/12 py-24 md:py-32">
       <div className="mb-12">
         <div className="h-3 w-28 bg-encre/10" />
         <div className="mt-6 h-10 w-56 bg-encre/10" />
@@ -330,7 +330,7 @@ function EventsSkeleton() {
 
 function EventsError({ message }: { message: string }) {
   return (
-    <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
+    <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
       <p className="rounded-carte border border-encre/15 px-6 py-5 text-sm text-encre/70">
         {message}
       </p>
@@ -520,7 +520,7 @@ export default function EventsPage() {
         !error && (
           <>
             {featuredEvent && (
-              <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
+              <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
                 <div className="mb-12">
                   <SectionHeading
                     eyebrow={t.news.featuredEyebrow}
@@ -531,9 +531,8 @@ export default function EventsPage() {
                   />
                 </div>
 
-                  <FeaturedEvent event={featuredEvent} />
-                </section>
-              </>
+                <FeaturedEvent event={featuredEvent} />
+              </section>
             )}
 
             {!featuredEvent && (
@@ -544,7 +543,7 @@ export default function EventsPage() {
 
                 <Display
                   surface="clair"
-                  className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]"
+                  className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]"
                 >
                   {t.news.emptyLine1}
                   <br />
@@ -558,7 +557,7 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-10 rounded-full border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+                  className="mt-10 border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
                 >
                   {t.news.emptyReset}
                 </button>
@@ -596,7 +595,7 @@ export default function EventsPage() {
                       <button
                         type="button"
                         onClick={() => setVisibleCount((c) => c + 3)}
-                        className="group flex items-center gap-4 rounded-full border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+                        className="group flex items-center gap-4 border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
                       >
                         {t.news.loadMore}
 
@@ -613,7 +612,7 @@ export default function EventsPage() {
             )}
 
             {octoberEvents.length > 0 && (
-              <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
+              <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
                     eyebrow={t.news.octoberEyebrow}
@@ -642,7 +641,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + 3)}
-                      className="group flex items-center gap-4 rounded-full border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+                      className="group flex items-center gap-4 border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-all duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
                     >
                       {t.news.loadMore}
 
@@ -663,7 +662,7 @@ export default function EventsPage() {
           LES GENRES DE SOIRÉE
       ========================================================== */}
 
-      <section className="nubi-shell nubi-vue border-b border-encre/12 py-20 md:py-28">
+      <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
         <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">
           <SectionHeading
             eyebrow={t.news.typesEyebrow}
@@ -720,11 +719,11 @@ export default function EventsPage() {
           >
             <div className="mb-8 flex flex-col gap-4 border-b border-encre/12 pb-7 md:flex-row md:items-end md:justify-between">
               <div>
-                <Eyebrow surface="perle" tone="brand" rule>
+                <Eyebrow surface="perle" tone="brand">
                   {t.news.filterEyebrow}
                 </Eyebrow>
 
-                <h2 className="mt-5 font-revolve text-[clamp(1.9rem,3.6vw,2.9rem)] leading-none tracking-[-0.02em] text-encre">
+                <h2 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-none tracking-[-0.02em] text-encre">
                   {t.news.filterTitle}
                 </h2>
               </div>

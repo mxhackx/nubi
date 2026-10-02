@@ -138,8 +138,8 @@ export function AddToSelection({
         aria-label={t.carte.addToSelectionAria.replace("{name}", item.name)}
         className={
           compact
-            ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-encre/25 text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
-            : "group/btn inline-flex items-center gap-3 rounded-full border border-encre/25 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+            ? "flex h-9 w-9 shrink-0 items-center justify-center border border-encre/25 text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+            : "group/btn inline-flex items-center gap-3 border border-encre/25 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
         }
       >
         <Plus size={13} />
@@ -153,15 +153,15 @@ export function AddToSelection({
     <div
       className={
         compact
-          ? "flex h-9 shrink-0 items-center rounded-full border border-violet bg-violet/8 text-violet"
-          : "inline-flex items-center rounded-full border border-violet bg-violet/8 text-violet"
+          ? "flex h-9 shrink-0 items-center border border-violet bg-violet/8 text-violet"
+          : "inline-flex items-center border border-violet bg-violet/8 text-violet"
       }
     >
       <button
         type="button"
         onClick={() => decrease(item.slug)}
         aria-label={t.carte.removeOneAria.replace("{name}", item.name)}
-        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 hover:bg-violet hover:text-blanc"
+        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-violet hover:text-blanc"
       >
         <Minus size={13} />
       </button>
@@ -174,7 +174,7 @@ export function AddToSelection({
         type="button"
         onClick={() => add({ slug: item.slug, name: item.name })}
         aria-label={t.carte.addOneMoreAria.replace("{name}", item.name)}
-        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 hover:bg-violet hover:text-blanc"
+        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-violet hover:text-blanc"
       >
         <Plus size={13} />
       </button>
@@ -195,14 +195,14 @@ export function SelectionTray() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="nubi-glass mx-auto max-w-[680px] rounded-carte border-violet/35 bg-encre/92 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <div className="nubi-glass mx-auto max-w-[680px] rounded-carte border-violet/35 bg-encre/92">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
         >
           <span className="flex items-center gap-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-violet-clair/45 text-violet-clair">
+            <span className="flex h-9 w-9 items-center justify-center border border-violet-clair/45 text-violet-clair">
               <ShoppingBag size={14} />
             </span>
 
@@ -247,7 +247,7 @@ export function SelectionTray() {
 
               <Link
                 href="/book"
-                className="inline-flex items-center gap-3 rounded-full bg-violet px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-blanc transition-colors duration-500 hover:bg-violet-clair hover:text-encre"
+                className="inline-flex items-center gap-3 bg-violet px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-blanc transition-colors duration-500 hover:bg-violet-clair hover:text-encre"
               >
                 <Check size={13} />
                 {t.carte.trayReserve}

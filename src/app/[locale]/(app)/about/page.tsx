@@ -71,13 +71,13 @@ export default function AboutPage() {
         <div className="nubi-shell nubi-vue">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow surface="perle" tone="brand" rule>
+              <Eyebrow surface="perle" tone="brand">
                 {t.about.manifestoEyebrow}
               </Eyebrow>
 
               <Display
                 surface="perle"
-                className="mt-8 text-[clamp(2.4rem,5.6vw,5rem)]"
+                className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.about.manifestoTitle}
               </Display>
@@ -104,7 +104,7 @@ export default function AboutPage() {
           PRINCIPES — trois planches, la légende dessous
       ========================================================== */}
 
-      <section className="border-t border-encre/12 py-28 md:py-36">
+      <section className="border-t border-encre/12 py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <div className="nubi-cascade grid gap-14 md:grid-cols-3 md:gap-8">
             {principles.map((item) => (
@@ -117,15 +117,11 @@ export default function AboutPage() {
                   surface="clair"
                 />
 
-                <div className="mt-7 flex items-center gap-3">
-                  <span className="text-[10px] tracking-[0.25em] text-violet">
-                    [{item.number}]
-                  </span>
+                <p className="mt-7 text-[10px] tracking-[0.25em] text-violet">
+                  [{item.number}]
+                </p>
 
-                  <span className="h-px w-8 bg-violet" />
-                </div>
-
-                <h3 className="mt-5 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
+                <h3 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
                   {item.title}
                 </h3>
 
@@ -145,7 +141,7 @@ export default function AboutPage() {
           elle répond à la façade du hero.
       ========================================================== */}
 
-      <section className="nubi-voile py-28 md:py-36">
+      <section className="nubi-voile py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-6">
@@ -164,7 +160,7 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-5 lg:col-start-8">
-              <Eyebrow tone="brand" rule>
+              <Eyebrow tone="brand">
                 {t.about.cuisineEyebrow}
               </Eyebrow>
 
@@ -211,7 +207,7 @@ export default function AboutPage() {
 
           <div className="mt-16 grid gap-14 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
-              <Eyebrow surface="clair" tone="brand" rule>
+              <Eyebrow surface="clair" tone="brand">
                 {t.about.placeEyebrow}
               </Eyebrow>
 
@@ -240,19 +236,13 @@ export default function AboutPage() {
 
             <div className="lg:col-span-5 lg:col-start-8 lg:pt-3">
               <div className="nubi-glass-jour rounded-cadre px-7 py-8 md:px-9">
-                <div className="flex items-start gap-4">
-                  <span className="mt-2 h-px w-8 bg-violet" />
+                <p className="text-sm font-medium text-encre">
+                  {CONTACT.address.street}, {CONTACT.address.district}
+                </p>
 
-                  <div>
-                    <p className="text-sm font-medium text-encre">
-                      {CONTACT.address.street}, {CONTACT.address.district}
-                    </p>
-
-                    <p className="mt-1 text-sm text-encre/70">
-                      {CONTACT.address.city}, {CONTACT.address.country}
-                    </p>
-                  </div>
-                </div>
+                <p className="mt-1 text-sm text-encre/70">
+                  {CONTACT.address.city}, {CONTACT.address.country}
+                </p>
 
                 <div className="mt-8 divide-y divide-encre/12 border-y border-encre/12">
                   {t.ui.hours.map((row, index) => (
@@ -300,7 +290,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-violet-clair/45 text-violet-clair transition-all duration-500 group-hover:border-violet-clair group-hover:bg-violet-clair group-hover:text-encre">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-violet-clair/45 text-violet-clair transition-all duration-500 group-hover:border-violet-clair group-hover:bg-violet-clair group-hover:text-encre">
               <ArrowUpRight
                 size={19}
                 className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

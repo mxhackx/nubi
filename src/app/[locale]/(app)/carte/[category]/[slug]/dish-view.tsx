@@ -74,16 +74,16 @@ export default function DishView({
       ========================================================= */}
 
       {item.details && (
-        <section className="border-t border-encre/12 bg-perle py-24 md:py-32">
+        <section className="border-t border-encre/12 bg-perle py-28 md:py-40">
           <div className="nubi-shell nubi-vue grid gap-12 md:grid-cols-[0.35fr_1fr]">
-            <Eyebrow surface="perle" rule>
+            <Eyebrow surface="perle">
               {t.carte.dishAboutEyebrow}
             </Eyebrow>
 
             <Display
               as="p"
               surface="perle"
-              className="text-[clamp(1.8rem,3.6vw,3.4rem)] leading-[1.18]"
+              className="text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[1.18]"
             >
               {item.details}
             </Display>
@@ -95,15 +95,15 @@ export default function DishView({
           LE DÉTAIL
       ========================================================= */}
 
-      <section className="border-t border-encre/12 py-24 md:py-32">
+      <section className="border-t border-encre/12 py-28 md:py-40">
         <div className="nubi-shell nubi-vue grid gap-16 md:grid-cols-[0.4fr_1fr]">
           <div>
-            <Eyebrow rule>{t.carte.dishDetailEyebrow}</Eyebrow>
+            <Eyebrow>{t.carte.dishDetailEyebrow}</Eyebrow>
 
             <Display
               as="h2"
               surface="clair"
-              className="mt-6 text-[clamp(2.6rem,5.5vw,4.6rem)]"
+              className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]"
             >
               {t.carte.dishDetailTitleOne}
               <br />
@@ -163,7 +163,7 @@ export default function DishView({
           VOTRE SÉLECTION
       ========================================================= */}
 
-      <section className="border-t border-encre/12 bg-perle py-20 md:py-24">
+      <section className="border-t border-encre/12 bg-perle py-24 md:py-32">
         <div className="nubi-shell nubi-vue">
           <div className="nubi-glass-jour flex flex-col gap-8 rounded-cadre px-7 py-8 sm:flex-row sm:items-center sm:justify-between md:px-10 md:py-10">
             <div>
@@ -194,7 +194,7 @@ export default function DishView({
           lumière, la légende reste sur l'encre.
       ========================================================= */}
 
-      <section className="bg-encre py-24 md:py-32">
+      <section className="bg-encre py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
           <div className="mb-12 flex items-end justify-between gap-8">
             <div>
@@ -202,7 +202,7 @@ export default function DishView({
 
               <Display
                 as="h2"
-                className="mt-5 text-[clamp(2.4rem,5.5vw,4.5rem)]"
+                className="mt-5 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.carte.dishContinueTitle}
               </Display>
@@ -241,7 +241,7 @@ export default function DishView({
                     {dir}
                   </span>
 
-                  <Display as="h3" className="text-[clamp(1.9rem,3.4vw,2.7rem)]">
+                  <Display as="h3" className="text-[clamp(1.8rem,3.2vw,2.6rem)]">
                     {neighbour.name}
                   </Display>
 

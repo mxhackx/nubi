@@ -137,7 +137,7 @@ const navButton =
   "flex h-9 w-9 items-center justify-center rounded-champ border border-encre/20 text-encre/70 transition-colors hover:border-violet hover:bg-violet/10 hover:text-violet";
 
 const primaryButton =
-  "group flex w-full items-center justify-center gap-3 rounded-full bg-violet px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-blanc transition-colors hover:bg-violet-clair hover:text-encre";
+  "group flex w-full items-center justify-center gap-3 bg-violet px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-blanc transition-colors hover:bg-violet-clair hover:text-encre";
 
 /* Les lignes du relais, de la confirmation et du récapitulatif disent la
    même chose : une seule source par ligne, trois affichages. */
@@ -166,7 +166,7 @@ function StepHeading({
       <Display
         as="h1"
         surface="clair"
-        className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]"
+        className="mt-5 text-[clamp(2.4rem,3.4vw,3.4rem)]"
       >
         {title}
       </Display>
@@ -526,13 +526,13 @@ export default function BookPage() {
 
         <div className="nubi-shell relative z-10 flex flex-col gap-9 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Eyebrow rule surface="clair">
+            <Eyebrow surface="clair">
               {t.book.heroEyebrow}
             </Eyebrow>
 
             <Display
               as="h1"
-              className="nubi-velum nubi-retard-2 mt-6 text-[clamp(2.4rem,5.5vw,4.4rem)]"
+              className="nubi-velum nubi-retard-2 mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               surface="clair"
             >
               {t.book.heroTitle}
@@ -720,7 +720,7 @@ export default function BookPage() {
                       >
                         <div
                           className={[
-                            "flex h-12 w-12 items-center justify-center rounded-full border transition-colors duration-500",
+                            "flex h-12 w-12 items-center justify-center border transition-colors duration-500",
                             selected
                               ? "border-blanc/40 bg-blanc/12"
                               : "border-encre/20 bg-white/50",
@@ -811,7 +811,7 @@ export default function BookPage() {
 
                 <div className="nubi-glass-jour max-w-2xl rounded-cadre p-6 md:p-10">
                   <div className="flex flex-col items-center justify-center py-8">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-violet/30 bg-violet/8">
+                    <div className="flex h-16 w-16 items-center justify-center border border-violet/30 bg-violet/8">
                       <Users className="h-7 w-7 text-violet" />
                     </div>
 
@@ -1266,11 +1266,11 @@ export default function BookPage() {
 
       {/* CONTACT — le seul noir de la page : horaires et coordonnées. */}
       <section className="nubi-voile text-blanc">
-        <div className="nubi-shell nubi-vue grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
+        <div className="nubi-shell nubi-vue grid gap-14 py-28 md:py-40 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <Eyebrow rule>{t.book.contactEyebrow}</Eyebrow>
+            <Eyebrow>{t.book.contactEyebrow}</Eyebrow>
 
-            <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
+            <Display className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]">
               {t.book.contactTitle}
               <br />
               <span className="text-violet-clair">{t.book.contactAccent}</span>

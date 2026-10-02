@@ -138,14 +138,14 @@ function toEventDetail(news: ApiNews, formatters: DetailFormatters): EventDetail
 function EventSkeleton() {
   return (
     <main className="min-h-screen bg-blanc text-encre">
-      <section className="nubi-shell nubi-vue animate-pulse border-b border-encre/12 py-36 md:py-44">
+      <section className="nubi-shell nubi-vue animate-pulse border-b border-encre/12 py-28 md:py-40">
         <div className="h-3 w-32 bg-encre/10" />
         <div className="mt-8 h-16 w-2/3 bg-encre/10" />
         <div className="mt-6 h-3 w-1/2 bg-encre/10" />
         <div className="mt-16 aspect-[16/9] w-full rounded-cadre bg-perle" />
       </section>
 
-      <section className="nubi-shell nubi-vue animate-pulse space-y-6 border-b border-encre/12 py-24 md:py-32">
+      <section className="nubi-shell nubi-vue animate-pulse space-y-6 border-b border-encre/12 py-28 md:py-40">
         <div className="h-3 w-40 bg-encre/10" />
         <div className="h-10 w-64 bg-encre/10" />
         <div className="h-3 w-full bg-encre/10" />
@@ -222,12 +222,12 @@ export default function EventPage({
   if (missing) {
     return (
       <main className="min-h-screen bg-blanc text-encre">
-        <section className="nubi-shell nubi-vue py-24 md:py-32">
-          <Eyebrow surface="clair" rule className="mb-8">
+        <section className="nubi-shell nubi-vue py-28 md:py-40">
+          <Eyebrow surface="clair" className="mb-8">
             {t.event.pastEyebrow}
           </Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em] text-encre">
+          <h1 className="font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-encre">
             {t.event.pastTitleBefore}{" "}
             <span className="text-violet">{t.event.pastTitleAccent}</span>
           </h1>
@@ -238,7 +238,7 @@ export default function EventPage({
 
           <Link
             href="/blog"
-            className="mt-10 inline-flex items-center gap-3 rounded-full border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
+            className="mt-10 inline-flex items-center gap-3 border border-encre/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-violet hover:bg-violet hover:text-blanc"
           >
             <ArrowLeft size={14} />
             {t.event.pastCta}
@@ -295,7 +295,7 @@ export default function EventPage({
         }
       />
 
-      <section className="nubi-shell nubi-vue border-b border-encre/12 py-24 md:py-32">
+      <section className="nubi-shell nubi-vue border-b border-encre/12 py-28 md:py-40">
         <div className="mb-16">
           <SectionHeading
             eyebrow={`${event.day} ${event.month} · ${event.category}`}
@@ -315,7 +315,7 @@ export default function EventPage({
           />
 
           <div className="max-w-2xl">
-            <Eyebrow surface="clair" rule className="mb-8">
+            <Eyebrow surface="clair" className="mb-8">
               {t.event.momentEyebrow}
             </Eyebrow>
 
@@ -327,7 +327,7 @@ export default function EventPage({
 
         <div className="mt-16 grid items-center gap-10 md:mt-20 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
           <div className="order-2 max-w-2xl md:order-1">
-            <Eyebrow surface="clair" rule className="mb-8">
+            <Eyebrow surface="clair" className="mb-8">
               {t.event.moodEyebrow}
             </Eyebrow>
 
@@ -376,8 +376,10 @@ export default function EventPage({
           l'encre profonde, jamais une couleur pâle sur le blanc. */}
       <section className="nubi-voile py-16 md:py-20">
         <div className="nubi-shell nubi-vue">
-          <div className="nubi-glass grid divide-y divide-mauve/25 rounded-carte sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="p-6 md:p-7">
+          {/* Le cartouche en mosaïque rainurée : trois alvéoles d'encre que
+              seul sépare le filet de la grille. */}
+          <div className="nubi-cascade grid gap-px border-y border-mauve/25 bg-mauve/25 sm:grid-cols-3">
+            <div className="bg-encre p-6 md:p-7">
               <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
                 {t.event.dateLabel}
               </p>
@@ -389,7 +391,7 @@ export default function EventPage({
               </div>
             </div>
 
-            <div className="p-6 md:p-7">
+            <div className="bg-encre p-6 md:p-7">
               <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
                 {t.event.hoursLabel}
               </p>
@@ -401,7 +403,7 @@ export default function EventPage({
               </div>
             </div>
 
-            <div className="p-6 md:p-7">
+            <div className="bg-encre p-6 md:p-7">
               <p className="text-[10px] uppercase tracking-[0.25em] text-mauve-clair/75">
                 {t.event.placeLabel}
               </p>

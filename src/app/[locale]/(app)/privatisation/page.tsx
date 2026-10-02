@@ -80,7 +80,7 @@ export default function PrivatisationPage() {
       <SectionShell surface="clair" className="border-t border-encre/12">
         <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
-            <Eyebrow surface="clair" tone="brand" rule>
+            <Eyebrow surface="clair" tone="brand">
               {t.privatisation.formatsEyebrow}
             </Eyebrow>
 
@@ -109,15 +109,11 @@ export default function PrivatisationPage() {
                 surface="clair"
               />
 
-              <div className="mt-7 flex items-center gap-4">
-                <span className="text-[10px] tracking-[0.25em] text-violet">
-                  0{index + 1}
-                </span>
+              <p className="mt-7 text-[10px] tracking-[0.25em] text-violet">
+                0{index + 1}
+              </p>
 
-                <span className="h-px w-8 bg-violet" />
-              </div>
-
-              <h3 className="mt-5 font-revolve text-[clamp(1.8rem,2.6vw,2.4rem)] leading-[0.94] tracking-[-0.02em] text-encre">
+              <h3 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.94] tracking-[-0.02em] text-encre">
                 {frame.name}
               </h3>
 
@@ -142,11 +138,11 @@ export default function PrivatisationPage() {
       <SectionShell surface="noir" className="nubi-voile">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <Eyebrow rule tone="brand">
+            <Eyebrow tone="brand">
               {t.privatisation.stepsEyebrow}
             </Eyebrow>
 
-            <Display className="mt-7 text-[clamp(2.6rem,6vw,5rem)]">
+            <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
               {t.privatisation.stepsTitle}
               <br />
               <span className="text-violet-clair">
@@ -159,7 +155,7 @@ export default function PrivatisationPage() {
             </UnderlineLink>
           </div>
 
-          <ol className="lg:col-span-7 lg:col-start-6">
+          <ol className="nubi-cascade lg:col-span-7 lg:col-start-6">
             {t.privatisation.steps.map((step, index) => (
               <li
                 key={step.title}
@@ -191,7 +187,7 @@ export default function PrivatisationPage() {
       <SectionShell surface="perle">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <Eyebrow surface="perle" rule tone="brand">
+            <Eyebrow surface="perle" tone="brand">
               {t.privatisation.relayEyebrow}
             </Eyebrow>
 

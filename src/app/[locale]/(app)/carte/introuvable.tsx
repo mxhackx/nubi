@@ -18,16 +18,16 @@ export function CarteIntrovable({
 
   return (
     <main className="bg-blanc text-encre">
-      <section className="py-40 md:py-56">
+      <section className="py-28 md:py-40">
         <div className="nubi-shell nubi-vue">
-          <Eyebrow surface="clair" rule className="mb-8">
+          <Eyebrow surface="clair" className="mb-8">
             {t.carte.heroEyebrow}
           </Eyebrow>
 
           <Display
             as="h1"
             surface="clair"
-            className="text-[clamp(3rem,8vw,7rem)]"
+            className="text-[clamp(3rem,8vw,6.8rem)]"
           >
             {title} <span className="text-violet">{accent}</span>
           </Display>

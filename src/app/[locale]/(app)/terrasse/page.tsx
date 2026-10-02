@@ -129,7 +129,7 @@ export default function TerrassePage() {
         <div className="nubi-shell nubi-vue">
           <div className="grid gap-10 md:grid-cols-12 md:items-end md:gap-12">
             <div className="md:col-span-7">
-              <Eyebrow surface="clair" tone="ciel" rule>
+              <Eyebrow surface="clair" tone="ciel">
                 {t.terrasse.momentsEyebrow}
               </Eyebrow>
 
@@ -181,7 +181,7 @@ export default function TerrassePage() {
                   {moment.label}
                 </p>
 
-                <h3 className="mt-3 font-revolve text-[clamp(1.9rem,2.8vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
+                <h3 className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.92] tracking-[-0.02em] text-encre">
                   {moment.title}
                 </h3>
 
@@ -203,7 +203,7 @@ export default function TerrassePage() {
           <div className="nubi-glass-jour rounded-cadre px-7 py-12 md:px-12 md:py-14">
             <div className="grid gap-14 lg:grid-cols-12 lg:gap-20">
               <div className="lg:col-span-4">
-                <Eyebrow tone="ciel" surface="perle" rule>
+                <Eyebrow tone="ciel" surface="perle">
                   {t.terrasse.spiritEyebrow}
                 </Eyebrow>
 
@@ -272,13 +272,13 @@ export default function TerrassePage() {
             </div>
 
             <div className="lg:col-span-5 lg:col-start-8">
-              <Eyebrow tone="ciel" surface="clair" rule>
+              <Eyebrow tone="ciel" surface="clair">
                 {t.terrasse.atmosphereEyebrow}
               </Eyebrow>
 
               <Display
                 surface="clair"
-                className="mt-7 text-[clamp(2.6rem,6.5vw,5.2rem)]"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.terrasse.atmosphereTitle}
               </Display>
@@ -325,13 +325,13 @@ export default function TerrassePage() {
             </div>
 
             <div className="md:col-span-4 md:col-start-9 md:pt-2">
-              <Eyebrow surface="prune" tone="ciel" rule>
+              <Eyebrow surface="prune" tone="ciel">
                 {t.terrasse.experienceLabel}
               </Eyebrow>
 
               <Display
                 surface="prune"
-                className="mt-7 text-[clamp(2.2rem,5vw,4rem)]"
+                className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]"
               >
                 {t.terrasse.experienceTitle}
                 <br />
@@ -369,7 +369,6 @@ export default function TerrassePage() {
             <Eyebrow
               surface="clair"
               tone="brand"
-              rule
               className="justify-center"
             >
               {t.terrasse.dayEyebrow}
@@ -414,7 +413,7 @@ export default function TerrassePage() {
 
         <div className="nubi-shell nubi-vue">
           <div className="nubi-read mx-auto mt-16 text-center">
-            <Eyebrow surface="nuit" tone="brand" rule className="justify-center">
+            <Eyebrow surface="nuit" tone="brand" className="justify-center">
               {t.terrasse.eveningEyebrow}
             </Eyebrow>
 
