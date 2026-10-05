@@ -36,7 +36,7 @@ const experienceLinks: NavLink[] = [
     icon: Utensils,
   },
   {
-    name: "Terrasse",
+    name: "Les Terrasses",
     href: "/terrasse",
     icon: Sun,
   },
@@ -914,21 +914,21 @@ export function Footer() {
                 href="/restaurant"
                 className="transition-colors hover:text-ivoire"
               >
-                Restaurant
+                Restaurant gastronomique
               </Link>
 
               <Link
                 href="/terrasse"
                 className="transition-colors hover:text-ivoire"
               >
-                Terrasse
+                Les terrasses
               </Link>
 
               <Link
                 href="/club"
                 className="transition-colors hover:text-ivoire"
               >
-                Club
+                La boîte de nuit
               </Link>
 
               <Link

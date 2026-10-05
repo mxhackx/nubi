@@ -92,7 +92,7 @@ const spaces = [
   {
     type: "RESTAURANT" as const,
     slug: "restaurant",
-    name: "La table",
+    name: "Le restaurant gastronomique",
     shortDescription:
       "Une cuisine précise, instinctive et généreuse.",
     description:
@@ -104,7 +104,7 @@ const spaces = [
   {
     type: "TERRASSE" as const,
     slug: "terrasse",
-    name: "La terrasse",
+    name: "Les terrasses",
     shortDescription:
       "Un espace ouvert entre végétation, lumière et mouvement.",
     description:
@@ -116,7 +116,7 @@ const spaces = [
   {
     type: "BOITE" as const,
     slug: "nuit",
-    name: "La nuit",
+    name: "La boîte de nuit",
     shortDescription:
       "Lorsque la lumière disparaît, NUBI change de visage.",
     description:
@@ -522,21 +522,21 @@ const albums = [
   {
     slug: "terrasse",
     spaceType: "TERRASSE" as const,
-    title: "La terrasse",
+    title: "Les terrasses",
     description: "Lumière du jour, cabanes et couchers de soleil sur la Route des Pêches.",
     images: TERRACE_GALLERY,
   },
   {
     slug: "la-table",
     spaceType: "RESTAURANT" as const,
-    title: "La table",
+    title: "Le restaurant gastronomique",
     description: "Les assiettes, les grandes tablées et les fleurs du NUBI.",
     images: TABLE_GALLERY,
   },
   {
     slug: "la-nuit",
     spaceType: "BOITE" as const,
-    title: "La nuit",
+    title: "La boîte de nuit",
     description: "Néons, comptoir et silhouettes jusqu'au bout de la soirée.",
     images: NIGHT_GALLERY,
   },

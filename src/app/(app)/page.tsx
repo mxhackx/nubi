@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ArrowRight, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { Cta } from "./components/nubi-ui";
 import {
   fetchNews,
   fetchReviews,
@@ -15,23 +16,12 @@ import {
 } from "@/lib/nubi/api";
 
 /* =========================================================
-   NUBI — DIRECTION ARTISTIQUE
-========================================================= */
-
-const COLORS = {
-  charcoal: "#0A0A0B",
-  charcoalDeep: "#050505",
-  ivory: "#EEF3F7",
-  ivoryMuted: "#D2D9DC",
-  gold: "#B98CE8",
-  yellow: "#46BCE4",
-  green: "#130932",
-  greenDeep: "#0C0620",
-};
-
-/* =========================================================
    WORLDS — libellés locaux, description et image depuis la base
 ========================================================= */
+
+/* Chaque univers a sa propre couleur de lieu : le rouge des tables, le bleu
+   de la mer, le violet de la piste. Elle ne se montre que sur la reponse au
+   survol de « Decouvrir », jamais a l'etat repose. */
 
 const worldLabels: {
   number: string;
@@ -40,33 +30,37 @@ const worldLabels: {
   subtitle: string;
   href: string;
   className: string;
+  tone: string;
   fallbackImage: string;
 }[] = [
   {
     number: "01",
     type: "RESTAURANT",
-    title: "LA TABLE",
+    title: "LE RESTAURANT GASTRONOMIQUE",
     subtitle: "GASTRONOMIE",
     href: "/restaurant",
-    className: "md:col-span-7",
+    className: "md:col-span-4",
+    tone: "group-hover:text-rouge-clair",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "02",
     type: "TERRASSE",
-    title: "LA TERRASSE",
+    title: "LES TERRASSES",
     subtitle: "AIR · LUMIÈRE · COCKTAILS",
     href: "/terrasse",
-    className: "md:col-span-5 md:mt-32",
+    className: "md:col-span-3",
+    tone: "group-hover:text-ciel-clair",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
   },
   {
     number: "03",
     type: "BOITE",
-    title: "LA NUIT",
+    title: "LA BOÎTE DE NUIT",
     subtitle: "MUSIC · ENERGY · MOVEMENT",
     href: "/club",
-    className: "md:col-span-8 md:ml-auto",
+    className: "md:col-span-5",
+    tone: "group-hover:text-violet-clair",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
   },
 ];
@@ -148,16 +142,18 @@ export function EventsSection() {
     <section
       id="events"
       className="
+        nubi-jour
         nubi-bleu
         relative overflow-hidden
-        bg-noir
+        bg-blanc
         px-6 py-28
-        text-ivoire
         md:px-12 md:py-40
         lg:px-20
       "
     >
-      {/* AMBER ATMOSPHERE */}
+      {/* ATMOSPHERE VIOLETTE — les nappes restent hors du déclencheur de jour,
+          elles gardent donc les valeurs de nuit : violet clair et bleu profond
+          se répondent sur le marbre. */}
 
       <div
         className="
@@ -165,7 +161,7 @@ export function EventsSection() {
           -left-40 top-1/3
           h-[500px] w-[500px]
           rounded-full
-          bg-or/[0.07]
+          bg-lumiere/[0.09]
           blur-[160px]
         "
       />
@@ -176,12 +172,15 @@ export function EventsSection() {
           right-[-20%] bottom-[-30%]
           h-[600px] w-[600px]
           rounded-full
-          bg-vert/20
+          bg-vert/[0.12]
           blur-[180px]
         "
       />
 
-      <div className="relative mx-auto max-w-[1500px]">
+      {/* `text-noir` est le déclencheur : c'est lui qui rend les rôles `or` et
+          `lumiere` à leur valeur de jour dans toute la bande. */}
+
+      <div className="relative mx-auto max-w-[1500px] text-noir">
 
         {/* HEADER */}
 
@@ -201,7 +200,7 @@ export function EventsSection() {
                 lg:text-[8rem]
               "
             >
-              WHAT'S
+              WHAT&apos;S
               <br />
               <span className="text-ivoire/20">
                 HAPPENING.
@@ -212,7 +211,7 @@ export function EventsSection() {
 
           <div className="md:col-span-4 md:col-start-9">
 
-            <p className="max-w-sm text-sm leading-7 text-ivoire-eteint/65">
+            <p className="max-w-sm text-sm leading-7 text-encre/70">
               Des nuits particulières, des artistes, des performances
               et des rendez-vous qui donnent un autre rythme à NUBI.
             </p>
@@ -223,7 +222,7 @@ export function EventsSection() {
                 mt-7 inline-flex items-center gap-3
                 text-[10px] uppercase
                 tracking-[0.25em]
-                text-ivoire-eteint
+                text-encre/75
                 transition-colors
                 hover:text-or
               "
@@ -240,7 +239,16 @@ export function EventsSection() {
 
         <div className="divide-y divide-ivoire/[0.08] border-y border-ivoire/[0.08]">
 
-          {upcomingEvents.map((event) => (
+          {upcomingEvents.map((event, index) => {
+            /* Sur mobile, le visuel est montré — il ne se cache plus — et il
+               passe tour à tour à droite puis à gauche : la liste respire au
+               lieu de défiler en pile identique. Sur PC, l'ordre reste
+               date · image · texte · flèche, image à gauche comme avant. */
+            const imageADroite = index % 2 === 0;
+            const colonneImage = imageADroite ? "col-start-2" : "col-start-1";
+            const colonneTexte = imageADroite ? "col-start-1" : "col-start-2";
+
+            return (
             <Link
               href={`/events/${event.slug}`}
               key={event.slug}
@@ -248,17 +256,24 @@ export function EventsSection() {
             >
               <article
                 className="
-                  grid gap-8 py-8
+                  grid grid-cols-2 gap-x-6 gap-y-5 py-8
                   transition-all duration-500
                   md:grid-cols-[110px_1fr_1.2fr_auto]
                   md:items-center
+                  md:gap-8
                   md:py-10
                 "
               >
 
                 {/* DATE */}
 
-                <div className="flex items-end gap-2 md:block">
+                <div
+                  className={`
+                    flex items-end gap-2
+                    ${colonneTexte} row-start-1
+                    md:col-start-auto md:block md:row-start-auto
+                  `}
+                >
 
                   <span
                     className="
@@ -280,7 +295,14 @@ export function EventsSection() {
                 {/* IMAGE */}
 
                 {event.image && (
-                <div className="relative hidden aspect-[16/9] overflow-hidden md:block">
+                <div
+                  className={`
+                    relative row-start-1 row-span-3 ${colonneImage}
+                    block min-h-[124px] overflow-hidden
+                    md:col-start-auto md:aspect-[16/9]
+                    md:min-h-0 md:row-span-1 md:row-start-auto
+                  `}
+                >
 
                   <img
                     src={event.image}
@@ -303,7 +325,9 @@ export function EventsSection() {
 
                 {/* TEXT */}
 
-                <div>
+                <div
+                  className={`${colonneTexte} row-start-2 md:col-start-auto md:row-start-auto`}
+                >
 
                   <span className="text-[9px] uppercase tracking-[0.3em] text-or">
                     {event.category}
@@ -319,7 +343,7 @@ export function EventsSection() {
                     {event.title}
                   </h3>
 
-                  <p className="mt-4 max-w-md text-xs leading-6 text-ivoire-eteint/55">
+                  <p className="mt-4 max-w-md text-xs leading-6 text-encre/70">
                     {event.description}
                   </p>
 
@@ -328,23 +352,26 @@ export function EventsSection() {
                 {/* ARROW */}
 
                 <div
-                  className="
+                  className={`
                     flex h-11 w-11
                     items-center justify-center
-                    border border-ivoire/10
-                    text-ivoire-eteint/60
+                    border border-encre/15
+                    text-encre/60
                     transition-all duration-500
                     group-hover:border-or
                     group-hover:bg-or
-                    group-hover:text-noir
-                  "
+                    group-hover:text-blanc
+                    ${colonneTexte} row-start-3
+                    md:col-start-auto md:row-start-auto
+                  `}
                 >
                   <ArrowUpRight className="h-4 w-4" />
                 </div>
 
               </article>
             </Link>
-          ))}
+            );
+          })}
 
         </div>
       </div>
@@ -454,7 +481,7 @@ export function ReviewsSection() {
         <div className="text-center">
 
           <span className="text-[10px] uppercase tracking-[0.4em] text-lumiere">
-            05 / NUBI
+            05 / Avis
           </span>
 
           <h2
@@ -708,9 +735,16 @@ export default function NubiHome() {
           "
         >
 
-          <div>
+          {/* Le bloc de tete prend toute la hauteur restante : c'est ce qui
+              fait descendre les deux portes en bas de scene tant que la largeur
+              ne permet pas de les caler contre le mot. A partir de 1280 px la
+              colonne droite de 19 rem s'ouvre — le mot l'occupe presque tout
+              entier avant, et un bouton pose sur une lettre n'est plus un
+              bouton. Les deux y tiennent, egales de largeur, a mi-hauteur du
+              bloc. */}
+          <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:content-start xl:items-start xl:gap-x-16">
 
-            <div className="mb-8 flex items-center gap-4">
+            <div className="mb-8 flex items-center gap-4 xl:col-span-2 xl:row-start-1">
 
               <span className="h-px w-12 bg-or" />
 
@@ -728,12 +762,14 @@ export default function NubiHome() {
                 tracking-[-0.045em]
                 text-ivoire
                 md:text-[22vw]
+                xl:col-start-1
+                xl:row-start-2
               "
             >
               NUBI
             </h1>
 
-            <div className="mt-12 max-w-xl md:ml-[8vw]">
+            <div className="mt-12 max-w-xl md:ml-[8vw] xl:col-start-1 xl:row-start-3">
 
               <p className="text-[11px] uppercase tracking-[0.3em] text-or">
                 Urban · Gastronomy · Nightlife
@@ -746,9 +782,26 @@ export default function NubiHome() {
               </p>
 
             </div>
+
+            <div className="mt-auto flex flex-col gap-4 pt-12 sm:flex-row sm:gap-5 xl:col-start-2 xl:row-span-2 xl:row-start-2 xl:mt-0 xl:flex-col xl:self-center xl:pt-0">
+              <Cta href="/book" size="lg" className="w-full sm:w-auto xl:w-full">
+                Réserver une table
+              </Cta>
+
+              <Cta
+                href="/carte"
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto xl:w-full"
+              >
+                Voir la carte
+              </Cta>
+            </div>
           </div>
 
-          <div className="flex items-end justify-between">
+          {/* `mt-10` : sur mobile, les deux portes sont poussees en bas du bloc
+              par `mt-auto` et colleraient au lien « Explorer » sans ce souffle. */}
+          <div className="mt-10 flex items-end justify-between">
 
             <div
               className="
@@ -761,7 +814,7 @@ export default function NubiHome() {
             >
               Gastronomie
               <br />
-              Terrasse
+              Terrasses
               <br />
               Nightlife
             </div>
@@ -810,6 +863,7 @@ export default function NubiHome() {
         id="nubi"
         className="
           relative overflow-hidden
+          nubi-couture
           bg-ivoire
           px-6 py-32
           text-noir
@@ -897,33 +951,37 @@ export default function NubiHome() {
           WORLDS
       ========================================================= */}
 
+      {/* La bande des espaces n'est plus un bloc de nuit pose entre deux
+          jours : elle est le passage lui-meme. `.nubi-voile-descente` s'ouvre
+          sur le blanc exact de la page du dessus -- la couture devient
+          invisible --, y laisse arriver le bleu par une touche, puis descend
+          sans palier jusqu'a l'encre de la bande du dessous. Le surtitrage
+          est ecrit sur ce jour : `nubi-jour` rend l'ivoire a l'encre et
+          `text-noir` donne a l'accent sa valeur profonde. Plus bas, sur la
+          nuit, les cartes reprennent d'elles-memes les valeurs de l'encre. */}
+
       <section
         id="worlds"
         className="
           relative
-          bg-noir
+          overflow-hidden
+          nubi-couture
+          nubi-voile-descente
           px-6 py-28
           md:px-12 md:py-40
           lg:px-20
         "
       >
 
-        {/* SUBTLE GREEN LIGHT */}
-
-        <div
-          className="
-            pointer-events-none absolute
-            left-[-20%] top-[35%]
-            h-[600px] w-[600px]
-            rounded-full
-            bg-vert/25
-            blur-[180px]
-          "
-        />
-
         <div className="relative mx-auto max-w-[1500px]">
 
-          <div className="mb-24 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div
+            className="
+              nubi-jour text-noir
+              mb-24 flex flex-col gap-6
+              md:flex-row md:items-end md:justify-between
+            "
+          >
 
             <div>
 
@@ -935,6 +993,7 @@ export default function NubiHome() {
                 className="
                   mt-6 font-revolve
                   text-5xl leading-[0.9]
+                  text-ivoire
                   md:text-7xl
                 "
               >
@@ -947,14 +1006,23 @@ export default function NubiHome() {
 
             </div>
 
-            <p className="max-w-sm text-xs leading-7 text-ivoire-eteint/50">
+            <p className="max-w-sm text-xs leading-7 text-ivoire/75">
               Trois espaces. Trois atmosphères.
               Une destination qui ne ressemble à aucune autre.
             </p>
 
           </div>
 
-          <div className="grid gap-8 md:grid-cols-12">
+          {/* Trois planches inegales, comme les trois temps du lieu, mais
+            calees sur une seule rangee et boutees au meme pied : le
+            decalage se fait par la taille, plus par la marge. La
+            variante précédente — 7 puis 5 décalé de 128 px puis 8 poussé
+            à droite — laissait deux trouées vides, une sous la terrasse
+            et une a gauche de la boite. Leurs pieds alignés, les trois
+            cadres montent en cascade du repas vers la piste sans jamais
+            ouvrir de blanc. */}
+
+          <div className="grid gap-6 md:grid-cols-12 md:items-end md:gap-8">
 
             {worldCards.map((world) => (
               <Link
@@ -1000,11 +1068,17 @@ export default function NubiHome() {
                         {world.subtitle}
                       </span>
 
+                      {/* Les noms des trois univers sont longs : l'echelle du
+                          titre se regle donc au viseur plutot qu'a deux
+                          crans fixes, pour que « LE RESTAURANT
+                          GASTRONOMIQUE » tienne sans manger la photo. */}
+
                       <h3
                         className="
                           mt-4 font-revolve
-                          text-4xl leading-none
-                          md:text-6xl
+                          text-[clamp(1.9rem,3.4vw,3.4rem)]
+                          leading-[0.94]
+                          tracking-[-0.02em]
                         "
                       >
                         {world.title}
@@ -1016,15 +1090,19 @@ export default function NubiHome() {
                       </p>
                       )}
 
+                      {/* « Decouvrir » prend la couleur du lieu survole : le
+                          rouge des tables, le bleu de la mer, le violet de la
+                          piste. Au repose, la ligne reste ivoire. */}
+
                       <div
-                        className="
+                        className={`
                           mt-7 flex items-center gap-3
                           text-[9px] uppercase
                           tracking-[0.25em]
                           text-ivoire-eteint/65
                           transition-colors
-                          group-hover:text-or
-                        "
+                          ${world.tone}
+                        `}
                       >
                         Découvrir
 
@@ -1118,7 +1196,7 @@ export default function NubiHome() {
           <div>
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-or">
-              NUBI / 01
+              04 / Nuit
             </span>
 
             <h2
@@ -1193,7 +1271,8 @@ export default function NubiHome() {
 
                 <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire-eteint/50">
                   Choisissez votre univers.
-                  La table, la terrasse ou la nuit.
+                  Le restaurant gastronomique, les terrasses ou la boîte de
+                  nuit.
                 </p>
 
                 <Link

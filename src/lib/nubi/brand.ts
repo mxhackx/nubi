@@ -103,9 +103,13 @@ export const NAV = {
     { name: "À propos", href: "/about" },
   ],
   experiences: [
-    { name: "Restaurant", href: "/restaurant", number: "01" },
-    { name: "Terrasse", href: "/terrasse", number: "02" },
-    { name: "Boîte de nuit", href: "/club", number: "03" },
+    {
+      name: "Restaurant gastronomique",
+      href: "/restaurant",
+      number: "01",
+    },
+    { name: "Les terrasses", href: "/terrasse", number: "02" },
+    { name: "La boîte de nuit", href: "/club", number: "03" },
   ],
 } as const;
 

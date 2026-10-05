@@ -631,6 +631,25 @@ body {
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
 }
 
+/* Le passage du jour à la nuit, en trois parts à peu près égales : le blanc
+   de la bande du dessus, le bleu, le noir de la bande du dessous. Un seul
+   dégradé linéaire, trois paliers, rien d'autre — pas de radiale, pas de
+   tache, pas de violet. Les deux `blanc` et les deux `encre` tiennent la
+   couleur exacte des bandes voisines sur les six premiers et six derniers
+   pour cent : la couture reste invisible en haut comme en bas, et tout le
+   passage se joue entre les deux. Le bleu plein (`ciel`, #2d7f9d) arrive au
+   milieu du trajet, jamais avant. */
+.nubi-voile-descente {
+  background: linear-gradient(
+    180deg,
+    var(--nubi-blanc) 0%,
+    var(--nubi-blanc) 6%,
+    var(--nubi-ciel) 50%,
+    var(--nubi-encre) 94%,
+    var(--nubi-encre) 100%
+  );
+}
+
 /* Les tables gastro : l'encre qui descend vers la braise du rouge. */
 .nubi-voile-rouge {
   background:
@@ -640,6 +659,29 @@ body {
       transparent 62%
     ),
     linear-gradient(180deg, var(--nubi-encre), var(--nubi-rouge-profond));
+}
+
+/* La couture entre deux bandes du meme blanc. Une regle pleine
+   (`border-t border-encre/10`) traverse la page d'un bord a l'autre et
+   casse le jour en deux moities : elle pesait plus que le passage
+   qu'elle devait signaler. Ici le filet se dissout aux deux bords et ne
+   se montre que sur les deux tiers centraux, a peine plus soutenu que le
+   grain de la page. L'hote doit etre en `relative`. */
+.nubi-couture::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(10 10 11 / 0.05) 24%,
+    rgb(10 10 11 / 0.07) 50%,
+    rgb(10 10 11 / 0.05) 76%,
+    transparent 100%
+  );
 }
 
 /* Grain appliqué au-dessus de chaque page, calé sur la home. */
@@ -1329,6 +1371,233 @@ select:focus-visible {
   }
 }
 
+/* --- L'ouverture : la première venue ---
+
+   Jouée au chargement du document, sur l'accueil seulement, quand les
+   fichiers viennent d'arriver et que le navigateur n'a encore rien
+   gardé. Le store d'encre se lève, une LED court sous le nom, la
+   baseline s'allume. Tout est en CSS : aucune ligne de script
+   n'est nécessaire pour que le store s'efface. */
+
+@keyframes nubi-store {
+  0%,
+  38% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+  background: var(--nubi-noir-profond);
+  animation: nubi-store 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Le store ne se lève que sur une venue fraîche : le marqueur est posé
+   sur `<html>` par le script du gabarit racine, avant le premier tracé.
+   Une revisite dans le même onglet, un retour arrière, un rechargement
+   de tout-caché — la porte reste ouverte. */
+html[data-nubi-ouverture="1"] .nubi-ouverture {
+  display: grid;
+}
+
+.nubi-ouverture-signes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+/* Le nom s'allume comme une enseigne, puis s'efface pendant que le
+   store monte : c'est le même geste que `nubi-velum`, à l'échelle
+   du lieu entier. */
+@keyframes nubi-allumage {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    letter-spacing: 1em;
+  }
+
+  30% {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.5em;
+  }
+
+  62% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    letter-spacing: 0.34em;
+  }
+}
+
+.nubi-ouverture-nom {
+  color: var(--nubi-ivoire);
+  animation: nubi-allumage 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nubi-trace {
+  0% {
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  34% {
+    opacity: 1;
+  }
+
+  66% {
+    scale: 1 1;
+    opacity: 1;
+  }
+
+  100% {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture-trace {
+  width: min(22rem, 60vw);
+  height: 1px;
+  scale: 0 1;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--nubi-or) 22%,
+    var(--nubi-lumiere) 78%,
+    transparent
+  );
+  animation: nubi-trace 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nubi-inscription {
+  0%,
+  34% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+
+  62% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture-baseline {
+  color: var(--nubi-mauve-clair);
+  animation: nubi-inscription 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- La traversée : changer de page doit se sentir ---
+
+   Une lumière balaie l'écran au changement d'itinéraire, puis
+   s'éteint. Elle passe au-dessus de tout et ne reçoit aucun clic,
+   donc elle ne déplace ni ne remonte le contenu de la page —
+   l'étape d'un `/book` en cours ne perd rien. */
+
+@keyframes nubi-balayage {
+  from {
+    translate: -68% 0;
+    opacity: 0;
+  }
+
+  28% {
+    opacity: 1;
+  }
+
+  to {
+    translate: 68% 0;
+    opacity: 0;
+  }
+}
+
+.nubi-traversee {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nubi-traversee::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -20%;
+  right: -20%;
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(185 140 232 / 0.16) 47%,
+    rgb(70 188 228 / 0.11) 55%,
+    transparent 72%
+  );
+  animation: nubi-balayage 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --- La jauge : un fil de progression ---
+
+   Une seule règle, en CSS pur, sur la timeline de défilement du
+   document. Sans `animation-timeline`, le fil reste à l'échelle
+   zéro : rien ne s'affiche, rien ne se casse. */
+
+@keyframes nubi-jauge {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+.nubi-jauge {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 68;
+  width: 100%;
+  height: 1px;
+  opacity: 0.6;
+  scale: 0 1;
+  background-image: linear-gradient(
+    90deg,
+    var(--nubi-violet),
+    var(--nubi-ciel-clair)
+  );
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nubi-jauge {
+      animation: nubi-jauge linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1346,6 +1615,18 @@ select:focus-visible {
   .nubi-contour::after,
   .nubi-contour-jour::after {
     animation: none;
+  }
+
+  /* Le store d'ouverture et le balayage de traversée sont retirés, pas
+     arrêtés : un écran noir dont l'animation serait coupée resterait
+     noir. La jauge, elle, garde son fil — à pleine échelle, fixe. */
+  html[data-nubi-ouverture="1"] .nubi-ouverture,
+  .nubi-traversee {
+    display: none;
+  }
+
+  .nubi-jauge {
+    scale: 1 1;
   }
 
   /* La main ne répond plus que par la couleur. */

@@ -14,21 +14,21 @@ import { findSectionIn, useCarte } from "./use-carte";
 const univers = [
   {
     number: "01",
-    name: "La table",
+    name: "Le restaurant gastronomique",
     text: "Une cuisine de produits, servie jusqu'à une heure du matin.",
     href: "/restaurant",
     image: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "02",
-    name: "La terrasse",
+    name: "Les terrasses",
     text: "Cocktails, lumière du jour et brunch les week-ends.",
     href: "/terrasse",
     image: NUBI_IMAGES.terrasseCabanesAlignees,
   },
   {
     number: "03",
-    name: "La nuit",
+    name: "La boîte de nuit",
     text: "Le bar prend le relais jusqu'à trois heures du matin.",
     href: "/club",
     image: NUBI_IMAGES.salleNeonEscaliers,
@@ -181,7 +181,11 @@ export default function CartePage() {
                   </span>
 
                   <div>
-                    <h3 className="font-revolve text-4xl leading-none text-ivoire md:text-5xl">
+                    {/* Le nom complet des univers est long : l'echelle suit le
+                        viseur au lieu de deux crans fixes, sinon « Le
+                        restaurant gastronomique » deborderait la colonne a la
+                        largeur md. */}
+                    <h3 className="font-revolve text-[clamp(1.5rem,2.1vw,2.1rem)] leading-[0.98] tracking-[-0.02em] text-ivoire">
                       {item.name}
                     </h3>
 

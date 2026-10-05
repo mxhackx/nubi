@@ -47,6 +47,12 @@ const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
 
 const FALLBACK_GALLERY: string[] = [...NIGHT_GALLERY];
 
+/* Une ligne de carte sans image en base n'est pas une carte vide : on reprend
+   une image de la nuit, la même que celle de la galerie. */
+function menuImage(src: string, index: number) {
+  return src || NIGHT_GALLERY[index % NIGHT_GALLERY.length];
+}
+
 /* Rotation des couleurs des pastilles, comme sur la version statique. */
 const cardColors = [COLORS.or, COLORS.lumiere, COLORS.ivoireEteint];
 
@@ -205,7 +211,8 @@ export default function NubiNightPage() {
     .slice(0, MENU_LIMIT);
   const images = gallery ?? FALLBACK_GALLERY;
 
-  const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
+  const photo = (index: number) =>
+    images[index] || FALLBACK_GALLERY[index % FALLBACK_GALLERY.length];
 
   return (
     <main className="bg-noir text-ivoire">
@@ -555,7 +562,7 @@ export default function NubiNightPage() {
                     <Link href={itemHref(item)} className="block">
                       <div className="relative aspect-[0.9] overflow-hidden">
                         <img
-                          src={item.image}
+                          src={menuImage(item.image, index)}
                           alt={item.name}
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                         />
@@ -618,7 +625,7 @@ export default function NubiNightPage() {
               scale: 1.08,
               rotate: 8,
             }}
-            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(212,164,75,0.5)] md:h-48 md:w-48"
+            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(185,140,232,0.5)] md:h-48 md:w-48"
           >
             <Play fill="currentColor" className="ml-2 text-noir" size={45} />
           </motion.div>

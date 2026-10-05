@@ -43,6 +43,19 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${revolve.variable} ${poppins.variable} ${anton.variable}`}
     >
+      <head>
+        {/* Le lieu ne s'ouvre qu'une fois par séance. Ce marquage court
+            avant le premier tracé, donc le store d'encre n'apparaît
+            jamais sur une revisite, un retour arrière ou un
+            rechargement servi tout entier depuis le cache. Sans
+            `sessionStorage` (navigation privée), rien n'est marqué :
+            pas de cérémonie. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=sessionStorage;if(s.getItem("nubi-ouverture")==="1")throw 0;var n=performance.getEntriesByType("navigation")[0];if(n&&(n.type==="back_forward"||n.type==="back_forward_reload"))throw 0;s.setItem("nubi-ouverture","1");document.documentElement.setAttribute("data-nubi-ouverture","1");}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

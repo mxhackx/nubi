@@ -70,7 +70,7 @@ const SPACE_OPTIONS: Array<{
 }> = [
   {
     id: "terrasse",
-    label: "Terrasse",
+    label: "Les terrasses",
     description: "Un espace extérieur, calme et convivial.",
     icon: Building2,
   },

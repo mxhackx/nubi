@@ -23,19 +23,19 @@ const callHref = `tel:${CONTACT.phoneDial}`;
 const cadres = [
   {
     number: "01",
-    name: "La terrasse",
+    name: "Les terrasses",
     line: "Le large en face, les cabanes et les salons. Lumière du soir, cocktails, musique basse.",
     image: NUBI_IMAGES.terrasseLounge,
   },
   {
     number: "02",
-    name: "La table",
+    name: "Le restaurant gastronomique",
     line: "Le service du restaurant, la salle et le comptoir. Un menu construit avec la cuisine.",
     image: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "03",
-    name: "La boîte",
+    name: "La boîte de nuit",
     line: "La piste, les néons et le son. Une nuit qui vous appartient, de l'ouverture à la fermeture.",
     image: NUBI_IMAGES.neonComptoir,
   },
