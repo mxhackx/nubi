@@ -123,7 +123,7 @@ export default async function AdminNewsPage() {
 
         <Link
           href="/admin/news/new"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-noir-profond px-5 text-[12px] font-semibold text-white transition hover:bg-black"
+          className="nubi-bouton inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[12px] font-semibold"
         >
           <Plus size={16} strokeWidth={1.8} />
           Nouvelle actualité
@@ -185,39 +185,39 @@ export default async function AdminNewsPage() {
           <input
             type="search"
             placeholder="Rechercher une actualité..."
-            className="h-10 w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-4 text-[12px] outline-none transition placeholder:text-black/30 focus:border-black/20"
+            className="nubi-saisie h-10 w-full rounded-full pl-10 pr-4 text-[12px]"
           />
         </div>
 
         <div className="flex gap-2 overflow-x-auto">
           <button
             type="button"
-            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-noir-profond px-4 text-[11px] font-semibold text-white"
+            className="nubi-bouton nubi-bouton-pleine flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[11px] font-semibold"
           >
             Tous
 
-            <span className="text-white/45">
+            <span className="text-current opacity-60">
               {total}
             </span>
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="nubi-bouton nubi-bouton-fruste h-10 shrink-0 rounded-full px-4 text-[11px] font-medium"
           >
             Publiés
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="nubi-bouton nubi-bouton-fruste h-10 shrink-0 rounded-full px-4 text-[11px] font-medium"
           >
             Brouillons
           </button>
 
           <button
             type="button"
-            className="h-10 shrink-0 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/55 transition hover:border-black/15"
+            className="nubi-bouton nubi-bouton-fruste h-10 shrink-0 rounded-full px-4 text-[11px] font-medium"
           >
             Archivés
           </button>
@@ -246,7 +246,7 @@ export default async function AdminNewsPage() {
 
             <Link
               href="/admin/news/new"
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-noir-profond px-4 text-[11px] font-semibold text-white"
+              className="nubi-bouton mt-5 inline-flex h-10 items-center gap-2 rounded-full px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Nouvelle actualité

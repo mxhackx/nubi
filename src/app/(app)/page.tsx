@@ -1278,16 +1278,11 @@ export default function NubiHome() {
                 <Link
                   href="/book"
                   className="
+                    nubi-bouton
                     group inline-flex items-center gap-5
-                    border border-or
-                    bg-or
                     px-7 py-5
                     text-[10px] uppercase
                     tracking-[0.25em]
-                    text-noir
-                    transition-all
-                    hover:border-lumiere
-                    hover:bg-lumiere
                   "
                 >
                   Réserver

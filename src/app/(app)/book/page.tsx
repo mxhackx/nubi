@@ -488,7 +488,7 @@ export default function BookPage() {
                       className={[
  "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
-                          ? "border-or bg-or text-noir"
+                          ? "border-or bg-or"
                           : "border-ivoire/15 bg-transparent text-ivoire/40",
                         current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
@@ -603,9 +603,9 @@ export default function BookPage() {
  "relative aspect-square border-b border-r border-ivoire/5 text-sm transition-colors duration-300",
                             past
                               ? "cursor-not-allowed text-ivoire/15"
-                              : "text-ivoire/70 hover:bg-lumiere hover:text-noir",
+                              : "text-ivoire/70 hover:bg-or",
                             selected
-                              ? "bg-or text-noir hover:bg-or hover:text-noir"
+                              ? "bg-or"
                               : "",
                           ].join(" ")}
                         >
@@ -642,24 +642,22 @@ export default function BookPage() {
                         type="button"
                         onClick={() => selectSpace(space.id)}
                         className={[
- "group relative flex min-h-[230px] flex-col justify-between  border p-6 text-left transition-colors duration-500",
-                          selected
-                            ? "border-or bg-or text-noir"
-                            : "border-ivoire/15 bg-transparent text-ivoire hover:border-or",
+ "nubi-bouton group relative flex min-h-[230px] flex-col justify-between p-6 text-left",
+                          selected ? "nubi-bouton-pleine" : "nubi-bouton-fruste",
                         ].join(" ")}
                       >
                         <div
                           className={[
- "flex h-12 w-12 items-center justify-center  border transition-colors duration-500",
+ "flex h-12 w-12 items-center justify-center border",
                             selected
-                              ? "border-noir/20 bg-noir/10"
+                              ? "border-ivoire/20 bg-ivoire/10"
                               : "border-ivoire/15",
                           ].join(" ")}
                         >
                           <Icon
                             className={[
  "h-5 w-5",
-                              selected ? "text-noir" : "text-ivoire/50",
+                              selected ? "text-current" : "text-ivoire/50",
                             ].join(" ")}
                           />
                         </div>
@@ -673,7 +671,7 @@ export default function BookPage() {
                             className={[
  "mt-3 text-xs leading-6",
                               selected
-                                ? "text-noir/60"
+                                ? "opacity-70"
                                 : "text-ivoire/45",
                             ].join(" ")}
                           >
@@ -715,9 +713,9 @@ export default function BookPage() {
                       key={time}
                       type="button"
                       onClick={() => selectTime(time)}
-                      className="group flex items-center justify-center gap-3 border border-ivoire/15 px-5 py-5 text-sm text-ivoire/70 transition-colors duration-300 hover:border-lumiere hover:bg-lumiere hover:text-noir"
+                      className="nubi-bouton nubi-bouton-fruste group flex items-center justify-center gap-3 px-5 py-5 text-sm"
                     >
-                      <Clock3 className="h-4 w-4 text-ivoire/35 transition-colors group-hover:text-noir" />
+                      <Clock3 className="h-4 w-4 text-ivoire/35 transition-colors group-hover:text-current" />
 
                       {time}
                     </button>
@@ -757,7 +755,7 @@ export default function BookPage() {
                         onClick={() =>
                           setGuests((value) => Math.max(1, value - 1))
                         }
-                        className="flex h-12 w-12 items-center justify-center rounded-l-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
+                        className="flex h-12 w-12 items-center justify-center rounded-l-xl text-ivoire/70 transition-colors hover:bg-or disabled:opacity-20 disabled:hover:bg-transparent"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -779,7 +777,7 @@ export default function BookPage() {
 
                           setGuests((value) => value + 1);
                         }}
-                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir"
+                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-or"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -804,7 +802,7 @@ export default function BookPage() {
                       setErrorMessage("");
                       setStep(5);
                     }}
-                    className="group mt-8 flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em]"
                   >
                     Continuer
 
@@ -898,7 +896,7 @@ export default function BookPage() {
                       href={privatisationWhatsAppHref}
                       rel="noopener noreferrer"
                       target="_blank"
-                      className="group inline-flex w-full items-center justify-center gap-4 border border-or bg-or px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-all duration-500 hover:border-lumiere hover:bg-lumiere"
+                      className="nubi-bouton group inline-flex w-full items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                     >
                       <Phone className="h-4 w-4" />
 
@@ -961,7 +959,7 @@ export default function BookPage() {
                         updateGuestInfo("name", event.target.value)
                       }
                       placeholder="Votre nom"
-                      className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="nubi-saisie w-full px-4 py-3.5 text-sm"
                     />
                   </div>
 
@@ -1007,7 +1005,7 @@ export default function BookPage() {
                       onChange={(event) =>
                         updateGuestInfo("occasion", event.target.value)
                       }
-                      className="w-full appearance-none border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
+                      className="nubi-saisie w-full appearance-none px-4 py-3.5 text-sm"
                     >
                       <option value="" className="bg-noir text-ivoire">
                         Sélectionner une occasion
@@ -1037,13 +1035,13 @@ export default function BookPage() {
                       }
                       placeholder="Une demande particulière ?"
                       rows={5}
-                      className="w-full resize-none border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="nubi-saisie w-full resize-none px-4 py-3.5 text-sm leading-7"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="group flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em]"
                   >
                     Vérifier ma réservation
 
@@ -1161,7 +1159,7 @@ export default function BookPage() {
                           type="button"
                           onClick={submitReservation}
                           disabled={isSubmittingReservation}
-                          className="group flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                          className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isSubmittingReservation ? (
                             <>

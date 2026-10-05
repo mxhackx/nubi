@@ -431,21 +431,15 @@ export function Header() {
               <Link
                 href="/book"
                 className="
+                  nubi-bouton
                   group
                   inline-flex
                   items-center gap-4
-                  border
-                  border-or
-                  bg-or
                   px-5 py-3
                   text-[9px]
                   font-semibold
                   uppercase
                   tracking-[0.2em]
-                  text-noir
-                  transition-all duration-300
-                  hover:border-lumiere
-                  hover:bg-lumiere
                 "
               >
                 Réserver
@@ -473,17 +467,14 @@ export function Header() {
             <Link
               href="/book"
               className="
-                border
-                border-or
-                bg-or
+                nubi-bouton
+                inline-flex
+                items-center
                 px-4 py-2.5
                 text-[9px]
                 font-semibold
                 uppercase
                 tracking-[0.14em]
-                text-noir
-                transition-colors duration-300
-                hover:bg-lumiere
               "
             >
               Réserver
@@ -497,14 +488,12 @@ export function Header() {
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
               className="
-                border
-                border-ivoire/15
-                bg-ivoire/5
+                nubi-bouton
+                nubi-bouton-fruste
+                inline-flex
+                items-center
+                justify-center
                 p-2.5
-                text-ivoire
-                transition-all duration-300
-                hover:border-or/60
-                hover:bg-vert
               "
             >
               {open ? (
@@ -721,17 +710,14 @@ export function Header() {
                 href="/book"
                 onClick={() => setOpen(false)}
                 className="
+                  nubi-bouton
                   mt-2
                   flex items-center justify-between
-                  bg-or
                   px-4 py-4
                   text-[10px]
                   font-semibold
                   uppercase
                   tracking-[0.16em]
-                  text-noir
-                  transition-colors
-                  hover:bg-lumiere
                 "
               >
                 <span className="flex items-center gap-3">
@@ -1132,23 +1118,17 @@ export function Footer() {
           <Link
             href="/book"
             className="
+              nubi-bouton
               group
               inline-flex
               w-fit
               items-center
               gap-5
-              border
-              border-or
-              bg-or
               px-7 py-5
               text-[9px]
               font-semibold
               uppercase
               tracking-[0.2em]
-              text-noir
-              transition-all duration-300
-              hover:border-lumiere
-              hover:bg-lumiere
             "
           >
             Réserver une table

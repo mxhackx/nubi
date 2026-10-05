@@ -30,6 +30,11 @@ export const CONTACT = {
   mapsQuery: "NUBI, Togbin, Route des Pêches, Cotonou, Benin",
 } as const;
 
+/* Le site ne montre qu'une sélection : la carte complète, avec toutes ses
+   références, se lit sur le site du bar. Le lien se parcourt dans l'onglet
+   actuel — le visiteur revient en arrière, il ne perd pas la page. */
+export const FULL_MENU_URL = "https://nubibar.com";
+
 export const HOURS = [
   { days: "Mardi — Jeudi", time: "18:00 — 01:00" },
   { days: "Vendredi — Samedi", time: "18:00 — 03:00" },

@@ -126,7 +126,7 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-ivoire text-noir">
+    <div className="nubi-jour min-h-screen bg-ivoire text-noir">
       {/* =====================================================
           MOBILE OVERLAY
       ===================================================== */}
@@ -280,7 +280,7 @@ export default function AdminLayout({
               <Link
                 href="/"
                 target="_blank"
-                className="hidden h-9 items-center gap-2 rounded-full border border-black/[0.08] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/15 hover:text-black sm:flex"
+                className="nubi-bouton nubi-bouton-fruste hidden h-9 items-center gap-2 rounded-full px-4 text-[11px] font-medium sm:flex"
               >
                 Voir le site
               </Link>

@@ -737,7 +737,7 @@ export default function NubiNightPage() {
 
               <Link
                 href="/book"
-                className="group inline-flex items-center gap-4 border border-or bg-or px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-all duration-500 hover:border-lumiere hover:bg-lumiere"
+                className="nubi-bouton group inline-flex items-center gap-4 px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em]"
               >
                 <CalendarDays size={20} />
                 Réserver une table

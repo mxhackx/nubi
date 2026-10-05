@@ -51,7 +51,7 @@ const details = [
 ] as const;
 
 const inputClasses =
- "w-full  border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or";
+ "nubi-saisie w-full px-4 py-3.5 text-sm";
 
 const labelClasses =
  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
@@ -403,7 +403,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isSending}
-                className="group inline-flex items-center justify-center gap-3 bg-or px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 

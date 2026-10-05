@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
               onClick={() =>
                 loadDashboard()
               }
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-noir px-5 text-[11px] font-medium text-white transition hover:bg-black"
+              className="nubi-bouton mt-6 inline-flex h-10 items-center gap-2 rounded-full px-5 text-[11px] font-medium"
             >
               <RefreshCw
                 size={14}
@@ -329,7 +329,7 @@ export default function AdminDashboardPage() {
                 loadDashboard(true)
               }
               disabled={refreshing}
-              className="flex h-10 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-4 text-[11px] font-medium text-black/60 transition hover:border-black/20 hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="nubi-bouton nubi-bouton-fruste flex h-10 items-center gap-2 rounded-full px-4 text-[11px] font-medium disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 size={14}

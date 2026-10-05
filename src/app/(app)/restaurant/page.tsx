@@ -174,7 +174,7 @@ export default function GastronomicPage() {
 
               <Link
                 href="/book"
-                className="flex h-14 w-fit items-center justify-center bg-ivoire px-8 text-[9px] uppercase tracking-[0.22em] text-noir transition hover:bg-rouge hover:text-white"
+                className="nubi-bouton nubi-bouton-table flex h-14 w-fit items-center justify-center px-8 text-[9px] uppercase tracking-[0.22em]"
               >
                 Réserver une table
               </Link>
@@ -399,7 +399,7 @@ export default function GastronomicPage() {
           <div className="mt-14 flex justify-center">
             <Link
               href="/carte"
-              className="inline-flex h-14 items-center justify-center bg-noir px-10 text-[9px] uppercase tracking-[0.22em] text-ivoire transition hover:bg-rouge hover:text-white"
+              className="nubi-bouton nubi-bouton-fruste nubi-bouton-table inline-flex h-14 items-center justify-center px-10 text-[9px] uppercase tracking-[0.22em]"
             >
               Découvrir toute la carte
             </Link>
@@ -532,7 +532,7 @@ export default function GastronomicPage() {
 
           <Link
             href="/book"
-            className="mt-10 inline-flex h-14 items-center justify-center bg-ivoire px-10 text-[9px] uppercase tracking-[0.22em] text-noir transition hover:bg-rouge hover:text-white"
+            className="nubi-bouton nubi-bouton-table mt-10 inline-flex h-14 items-center justify-center px-10 text-[9px] uppercase tracking-[0.22em]"
           >
             Réserver une table
           </Link>

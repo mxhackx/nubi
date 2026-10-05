@@ -136,8 +136,8 @@ export function AddToSelection({
         aria-label={`Ajouter ${item.name} à ma sélection`}
         className={
           compact
-            ? "flex h-9 w-9 shrink-0 items-center justify-center border border-ivoire/20 text-ivoire/70 transition-colors duration-500 hover:border-or hover:bg-or hover:text-noir"
-            : "group/btn inline-flex items-center gap-3 border border-ivoire/20 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-or hover:bg-or hover:text-noir"
+            ? "nubi-bouton nubi-bouton-fruste flex h-9 w-9 shrink-0 items-center justify-center"
+            : "nubi-bouton nubi-bouton-fruste group/btn inline-flex items-center gap-3 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em]"
         }
       >
         <Plus size={13} />
@@ -159,7 +159,7 @@ export function AddToSelection({
         type="button"
         onClick={() => decrease(item.slug)}
         aria-label={`Retirer un ${item.name}`}
-        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or hover:text-noir"
+        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or"
       >
         <Minus size={13} />
       </button>
@@ -172,7 +172,7 @@ export function AddToSelection({
         type="button"
         onClick={() => add({ slug: item.slug, name: item.name })}
         aria-label={`Ajouter un ${item.name} de plus`}
-        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or hover:text-noir"
+        className="flex h-9 w-9 items-center justify-center transition-colors duration-300 hover:bg-or"
       >
         <Plus size={13} />
       </button>
@@ -192,7 +192,7 @@ export function SelectionTray() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="mx-auto max-w-[680px] border border-or/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <div className="nubi-nuit mx-auto max-w-[680px] border border-or/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
@@ -241,7 +241,7 @@ export function SelectionTray() {
 
               <Link
                 href="/book"
-                className="inline-flex items-center gap-3 bg-or px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em] text-noir transition-colors duration-500 hover:bg-lumiere"
+                className="nubi-bouton inline-flex items-center gap-3 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em]"
               >
                 <Check size={13} />
                 Réserver avec cette sélection

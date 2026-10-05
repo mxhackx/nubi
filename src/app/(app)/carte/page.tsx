@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 
-import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading } from "../components/nubi-ui";
+import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { itemHref, type MenuItem } from "@/lib/nubi/menu";
+import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 import { findSectionIn, useCarte } from "./use-carte";
 
 /* Les prix ne sont pas publiés en ligne : la carte complète est
    remise sur place, et l'admin les renseigne dans Menu/MenuItem.
    Chaque visuel mène à la fiche du produit. */
+
+/* Une bande ne montre que cette partie de la section ; la suite des
+   références se lit sur le site du bar. */
+const SELECTION_LIMIT = 4;
 
 const univers = [
   {
@@ -70,6 +75,23 @@ function CardList({ items }: { items: MenuItem[] }) {
   );
 }
 
+/* Ce qui dépasse la sélection vit sur le site du bar. Le lien se parcourt
+   dans l'onglet actuel : le visiteur revient en arrière pour retrouver la
+   bande qu'il lisait, au lieu de voir la carte s'ouvrir à côté. */
+function FullMenuLink({ section }: { section: MenuSection | undefined }) {
+  if (!section || section.items.length <= SELECTION_LIMIT) return null;
+
+  return (
+    <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/45 sm:block">
+        {section.items.length} références sur la carte du bar
+      </p>
+
+      <UnderlineLink href={FULL_MENU_URL}>Voir toute la carte</UnderlineLink>
+    </div>
+  );
+}
+
 export default function CartePage() {
   const sections = useCarte();
   const cocktails = findSectionIn(sections, "cocktails");
@@ -116,7 +138,9 @@ export default function CartePage() {
             )}
           </div>
 
-          {cocktails && <CardList items={cocktails.items.slice(0, 4)} />}
+          {cocktails && <CardList items={cocktails.items.slice(0, SELECTION_LIMIT)} />}
+
+          <FullMenuLink section={cocktails} />
         </div>
       </section>
 
@@ -147,7 +171,9 @@ export default function CartePage() {
             </div>
           </div>
 
-          {table && <CardList items={table.items.slice(0, 4)} />}
+          {table && <CardList items={table.items.slice(0, SELECTION_LIMIT)} />}
+
+          <FullMenuLink section={table} />
         </div>
       </section>
 

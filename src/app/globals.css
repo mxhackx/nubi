@@ -100,6 +100,27 @@
   --nubi-verre-jour: rgb(19 9 50 / 0.04); /* la glace posée sur le blanc */
   --nubi-verre-jour-rive: rgb(19 9 50 / 0.12);
 
+  /* La cloison d'un panneau dépliant — la liste qui s'ouvre sous un champ.
+     Elle se pose par-dessus la page : sombre la nuit, claire le jour, comme
+     le fond qu'elle voile. L'écriture qui s'y lit reste `--nubi-ivoire`,
+     qui bascule déjà avec la surface. */
+  --nubi-cloison: var(--nubi-panneau);
+
+  /* Rôles d'accent des BOUTONS. Un bouton n'est pas peint d'une teinte
+     mais d'un rôle, et la surface décide de la valeur lisible : `table`
+     est la couleur des tables gastro, `dehors` celle des terrasses,
+     `_nu` est toujours la SECONDE température du lieu — le survol d'un
+     bouton ne vire pas à la même couleur en plus fort, il change de
+     lumière. */
+  --nubi-table: var(--nubi-rouge-clair); /* 5,3 sur l'encre */
+  --nubi-table-nu: var(--nubi-violet-clair);
+  --nubi-dehors: var(--nubi-ciel-clair); /* 8,8 sur l'encre */
+  --nubi-dehors-nu: var(--nubi-violet-clair);
+
+  /* Le reflet qui traverse une plaque sous la main : de la lumière sur
+     l'encre, une ombre mince sur le jour. */
+  --nubi-reflet: rgb(238 243 247 / 0.34);
+
   /* --- Anciens noms de la charte, basculés ---
      `or` : le doré ne devient pas du blanc — une page entièrement
      blanc-sur-noir serait monochrome. Il devient la couleur du lieu,
@@ -135,19 +156,33 @@
    `text-lumiere` des pages non repassées suivent la règle toute seule.
 ========================================================= */
 
-/* Le jour : blanc froid, marbre, ou simplement une écriture d'encre. */
+/* Le jour : blanc froid, marbre, ou simplement une écriture d'encre.
+   `.nubi-jour` est la marque d'une page écrite sur le blanc ; elle prend
+   ici les mêmes valeurs que les surfaces claires, parce qu'une page marquée
+   de jour peut poser un panneau sans classe de fond — c'est le cas du
+   back-office, dont les cloisons sont blanches sans le dire. */
 [class~="bg-ivoire"],
 [class~="bg-blanc"],
 [class~="bg-white"],
 [class~="bg-perle"],
 [class~="bg-nacre"],
 [class~="bg-argent"],
-[class~="text-noir"] {
+[class~="text-noir"],
+.nubi-jour {
   --nubi-or: var(--nubi-violet);
   --nubi-lumiere: var(--nubi-ciel-profond);
   --nubi-vert: var(--nubi-violet);
   --nubi-vert-profond: var(--nubi-violet-profond);
   --nubi-ecriture-accent: var(--nubi-blanc);
+  /* Les rôles de boutons suivent la même bascule : sur le jour, seule la
+     valeur profonde de l'accent s'y lit (rouge-vin 9,2 · ciel-profond 8,6),
+     et le reflet devient une ombre. */
+  --nubi-table: var(--nubi-rouge-vin);
+  --nubi-table-nu: var(--nubi-violet);
+  --nubi-dehors: var(--nubi-ciel-profond);
+  --nubi-dehors-nu: var(--nubi-violet);
+  --nubi-cloison: var(--nubi-blanc);
+  --nubi-reflet: rgb(10 10 11 / 0.1);
 }
 
 /* La nuit posée dans une page de jour : un bandeau sombre, un cadre
@@ -168,6 +203,14 @@
   --nubi-vert: var(--nubi-violet-profond);
   --nubi-vert-profond: #0c0620;
   --nubi-ecriture-accent: var(--nubi-encre);
+  /* Une nuit posée dans une page de jour reprend les valeurs lisibles sur
+     l'encre, boutons compris. */
+  --nubi-table: var(--nubi-rouge-clair);
+  --nubi-table-nu: var(--nubi-violet-clair);
+  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-dehors-nu: var(--nubi-violet-clair);
+  --nubi-cloison: var(--nubi-panneau);
+  --nubi-reflet: rgb(238 243 247 / 0.34);
 }
 
 /* =========================================================
@@ -202,14 +245,22 @@
 .nubi-nuit {
   --nubi-ivoire: var(--nubi-blanc);
   --nubi-ivoire-eteint: var(--nubi-perle);
+  --nubi-cloison: var(--nubi-panneau);
 }
 
 /* Le bouton plein hérite de la même bascule : son fond prend la couleur du
    lieu, son étiquette prend la valeur qui s'y lit sur ce fond. Écrite hors
    couche, elle tient devant l'utilitaire Tailwind posé sur le même
-   élément. */
+   élément. Les survols `hover:bg-or` / `hover:bg-lumiere` des cellules et
+   des pastilles qui n'ont pas encore pris la glace suivent la même loi :
+   une couleur pleine garde toujours l'écriture qui se lit dessus. */
 [class~="bg-or"],
 [class~="bg-lumiere"] {
+  color: var(--nubi-ecriture-accent);
+}
+
+[class~="hover:bg-or"]:hover:not(:disabled),
+[class~="hover:bg-lumiere"]:hover:not(:disabled) {
   color: var(--nubi-ecriture-accent);
 }
 
@@ -574,6 +625,279 @@ body {
     );
     border: 1px solid rgb(19 9 50 / 0.11);
   }
+
+  /* =========================================================
+     LE BOUTON GLACE
+
+     Un bouton n'est plus un aplat d'accent : c'est la glace des
+     panneaux, teintée de sa propre couleur. Le fond est un dégradé
+     diagonal de l'accent — l'arête haute à 22 %, le corps à 12 %, le
+     pied à 5 % — tenu par un filet du même accent à 38 %.
+
+     LA COULEUR EST DANS LA PLAQUE, PAS DANS L'ÉCRITURE. Calculé en
+     oklab, mélangeé au fond réel de la page : une étiquette peinte de
+     l'accent lui-même tombe à 3,6:1 dès que la plaque dépasse 12 % sur
+     `perle` ou `argent`, et l'or du sunset n'atteint 4,5 sur AUCUN fond
+     de jour. L'écriture prend donc l'encre de la page — `--nubi-ivoire`,
+     qui est blanc froid la nuit et encre le jour — et reste à plus de
+     7:1 quelle que soit la densité de glace. Le rôle du bouton se lit
+     sur la plaque et le filet, jamais au risque du texte. Seul le survol
+     change d'étiquette : la couleur étant devenue pleine, c'est la valeur
+     qui se lit sur elle (voir plus bas).
+
+     Trois densités, trois accents, un seul geste :
+     · `.nubi-bouton`        la pleine glace — le bouton principal
+     · `.nubi-bouton-fruste` la glace frugale — le secondaire, l'outline
+     · `.nubi-bouton-nue`    le bouton nu — la glace vient sous la main
+     · `…-table` `…-dehors` `…-neutre` — l'accent ; sans modificateur le
+       bouton prend celui de la page (`or` : le violet de la boîte, le
+       bleu de la terrasse, l'or du sunset dehors).
+
+     Le survol est un RETOUR À LA COULEUR NORMALE. Instruction du
+     2026-10-05 : « quand on fait le hover ça doit revenir à la couleur
+     normale ». La glace n'est donc pas une nouvelle teinte — elle est le
+     voile, et la main le retire. Sous la main la plaque de dégradé
+     s'éteint (`--densite: 0`), l'accent entier entre en `background-color`,
+     le filet prend la même couleur, une arête éclairée s'allume en haut de
+     la plaque, un reflet traverse, et le bouton se décolle de deux pixels.
+     Les trois densités convergent vers le même plein : un bouton frugal ou
+     nu devient, exactement comme le principal, la couleur du lieu sans
+     voile. L'écriture suit la loi des aplats d'accent —
+     `--nubi-ecriture-accent`, la valeur qui se lit SUR cette couleur,
+     calculée par la surface (encre sur une glace, blanc sur une couleur
+     pleine).
+
+     `--densite` est une variable, pas un dégradé recopié : héritée par le
+     `::before`, elle se transitionne en `opacity`, donc la glace MONTE sous
+     la main au lieu de cligner. Le `background-color` se transitionne de
+     même ; un dégradé, non — c'est pour cette raison que le plein est une
+     couleur et la glace un calque.
+
+     Écrit en couche `components` pour que les utilitaires Tailwind posés
+     sur le même élément gardent la main. Aucun `backdrop-filter`, aucun
+     arrondi, aucune ombre portée : la loi des panneaux plats tient ici.
+  ========================================================= */
+  .nubi-bouton {
+    --glace: var(--nubi-or);
+    --glace-nu: var(--nubi-lumiere);
+    --densite: 1;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--glace) 38%, transparent);
+    background-color: transparent;
+    color: var(--nubi-ivoire);
+
+    transition:
+      border-color 500ms ease-out,
+      background-color 500ms ease-out,
+      box-shadow 500ms ease-out,
+      color 500ms ease-out,
+      translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* La plaque : la glace du panneau, teintée de l'accent du bouton.
+     `opacity: var(--densite)` est le seul levier des trois densités — une
+     variable héritée par le pseudo, donc transitionnable en `opacity`.
+     En `translate` individuel pour le reflet, jamais en `transform` : une
+     animation d'entrée en `both` garde la main sur `transform` et avalerait
+     le geste. Les deux pseudo-éléments sont en `z-index: -1` dans le
+     contexte isolé de la plaque — ils passent sur le fond, sous l'écriture,
+     et le reflet (après) tient au-dessus de la plaque (avant). */
+  .nubi-bouton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      168deg,
+      color-mix(in oklab, var(--glace) 22%, transparent) 0%,
+      color-mix(in oklab, var(--glace) 12%, transparent) 52%,
+      color-mix(in oklab, var(--glace) 5%, transparent) 100%
+    );
+    opacity: var(--densite);
+    transition: opacity 500ms ease-out;
+  }
+
+  /* Le reflet : une bande de lumière qui traverse la plaque sous la main. */
+  .nubi-bouton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 34%,
+      var(--nubi-reflet) 50%,
+      transparent 66%
+    );
+    translate: -150% 0;
+    transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .nubi-bouton:hover,
+  .nubi-bouton:focus-visible {
+    /* La glace se retire et LA COULEUR NORMALE revient : le survol ne
+       change pas de température, il rend l'accent entier. Les trois
+       densités convergent donc vers le même plein — une plaque frugale ou
+       nue devient, sous la main, la couleur du lieu sans voile.
+       `--densite: 0` éteint le dégradé pendant que la couleur pleine monte
+       en `background-color` : les deux sont transitionnables, la bascule
+       est continue. L'écriture suit la loi des aplats d'accent — c'est la
+       valeur qui se lit sur cette couleur, calculée par la surface. */
+    --densite: 0;
+
+    background-color: var(--glace);
+    border-color: var(--glace);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent);
+    color: var(--nubi-ecriture-accent);
+    translate: 0 -2px;
+  }
+
+  .nubi-bouton:hover::after,
+  .nubi-bouton:focus-visible::after {
+    translate: 150% 0;
+  }
+
+  /* Le clavier prend la même couleur normale, et porte en plus l'anneau
+     double de la maison : un liseré de l'encre qui se lit sur le plein,
+     puis la seconde température du lieu. C'est là que `--glace-nu` sert
+     encore — le survol, lui, ne vire plus de couleur. */
+  .nubi-bouton:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
+      0 0 0 2px var(--nubi-ecriture-accent),
+      0 0 0 3px var(--glace-nu);
+  }
+
+  /* La pression rend la plaque à son fond : le geste est court. */
+  .nubi-bouton:active {
+    translate: 0 0;
+  }
+
+  /* Un bouton éteint ne fait pas semblant : la main ne déclenche plus son
+     montée en couleur. (L'utilitaire `disabled:opacity-50` posé sur
+     l'élément reste la seule marque de son état.) */
+  .nubi-bouton:disabled {
+    pointer-events: none;
+  }
+
+  /* Les densités : la même plaque, plus ou moins montante. */
+  .nubi-bouton-fruste {
+    --densite: 0.55;
+
+    border-color: color-mix(in oklab, var(--glace) 22%, transparent);
+  }
+
+  /* Le bouton nu : rien au repos, la glace et la couleur viennent sous la
+     main. C'est le bouton des rangées et des listes, où un rectangle teinté
+     toutes les deux lignes fatiguerait la page. */
+  .nubi-bouton-nue {
+    --densite: 0;
+
+    border-color: color-mix(in oklab, var(--glace) 16%, transparent);
+    color: var(--nubi-ivoire-eteint);
+  }
+
+  /* La pleine couleur, posée au repos. C'est l'état d'un bouton DÉJÀ CHOISI
+     — une date, un espace, une famille de la carte : il porte la couleur
+     normale du lieu avant même la main, exactement celle que le survol rend
+     aux autres. Le geste reste donc lisible : survoler un élément choisi ne
+     change rien, survoler un élément libre amène le même plein. */
+  .nubi-bouton-pleine {
+    --densite: 0;
+
+    background-color: var(--glace);
+    border-color: var(--glace);
+    color: var(--nubi-ecriture-accent);
+  }
+
+  /* Les accents. */
+  .nubi-bouton-table {
+    --glace: var(--nubi-table);
+    --glace-nu: var(--nubi-table-nu);
+  }
+
+  .nubi-bouton-dehors {
+    --glace: var(--nubi-dehors);
+    --glace-nu: var(--nubi-dehors-nu);
+  }
+
+  /* Neutre : la lumière de la page elle-même, sans teinte — la glace
+     d'ivoire des bandeaux et des back-offices. */
+  .nubi-bouton-neutre {
+    --glace: var(--nubi-ivoire);
+    --glace-nu: var(--nubi-or);
+  }
+
+  /* =========================================================
+     LA SAISIE GLACÉE
+
+     Une saisie est le frère du bouton : même plaque teintée de
+     l'accent du lieu, même filet, même écriture prise à l'encre de la
+     page. Elle reste plus claire que le bouton — 12 % au lieu de 22 —
+     parce qu'elle porte du texte à lire, pas un libellé à survoler.
+
+     La loi du survol est la même que partout : on REVIENT À LA COULEUR
+     NORMALE. Sur une saisie, la couleur normale se lit sur le filet (le
+     trait prend l'accent entier) pendant que le fond prend une lampe :
+     une assiette de l'accent à 8 % sous la glace, pour dire « ici on
+     écrit ». Le focus ajoute l'anneau double de la maison.
+
+     Aucun arrondi ici : `--radius-champ` est à zéro dans cette branche,
+     la saisie est donc d'angle droit comme tout le reste.
+  ========================================================= */
+  .nubi-saisie {
+    --glace: var(--nubi-or);
+
+    border: 1px solid color-mix(in oklab, var(--glace) 26%, transparent);
+    background-color: transparent;
+    background-image: linear-gradient(
+      168deg,
+      color-mix(in oklab, var(--glace) 12%, transparent) 0%,
+      color-mix(in oklab, var(--glace) 6%, transparent) 55%,
+      color-mix(in oklab, var(--glace) 3%, transparent) 100%
+    );
+    color: var(--nubi-ivoire);
+
+    transition:
+      border-color 500ms ease-out,
+      background-color 500ms ease-out,
+      box-shadow 500ms ease-out,
+      color 500ms ease-out;
+  }
+
+  .nubi-saisie::placeholder {
+    color: color-mix(in oklab, var(--nubi-ivoire) 42%, transparent);
+  }
+
+  .nubi-saisie:hover {
+    border-color: color-mix(in oklab, var(--glace) 52%, transparent);
+  }
+
+  /* Le trait prend la couleur entière, le fond prend la lampe. */
+  .nubi-saisie:focus,
+  .nubi-saisie:focus-visible {
+    outline: none;
+    border-color: var(--glace);
+    background-color: color-mix(in oklab, var(--glace) 8%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
+      0 0 0 3px color-mix(in oklab, var(--glace) 22%, transparent);
+  }
+
+  /* Une saisie éteinte n'est pas une saisie : la glace se retire. */
+  .nubi-saisie:disabled,
+  .nubi-saisie[aria-disabled="true"] {
+    background-image: none;
+    border-color: color-mix(in oklab, var(--nubi-ivoire) 12%, transparent);
+    opacity: 0.5;
+  }
 }
 
 /* Le passage de l'encre au violet sans couture : une nappe, pas une
@@ -739,39 +1063,78 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* L'anneau de focus est double : la couleur s'écarte du fond par un
-   liseré d'encre, elle reste donc visible sur l'encre comme sur le
-   blanc. */
+/* L'anneau de focus des champs. Écrite avec les mêmes valeurs que
+   `.nubi-saisie:focus` — le filet prend la couleur du lieu, l'anneau en
+   prend l'assiette — parce que cette règle est hors couche et répond donc
+   avant la glace : un champ qui ne la porte pas encore, comme un filtre du
+   journal ou une saisie du back-office, doit exactement le même appel. */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  border-color: var(--nubi-encre);
+  border-color: var(--nubi-or);
   outline: none;
   box-shadow:
-    0 0 0 1px var(--nubi-encre),
-    0 0 0 3px var(--nubi-violet-clair);
+    inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--nubi-or) 22%, transparent);
 }
 
 /* =========================================================
-   CHAMP TÉLÉPHONE — d'angle droit, comme tout le reste
+   CHAMP TÉLÉPHONE — la saisie glacée, d'angle droit
+   Le composant tiers ne rend pas ses propres classes : la plaque, le
+   filet et la lampe du focus sont écrits ici, avec les mêmes valeurs que
+   `.nubi-saisie`. Les `!important` restent nécessaires devant les styles
+   inline de la librairie.
+
+   Rien ne doit être rogné ici : la liste des pays est un enfant du champ,
+   positionné dans son cadre. Un `overflow: hidden` la couperait au ras du
+   filet, et le panneau ne serait plus parcourable — c'est ce que donnait
+   le clic sur le drapeau.
 ========================================================= */
 
 .phone-field {
+  position: relative;
+
   width: 100%;
   height: 50px;
 
   display: flex;
   align-items: center;
 
-  background: transparent;
-  border: 1px solid rgb(238 243 247 / 0.14);
+  background-color: transparent;
+  background-image: linear-gradient(
+    168deg,
+    color-mix(in oklab, var(--nubi-or) 12%, transparent) 0%,
+    color-mix(in oklab, var(--nubi-or) 6%, transparent) 55%,
+    color-mix(in oklab, var(--nubi-or) 3%, transparent) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--nubi-or) 26%, transparent);
   border-radius: 0;
 
-  overflow: hidden;
+  color: var(--nubi-ivoire);
 
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    border-color 400ms ease-out,
+    background-color 400ms ease-out,
+    box-shadow 400ms ease-out;
+}
+
+.phone-field:hover {
+  border-color: color-mix(in oklab, var(--nubi-or) 52%, transparent);
+}
+
+/* Le focus dit la même chose que sur une `.nubi-saisie` : le filet prend
+   la couleur normale du lieu, la glace s'éclaire d'une assiette de
+   l'accent, et l'anneau de la maison entoure le champ. Le champ passe
+   aussi au premier plan, pour que son panneau dépliant ne se fasse pas
+   doubler par un élément posé plus bas sur la page. */
+.phone-field:focus-within {
+  z-index: 70;
+
+  border-color: var(--nubi-or);
+  background-color: color-mix(in oklab, var(--nubi-or) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--nubi-or) 22%, transparent);
 }
 
 .phone-field .react-international-phone-input-container {
@@ -785,25 +1148,43 @@ select:focus-visible {
   background: transparent !important;
 }
 
+/* Le drapeau. La librairie ne lui donne aucun souffle — l'emblème et la
+   flèche collent le filet, et le numéro commence aussitôt. Ici : dix
+   pixels de respiration de part et d'autre, un espace net entre l'emblème
+   et la flèche, et la cellule du pays ne mord plus sur la saisie. */
 .phone-field
   .react-international-phone-country-selector-button {
   height: 48px !important;
 
+  padding: 0 10px !important;
+  margin-right: 0 !important;
+
   border: 0 !important;
-  border-right: 1px solid rgb(238 243 247 / 0.14) !important;
+  border-right: 1px solid
+    color-mix(in oklab, var(--nubi-ivoire) 16%, transparent) !important;
 
   border-radius: 0 !important;
 
   background: transparent !important;
 
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color 400ms ease-out,
+    border-color 400ms ease-out;
+}
+
+.phone-field
+  .react-international-phone-country-selector-button__flag-emoji {
+  margin: 0 !important;
+}
+
+.phone-field
+  .react-international-phone-country-selector-button__dropdown-arrow {
+  margin: 0 0 0 8px !important;
 }
 
 .phone-field
   .react-international-phone-country-selector-button:hover {
-  background: rgb(129 39 203 / 0.16) !important;
+  background: color-mix(in oklab, var(--nubi-or) 16%, transparent) !important;
 }
 
 .phone-field .react-international-phone-input {
@@ -818,7 +1199,7 @@ select:focus-visible {
   padding-left: 0.75rem !important;
   padding-right: 1rem !important;
 
-  color: var(--nubi-blanc) !important;
+  color: var(--nubi-ivoire) !important;
 
   font-size: 0.875rem !important;
 
@@ -828,7 +1209,7 @@ select:focus-visible {
 
 .phone-field
   .react-international-phone-input::placeholder {
-  color: rgb(238 243 247 / 0.3) !important;
+  color: color-mix(in oklab, var(--nubi-ivoire) 42%, transparent) !important;
 }
 
 .phone-field
@@ -838,101 +1219,137 @@ select:focus-visible {
   outline: none !important;
 }
 
-.phone-field:focus-within {
-  border-color: var(--nubi-violet-clair);
-  box-shadow: 0 0 0 1px var(--nubi-violet-clair);
+/* La flèche du sélecteur prend l'écriture du champ, pas le gris de la
+   librairie. */
+.phone-field
+  .react-international-phone-country-selector-button__dropdown-arrow {
+  border-top-color: color-mix(
+    in oklab,
+    var(--nubi-ivoire) 55%,
+    transparent
+  ) !important;
 }
 
+/* --- Le panneau dépliant des pays ---
+
+   Il s'ouvre à l'intérieur du cadre du champ, donc il déborde sur la page :
+   la librairie ne lui donne qu'un `z-index: 1`, un `top` de 44px qui le
+   faisait mordre le filet et une `overflow-y: scroll` que le champ rognait —
+   le clic sur le drapeau ouvrait une fenêtre coupée et impossible à
+   parcourir. Ici : la place du champ, la hauteur d'une touche, la cloison
+   de la famille, et le filet de la maison. */
 .phone-field
   .react-international-phone-country-selector-dropdown {
-  margin-top: 0.5rem;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
 
-  border: 1px solid rgb(238 243 247 / 0.14) !important;
+  z-index: 60;
+
+  width: min(300px, 76vw) !important;
+  max-height: min(268px, 44vh) !important;
+
+  padding: 4px 0 !important;
+  margin: 0 !important;
+
+  border: 1px solid
+    color-mix(in oklab, var(--nubi-ivoire) 16%, transparent) !important;
   border-radius: 0 !important;
 
-  background: var(--nubi-encre) !important;
+  background-color: var(--nubi-cloison) !important;
 
-  box-shadow:
-    0 10px 30px rgb(0 0 0 / 0.45) !important;
+  color: var(--nubi-ivoire) !important;
 
-  overflow: hidden;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.5) !important;
+
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    color-mix(in oklab, var(--nubi-or) 50%, transparent) transparent;
 }
 
 .phone-field
-  .react-international-phone-country-selector-dropdown
-  input {
-  color: var(--nubi-blanc) !important;
-
-  border: 1px solid rgb(238 243 247 / 0.14) !important;
-  border-radius: 0 !important;
+  .react-international-phone-country-selector-dropdown::-webkit-scrollbar {
+  width: 8px;
 }
 
 .phone-field
-  .react-international-phone-country-selector-dropdown
-  li {
-  color: var(--nubi-blanc) !important;
-
-  transition: background-color 120ms ease;
+  .react-international-phone-country-selector-dropdown::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .phone-field
-  .react-international-phone-country-selector-dropdown
-  li:hover {
-  background: rgb(129 39 203 / 0.24) !important;
+  .react-international-phone-country-selector-dropdown::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--nubi-or) 40%, transparent);
+  border-radius: 0;
 }
 
-/* Le même champ, posé sur le blanc du jour. */
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item {
+  min-height: 42px !important;
+
+  padding: 2px 12px !important;
+
+  color: var(--nubi-ivoire) !important;
+
+  transition: background-color 140ms ease;
+}
+
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item-country-name,
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item-dial-code {
+  font-size: 0.8125rem !important;
+}
+
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item-dial-code {
+  color: color-mix(in oklab, var(--nubi-ivoire) 55%, transparent) !important;
+}
+
+/* Le pays déjà retenu porte la couleur du lieu à peine posée ; la ligne que
+   le clavier suit et le survol du doigt la prennent en plus dense. Aucune
+   réponse ne vire au gris clair de la librairie. */
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item--selected {
+  background-color:
+    color-mix(in oklab, var(--nubi-or) 12%, transparent) !important;
+  color: var(--nubi-ivoire) !important;
+}
+
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item--focused {
+  background-color:
+    color-mix(in oklab, var(--nubi-or) 22%, transparent) !important;
+  color: var(--nubi-ivoire) !important;
+}
+
+.phone-field
+  .react-international-phone-country-selector-dropdown__list-item:hover {
+  background-color:
+    color-mix(in oklab, var(--nubi-or) 22%, transparent) !important;
+  color: var(--nubi-ivoire) !important;
+}
+
+/* Le filet qui sépare les pays préférés du reste du monde. */
+.phone-field
+  .react-international-phone-country-selector-dropdown__preferred-list-divider {
+  background: color-mix(in oklab, var(--nubi-ivoire) 14%, transparent) !important;
+  margin: 5px 0 !important;
+}
+
+/* Le même champ, posé sur le blanc du jour quand la page ne le dit pas
+   elle-même. Il n'a plus une couleur à connaître : il déclare la famille du
+   jour, et la plaque, le filet, l'écriture de la saisie comme la cloison
+   dépliante suivent alors les mêmes valeurs que partout ailleurs. */
 .phone-field-jour {
-  border-color: rgb(19 9 50 / 0.16);
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-button {
-  border-right-color: rgb(19 9 50 / 0.16) !important;
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-button:hover {
-  background: rgb(129 39 203 / 0.08) !important;
-}
-
-.phone-field-jour .react-international-phone-input {
-  color: var(--nubi-encre) !important;
-}
-
-.phone-field-jour
-  .react-international-phone-input::placeholder {
-  color: rgb(19 9 50 / 0.35) !important;
-}
-
-.phone-field-jour:focus-within {
-  border-color: var(--nubi-violet);
-  box-shadow: 0 0 0 1px var(--nubi-violet);
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-dropdown {
-  border-color: rgb(19 9 50 / 0.14) !important;
-  background: var(--nubi-blanc) !important;
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-dropdown
-  input {
-  color: var(--nubi-encre) !important;
-  border-color: rgb(19 9 50 / 0.14) !important;
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-dropdown
-  li {
-  color: var(--nubi-encre) !important;
-}
-
-.phone-field-jour
-  .react-international-phone-country-selector-dropdown
-  li:hover {
-  background: rgb(129 39 203 / 0.08) !important;
+  --nubi-or: var(--nubi-violet);
+  --nubi-lumiere: var(--nubi-ciel-profond);
+  --nubi-ivoire: var(--nubi-encre);
+  --nubi-ivoire-eteint: var(--nubi-mauve);
+  --nubi-cloison: var(--nubi-blanc);
+  --nubi-reflet: rgb(10 10 11 / 0.1);
 }
 
 /* =========================================================
@@ -1633,9 +2050,29 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   .nubi-photo,
   .nubi-glass,
   .nubi-glass-jour,
+  .nubi-bouton,
+  .nubi-bouton::before,
+  .nubi-bouton::after,
+  .nubi-saisie,
+  .phone-field,
   .nubi-seuil::after,
   .nubi-souligne::after {
     transition: none;
+  }
+
+  /* La plaque garde sa montée en température et son arête, elle ne
+     décolle plus et le reflet ne traverse plus : le mouvement seul est
+     coupé, la réponse au survol reste lisible. C'est le reflet (`::after`)
+     qui est épinglé — la plaque (`::before`) reste visible, sa densité
+     change simplement sans transition. */
+  .nubi-bouton:hover,
+  .nubi-bouton:focus-visible,
+  .nubi-bouton:active {
+    translate: 0 0;
+  }
+
+  .nubi-bouton::after {
+    display: none;
   }
 
   .group:hover .nubi-photo {

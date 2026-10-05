@@ -117,21 +117,37 @@ export function Cta({
   href,
   variant = "solid",
   size = "md",
+  tone = "or",
   className = "",
 }: {
   children: ReactNode;
   href: string;
   variant?: "solid" | "outline" | "ghost";
   size?: "md" | "lg";
+  /* La teinte de la plaque. Par défaut `or` : le bouton prend l'accent de la
+     page où il est posé — le violet de la boîte, le bleu de la terrasse,
+     l'or du sunset — sans que la page ait à le nommer. `table` et `dehors`
+     forcent l'accent d'un univers (la gastronomie, les terrasses) là où le
+     bouton parle d'un lieu précis ; `neutre` donne la glace d'ivoire, sans
+     teinte, pour les back-offices et les rangées. */
+  tone?: "or" | "table" | "dehors" | "neutre";
   className?: string;
 }) {
-  const variants = {
-    solid:
-      "border border-or bg-or text-noir hover:border-lumiere hover:bg-lumiere",
-    outline:
-      "border border-ivoire/25 bg-transparent text-ivoire hover:border-or hover:text-or",
-    ghost:
-      "border border-transparent bg-ivoire text-noir hover:border-rouge hover:bg-rouge hover:text-ivoire",
+  /* Trois densités de la même glace, écrites dans `globals.css` : la pleine
+     plaque pour le geste principal, la glace frugale pour le secondaire, le
+     bouton nu pour les listes. Plus aucun `bg-*` ni `text-*` ici — la couleur
+     est dans la plaque, l'écriture reste l'encre de la page. */
+  const densites = {
+    solid: "",
+    outline: "nubi-bouton-fruste",
+    ghost: "nubi-bouton-nue",
+  };
+
+  const teintes = {
+    or: "",
+    table: "nubi-bouton-table",
+    dehors: "nubi-bouton-dehors",
+    neutre: "nubi-bouton-neutre",
   };
 
   /* Deux pas seulement. `md` est le bouton de partout ; `lg` est réservé aux
@@ -144,7 +160,7 @@ export function Cta({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center justify-center font-medium uppercase tracking-[0.25em] transition-all duration-500 ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`nubi-bouton ${densites[variant]} ${teintes[tone]} group inline-flex items-center justify-center font-medium uppercase tracking-[0.25em] ${sizes[size]} ${className}`}
     >
       {children}
 
@@ -162,11 +178,17 @@ export function UnderlineLink({
   children,
   href,
   tone = "or",
+  newTab = false,
   className = "",
 }: {
   children: ReactNode;
   href: string;
   tone?: "or" | "rouge";
+  /* Un lien qui garde l'onglet actuel permet de revenir en arrière avec le
+     bouton du navigateur ; c'est le comportement par défaut, et celui de la
+     carte complète. `newTab` n'est là que pour les sorties qui doivent
+     laisser la page en place (réservation externe, document). */
+  newTab?: boolean;
   className?: string;
 }) {
   const tones = {
@@ -177,10 +199,13 @@ export function UnderlineLink({
   return (
     <Link
       href={href}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`inline-flex w-fit items-center gap-4 border-b border-ivoire/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 ${tones[tone]} ${className}`}
     >
       {children}
-      <span aria-hidden="true">↗</span>
+      {/* La flèche dit où l'on va : oblique quand l'onglet se dédouble,
+          droite quand la page prend la place de la session en cours. */}
+      <span aria-hidden="true">{newTab ? "↗" : "→"}</span>
     </Link>
   );
 }

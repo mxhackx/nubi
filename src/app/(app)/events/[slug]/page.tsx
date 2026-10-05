@@ -224,7 +224,7 @@ export default function EventPage({
 
           <Link
             href="/blog"
-            className="mt-10 inline-flex items-center gap-3 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-or hover:text-or"
+            className="nubi-bouton nubi-bouton-fruste mt-10 inline-flex items-center gap-3 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
           >
             <ArrowLeft size={14} />
             Toutes les actualités

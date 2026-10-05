@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const revolve = localFont({
-  src: "../../public/revolve.ttf",
+  src: "../../public/revolve-accents.ttf",
   variable: "--font-revolve",
   display: "swap",
 });

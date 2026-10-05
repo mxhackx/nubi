@@ -291,7 +291,7 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full appearance-none border border-ivoire/15 bg-noir px-4 pr-10 text-sm text-ivoire outline-none transition-colors hover:border-or/50 focus:border-or lg:min-w-[190px]"
+        className="nubi-saisie h-12 w-full appearance-none px-4 pr-10 text-sm lg:min-w-[190px]"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value} className="bg-noir text-ivoire">
@@ -523,7 +523,7 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-10 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                  className="nubi-bouton nubi-bouton-fruste mt-10 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -552,7 +552,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((current) => current + 3)}
-                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                      className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                     >
                       Voir plus d&apos;événements
 
@@ -589,7 +589,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((current) => current + 3)}
-                      className="group flex items-center gap-4 border border-ivoire/25 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-all duration-500 hover:border-or hover:bg-or hover:text-noir"
+                      className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                     >
                       Voir plus d&apos;événements
 
@@ -698,7 +698,7 @@ export default function EventsPage() {
                   setVisibleCount(3);
                 }}
                 placeholder="Rechercher un événement"
-                className="h-12 w-full border border-ivoire/15 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                className="nubi-saisie h-12 w-full pl-11 pr-11 text-sm"
               />
 
               {search && (
