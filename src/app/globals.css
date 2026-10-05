@@ -45,6 +45,27 @@
      Posés côte à côte, ils empêchent la page de tomber au mono. */
   --nubi-nacre: #eae4d7; /* reflet chaud d'une glace au néon */
   --nubi-argent: #cdd8e2; /* reflet froid, le même panneau côté ciel */
+
+  /* --- L'argent est un métal, il a donc ses deux faces et un alliage ---
+     La couleur principale reste le néon ; la SECONDE devient ce métal, et
+     non le bleu de mer — les parties bleues du lieu ne bougent pas. Comme
+     pour l'or d'autrefois, une seule valeur ne suffit pas : une glace
+     lisible sur l'encre disparaît sur le blanc. `argent-clair` est la face
+     de nuit, `argent-profond` la face de jour (6,6:1 sur le blanc de la
+     marque), et l'alliage garde une trace du néon dans le métal — c'est la
+     nuance demandée là où le violet doit coexister avec l'argent. */
+  --nubi-argent-clair: #dfe7ee;
+  --nubi-argent-profond: #4a5661;
+  --nubi-argent-violet: color-mix(
+    in oklab,
+    var(--nubi-violet-clair) 45%,
+    var(--nubi-argent)
+  );
+  --nubi-argent-violet-profond: color-mix(
+    in oklab,
+    var(--nubi-violet) 26%,
+    var(--nubi-argent-profond)
+  );
   --nubi-ivoire: var(--nubi-blanc);
   --nubi-ivoire-eteint: var(--nubi-perle);
   --nubi-lin: #9aacaf; /* nappage vert-d'eau des tables d'événement */
@@ -92,6 +113,13 @@
   --nubi-accent: var(--nubi-violet-clair);
   --nubi-accent-in: var(--nubi-violet);
   --nubi-accent-soft: #6a3fa8; /* le violet moyen, liseré et survols */
+
+  /* Le métal, second rôle. Il bascule avec la surface comme l'accent, et
+     se pose là où le violet était de décor : un lavis, un filet, une
+     écriture faible. `metal-violet` est l'alliage — le néon n'a pas
+     disparu, il est battu dans le métal. */
+  --nubi-metal: var(--nubi-argent-clair);
+  --nubi-metal-violet: var(--nubi-argent-violet);
   /* L'étiquette d'un fond d'accent : de l'encre sur une glace claire, du
      blanc sur une couleur pleine. Elle suit la surface, jamais l'appel. */
   --nubi-ecriture-accent: var(--nubi-encre);
@@ -120,6 +148,41 @@
   /* Le reflet qui traverse une plaque sous la main : de la lumière sur
      l'encre, une ombre mince sur le jour. */
   --nubi-reflet: rgb(238 243 247 / 0.34);
+
+  /* =========================================================
+     LES GIVRES DU BOUTON — la matière de la plaque
+
+     Instruction du 2026-10-05 : « les boutons type glace ne resteront
+     que sur les fonds sombres ; sur les fonds trop clairs il faut un
+     autre type de bouton, mais de la même manière, juste l'opacité qui
+     change ». Une glace n'a d'épaisseur que sur l'encre : derrière elle
+     il y a du noir, donc le voile se lit comme un volume. Posée sur le
+     blanc, elle n'a plus rien derrière — le même lavis à 22 % redevient
+     une tache sans corps.
+
+     La plaque garde DONC sa mécanique intacte — dégradé diagonal à trois
+     paliers, filet d'accent, trois densités, reflet, survol qui rend la
+     couleur pleine — et ne change qu'une chose : son LIT de fond. La nuit
+     elle se mélange au vide (`transparent`) et reste de la glace ; le jour
+     elle se mélange à la porcelaine (`nacre`) et ses paliers montent : la
+     clé devient opaque. C'est le seul levier, et il est hérité de la
+     surface, comme `or` — aucune page n'a besoin de dire de quelle
+     famille elle est.
+
+     Mesures (oklab puis WCAG), écriture d'encre sur la clé de jour :
+     palier de tête 34 % → 9,57 · pied 18 % → 12,16 · fruste à densité 0,8
+     → 10,93. Les trois accents de jour tiennent aussi : table (rouge-vin)
+     8,43 · dehors (ciel-profond) 8,58 · neutre (encre) ≥ 9. La clé se
+     détache de la page à 1,85 et son filet à 2,05 : le bouton a un corps,
+     plus seulement une rumeur.  ========================================================= */
+  --nubi-givre-lit: transparent; /* le fond que la glace traverse */
+  --nubi-givre-tete: 22%; /* l'arête haute de la plaque */
+  --nubi-givre-corps: 12%; /* son ventre */
+  --nubi-givre-pied: 5%; /* son pied, presque nu */
+  --nubi-givre-rive: 38%; /* le filet d'accent */
+  --nubi-givre-rive-fruste: 22%; /* celui du secondaire */
+  --nubi-givre-rive-nue: 16%; /* celui du bouton nu */
+  --nubi-givre-fruste: 0.55; /* la densité du secondaire */
 
   /* --- Anciens noms de la charte, basculés ---
      `or` : le doré ne devient pas du blanc — une page entièrement
@@ -182,6 +245,8 @@
   --nubi-lumiere: var(--nubi-ciel-profond);
   --nubi-vert: var(--nubi-violet);
   --nubi-vert-profond: var(--nubi-violet-profond);
+  --nubi-metal: var(--nubi-argent-profond);
+  --nubi-metal-violet: var(--nubi-argent-violet-profond);
   --nubi-ecriture-accent: var(--nubi-blanc);
   /* Les rôles de boutons suivent la même bascule : sur le jour, seule la
      valeur profonde de l'accent s'y lit (rouge-vin 9,2 · ciel-profond 8,6),
@@ -192,6 +257,19 @@
   --nubi-dehors-nu: var(--nubi-violet);
   --nubi-cloison: var(--nubi-blanc);
   --nubi-reflet: rgb(10 10 11 / 0.1);
+  /* La plaque, elle, change de MATIÈRE : plus de glace traversante mais de
+     la porcelaine opaque, teintée plus bas et cerclée plus fort. Le survol
+     reste le même geste — la couleur pleine du lieu revient — et il est
+     même plus lisible, parce que la clé de repos n'est déjà plus la
+     couleur normale. */
+  --nubi-givre-lit: var(--nubi-nacre);
+  --nubi-givre-tete: 34%;
+  --nubi-givre-corps: 24%;
+  --nubi-givre-pied: 18%;
+  --nubi-givre-rive: 78%;
+  --nubi-givre-rive-fruste: 46%;
+  --nubi-givre-rive-nue: 30%;
+  --nubi-givre-fruste: 0.8;
 }
 
 /* La nuit posée dans une page de jour : un bandeau sombre, un cadre
@@ -211,6 +289,8 @@
   --nubi-lumiere: var(--nubi-ciel-clair);
   --nubi-vert: var(--nubi-violet-profond);
   --nubi-vert-profond: #0c0620;
+  --nubi-metal: var(--nubi-argent-clair);
+  --nubi-metal-violet: var(--nubi-argent-violet);
   --nubi-ecriture-accent: var(--nubi-encre);
   /* Une nuit posée dans une page de jour reprend les valeurs lisibles sur
      l'encre, boutons compris. */
@@ -220,6 +300,18 @@
   --nubi-dehors-nu: var(--nubi-violet-clair);
   --nubi-cloison: var(--nubi-panneau);
   --nubi-reflet: rgb(238 243 247 / 0.34);
+  /* Et la plaque redevient GLACE : un bandeau sombre posé dans une page de
+     jour a du noir derrière son voile, donc il a de l'épaisseur. Les huit
+     givres reprennent leurs valeurs de nuit — sinon la porcelaine de la
+     page déteindrait sur le bandeau. */
+  --nubi-givre-lit: transparent;
+  --nubi-givre-tete: 22%;
+  --nubi-givre-corps: 12%;
+  --nubi-givre-pied: 5%;
+  --nubi-givre-rive: 38%;
+  --nubi-givre-rive-fruste: 22%;
+  --nubi-givre-rive-nue: 16%;
+  --nubi-givre-fruste: 0.55;
 }
 
 /* =========================================================
@@ -255,6 +347,18 @@
   --nubi-ivoire: var(--nubi-blanc);
   --nubi-ivoire-eteint: var(--nubi-perle);
   --nubi-cloison: var(--nubi-panneau);
+  /* Les givres rendus à la nuit, y compris sur les classes d'opacité
+     (`bg-noir-profond/95`) que la liste précédente ne voyait pas : c'est
+     cette liste en sous-chaîne qui sert de filet, et un bandeau sombre sans
+     sa glace redeviendrait une plaque de porcelaine posée sur du noir. */
+  --nubi-givre-lit: transparent;
+  --nubi-givre-tete: 22%;
+  --nubi-givre-corps: 12%;
+  --nubi-givre-pied: 5%;
+  --nubi-givre-rive: 38%;
+  --nubi-givre-rive-fruste: 22%;
+  --nubi-givre-rive-nue: 16%;
+  --nubi-givre-fruste: 0.55;
 }
 
 /* Le bouton plein hérite de la même bascule : son fond prend la couleur du
@@ -367,7 +471,33 @@
   --nubi-table-nu: var(--nubi-ciel);
   --nubi-dehors: var(--nubi-ciel-profond);
   --nubi-dehors-nu: var(--nubi-ciel);
-  --nubi-reflet: rgb(10 10 11 / 0.1);
+  --nubi-reflet: rgb(13 37 48 / 0.1);
+
+  /* PAS DE NOIR SUR LE DEHORS (loi du 2026-10-05 : « dans la page terrasse,
+     pas de noir et le violet remplacé par de l'argent »). Le dehors est une
+     page d'air et d'eau : sa nuit n'est pas l'encre du site, elle est la
+     mer quand le soleil est parti. Les six valeurs sombres de la page sont
+     donc rendues à `nuit-mer`, et le liseré `text-noir` / `bg-noir` du fond
+     de la boîte n'existe plus ici — même mécanisme que celui du chrome pour
+     les trois lieux (`body:has(main.nubi-…) rempile déjà `noir` et
+     `panneau` ; cette fois c'est la page entière qui le dit).
+     Conséquence mesurée : l'encre de mer pleine tient à 14,2 sur le blanc
+     et 11,1 sur la marbre, mais fondue à /60 elle tombe à 4,14 — sous le
+     plancher. Les écritures atténuées de cette page se posent donc à `/70`
+     (5,6 sur le blanc, 5,0 sur la marbre) et non à `/60` : c'est le prix
+     d'une encre colorée, et il est payé texte par texte, pas en dessous. */
+  --nubi-encre: var(--nubi-nuit-mer);
+  --nubi-noir: var(--nubi-nuit-mer);
+  --nubi-noir-profond: #071a22;
+  --nubi-nuit: var(--nubi-nuit-mer);
+  --nubi-nuit-profond: #071a22;
+  --nubi-panneau: #0f2c39;
+
+  /* L'argent remplace le violet comme second métal du jour, jusque dans
+     l'écriture éteinte : `mauve #876C8B` est une teinte violet-gris, elle
+     n'a plus sa place sur cette page. Le bleu, lui, reste le bleu. */
+  --nubi-ivoire-eteint: var(--nubi-argent-profond);
+  --nubi-metal-violet: var(--nubi-argent-violet-profond);
 }
 
 .nubi-terrasse [class*="bg-blanc"],
@@ -391,11 +521,17 @@
   --nubi-table-nu: var(--nubi-ciel);
   --nubi-dehors: var(--nubi-ciel-profond);
   --nubi-dehors-nu: var(--nubi-ciel);
-  --nubi-reflet: rgb(10 10 11 / 0.1);
+  --nubi-reflet: rgb(13 37 48 / 0.1);
 }
 
 /* Le cadre photo, la carte de nuit, le panneau bleu : l'or y reprend sa
-   lumière et le bleu de mer devient la réponse au survol. */
+   lumière et le bleu de mer devient la réponse au survol.
+
+   Le métal aussi. `--nubi-metal` est rendu par la page de jour à l'argent
+   PROFOND (6,2–7,0 sur la porcelaine) ; posé tel quel sur une bande de mer
+   sombre, il tombe à 2,4 — invisible. Ces trois valeurs sont donc
+   re-rendues à la lumière, comme les givres du bouton : une bande sombre
+   qui vit dans une page claire reste une bande sombre. */
 .nubi-terrasse [class*="nubi-nuit"],
 .nubi-terrasse [class*="bg-nuit"],
 .nubi-terrasse [class*="bg-noir"],
@@ -414,6 +550,9 @@
   --nubi-table-nu: var(--nubi-ciel-clair);
   --nubi-dehors: var(--nubi-ciel-clair);
   --nubi-dehors-nu: var(--nubi-dore-clair);
+  --nubi-metal: var(--nubi-argent-clair);
+  --nubi-metal-violet: var(--nubi-argent-violet);
+  --nubi-ivoire-eteint: var(--nubi-perle);
   --nubi-reflet: rgb(238 243 247 / 0.34);
 }
 
@@ -434,6 +573,43 @@
       transparent 60%
     ),
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
+}
+
+/* PAS DE NOIR, PAS DE VIOLET SUR LE DEHORS (loi du 2026-10-05 : « dans la
+   page terrasse, pas de noir et le violet remplacé par de l'argent »).
+
+   Le panneau de jour pose son pied dans le violet (`rgb(19 9 50)`, l'encre
+   de la boîte) et son survol s'allume au néon (`rgb(129 39 203)`) : deux
+   fenêtres de couleur importée sur une page qui n'a que le ciel, la mer et
+   l'or. Ici le panneau respire l'argent — la nappe du milieu devient
+   l'argent de la page, tenue de 34 % — et son pied devient l'encre de mer,
+   à 5 %. Le filet se pose sur la même encre. Écrit hors couche et à deux
+   classes : `.nubi-glass-jour` est en couche `components`, il perd donc où
+   que ce soit écrit ; et la règle de survol du site (quatre classes) est
+   battue par la nôtre, qui en a cinq.
+
+   Le bleu, lui, ne bouge pas : c'est `--nubi-ciel-profond` qui répond sous
+   la main, comme partout sur cette page.
+
+   Le filet de survol est dit ICI, pas dans le markup. Ces deux règles sont
+   hors couche : une utilitaire `hover:border-*` posée sur un panneau de la
+   terrasse perdrait contre elles et mentirait dans le code. La carte
+   n'a donc plus qu'à porter `.nubi-glass-jour` — le fond, le cerclage, la
+   réponse sous la main et le décollement de deux pixels viennent du lieu. */
+.nubi-terrasse .nubi-glass-jour {
+  background-image: linear-gradient(
+    162deg,
+    rgb(255 255 255 / 0.74),
+    rgb(205 216 226 / 0.34) 52%,
+    rgb(13 37 48 / 0.05)
+  );
+  border: 1px solid rgb(13 37 48 / 0.12);
+}
+
+.nubi-terrasse .group:hover :is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil),
+.nubi-terrasse .group:is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil):hover,
+.nubi-terrasse :is(.nubi-glass, .nubi-glass-jour):hover {
+  border-color: rgb(27 74 92 / 0.4);
 }
 
 /* =========================================================
@@ -575,6 +751,12 @@ body:has(main.nubi-table)::selection {
   --color-brume: var(--nubi-brume);
   --color-nacre: var(--nubi-nacre);
   --color-argent: var(--nubi-argent);
+  --color-argent-clair: var(--nubi-argent-clair);
+  --color-argent-profond: var(--nubi-argent-profond);
+  --color-argent-violet: var(--nubi-argent-violet);
+  --color-argent-violet-profond: var(--nubi-argent-violet-profond);
+  --color-metal: var(--nubi-metal);
+  --color-metal-violet: var(--nubi-metal-violet);
   --color-ivoire: var(--nubi-ivoire);
   --color-ivoire-eteint: var(--nubi-ivoire-eteint);
   --color-lin: var(--nubi-lin);
@@ -840,10 +1022,22 @@ body {
   /* =========================================================
      LE BOUTON GLACE
 
-     Un bouton n'est plus un aplat d'accent : c'est la glace des
+     Un bouton n'est plus un aplat d'accent : c'est la matière des
      panneaux, teintée de sa propre couleur. Le fond est un dégradé
      diagonal de l'accent — l'arête haute à 22 %, le corps à 12 %, le
      pied à 5 % — tenu par un filet du même accent à 38 %.
+
+     DEUX MATIÈRES, UN SEUL GABARIT (loi du 2026-10-05). Ces valeurs sont
+     celles de la NUIT, où le voile a de l'épaisseur parce qu'il traverse
+     du noir. Sur une surface claire, la même glace à 22 % ne traverse
+     rien du tout : le bouton redevient une tache. La plaque prend alors
+     la porcelaine des panneaux de jour (`.nubi-glass-jour`) — opaque,
+     teintée à 34/24/18 %, cerclée à 78 % — et tout le reste suit, parce
+     que ces huit valeurs sont des tokens hérités de la surface : les
+     givres `--nubi-givre-*`. Aucune page, aucun appel de `Cta` n'a à le
+     dire. Le survol, lui, ne change pas : c'est toujours la couleur
+     pleine du lieu qui revient, et elle se détache d'autant mieux que la
+     clé de repos n'est plus cette couleur.
 
      LA COULEUR EST DANS LA PLAQUE, PAS DANS L'ÉCRITURE. Calculé en
      oklab, mélangeé au fond réel de la page : une étiquette peinte de
@@ -896,7 +1090,8 @@ body {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border: 1px solid color-mix(in oklab, var(--glace) 38%, transparent);
+    border: 1px solid
+      color-mix(in oklab, var(--glace) var(--nubi-givre-rive), transparent);
     background-color: transparent;
     color: var(--nubi-ivoire);
 
@@ -908,14 +1103,19 @@ body {
       translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* La plaque : la glace du panneau, teintée de l'accent du bouton.
-     `opacity: var(--densite)` est le seul levier des trois densités — une
-     variable héritée par le pseudo, donc transitionnable en `opacity`.
-     En `translate` individuel pour le reflet, jamais en `transform` : une
-     animation d'entrée en `both` garde la main sur `transform` et avalerait
-     le geste. Les deux pseudo-éléments sont en `z-index: -1` dans le
-     contexte isolé de la plaque — ils passent sur le fond, sous l'écriture,
-     et le reflet (après) tient au-dessus de la plaque (avant). */
+  /* La plaque : la glace du panneau, teintée de l'accent du bouton — ou la
+     porcelaine de la clé, quand la surface n'a pas de nuit derrière elle.
+     Le deuxième terme du mélange est le LEVIER UNIQUE : `transparent` la
+     nuit (la teinte traverse, on voit l'encre), `nacre` le jour (la teinte
+     se pose sur de l'opaque, on voit une clé). Les trois paliers montent
+     avec lui. `opacity: var(--densite)` reste le seul levier des trois
+     densités — une variable héritée par le pseudo, donc transitionnable en
+     `opacity`. En `translate` individuel pour le reflet, jamais en
+     `transform` : une animation d'entrée en `both` garde la main sur
+     `transform` et avalerait le geste. Les deux pseudo-éléments sont en
+     `z-index: -1` dans le contexte isolé de la plaque — ils passent sur le
+     fond, sous l'écriture, et le reflet (après) tient au-dessus de la
+     plaque (avant). */
   .nubi-bouton::before {
     content: "";
     position: absolute;
@@ -924,9 +1124,24 @@ body {
     pointer-events: none;
     background-image: linear-gradient(
       168deg,
-      color-mix(in oklab, var(--glace) 22%, transparent) 0%,
-      color-mix(in oklab, var(--glace) 12%, transparent) 52%,
-      color-mix(in oklab, var(--glace) 5%, transparent) 100%
+      color-mix(
+        in oklab,
+        var(--glace) var(--nubi-givre-tete),
+        var(--nubi-givre-lit)
+      )
+      0%,
+      color-mix(
+        in oklab,
+        var(--glace) var(--nubi-givre-corps),
+        var(--nubi-givre-lit)
+      )
+      52%,
+      color-mix(
+        in oklab,
+        var(--glace) var(--nubi-givre-pied),
+        var(--nubi-givre-lit)
+      )
+      100%
     );
     opacity: var(--densite);
     transition: opacity 500ms ease-out;
@@ -998,21 +1213,33 @@ body {
     pointer-events: none;
   }
 
-  /* Les densités : la même plaque, plus ou moins montante. */
+  /* Les densités : la même plaque, plus ou moins montante. La frugale du
+     jour garde assez d'opacité pour rester une clé : à 0,55 sur le blanc,
+     une porcelaine ne fait plus qu'un lavis. */
   .nubi-bouton-fruste {
-    --densite: 0.55;
+    --densite: var(--nubi-givre-fruste);
 
-    border-color: color-mix(in oklab, var(--glace) 22%, transparent);
+    border-color: color-mix(
+      in oklab,
+      var(--glace) var(--nubi-givre-rive-fruste),
+      transparent
+    );
   }
 
   /* Le bouton nu : rien au repos, la glace et la couleur viennent sous la
      main. C'est le bouton des rangées et des listes, où un rectangle teinté
-     toutes les deux lignes fatiguerait la page. */
+     toutes les deux lignes fatiguerait la page. Son écriture prend le
+     métal — la nuit son reflet pâle, le jour son argent profond (6,6:1 sur
+     le blanc, là où l'ancien mauve tombait à 4,14). */
   .nubi-bouton-nue {
     --densite: 0;
 
-    border-color: color-mix(in oklab, var(--glace) 16%, transparent);
-    color: var(--nubi-ivoire-eteint);
+    border-color: color-mix(
+      in oklab,
+      var(--glace) var(--nubi-givre-rive-nue),
+      transparent
+    );
+    color: var(--nubi-metal);
   }
 
   /* La pleine couleur, posée au repos. C'est l'état d'un bouton DÉJÀ CHOISI
@@ -1113,13 +1340,24 @@ body {
 
 /* Le passage de l'encre au violet sans couture : une nappe, pas une
    bande. Elle sert de fond aux sections qui doivent se distinguer
-   sans changer de couleur de page. */
+   sans changer de couleur de page.
+
+   Le violet n'y est plus seul : une troisième source, l'argent du
+   comptoir, bat le tube au tiers — la griffe reste visible, elle ne
+   peint plus la section entière à elle seule. Le bleu de mer garde sa
+   place, c'est la seconde température du lieu, pas une couleur de
+   repli. */
 .nubi-voile {
   background:
     radial-gradient(
       110% 70% at 50% -10%,
-      rgb(129 39 203 / 0.22),
+      rgb(129 39 203 / 0.14),
       transparent 62%
+    ),
+    radial-gradient(
+      58% 44% at 22% 14%,
+      rgb(205 216 226 / 0.11),
+      transparent 66%
     ),
     radial-gradient(
       70% 50% at 84% 8%,
@@ -1810,11 +2048,14 @@ select:focus-visible {
   will-change: opacity, transform;
 }
 
+/* Sur le blanc, la source pourpre est battue d'argent : une nappe
+   violet pur sur de la glace se lit comme un défaut d'écran, la même
+   métal prend l'air d'un comptoir. Le bleu, lui, reste le bleu. */
 .nubi-halo-jour {
   background:
     radial-gradient(
       46% 40% at 38% 44%,
-      rgb(129 39 203 / 0.16),
+      rgb(122 106 152 / 0.13),
       transparent 66%
     ),
     radial-gradient(
@@ -2538,6 +2779,57 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   display: grid;
   place-items: center;
   background-color: var(--nubi-noir);
+}
+
+/* --- La grille de plats : aucun rang plus court que le premier ---
+
+   Une sélection se lit comme une tablée. Si la dernière ligne a un couvert
+   de moins que la première, le rang est bancal — et le nombre de colonnes
+   change avec la largeur (2, puis 3, puis 4), donc le nombre de cartes qui
+   tombent juste change aussi. Les cartes de trop sont ôtées du comptoir,
+   jamais tassées : c'est la troncation demandée, deux plats sur un écran
+   étroit, trois dans le moyen, quatre au large.
+
+   Les plages reprennent à l'identique les seuils de Tailwind (48rem /
+   64rem) pour que le CSS suive les utilitaires `grid-cols-*`. Une règle par
+   carte susceptible de rester seule : masquer une carte ne change pas son
+   rang, donc les positions du dernier, de l'avant-dernier et de
+   l'avant-avant-dernier élément décident seules de combien il faut retirer.
+   Chaque règle est en outre bornée par `:nth-child(n+…)` : en dessous d'un
+   rang complet, rien n'est retiré — deux plats dans une grille de trois
+   restent servis, ils ne disparaissent pas. Rien d'animé ici — la règle
+   vaut aussi pour un lecteur de mouvement réduit. */
+
+@media (max-width: 47.9375rem) {
+  /* Deux colonnes : une carte de trop si le compte est impair. */
+  .nubi-grille-plats > :last-child:nth-child(odd):nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.9375rem) {
+  .nubi-grille-plats
+    > :is(
+      :last-child:nth-child(3n + 1):nth-child(n + 4),
+      :last-child:nth-child(3n + 2):nth-child(n + 4),
+      :nth-last-child(2):nth-child(3n + 1):nth-child(n + 4)
+    ) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .nubi-grille-plats
+    > :is(
+      :last-child:nth-child(4n + 1):nth-child(n + 5),
+      :last-child:nth-child(4n + 2):nth-child(n + 5),
+      :last-child:nth-child(4n + 3):nth-child(n + 5),
+      :nth-last-child(2):nth-child(4n + 1):nth-child(n + 5),
+      :nth-last-child(2):nth-child(4n + 2):nth-child(n + 5),
+      :nth-last-child(3):nth-child(4n + 1):nth-child(n + 5)
+    ) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

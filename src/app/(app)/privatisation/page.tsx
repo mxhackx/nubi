@@ -174,7 +174,7 @@ export default function PrivatisationPage() {
                 key={etape.title}
                 className="grid gap-4 border-b border-ivoire/10 py-8 first:border-t sm:grid-cols-[70px_1fr] sm:gap-8"
               >
-                <span className="font-revolve text-3xl leading-none text-or/70">
+                <span className="font-revolve text-3xl leading-none text-metal/70">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 

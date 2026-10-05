@@ -256,7 +256,7 @@ export default function ContactPage() {
                   </p>
                 </div>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-or text-noir">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-argent text-noir">
                   <MapPin className="h-4 w-4" />
                 </div>
               </div>

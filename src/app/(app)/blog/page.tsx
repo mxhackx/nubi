@@ -164,7 +164,7 @@ function EventCard({ event }: { event: EventItem }) {
 
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
             <div className="flex items-end gap-2">
-              <span className="font-revolve text-5xl leading-none text-or">
+              <span className="font-revolve text-5xl leading-none text-metal">
                 {event.day}
               </span>
 
@@ -303,7 +303,7 @@ function SelectField({
       <ChevronDown
         size={16}
         strokeWidth={1.4}
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-or"
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-metal"
       />
     </div>
   );
@@ -637,7 +637,7 @@ export default function EventsPage() {
                 className="group relative flex items-center justify-between border-b border-ivoire/10 py-6 text-left transition-all duration-500 hover:px-4"
               >
                 <div className="flex items-center gap-5">
-                  <span className="text-[10px] tracking-[0.25em] text-or">
+                  <span className="text-[10px] tracking-[0.25em] text-metal">
                     0{index + 1}
                   </span>
 
@@ -687,7 +687,7 @@ export default function EventsPage() {
               <Search
                 size={17}
                 strokeWidth={1.4}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-or"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-metal"
               />
 
               <input

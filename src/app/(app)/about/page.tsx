@@ -208,7 +208,7 @@ export default function AboutPage() {
               <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
                 Retrouvez-nous
                 <br />
-                <span className="text-or">à Cotonou.</span>
+                <span className="text-metal-violet">à Cotonou.</span>
               </Display>
 
               <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/60">
@@ -225,7 +225,7 @@ export default function AboutPage() {
             <div className="lg:col-span-5 lg:col-start-8 lg:pt-24">
               <div className="border-t border-ivoire/15 pt-6">
                 <div className="flex items-start gap-4">
-                  <span className="mt-1 h-px w-8 bg-or" />
+                  <span className="mt-1 h-px w-8 bg-metal" />
 
                   <div>
                     <p className="text-sm font-medium text-ivoire">

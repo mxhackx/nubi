@@ -743,7 +743,7 @@ export default function BookPage() {
                 <div className="max-w-2xl border border-ivoire/15 bg-blanc p-6 md:p-10">
                   <div className="flex flex-col items-center justify-center py-8">
                     <div className="flex h-16 w-16 items-center justify-center border border-ivoire/15">
-                      <Users className="h-7 w-7 text-or" />
+                      <Users className="h-7 w-7 text-metal" />
                     </div>
 
                     <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
@@ -843,7 +843,7 @@ export default function BookPage() {
                   <div className="divide-y divide-ivoire/5 px-6 md:px-10">
                     <div className="flex items-center justify-between py-4">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CalendarDays className="h-4 w-4 text-or" />
+                        <CalendarDays className="h-4 w-4 text-metal" />
                         Date
                       </span>
 
@@ -854,7 +854,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between py-4">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Building2 className="h-4 w-4 text-or" />
+                        <Building2 className="h-4 w-4 text-metal" />
                         Espace
                       </span>
 
@@ -865,7 +865,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between py-4">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Clock3 className="h-4 w-4 text-or" />
+                        <Clock3 className="h-4 w-4 text-metal" />
                         Heure
                       </span>
 
@@ -876,7 +876,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between py-4">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Users className="h-4 w-4 text-or" />
+                        <Users className="h-4 w-4 text-metal" />
                         Invités
                       </span>
 
@@ -887,7 +887,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between bg-ivoire/5 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CreditCard className="h-4 w-4 text-or" />
+                        <CreditCard className="h-4 w-4 text-metal" />
                         Acompte
                       </span>
 
@@ -1074,7 +1074,7 @@ export default function BookPage() {
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CalendarDays className="h-4 w-4 text-or" />
+                        <CalendarDays className="h-4 w-4 text-metal" />
                         Date
                       </span>
 
@@ -1085,7 +1085,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Building2 className="h-4 w-4 text-or" />
+                        <Building2 className="h-4 w-4 text-metal" />
                         Espace
                       </span>
 
@@ -1096,7 +1096,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Clock3 className="h-4 w-4 text-or" />
+                        <Clock3 className="h-4 w-4 text-metal" />
                         Heure
                       </span>
 
@@ -1107,7 +1107,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Users className="h-4 w-4 text-or" />
+                        <Users className="h-4 w-4 text-metal" />
                         Invités
                       </span>
 
@@ -1118,7 +1118,7 @@ export default function BookPage() {
 
                     <div className="flex items-center justify-between bg-ivoire/5 px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CreditCard className="h-4 w-4 text-or" />
+                        <CreditCard className="h-4 w-4 text-metal" />
                         Acompte
                       </span>
 
@@ -1232,7 +1232,7 @@ export default function BookPage() {
                 <div className="divide-y divide-ivoire/5">
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <CalendarDays className="mt-0.5 h-4 w-4 text-or/70" />
+                      <CalendarDays className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
@@ -1248,7 +1248,7 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Building2 className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Building2 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
@@ -1264,7 +1264,7 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Clock3 className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Clock3 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
@@ -1280,7 +1280,7 @@ export default function BookPage() {
 
                   <div className="px-6 py-5">
                     <div className="flex items-start gap-4">
-                      <Users className="mt-0.5 h-4 w-4 text-or/70" />
+                      <Users className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
                         <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">

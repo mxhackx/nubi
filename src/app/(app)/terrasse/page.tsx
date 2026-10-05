@@ -168,13 +168,13 @@ export default function TerrassePage() {
                 <br />
                 <span className="text-vert">le vent,</span>
                 <br />
-                <span className="text-noir/55">et le temps.</span>
+                <span className="text-noir/70">et le temps.</span>
               </Display>
 
               <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
                 <span className="text-or">Terrasse</span>
-                <span className="mx-3 text-noir/55">/</span>
-                <span className="text-noir/60">Cotonou</span>
+                <span className="mx-3 text-noir/70">/</span>
+                <span className="text-noir/70">Cotonou</span>
               </div>
             </div>
 
@@ -184,7 +184,7 @@ export default function TerrassePage() {
                 la lumière prend autant de place que la table.
               </p>
 
-              <p className="mt-10 max-w-md border-t border-noir/10 pt-8 text-sm leading-7 text-noir/60">
+              <p className="mt-10 max-w-md border-t border-noir/10 pt-8 text-sm leading-7 text-noir/70">
                 La terrasse ne demande pas qu&apos;on se presse. Elle est
                 ouverte sur l&apos;air du large, elle change de visage avec le
                 jour, et elle garde le même rythme du premier café au dernier
@@ -209,7 +209,7 @@ export default function TerrassePage() {
               tone="or"
             />
 
-            <p className="max-w-sm text-sm leading-7 text-noir/60">
+            <p className="max-w-sm text-sm leading-7 text-noir/70">
               La terrasse change naturellement de visage au fil de la journée.
             </p>
           </div>
@@ -218,7 +218,7 @@ export default function TerrassePage() {
             {moments.map((moment) => (
               <article
                 key={moment.number}
-                className="nubi-nuit group flex flex-col border border-ivoire/10 bg-nuit transition-colors duration-500 hover:border-or"
+                className="nubi-glass-jour group flex flex-col"
               >
                 <div className="relative aspect-[0.95] overflow-hidden">
                   <Image
@@ -232,7 +232,7 @@ export default function TerrassePage() {
 
                 <div className="flex flex-1 flex-col p-8">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] tracking-[0.25em] text-or">
+                    <span className="text-[10px] tracking-[0.25em] text-metal">
                       {moment.number}
                     </span>
 
@@ -243,7 +243,7 @@ export default function TerrassePage() {
                   </div>
 
                   <div className="mt-16">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-ivoire/60">
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-ivoire/70">
                       {moment.label}
                     </p>
 
@@ -251,7 +251,7 @@ export default function TerrassePage() {
                       {moment.title}
                     </h3>
 
-                    <p className="mt-5 max-w-xs text-sm leading-7 text-ivoire/50">
+                    <p className="mt-5 max-w-xs text-sm leading-7 text-ivoire/70">
                       {moment.text}
                     </p>
                   </div>
@@ -281,7 +281,7 @@ export default function TerrassePage() {
               tone="or"
             />
 
-            <p className="max-w-sm text-sm leading-7 text-noir/60">
+            <p className="max-w-sm text-sm leading-7 text-noir/70">
               Les mêmes tables, la même lumière, selon l&apos;heure où
               l&apos;on s&apos;assoit.
             </p>
@@ -332,23 +332,23 @@ export default function TerrassePage() {
                 <span className="text-vert">hors de la ville.</span>
               </Display>
 
-              <p className="mt-10 max-w-md text-sm leading-7 text-noir/60">
+              <p className="mt-10 max-w-md text-sm leading-7 text-noir/70">
                 La terrasse est la première chose que l&apos;on voit en
                 arrivant : une ligne de tables face à l&apos;eau, à Togbin,
                 sur la Route des Pêches.
               </p>
             </div>
 
-            <div className="nubi-nuit relative overflow-hidden border border-ivoire/10 bg-nuit p-8 transition-colors duration-500 hover:border-or md:p-12">
-              <span className="flex h-16 w-16 items-center justify-center border border-or/40">
-                <MapPin className="h-7 w-7 text-or" strokeWidth={1} />
+            <div className="nubi-glass-jour relative overflow-hidden p-8 md:p-12">
+              <span className="flex h-16 w-16 items-center justify-center border border-metal/70">
+                <MapPin className="h-7 w-7 text-metal" strokeWidth={1} />
               </span>
 
               <h3 className="mt-10 font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire">
                 {CONTACT.address.city}
               </h3>
 
-              <p className="mt-4 max-w-[400px] text-sm leading-7 text-ivoire/50">
+              <p className="mt-4 max-w-[400px] text-sm leading-7 text-ivoire/70">
                 {CONTACT.address.street}, {CONTACT.address.district},{" "}
                 {CONTACT.address.city} — pour un déjeuner, un goûter ou un
                 verre au coucher du soleil.
@@ -358,7 +358,7 @@ export default function TerrassePage() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-10 inline-flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.25em] text-or transition-colors duration-500 hover:text-lumiere"
+                className="mt-10 inline-flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.25em] text-metal transition-colors duration-500 hover:text-lumiere"
               >
                 Voir l&apos;itinéraire
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -420,6 +420,7 @@ export default function TerrassePage() {
         title="Le soleil"
         accent="vous attend."
         lead="Du petit déjeuner au golden hour, la terrasse NUBI vous garde une place dehors."
+        glow="#CDD8E2"
       />
     </main>
   );

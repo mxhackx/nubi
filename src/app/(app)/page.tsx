@@ -156,9 +156,12 @@ export function EventsSection() {
         lg:px-20
       "
     >
-      {/* ATMOSPHERE VIOLETTE — les nappes restent hors du déclencheur de jour,
-          elles gardent donc les valeurs de nuit : violet clair et bleu profond
-          se répondent sur le marbre. */}
+      {/* ATMOSPHERE — la bande est de jour, ses nappes prennent donc les
+          valeurs de jour. Le bleu profond y répond toujours, et la seconde
+          nappe n'est plus le violet du néon en pleine puissance mais son
+          alliage avec l'argent : sur le marbre, une vapeur de métal se lit
+          mieux qu'une nappe pourpre. C'est la couleur secondaire du lieu,
+          pas sa griffe — les surtitres et les liens gardent le néon. */}
 
       <div
         className="
@@ -177,7 +180,7 @@ export function EventsSection() {
           right-[-20%] bottom-[-30%]
           h-[600px] w-[600px]
           rounded-full
-          bg-vert/[0.12]
+          bg-argent-violet-profond/[0.1]
           blur-[180px]
         "
       />
@@ -494,7 +497,7 @@ export function ReviewsSection() {
           h-[330px] w-[160px]
           rotate-[28deg]
           rounded-[50%]
-          border border-or/[0.08]
+          border border-metal/[0.1]
         "
       />
 
@@ -518,7 +521,7 @@ export function ReviewsSection() {
           >
             THEY
             <br />
-            <span className="text-ivoire/45">
+            <span className="text-metal/40">
               FELT IT.
             </span>
           </h2>
@@ -557,7 +560,7 @@ export function ReviewsSection() {
                   className="w-full flex-none px-2 text-center md:px-8"
                   aria-hidden={index !== active}
                 >
-                  <div className="mb-10 font-serif text-7xl leading-none text-or/60">
+                  <div className="mb-10 font-serif text-7xl leading-none text-metal/60">
                     “
                   </div>
 
@@ -792,7 +795,7 @@ export default function NubiHome() {
               -left-[15%] top-[25%]
               h-[550px] w-[550px]
               rounded-full
-              bg-vert/30
+              bg-metal-violet/25
               blur-[170px]
             "
           />
@@ -805,7 +808,7 @@ export default function NubiHome() {
               -right-[10%] top-[20%]
               h-[500px] w-[500px]
               rounded-full
-              bg-or/[0.13]
+              bg-metal-violet/[0.13]
               blur-[170px]
             "
           />
@@ -851,9 +854,9 @@ export default function NubiHome() {
 
             <div className="mb-8 flex items-center gap-4 xl:col-span-2 xl:row-start-1">
 
-              <span className="h-px w-12 bg-or" />
+              <span className="h-px w-12 bg-metal" />
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/55">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-metal/70">
                 Cotonou · Route des Pêches · Bénin
               </span>
 
@@ -992,8 +995,8 @@ export default function NubiHome() {
             h-[450px] w-[300px]
             rotate-[25deg]
             rounded-[50%]
-            border border-vert/[0.08]
-            bg-vert/[0.025]
+            border border-metal/[0.1]
+            bg-metal/[0.03]
           "
         />
 
@@ -1003,7 +1006,7 @@ export default function NubiHome() {
             -right-40 top-[35%]
             h-[350px] w-[350px]
             rounded-full
-            bg-or/[0.08]
+            bg-metal-violet/[0.08]
             blur-[120px]
           "
         />
@@ -1165,11 +1168,11 @@ export default function NubiHome() {
 
                     <div className="absolute left-5 top-5 flex items-center gap-3 md:left-7 md:top-7">
 
-                      <span className="text-[10px] tracking-[0.25em] text-ivoire/50">
+                      <span className="text-[10px] tracking-[0.25em] text-metal/70">
                         {world.number}
                       </span>
 
-                      <span className="h-px w-8 bg-or" />
+                      <span className="h-px w-8 bg-metal" />
 
                     </div>
 
@@ -1285,7 +1288,7 @@ export default function NubiHome() {
             -translate-x-1/2
             -translate-y-1/2
             rounded-full
-            bg-or/[0.07]
+            bg-metal-violet/[0.07]
             blur-[160px]
           "
         />
@@ -1297,7 +1300,7 @@ export default function NubiHome() {
             absolute left-[15%] top-[25%]
             h-[400px] w-[400px]
             rounded-full
-            bg-vert/30
+            bg-metal-violet/25
             blur-[150px]
           "
         />
@@ -1320,7 +1323,7 @@ export default function NubiHome() {
             >
               FEEL
               <br />
-              <span className="text-ivoire/45">
+              <span className="text-metal/40">
                 THE
               </span>
               <br />
@@ -1373,7 +1376,7 @@ export default function NubiHome() {
               >
                 ENTER
                 <br />
-                <span className="text-ivoire/45">
+                <span className="text-metal/40">
                   NUBI.
                 </span>
               </h2>

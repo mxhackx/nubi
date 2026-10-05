@@ -83,11 +83,11 @@ export function Page404({ isole = false }: { isole?: boolean }) {
 
           {/* Le chiffre s'allume comme l'enseigne du lieu et, seule
               différence avec la première venue, il reste allumé. */}
-          <p className="nubi-enseigne mt-10 font-revolve text-[clamp(6rem,18vw,13rem)] leading-[0.82] tracking-[-0.03em] text-or">
+          <p className="nubi-enseigne mt-10 font-revolve text-[clamp(6rem,18vw,13rem)] leading-[0.82] tracking-[-0.03em] text-metal">
             404
           </p>
 
-          <span className="nubi-filet mx-auto mt-9 block h-px w-full max-w-[19rem] bg-gradient-to-r from-transparent via-or to-transparent" />
+          <span className="nubi-filet mx-auto mt-9 block h-px w-full max-w-[19rem] bg-gradient-to-r from-transparent via-metal to-transparent" />
 
           <Display className="mt-10 text-[clamp(2.2rem,5.5vw,4rem)]">
             Cette table

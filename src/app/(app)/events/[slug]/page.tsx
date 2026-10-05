@@ -316,12 +316,12 @@ export default function EventPage({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivoire/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              <span className="flex items-center gap-3 text-or">
+              <span className="flex items-center gap-3 text-metal">
                 <MapPin size={14} />
                 {event.location}
               </span>
 
-              <span className="flex items-center gap-3 text-or">
+              <span className="flex items-center gap-3 text-metal">
                 <CalendarDays size={14} />
                 {event.date}
               </span>
@@ -360,7 +360,7 @@ export default function EventPage({
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <CalendarDays className="h-4 w-4 text-or" />
+              <CalendarDays className="h-4 w-4 text-metal" />
 
               <span className="text-sm text-ivoire">{event.date}</span>
             </div>
@@ -372,7 +372,7 @@ export default function EventPage({
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <Clock3 className="h-4 w-4 text-or" />
+              <Clock3 className="h-4 w-4 text-metal" />
 
               <span className="text-sm text-ivoire">{event.time}</span>
             </div>
@@ -384,7 +384,7 @@ export default function EventPage({
             </p>
 
             <div className="mt-3 flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-or" />
+              <MapPin className="h-4 w-4 text-metal" />
 
               <span className="text-sm text-ivoire">{event.location}</span>
             </div>

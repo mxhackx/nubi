@@ -292,7 +292,7 @@ export default function NubiNightPage() {
           className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-ivoire/20 md:block"
         >
           <div
-            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-or shadow-[0_0_30px_#B98CE8]"
+            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-argent shadow-[0_0_30px_#CDD8E2]"
             aria-hidden="true"
           />
 
@@ -363,7 +363,7 @@ export default function NubiNightPage() {
                     duration: 1.5,
                     repeat: Infinity,
                   }}
-                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-or shadow-[0_0_40px_#B98CE8] md:block"
+                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-argent shadow-[0_0_40px_#CDD8E2] md:block"
                   aria-hidden="true"
                 />
               </div>
@@ -378,7 +378,7 @@ export default function NubiNightPage() {
                   repeat: Infinity,
                   ease: "linear",
                 }}
-                className="absolute right-[18%] top-[25%] h-20 w-20 rounded-full border border-or md:h-28 md:w-28"
+                className="absolute right-[18%] top-[25%] h-20 w-20 rounded-full border border-argent/60 md:h-28 md:w-28"
                 aria-hidden="true"
               />
 
@@ -442,7 +442,7 @@ export default function NubiNightPage() {
         </motion.div>
       </section>
 
-      <section className="relative z-10 overflow-hidden border-y border-noir/20 bg-or py-5 text-noir">
+      <section className="relative z-10 overflow-hidden border-y border-noir/20 bg-argent py-5 text-noir">
         <motion.div
           animate={{ x: ["0%", "-50%"] }}
           transition={{
@@ -474,7 +474,7 @@ export default function NubiNightPage() {
 
       <section className="relative overflow-hidden py-28 md:py-40">
         <Glow color={COLORS.vert} opacity="40" size={450} className="right-[-20%] top-[10%]" />
-        <Glow color={COLORS.or} opacity="16" size={400} className="bottom-[-20%] left-[-15%]" />
+        <Glow color={COLORS.argent} opacity="14" size={400} className="bottom-[-20%] left-[-15%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
@@ -490,7 +490,7 @@ export default function NubiNightPage() {
                 <br />
                 JUST
                 <br />
-                <span className="text-or">A NIGHT.</span>
+                <span className="text-metal-violet">A NIGHT.</span>
               </Display>
             </div>
 
@@ -742,7 +742,7 @@ export default function NubiNightPage() {
             duration: 8,
             repeat: Infinity,
           }}
-          className="absolute right-[-100px] top-[-100px] h-[350px] w-[350px] rounded-full border-[50px] border-or/40"
+          className="absolute right-[-100px] top-[-100px] h-[350px] w-[350px] rounded-full border-[50px] border-argent/25"
           aria-hidden="true"
         />
 
@@ -787,7 +787,7 @@ export default function NubiNightPage() {
         id="location"
         className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
       >
-        <Glow color={COLORS.or} opacity="14" size={400} className="bottom-[-20%] right-[-10%]" />
+        <Glow color={COLORS.argent} opacity="12" size={400} className="bottom-[-20%] right-[-10%]" />
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-12 md:grid-cols-2 md:items-center">
@@ -801,12 +801,12 @@ export default function NubiNightPage() {
                 <br />
                 YOU
                 <br />
-                <span className="text-or">THERE.</span>
+                <span className="text-metal">THERE.</span>
               </Display>
             </div>
 
             <div className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-8 transition-all duration-500 hover:border-or md:p-12">
-              <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full bg-or text-noir shadow-[0_0_40px_rgba(212,164,75,0.35)]">
+              <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full bg-argent text-noir shadow-[0_0_40px_rgba(205,216,226,0.35)]">
                 <MapPin size={30} />
               </div>
 
@@ -831,7 +831,7 @@ export default function NubiNightPage() {
               </a>
 
               <div
-                className="absolute -bottom-20 -right-20 h-60 w-60 rounded-full border-[35px] border-or/10"
+                className="absolute -bottom-20 -right-20 h-60 w-60 rounded-full border-[35px] border-argent/12"
                 aria-hidden="true"
               />
             </div>

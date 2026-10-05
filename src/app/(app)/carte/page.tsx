@@ -44,7 +44,7 @@ const univers = [
 
 function CardList({ items }: { items: MenuItem[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px border-y border-ivoire/10 bg-ivoire/10 md:grid-cols-3 lg:grid-cols-4">
+    <div className="nubi-grille-plats grid grid-cols-2 gap-px border-y border-ivoire/10 bg-ivoire/10 md:grid-cols-3 lg:grid-cols-4">
       {items.map((item) => (
         <Link
           key={item.slug}

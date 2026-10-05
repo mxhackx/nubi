@@ -398,12 +398,18 @@ export function ReserveBanner({
   accent = "place.",
   lead,
   tone = "or",
+  glow,
 }: {
   eyebrow?: string;
   title?: ReactNode;
   accent?: ReactNode;
   lead?: ReactNode;
   tone?: "or" | "rouge";
+  /* L'halo est une hexagonale posée en `style` inline : aucun token de
+     surface ne peut l'atteindre. Le lieu qui n'a pas le néon (la terrasse,
+     loi du 2026-10-05 — « pas de noir et le violet remplacé par de
+     l'argent ») le dit donc ici, et le texte garde son or. */
+  glow?: string;
 }) {
   const accents = { or: "text-or", rouge: "text-rouge" };
   const glows = { or: "#B98CE8", rouge: "#7A2620" };
@@ -411,7 +417,7 @@ export function ReserveBanner({
   return (
     <section className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
       <Glow
-        color={glows[tone]}
+        color={glow ?? glows[tone]}
         opacity="20"
         className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
         size={560}
