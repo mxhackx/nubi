@@ -143,6 +143,15 @@
   --nubi-dore: #c9a349;
   --nubi-dore-clair: #e2c47b;
   --nubi-dore-profond: #8a6a1e;
+
+  /* --- Les nuits propres aux trois lieux ---
+     Le bandeau du haut et celui du pied ne sont pas un quatrième univers :
+     ils prennent la nuit de celui qu'ils encadrent. Chacune de ces valeurs
+     est l'encre du lieu tirée vers sa couleur — jamais une teinte posée
+     dessus — et reste assez sombre pour que l'ivoire d'écriture y tienne à
+     plus de 8:1. */
+  --nubi-nuit-mer: #0d2530; /* la terrasse, le soleil étant parti */
+  --nubi-nuit-vin: #1a0a0d; /* la salle, la nappe étant rouge */
 }
 
 /* =========================================================
@@ -315,12 +324,50 @@
   --nubi-vert-profond: var(--nubi-nuit-profond);
 }
 
-/* Le dehors : le ciel mène toujours, l'or du sunset vient avec lui. */
+/* Le dehors : le ciel mène, l'or du sunset vient avec lui — et rien d'autre.
+   La terrasse est purement bleue et or. Les deux rôles des BOUTONS
+   (`table`, `dehors`) y sont donc rendus eux aussi au bleu et à l'or : un
+   bouton qui parlerait d'une autre scène prend malgré tout la couleur du
+   lieu, comme partout ailleurs sur la page. Une valeur par surface, la
+   claire sur l'encre et sa profondeur sur le jour ; `--nubi-ecriture-accent`
+   suit l'aplat, jamais l'appel. */
 .nubi-terrasse {
   --nubi-or: var(--nubi-dore-clair);
   --nubi-lumiere: var(--nubi-ciel-clair);
   --nubi-vert: var(--nubi-ciel-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
+  --nubi-accent: var(--nubi-dore-clair);
+  --nubi-accent-in: var(--nubi-ciel);
+  --nubi-accent-soft: var(--nubi-ciel-profond);
+  --nubi-ecriture-accent: var(--nubi-encre);
+  --nubi-table: var(--nubi-dore-clair);
+  --nubi-table-nu: var(--nubi-ciel-clair);
+  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-dehors-nu: var(--nubi-dore-clair);
+  --nubi-reflet: rgb(238 243 247 / 0.34);
+}
+
+/* La page de jour, elle, est écrite sur le blanc. `nubi-jour` et
+   `nubi-terrasse` sont posés sur le MÊME élément, et aucune liste de
+   descendants ne peut corriger l'élément qui les porte : sans cette règle,
+   la racine de la page garderait l'or clair mesuré pour l'encre — 1,5 sur
+   le blanc, donc rien. Deux classes (0,2,0) départagent les deux marques
+   sans toucher à leur ordre d'écriture, et l'or y reprend sa valeur profonde
+   (4,5 sur le blanc) pendant que le ciel prend la sienne (8,6). */
+.nubi-terrasse.nubi-jour {
+  --nubi-or: var(--nubi-dore-profond);
+  --nubi-lumiere: var(--nubi-ciel-profond);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+  --nubi-accent: var(--nubi-dore-profond);
+  --nubi-accent-in: var(--nubi-ciel-profond);
+  --nubi-accent-soft: var(--nubi-ciel);
+  --nubi-ecriture-accent: var(--nubi-blanc);
+  --nubi-table: var(--nubi-dore-profond);
+  --nubi-table-nu: var(--nubi-ciel);
+  --nubi-dehors: var(--nubi-ciel-profond);
+  --nubi-dehors-nu: var(--nubi-ciel);
+  --nubi-reflet: rgb(10 10 11 / 0.1);
 }
 
 .nubi-terrasse [class*="bg-blanc"],
@@ -333,9 +380,18 @@
 .nubi-terrasse [class*="nubi-glass-jour"],
 .nubi-terrasse [class*="text-noir"] {
   --nubi-or: var(--nubi-dore-profond);
-  --nubi-lumiere: var(--nubi-ciel);
+  --nubi-lumiere: var(--nubi-ciel-profond);
   --nubi-vert: var(--nubi-ciel-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
+  --nubi-accent: var(--nubi-dore-profond);
+  --nubi-accent-in: var(--nubi-ciel-profond);
+  --nubi-accent-soft: var(--nubi-ciel);
+  --nubi-ecriture-accent: var(--nubi-blanc);
+  --nubi-table: var(--nubi-dore-profond);
+  --nubi-table-nu: var(--nubi-ciel);
+  --nubi-dehors: var(--nubi-ciel-profond);
+  --nubi-dehors-nu: var(--nubi-ciel);
+  --nubi-reflet: rgb(10 10 11 / 0.1);
 }
 
 /* Le cadre photo, la carte de nuit, le panneau bleu : l'or y reprend sa
@@ -350,6 +406,161 @@
   --nubi-lumiere: var(--nubi-ciel-clair);
   --nubi-vert: var(--nubi-ciel-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
+  --nubi-accent: var(--nubi-dore-clair);
+  --nubi-accent-in: var(--nubi-ciel);
+  --nubi-accent-soft: var(--nubi-ciel-profond);
+  --nubi-ecriture-accent: var(--nubi-encre);
+  --nubi-table: var(--nubi-dore-clair);
+  --nubi-table-nu: var(--nubi-ciel-clair);
+  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-dehors-nu: var(--nubi-dore-clair);
+  --nubi-reflet: rgb(238 243 247 / 0.34);
+}
+
+/* Le voile du jour ne prend pas le violet de la boîte quand il se pose sur
+   la terrasse : sa nappe haute devient le bleu du ciel, sa nappe basse l'or
+   bas du soleil. Écrit hors couche, comme `nubi-voile-jour`, et à deux
+   classes — il la bat donc où qu'elle soit écrite. */
+.nubi-terrasse .nubi-voile-jour {
+  background:
+    radial-gradient(
+      110% 70% at 50% -10%,
+      rgb(70 188 228 / 0.16),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 50% at 84% 6%,
+      rgb(226 196 123 / 0.18),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #ffffff, var(--nubi-perle));
+}
+
+/* =========================================================
+   LE CHROME PREND LA COULEUR DU LIEU
+
+   Le bandeau du haut, celui du pied et la plaque flottante du coin bas
+   droit sont les seuls éléments communs aux trois univers. Ils étaient
+   peints une fois pour toutes de l'encre et du néon de la boîte : la
+   terrasse blanche s'ouvrait sous un header violet, le restaurant aussi.
+   Ici le chrome n'est pas repeint — il réécoute les mêmes tokens que la
+   page, et `:has()` dit quel espace la traverse.
+
+   Un sélecteur par espace, posé sur `header`, `footer` et LEURS DESCENDANTS.
+   Les descendants comptent parce que le menu déroulant et le tiroir mobile
+   portent leur propre `bg-noir-profond/98` : la bascule de surface
+   (`[class*="bg-noir"]`, une classe) y reprendrait le violet du site dès
+   qu'une règle à deux classes lui aurait rendu la mer ou le vin. Quatre
+   classes (0,1,4) les tiennent donc tous.
+
+   Partout ailleurs — accueil, carte, journal, réservation, compte, admin —
+   aucune marque de lieu n'est posée sur le `<main>` : le chrome reste la
+   nuit du site, violet compris.
+========================================================= */
+
+/* Le dehors : la nuit tombe vers le bleu de la mer et l'or du sunset
+   remplace le néon. Deux valeurs seulement s'y lisent — l'or clair sur la
+   nuit de mer (11,0), le bleu de mer en réponse de survol (8,5). */
+body:has(main.nubi-terrasse) header,
+body:has(main.nubi-terrasse) footer,
+body:has(main.nubi-terrasse) header *,
+body:has(main.nubi-terrasse) footer *,
+body:has(main.nubi-terrasse) .nubi-flotte,
+body:has(main.nubi-terrasse) .nubi-flotte * {
+  --nubi-noir: var(--nubi-nuit-mer);
+  --nubi-noir-profond: #071a22;
+  --nubi-panneau: #0f2c39;
+  --nubi-cloison: #0f2c39;
+  --nubi-ivoire: var(--nubi-blanc);
+  --nubi-ivoire-eteint: var(--nubi-perle);
+  --nubi-or: var(--nubi-dore-clair);
+  --nubi-lumiere: var(--nubi-ciel-clair);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-mer);
+  --nubi-ecriture-accent: var(--nubi-encre);
+  --nubi-table: var(--nubi-dore-clair);
+  --nubi-table-nu: var(--nubi-ciel-clair);
+  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-dehors-nu: var(--nubi-dore-clair);
+  --nubi-reflet: rgb(238 243 247 / 0.34);
+}
+
+/* Le fil du haut, la jauge de lecture : il descendait du violet vers le
+   bleu, il descend ici de l'or vers le bleu — la couleur du lieu se lit
+   aussi sur un pixel. */
+body:has(main.nubi-terrasse) .nubi-jauge {
+  background-image: linear-gradient(
+    90deg,
+    var(--nubi-dore),
+    var(--nubi-ciel-clair)
+  );
+}
+
+/* Les tables : la nuit se teinte de vin et l'accent prend la braise. Le
+   chrome du restaurant ne dit plus rien d'autre que la salle. */
+body:has(main.nubi-table) header,
+body:has(main.nubi-table) footer,
+body:has(main.nubi-table) header *,
+body:has(main.nubi-table) footer *,
+body:has(main.nubi-table) .nubi-flotte,
+body:has(main.nubi-table) .nubi-flotte * {
+  --nubi-noir: var(--nubi-nuit-vin);
+  --nubi-noir-profond: #120709;
+  --nubi-panneau: #241013;
+  --nubi-cloison: #241013;
+  --nubi-ivoire: var(--nubi-blanc);
+  --nubi-ivoire-eteint: var(--nubi-perle);
+  --nubi-or: var(--nubi-rouge-clair);
+  --nubi-lumiere: var(--nubi-rouge);
+  --nubi-vert: var(--nubi-rouge-profond);
+  --nubi-vert-profond: var(--nubi-nuit-vin);
+  --nubi-ecriture-accent: var(--nubi-encre);
+  --nubi-table: var(--nubi-rouge-clair);
+  --nubi-table-nu: var(--nubi-rouge);
+  --nubi-dehors: var(--nubi-rouge-clair);
+  --nubi-dehors-nu: var(--nubi-rouge);
+  --nubi-reflet: rgb(238 243 247 / 0.34);
+}
+
+body:has(main.nubi-table) .nubi-jauge {
+  background-image: linear-gradient(
+    90deg,
+    var(--nubi-rouge-vin),
+    var(--nubi-rouge-clair)
+  );
+}
+
+/* La boîte : les murs relevés sur la photo, bleu-noirs, et le néon pour
+   seule écriture d'accent. C'est la nuit du site, poussée d'un cran vers
+   le bleu de la piste. */
+body:has(main.nubi-club) header,
+body:has(main.nubi-club) footer,
+body:has(main.nubi-club) header *,
+body:has(main.nubi-club) footer *,
+body:has(main.nubi-club) .nubi-flotte,
+body:has(main.nubi-club) .nubi-flotte * {
+  --nubi-noir: var(--nubi-nuit);
+  --nubi-noir-profond: var(--nubi-nuit-profond);
+  --nubi-panneau: var(--nubi-violet-profond);
+  --nubi-cloison: var(--nubi-violet-profond);
+  --nubi-or: var(--nubi-violet-clair);
+  --nubi-lumiere: var(--nubi-ciel-clair);
+  --nubi-vert: var(--nubi-violet);
+  --nubi-vert-profond: var(--nubi-violet-profond);
+}
+
+/* La sélection suit le lieu, elle aussi : deux mots surlignés sur la
+   terrasse ne peuvent pas virer au violet de la boîte. */
+body:has(main.nubi-terrasse) ::selection,
+body:has(main.nubi-terrasse)::selection {
+  background: var(--nubi-ciel-profond);
+  color: var(--nubi-blanc);
+}
+
+body:has(main.nubi-table) ::selection,
+body:has(main.nubi-table)::selection {
+  background: var(--nubi-rouge-vin);
+  color: var(--nubi-blanc);
 }
 
 @theme inline {
@@ -1444,6 +1655,20 @@ select:focus-visible {
   transform: scaleX(1);
 }
 
+/* La glissière : une rangée qu'on se pousse du doigt (les avis). Le
+   pourcentage de `translate` se mesure sur la boîte du rail, jamais sur son
+   contenu : un conteneur `flex` en flux de bloc garde la largeur de son
+   parent et laisse déborder ses enfants, donc `-100%` avance d'exactement
+   une vignette. La propriété individuelle `translate`, encore elle, et non
+   `transform` : le rail pourrait recevoir une entrée en `both`, qui
+   reprendrait la main sur le mouvement et figerait la vignette.
+   La fenêtre qui rogne est un `<div>` parent, jamais le rail : rogné sur
+   lui-même, il ne montrerait plus rien à faire glisser. */
+.nubi-glisse {
+  display: flex;
+  transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @keyframes nubi-disc-spin {
   from {
     transform: rotate(0deg);
@@ -1792,28 +2017,28 @@ select:focus-visible {
 
    Jouée au chargement du document, sur l'accueil seulement, quand les
    fichiers viennent d'arriver et que le navigateur n'a encore rien
-   gardé. Le store d'encre se lève, une LED court sous le nom, la
-   baseline s'allume. Tout est en CSS : aucune ligne de script
-   n'est nécessaire pour que le store s'efface. */
+   gardé. Tout est en CSS : aucune ligne de script n'est nécessaire pour
+   que le store s'efface.
 
-@keyframes nubi-store {
-  0%,
-  38% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
+   La séquence dure `--ouverture` et compte six battements, lus dans le
+   même ordre à chaque venue :
 
-  94% {
-    opacity: 1;
-  }
+     0 → 22 %   le trait d'horizon se tire depuis son centre ;
+     8 → 38 %   l'enseigne frappe deux fois avant de tenir — un néon
+                qui s'allume n'est pas progressif, il tousse ;
+    34 → 60 %   une LED court sous le nom, de gauche à droite ;
+    46 → 68 %   la baseline s'écrit, ses lettres se resserrant ;
+    58 → 86 %   un fil de progression se tend sous le tout : c'est le
+                compte à rebours, il dit que la porte va s'ouvrir ;
+    78 → 100 %  le store monte en deux temps — une fente, une reprise,
+                puis toute la toile.
 
-  100% {
-    clip-path: inset(0 0 100% 0);
-    opacity: 0;
-  }
-}
+   Un seul levier de durée, donc tout reste calé si le rythme change. Les
+   pourcentages sont des fractions de `--ouverture`, pas des millisecondes. */
 
 .nubi-ouverture {
+  --ouverture: 2600ms;
+
   position: fixed;
   inset: 0;
   z-index: 70;
@@ -1821,7 +2046,7 @@ select:focus-visible {
   place-items: center;
   pointer-events: none;
   background: var(--nubi-noir-profond);
-  animation: nubi-store 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nubi-store var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Le store ne se lève que sur une venue fraîche : le marqueur est posé
@@ -1839,24 +2064,77 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   gap: 1.1rem;
 }
 
+/* Le store monte en deux temps : une première fente s'ouvre au pied, la
+   toile la retient un instant, puis elle part tout entière. Sans la
+   reprise du milieu, le geste ne serait qu'un glissement. */
+@keyframes nubi-store {
+  0%,
+  78% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+
+  86% {
+    clip-path: inset(0 0 9% 0);
+    opacity: 1;
+  }
+
+  90% {
+    clip-path: inset(0 0 6% 0);
+  }
+
+  96% {
+    opacity: 1;
+  }
+
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
 /* Le nom s'allume comme une enseigne, puis s'efface pendant que le
    store monte : c'est le même geste que `nubi-velum`, à l'échelle
-   du lieu entier. */
+   du lieu entier. Les deux chutes (15 % et 25 %) sont la toux du
+   néon sous tension — sans elles, l'allumage serait un fondu. */
 @keyframes nubi-allumage {
-  0% {
+  0%,
+  8% {
     opacity: 0;
     filter: blur(14px);
     letter-spacing: 1em;
   }
 
-  30% {
-    opacity: 1;
-    filter: blur(0);
-    letter-spacing: 0.5em;
+  12% {
+    opacity: 0.5;
+    filter: blur(7px);
+    letter-spacing: 0.86em;
   }
 
-  62% {
+  15% {
+    opacity: 0.1;
+  }
+
+  21% {
+    opacity: 0.85;
+    filter: blur(3px);
+    letter-spacing: 0.68em;
+  }
+
+  25% {
+    opacity: 0.24;
+  }
+
+  38% {
     opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.52em;
+    text-shadow: 0 0 46px color-mix(in oklab, var(--nubi-or) 55%, transparent);
+  }
+
+  72% {
+    opacity: 1;
+    letter-spacing: 0.44em;
   }
 
   100% {
@@ -1867,7 +2145,7 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
 
 .nubi-ouverture-nom {
   color: var(--nubi-ivoire);
-  animation: nubi-allumage 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nubi-allumage var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes nubi-trace {
@@ -1876,12 +2154,16 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
     opacity: 0;
   }
 
-  34% {
+  10% {
     opacity: 1;
   }
 
-  66% {
+  22% {
     scale: 1 1;
+    opacity: 1;
+  }
+
+  96% {
     opacity: 1;
   }
 
@@ -1892,6 +2174,8 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
 }
 
 .nubi-ouverture-trace {
+  position: relative;
+  overflow: hidden;
   width: min(22rem, 60vw);
   height: 1px;
   scale: 0 1;
@@ -1902,19 +2186,62 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
     var(--nubi-lumiere) 78%,
     transparent
   );
-  animation: nubi-trace 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nubi-trace var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* La LED : un grain de lumière qui parcourt le trait après que le nom
+   s'est tenu. Elle traverse le trait, pas l'écran — le geste reste à
+   l'échelle de l'enseigne. */
+@keyframes nubi-led {
+  0%,
+  34% {
+    translate: -140% 0;
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  60%,
+  100% {
+    translate: 140% 0;
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture-trace::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26%;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--nubi-lumiere),
+    transparent
+  );
+  animation: nubi-led var(--ouverture) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes nubi-inscription {
   0%,
-  34% {
+  46% {
     opacity: 0;
     translate: 0 6px;
+    letter-spacing: 0.62em;
   }
 
-  62% {
+  68% {
     opacity: 1;
     translate: 0 0;
+    letter-spacing: 0.32em;
+  }
+
+  96% {
+    opacity: 1;
   }
 
   100% {
@@ -1924,7 +2251,180 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
 
 .nubi-ouverture-baseline {
   color: var(--nubi-mauve-clair);
-  animation: nubi-inscription 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nubi-inscription var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1)
+    both;
+}
+
+/* Le fil de progression : la seconde règle de l'enseigne, tendue depuis
+   sa gauche pendant que tout le reste est déjà écrit. Elle s'arrête à
+   100 % de sa largeur — c'est le signal que la porte s'ouvre. */
+@keyframes nubi-fil {
+  0%,
+  58% {
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  64% {
+    opacity: 0.9;
+  }
+
+  86%,
+  100% {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+
+.nubi-ouverture-fil {
+  width: min(22rem, 60vw);
+  height: 1px;
+  scale: 0 1;
+  transform-origin: left center;
+  background-image: linear-gradient(
+    90deg,
+    var(--nubi-or),
+    var(--nubi-lumiere) 72%,
+    transparent
+  );
+  animation: nubi-fil var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- L'enseigne du 404 : elle s'allume, et elle RESTA allumée ---
+
+   C'est le geste de l'ouverture, à l'envers d'une seule chose : ici,
+   personne ne s'éteint. Le chiffre frappe deux fois comme un néon sous
+   tension, puis tient. La page d'erreur devient la seule enseigne du site
+   qu'on lit dans le noir, allumée pour rien. */
+
+@keyframes nubi-enseigne {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+  }
+
+  16% {
+    opacity: 0.55;
+    filter: blur(5px);
+  }
+
+  24% {
+    opacity: 0.12;
+  }
+
+  38% {
+    opacity: 0.9;
+    filter: blur(2px);
+  }
+
+  46% {
+    opacity: 0.3;
+  }
+
+  62%,
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    text-shadow: 0 0 54px color-mix(in oklab, var(--nubi-or) 45%, transparent);
+  }
+}
+
+.nubi-enseigne {
+  animation: nubi-enseigne 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- L'attente : la page de chargement ---
+
+   Le serveur prépare encore la page que le visiteur est déjà debout
+   devant la porte. Plutôt qu'une roue qui tourne, le nom du lieu, écrit
+   une fois en grisée et une fois en lumière : une bande de jour balaie
+   les lettres, en boucle, jusqu'à ce que la page arrive.
+
+   Le geste est écrit ici et non dans la page : `loading.tsx` ne porte
+   aucune couleur, aucun pixel, aucun `<style>` — la lumière suit les
+   tokens du site, donc elle change de température avec lui. */
+
+@keyframes nubi-eclaire {
+  from {
+    -webkit-mask-position: -120% 0;
+    mask-position: -120% 0;
+  }
+
+  to {
+    -webkit-mask-position: 220% 0;
+    mask-position: 220% 0;
+  }
+}
+
+.nubi-eclaire {
+  color: var(--nubi-ivoire);
+  text-shadow: 0 0 26px color-mix(in oklab, var(--nubi-or) 55%, transparent);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 44%,
+    var(--nubi-ivoire) 49%,
+    var(--nubi-ivoire) 51%,
+    transparent 56%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 44%,
+    var(--nubi-ivoire) 49%,
+    var(--nubi-ivoire) 51%,
+    transparent 56%,
+    transparent 100%
+  );
+  -webkit-mask-size: 240% 100%;
+  mask-size: 240% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-position: -120% 0;
+  animation: nubi-eclaire 2600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Le fil de l'attente : le même trait que celui de l'ouverture, mais
+   qui recommence — ici, on ne sait pas encore quand la porte s'ouvre. */
+.nubi-attente {
+  position: relative;
+  overflow: hidden;
+  width: min(18rem, 54vw);
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--nubi-or) 45%, transparent) 30%,
+    color-mix(in oklab, var(--nubi-lumiere) 45%, transparent) 70%,
+    transparent
+  );
+}
+
+@keyframes nubi-attente-led {
+  from {
+    translate: -140% 0;
+  }
+
+  to {
+    translate: 140% 0;
+  }
+}
+
+.nubi-attente::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26%;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--nubi-lumiere),
+    transparent
+  );
+  animation: nubi-attente-led 1800ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* --- La traversée : changer de page doit se sentir ---
@@ -2015,6 +2515,31 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   }
 }
 
+/* --- La porte de côté : le bouton qui reste dans l'angle ---
+
+   C'est du chrome, pas du contenu. La plaque prend donc le fond de nuit
+   du site et l'accent du lieu qu'elle traverse — le néon de la boîte, l'or
+   du sunset dehors, la braise de la salle — comme le bandeau du haut et
+   celui du pied (`body:has(main.nubi-…)` plus bas). Aucune couleur de
+   marque étrangère n'y entre : le combiné de WhatsApp se lit à sa forme et
+   se colore comme tout le reste, la loi des deux températures tient jusque
+   dans un logo.
+
+   Elle est montée AU-DESSUS du store d'ouverture (70) : la porte se voit
+   dès la première venue, pendant que l'enseigne s'allume. Le tray de
+   sélection de la carte, lui, passe devant (75) — une assiette posée dans
+   l'angle ne se laisse pas masquer par un bouton. */
+
+.nubi-flotte {
+  position: fixed;
+  right: clamp(1rem, 4vw, 2rem);
+  bottom: clamp(1rem, 4vw, 2rem);
+  z-index: 72;
+  display: grid;
+  place-items: center;
+  background-color: var(--nubi-noir);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2024,6 +2549,9 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   .nubi-rise,
   .nubi-velum,
   .nubi-filet,
+  .nubi-enseigne,
+  .nubi-eclaire,
+  .nubi-attente::after,
   .nubi-ampleur,
   .nubi-halo,
   .nubi-onde,
@@ -2046,6 +2574,13 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
     scale: 1 1;
   }
 
+  /* La lumière qui balayait le nom s'arrête, mais le nom reste écrit en
+     plein : ce qui disparaît ici, c'est le mouvement, pas l'écriture. */
+  .nubi-eclaire {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
   /* La main ne répond plus que par la couleur. */
   .nubi-photo,
   .nubi-glass,
@@ -2056,7 +2591,8 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   .nubi-saisie,
   .phone-field,
   .nubi-seuil::after,
-  .nubi-souligne::after {
+  .nubi-souligne::after,
+  .nubi-glisse {
     transition: none;
   }
 

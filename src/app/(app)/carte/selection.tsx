@@ -190,8 +190,11 @@ export function SelectionTray() {
     return null;
   }
 
+  /* `z-[75]` : la sélection passe devant la plaque WhatsApp flottante (72),
+     qui passe elle-même devant le store d'ouverture (70). Une assiette posée
+     dans l'angle ne se laisse pas masquer par un bouton. */
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 sm:px-6 sm:pb-6">
+    <div className="fixed inset-x-0 bottom-0 z-[75] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="nubi-nuit mx-auto max-w-[680px] border border-or/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <button
           type="button"
@@ -208,7 +211,7 @@ export function SelectionTray() {
             </span>
           </span>
 
-          <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/45">
+          <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
             {open ? "Réduire" : "Voir"}
           </span>
         </button>
@@ -233,7 +236,7 @@ export function SelectionTray() {
               <button
                 type="button"
                 onClick={clear}
-                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/40 transition-colors duration-300 hover:text-rouge-clair"
+                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-300 hover:text-rouge-clair"
               >
                 <X size={12} />
                 Vider

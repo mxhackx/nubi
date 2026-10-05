@@ -52,6 +52,31 @@ export function Glow({
 
 /* --- Surtitre : filet + capitales espacées --- */
 
+/* --- La marque ---
+
+   Le nom du lieu se lit dans sa police, même posé dans une étiquette ou
+   une phrase d'interface : `NUBI` en Revolve, le reste en Poppins. Le
+   geste est pris ici, une fois, aux exutoires de texte des primitives --
+   les pages n'ont pas à ledger un span, et aucune occurrence ne peut
+   être oubliée. Une chaîne qui ne porte pas le nom ressort intacte. */
+export function enMarque(texte: ReactNode): ReactNode {
+  if (typeof texte !== "string" || !texte.includes("NUBI")) {
+    return texte;
+  }
+
+  return texte
+    .split(/(NUBI)/g)
+    .map((partie, index) =>
+      partie === "NUBI" ? (
+        <span key={index} className="font-revolve">
+          NUBI
+        </span>
+      ) : (
+        partie
+      )
+    );
+}
+
 export function Eyebrow({
   children,
   tone = "or",
@@ -84,7 +109,7 @@ export function Eyebrow({
       <span
         className={`text-[10px] font-medium uppercase tracking-[0.32em] ${tones[tone]}`}
       >
-        {children}
+        {enMarque(children)}
       </span>
     </div>
   );
@@ -122,7 +147,7 @@ export function Cta({
 }: {
   children: ReactNode;
   href: string;
-  variant?: "solid" | "outline" | "ghost";
+  variant?: "solid" | "outline" | "ghost" | "pleine";
   size?: "md" | "lg";
   /* La teinte de la plaque. Par défaut `or` : le bouton prend l'accent de la
      page où il est posé — le violet de la boîte, le bleu de la terrasse,
@@ -141,6 +166,11 @@ export function Cta({
     solid: "",
     outline: "nubi-bouton-fruste",
     ghost: "nubi-bouton-nue",
+    /* La pleine couleur posée au repos : c'est exactement l'état que le
+       survol accorde aux trois autres, tenu d'emblée. Un fronton qui pose
+       deux portes peut donc les distinguer sans inventer une quatrième
+       matière — la principale est pleine, la seconde reste en glace. */
+    pleine: "nubi-bouton-pleine",
   };
 
   const teintes = {
@@ -151,10 +181,12 @@ export function Cta({
   };
 
   /* Deux pas seulement. `md` est le bouton de partout ; `lg` est réservé aux
-     fronts où le bouton doit tenir contre un titre monumentale. */
+     fronts où le bouton doit tenir contre un titre monumentale — et il prend
+     pour cela toute la place qu'on lui donne : `w-full` sur la colonne du
+     hero, 64 px de haut pour que la porte se voie de loin. */
   const sizes = {
     md: "gap-4 px-7 py-4 text-[10px]",
-    lg: "gap-5 px-10 py-5 text-[12px]",
+    lg: "h-16 w-full gap-5 px-10 text-[13px]",
   };
 
   return (
@@ -274,7 +306,7 @@ export function PageHero({
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               {lead && (
                 <p className="max-w-md text-sm leading-7 text-ivoire/60">
-                  {lead}
+                  {enMarque(lead)}
                 </p>
               )}
 
@@ -284,8 +316,8 @@ export function PageHero({
         </div>
 
         {footer && (
-          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
-            {footer}
+          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+            {enMarque(footer)}
           </div>
         )}
       </div>
@@ -351,7 +383,7 @@ export function SectionHeading({
             align === "center" ? "mx-auto max-w-lg" : "max-w-md"
           }`}
         >
-          {lead}
+          {enMarque(lead)}
         </p>
       )}
     </div>
@@ -397,8 +429,8 @@ export function ReserveBanner({
         </Display>
 
         {lead && (
-          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/45">
-            {lead}
+          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/60">
+            {enMarque(lead)}
           </p>
         )}
 

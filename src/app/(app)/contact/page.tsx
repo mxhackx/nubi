@@ -54,7 +54,7 @@ const inputClasses =
  "nubi-saisie w-full px-4 py-3.5 text-sm";
 
 const labelClasses =
- "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
+ "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
 
 export default function ContactPage() {
   const [form, setForm] = useState<Form>({
@@ -137,29 +137,34 @@ export default function ContactPage() {
             />
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-ivoire/50 md:col-span-5">
+          <p className="max-w-sm text-sm leading-7 text-ivoire/60 md:col-span-5">
             Trois façons de rejoindre NUBI — sur place, par téléphone ou par
             message. Nous répondons à toutes les demandes.
           </p>
         </div>
 
+        {/* Les trois fiches étaient des panneaux d'encre posés en travers
+            d'une page blanche : la page se lisait alors par trois trous noirs.
+            Elles prennent le fond de la page et l'argent au survol. Le survol
+            de la pastille garde une écriture claire — sur le jour, `lumiere`
+            vaut le bleu profond (#1B4A5C) et l'encre ne s'y lit pas (2,1). */}
         <div className="grid gap-px overflow-hidden border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
           {details.map(({ icon: Icon, label, title, description }, index) => (
             <div
               key={label}
-              className="group bg-noir-profond p-8 transition-colors duration-500 hover:bg-noir md:p-10"
+              className="group bg-blanc p-8 transition-colors duration-500 hover:bg-argent md:p-10"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-noir">
+                <div className="flex h-10 w-10 items-center justify-center border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-blanc">
                   <Icon className="h-4 w-4 stroke-[1.5]" />
                 </div>
 
-                <span className="text-[9px] tracking-[0.2em] text-ivoire/30">
+                <span className="text-[9px] tracking-[0.2em] text-ivoire/60">
                   0{index + 1}
                 </span>
               </div>
 
-              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-ivoire/45">
+              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
                 {label}
               </p>
 
@@ -167,7 +172,7 @@ export default function ContactPage() {
                 {title}
               </p>
 
-              <p className="mt-2 text-xs leading-6 text-ivoire/40">
+              <p className="mt-2 text-xs leading-6 text-ivoire/60">
                 {description}
               </p>
             </div>
@@ -175,8 +180,10 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* HORAIRES */}
-      <section className="border-y border-ivoire/10 bg-noir-profond">
+      {/* HORAIRES — une bande de filet sur le blanc, pas un bandeau d'encre :
+          la page est écrite sur la glace, le noir ne revient que par les
+          cadres photo et le bandeau final. */}
+      <section className="border-y border-ivoire/10">
         <div className="nubi-shell flex flex-col gap-10 py-12 md:flex-row md:items-center md:justify-between md:py-14">
           <div className="flex items-center gap-5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-or/40 text-or">
@@ -184,15 +191,15 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-ivoire/45">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
                 Horaires d&apos;ouverture
               </p>
 
               <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
                 {HOURS.map((hour) => (
-                  <p key={hour.days} className="text-xs text-ivoire/55">
+                  <p key={hour.days} className="text-xs text-ivoire/60">
                     {hour.days}{" "}
-                    <span className={hour.time === "Fermé" ? "text-ivoire/30" : "text-or"}>
+                    <span className={hour.time === "Fermé" ? "text-ivoire/60" : "text-or"}>
                       {hour.time}
                     </span>
                   </p>
@@ -214,7 +221,7 @@ export default function ContactPage() {
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/50 transition-colors hover:text-or"
+            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-or"
           >
             Ouvrir dans Google Maps
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -244,7 +251,7 @@ export default function ContactPage() {
                     {CONTACT.address.district} · {CONTACT.address.street}
                   </p>
 
-                  <p className="mt-1 text-xs leading-5 text-ivoire/40">
+                  <p className="mt-1 text-xs leading-5 text-ivoire/60">
                     {CONTACT.address.city} · {CONTACT.address.country}
                   </p>
                 </div>
@@ -258,8 +265,11 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* MESSAGE */}
-      <section className="border-t border-ivoire/10 bg-noir-profond">
+      {/* MESSAGE — la grande plaque du formulaire prend l'argent (#cdd8e2),
+          le reflet froid de la marque : la page reste blanche de bout en
+          bout, mais le formulaire ne se lit pas collé à la carte. Les
+          blancs de NUBI sont voilés et froids, jamais crème — pas de nacré. */}
+      <section className="border-t border-ivoire/10 bg-argent">
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
             <Eyebrow rule>Message</Eyebrow>
@@ -270,14 +280,14 @@ export default function ContactPage() {
               <span className="text-or">Écrivez-nous.</span>
             </h2>
 
-            <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/50">
+            <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/60">
               Une demande particulière, un événement privé ou une question
               concernant NUBI ? Laissez-nous un message, l&apos;équipe vous
               répond.
             </p>
 
             <div className="mt-12 border-t border-ivoire/10 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/40">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
                 Pour une réservation
               </p>
 
@@ -335,7 +345,7 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-[10px] text-ivoire/40">
+                <p className="mt-2 text-[10px] text-ivoire/60">
                   Sélectionnez votre pays puis saisissez votre numéro.
                 </p>
               </div>
@@ -396,8 +406,8 @@ export default function ContactPage() {
             )}
 
             <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xs text-[10px] leading-5 text-ivoire/40">
-                Votre demande sera transmise directement à l&apos;équipe NUBI.
+              <p className="max-w-xs text-[10px] leading-5 text-ivoire/60">
+                Votre demande sera transmise directement à l&apos;équipe <span className="font-revolve">NUBI</span>.
               </p>
 
               <button

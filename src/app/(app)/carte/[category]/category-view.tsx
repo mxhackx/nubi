@@ -104,7 +104,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
                   <div className="flex items-center justify-between gap-4 border-t border-ivoire/10 px-5 py-4">
                     <Link
                       href={itemHref(item)}
-                      className="inline-flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/45 transition-colors duration-500 hover:text-or"
+                      className="inline-flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-500 hover:text-or"
                     >
                       Découvrir
                       <ArrowRight
@@ -138,7 +138,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
               {nextSection.title}
             </Link>
 
-            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
+            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               {nextSection.subtitle}
             </p>
           </div>

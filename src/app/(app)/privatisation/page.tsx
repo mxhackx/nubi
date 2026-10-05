@@ -95,7 +95,7 @@ export default function PrivatisationPage() {
             </div>
 
             <div className="md:col-span-4 md:col-start-9">
-              <p className="text-sm leading-7 text-ivoire/50">
+              <p className="text-sm leading-7 text-ivoire/60">
                 Un anniversaire sur la terrasse, une grande table au restaurant,
                 une fête privée dans la boîte : le lieu se loue entier, pas à
                 moitié.
@@ -107,10 +107,15 @@ export default function PrivatisationPage() {
             </div>
           </div>
 
+          {/* Les trois cadres sont des PHOTOS suivies de leur fiche, posées
+              sur le blanc de la page : la cellule était d'encre, ce qui
+              faisait trois bandeaux noirs au milieu d'une page blanche. Le
+              corps de fiche reprend le fond de la page et le liseré de la
+              grille fait la séparation. */}
           <div className="grid grid-cols-1 gap-px bg-ivoire/10 md:grid-cols-3">
             {cadres.map((cadre) => (
-              <article key={cadre.number} className="group bg-noir">
-                <div className="aspect-[4/5] overflow-hidden">
+              <article key={cadre.number} className="group bg-blanc">
+                <div className="aspect-[4/5] overflow-hidden bg-noir">
                   <img
                     src={cadre.image}
                     alt={cadre.name}
@@ -128,7 +133,7 @@ export default function PrivatisationPage() {
                     {cadre.name}
                   </h3>
 
-                  <p className="mt-4 text-sm leading-7 text-ivoire/50">
+                  <p className="mt-4 text-sm leading-7 text-ivoire/60">
                     {cadre.line}
                   </p>
                 </div>
@@ -142,7 +147,12 @@ export default function PrivatisationPage() {
           LE DÉROULÉ
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
+      {/* La page se lit tout en blanc, dans les deux températures de la
+          marque : le fond prend `blanc` (#eef3f7, la lumière du jour, jamais
+          un blanc pur) et cette bande prend l'argent (#cdd8e2), le reflet
+          froid. Les blancs de NUBI sont voilés et froids, jamais crème — pas
+          de nacré ici. */}
+      <section className="border-t border-ivoire/10 bg-argent px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <Eyebrow>02 / Comment ça se passe</Eyebrow>
@@ -173,7 +183,7 @@ export default function PrivatisationPage() {
                     {etape.title}
                   </h3>
 
-                  <p className="mt-3 max-w-md text-sm leading-7 text-ivoire/50">
+                  <p className="mt-3 max-w-md text-sm leading-7 text-ivoire/60">
                     {etape.line}
                   </p>
                 </div>
@@ -198,7 +208,7 @@ export default function PrivatisationPage() {
               <span className="text-or">pour un événement privé.</span>
             </Display>
 
-            <p className="mt-9 max-w-md text-sm leading-8 text-ivoire/50">
+            <p className="mt-9 max-w-md text-sm leading-8 text-ivoire/60">
               Un message, un appel : l&apos;équipe répond du mardi au dimanche et
               vous donne une réponse ferme sur la date.
             </p>
@@ -215,7 +225,7 @@ export default function PrivatisationPage() {
               </Cta>
             </div>
 
-            <p className="mt-10 max-w-md border-t border-ivoire/10 pt-6 text-[10px] uppercase leading-6 tracking-[0.2em] text-ivoire/40">
+            <p className="mt-10 max-w-md border-t border-ivoire/10 pt-6 text-[10px] uppercase leading-6 tracking-[0.2em] text-ivoire/60">
               Aucun acompte n&apos;est demandé en ligne : le format, les horaires
               et le budget se conviennent avec l&apos;équipe.
             </p>

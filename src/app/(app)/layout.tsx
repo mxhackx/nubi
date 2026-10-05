@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Footer, Header } from "./components/restaurant-ui";
 import { Grain } from "./components/nubi-ui";
+import { BoutonWhatsApp } from "./components/nubi-flotte";
 import {
   NubiJauge,
   NubiOuverture,
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <NubiJauge />
       <NubiTraversee />
       <NubiOuverture />
+      <BoutonWhatsApp />
       <Header />
       <div className="flex-1">{children}</div>
       <Footer />

@@ -8,7 +8,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  InspectIcon as Instagram,
   MapPin,
   Play,
   Sparkles,
@@ -35,6 +34,7 @@ import {
   SectionHeading,
   UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
+import { Instagram } from "@/app/(app)/components/marques";
 
 const MENU_LIMIT = 6;
 
@@ -87,14 +87,45 @@ const marqueeWords = [
   "NIGHT",
 ];
 
+/* Six photos, douze colonnes et huit rangées : la mosaïque se pose par
+   place, pas par flux.
+
+   Un flux `grid-cols-12` avec des `aspect-*` et des décalages ne peut pas
+   tomber juste : la rangée prend la hauteur de sa cellule la plus haute —
+   ici la grande verticale de gauche — et les deux cellules du milieu, plus
+   courtes, laissent un trou plein d'air sous elles. Ce trou était l'image
+   manquante.
+
+   Donc chaque cellule DIT où elle va (`col-start` / `row-start`) et combien
+   de rangées elle tient (`row-span`), et le bandeau a une hauteur : les
+   rangées font un huitième chacune et les six cellules se recouvrent
+   exactement, colonne par colonne. Les trois colonnes ne se coupent pas au
+   même rang (4ᵉ à gauche, 3ᵉ au milieu, 5ᵉ à droite) — c'est ce décalage qui
+   garde la cascade, sans jamais ouvrir de vide. Les largeurs restent
+   inégales (5 · 3 · 4) : la grande verticale commande.
+
+   Les hauteurs de case sont calculées sur les six sources, toutes verticales
+   (0,67 et 0,75) : aucune ne dépasse 1,2 ni ne descend sous 0,54, donc
+   `object-cover` ne rogne qu'un bord et ne coupe personne en deux.
+
+   Les classes de base (`col-span-2`, `aspect-*`, `mt-*`) ne servent plus
+   qu'au mobile, où la mosaïque se dépile en deux colonnes et où c'est le
+   ratio de chaque photo qui donne sa hauteur à la case. */
 const galleryCells = [
-  "col-span-2 aspect-[0.8] md:col-span-5",
-  "col-span-1 mt-10 aspect-square md:col-span-3 md:mt-20",
-  "col-span-1 aspect-[0.8] md:col-span-4",
-  "col-span-2 mt-4 aspect-[1.5] md:col-span-4 md:-mt-16",
-  "col-span-1 aspect-[0.8] md:col-span-4 md:mt-16",
-  "col-span-1 aspect-[0.8] md:col-span-4",
+  "col-span-2 aspect-[0.8] md:col-span-5 md:col-start-1 md:row-span-4 md:row-start-1 md:aspect-auto",
+  "col-span-1 mt-10 aspect-square md:col-span-3 md:col-start-6 md:row-span-3 md:row-start-1 md:mt-0 md:aspect-auto",
+  "col-span-1 aspect-[0.8] md:col-span-4 md:col-start-9 md:row-span-5 md:row-start-1 md:aspect-auto",
+  "col-span-2 mt-4 aspect-[1.5] md:col-span-3 md:col-start-6 md:row-span-5 md:row-start-4 md:mt-0 md:aspect-auto",
+  "col-span-1 aspect-[0.8] md:col-span-5 md:col-start-1 md:row-span-4 md:row-start-5 md:aspect-auto",
+  "col-span-1 aspect-[0.8] md:col-span-4 md:col-start-9 md:row-span-3 md:row-start-6 md:aspect-auto",
 ];
+
+/* La hauteur du bandeau, donc la hauteur d'une rangée. `72vw` tient le
+   rapport d'ensemble à peu près au carré quelle que soit la largeur ; les
+   bornes l'empêchent de s'écraser sur une tablette ni de s'étirer sur un
+   grand écran. */
+const galleryCadre =
+  "grid grid-cols-2 gap-3 md:h-[clamp(600px,72vw,1020px)] md:grid-cols-12 md:grid-rows-[repeat(8,minmax(0,1fr))] md:gap-5";
 
 function StrangeWord({
   children,
@@ -215,7 +246,7 @@ export default function NubiNightPage() {
     images[index] || FALLBACK_GALLERY[index % FALLBACK_GALLERY.length];
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-club bg-noir text-ivoire">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(24,56,45,0.28),transparent_35%)]" />
 
@@ -370,7 +401,7 @@ export default function NubiNightPage() {
                 aria-hidden="true"
               />
 
-              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-ivoire/30 md:block">
+              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-ivoire/60 md:block">
                 No sleep / No rules / Just{" "}
                 <span className="font-revolve">NUBI</span>
               </div>
@@ -394,7 +425,7 @@ export default function NubiNightPage() {
 
         <div className="absolute bottom-10 right-6 z-10 hidden md:block">
           <div className="flex items-center gap-4 [writing-mode:vertical-rl]">
-            <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/40">
+            <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/60">
               Music · Food · People · Energy
             </span>
 
@@ -674,7 +705,7 @@ export default function NubiNightPage() {
             </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-5">
+          <div className={galleryCadre}>
             {isGalleryLoading
               ? galleryCells.map((cellClasses, index) => (
                   <div

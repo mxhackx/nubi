@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
+  MapPin,
   Martini,
   Sun,
   Waves,
 } from "lucide-react";
 import { NUBI_IMAGES, TERRACE_GALLERY } from "@/lib/nubi/images";
 import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
+import { CONTACT } from "@/lib/nubi/brand";
 import {
   Display,
   Eyebrow,
@@ -39,6 +41,9 @@ function firstAlbumUrls(albums: ApiGalleryAlbum[]): string[] {
     .filter(Boolean);
 }
 
+/* Les trois temps du jour, comme les trois principes du restaurant : un
+   numéro, une image, un texte. La photo est en haut de la cellule,
+   l'écriture dessous — rien n'est posé sur l'image. */
 const moments = [
   {
     number: "01",
@@ -46,6 +51,8 @@ const moments = [
     label: "Lumière douce",
     text: "Un café, l'air du large, la terrasse qui s'éveille.",
     Icon: Sun,
+    image: NUBI_IMAGES.terrasseCabanesAlignees,
+    alt: "La terrasse au matin",
   },
   {
     number: "02",
@@ -53,6 +60,8 @@ const moments = [
     label: "Sous le soleil",
     text: "Déjeuner, discuter, laisser le temps ralentir.",
     Icon: Waves,
+    image: NUBI_IMAGES.terrasseChaisesColoriees,
+    alt: "Une table d'après-midi sur la terrasse",
   },
   {
     number: "03",
@@ -60,7 +69,20 @@ const moments = [
     label: "Golden hour",
     text: "La lumière descend, les verres arrivent.",
     Icon: Martini,
+    image: NUBI_IMAGES.soireeCocktailTerrasse,
+    alt: "Un cocktail sur la terrasse au coucher du soleil",
   },
+];
+
+/* La mosaïque de la galerie : deux cellules en haut (7/5), trois en bas
+   (4/4/4). Les hauteurs sont données par l'aspect, jamais par un décalage
+   — le jour ne se bouscule pas. */
+const galleryCells = [
+  "col-span-2 aspect-[1.15] md:col-span-7",
+  "col-span-2 aspect-[1.15] md:col-span-5",
+  "col-span-1 aspect-[0.85] md:col-span-4",
+  "col-span-1 aspect-[0.85] md:col-span-4",
+  "col-span-2 aspect-[1.5] md:col-span-4",
 ];
 
 export default function TerrassePage() {
@@ -94,10 +116,17 @@ export default function TerrassePage() {
 
   const images = gallery ?? FALLBACK_GALLERY;
 
-  const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
+  /* Une image demandée hors de la réponse revient au repli local : la
+     grille ne se vide jamais, même si l'album de la base est court. */
+  const photo = (index: number) =>
+    images[index] || FALLBACK_GALLERY[index % FALLBACK_GALLERY.length];
 
   return (
     <main className="nubi-jour nubi-terrasse bg-blanc text-encre">
+      {/* =========================================================
+          HERO
+      ========================================================= */}
+
       <PageHero
         image={NUBI_IMAGES.terrasseVueJour}
         eyebrow="NUBI · Cotonou · Terrasse"
@@ -109,7 +138,10 @@ export default function TerrassePage() {
         tone="lumiere"
         footer={
           <>
-            <span>Route des Pêches · Togbin</span>
+            <span>
+              {CONTACT.address.street} · {CONTACT.address.city}
+            </span>
+
             <span className="hidden items-center gap-3 md:flex">
               Découvrir
               <ArrowDown className="h-3 w-3" />
@@ -118,17 +150,66 @@ export default function TerrassePage() {
         }
       />
 
-      <section className="border-t border-ivoire/10 py-28 md:py-40">
+      {/* =========================================================
+          01 — LE DEHORS (le manifeste, deux colonnes)
+      ========================================================= */}
+
+      <section
+        id="esprit"
+        className="nubi-voile-ciel relative border-t border-ivoire/10 py-28 text-noir md:py-40"
+      >
+        <div className="nubi-shell relative">
+          <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-start lg:gap-24">
+            <div>
+              <Eyebrow tone="or">01 / Le dehors</Eyebrow>
+
+              <Display className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)] text-noir">
+                Le soleil,
+                <br />
+                <span className="text-vert">le vent,</span>
+                <br />
+                <span className="text-noir/55">et le temps.</span>
+              </Display>
+
+              <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
+                <span className="text-or">Terrasse</span>
+                <span className="mx-3 text-noir/55">/</span>
+                <span className="text-noir/60">Cotonou</span>
+              </div>
+            </div>
+
+            <div className="md:pt-4">
+              <p className="max-w-[820px] font-revolve text-[1.6rem] leading-[1.2] tracking-[-0.02em] text-noir md:text-[2.1rem]">
+                Une autre manière de vivre <span className="font-revolve">NUBI</span> : un espace de respiration, où
+                la lumière prend autant de place que la table.
+              </p>
+
+              <p className="mt-10 max-w-md border-t border-noir/10 pt-8 text-sm leading-7 text-noir/60">
+                La terrasse ne demande pas qu&apos;on se presse. Elle est
+                ouverte sur l&apos;air du large, elle change de visage avec le
+                jour, et elle garde le même rythme du premier café au dernier
+                verre.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          02 — LES HEURES (les trois temps, en cellules photo)
+      ========================================================= */}
+
+      <section id="heures" className="py-28 md:py-40">
         <div className="nubi-shell">
           <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="Une journée à NUBI"
+              eyebrow="02 / Les heures"
               title="Au fil"
               accent="des heures."
               tone="or"
             />
 
-            <p className="max-w-sm text-sm leading-7 text-ivoire/50">
+            <p className="max-w-sm text-sm leading-7 text-noir/60">
               La terrasse change naturellement de visage au fil de la journée.
             </p>
           </div>
@@ -137,235 +218,197 @@ export default function TerrassePage() {
             {moments.map((moment) => (
               <article
                 key={moment.number}
-                className="group relative border border-mauve/25 bg-nuit p-8 transition-all duration-500 hover:border-or"
+                className="nubi-nuit group flex flex-col border border-ivoire/10 bg-nuit transition-colors duration-500 hover:border-or"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] tracking-[0.25em] text-or">
-                    {moment.number}
-                  </span>
-
-                  <moment.Icon
-                    className="h-5 w-5 text-lumiere"
-                    strokeWidth={1}
+                <div className="relative aspect-[0.95] overflow-hidden">
+                  <Image
+                    src={moment.image}
+                    alt={moment.alt}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="nubi-photo nubi-crop-centre transition duration-1000 group-hover:scale-105"
                   />
                 </div>
 
-                <div className="mt-28">
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-ivoire/40">
-                    {moment.label}
-                  </p>
+                <div className="flex flex-1 flex-col p-8">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] tracking-[0.25em] text-or">
+                      {moment.number}
+                    </span>
 
-                  <h3 className="mt-3 font-revolve text-[2.2rem] leading-[0.86] tracking-[-0.02em] text-ivoire">
-                    {moment.title}
-                  </h3>
+                    <moment.Icon
+                      className="h-5 w-5 text-lumiere"
+                      strokeWidth={1}
+                    />
+                  </div>
 
-                  <p className="mt-5 max-w-xs text-sm leading-7 text-ivoire/50">
-                    {moment.text}
-                  </p>
+                  <div className="mt-16">
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-ivoire/60">
+                      {moment.label}
+                    </p>
+
+                    <h3 className="mt-3 font-revolve text-[2.2rem] leading-[0.86] tracking-[-0.02em] text-ivoire">
+                      {moment.title}
+                    </h3>
+
+                    <p className="mt-5 max-w-xs text-sm leading-7 text-ivoire/50">
+                      {moment.text}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="absolute bottom-0 left-0 h-px w-0 bg-or transition-all duration-500 group-hover:w-full" />
+                <div className="h-px w-0 bg-or transition-all duration-500 group-hover:w-full" />
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="nubi-voile-ciel border-t border-ivoire/10 py-28 text-noir md:py-40">
+      {/* =========================================================
+          03 — LA GALERIE (la mosaïque du lieu)
+      ========================================================= */}
+
+      <section
+        id="galerie"
+        className="relative border-t border-ivoire/10 py-28 md:py-40"
+      >
         <div className="nubi-shell">
-          <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
-            <div className="lg:col-span-4">
-              <Eyebrow rule>L&apos;esprit de la terrasse</Eyebrow>
+          <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="03 / La galerie"
+              title="Vue"
+              accent="sur la mer."
+              tone="or"
+            />
 
-              <div className="mt-8 h-px w-16 bg-noir/20" />
+            <p className="max-w-sm text-sm leading-7 text-noir/60">
+              Les mêmes tables, la même lumière, selon l&apos;heure où
+              l&apos;on s&apos;assoit.
+            </p>
+          </div>
 
-              <p className="mt-8 max-w-xs text-sm leading-7 text-noir/50">
-                Une autre manière de vivre NUBI.
-              </p>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
+            {isGalleryLoading
+              ? galleryCells.map((cellClasses, index) => (
+                  <div
+                    key={`skeleton-${index}`}
+                    className={`${cellClasses} animate-pulse border border-noir/10 bg-noir/[0.06]`}
+                  />
+                ))
+              : galleryCells.map((cellClasses, index) => (
+                  <div
+                    key={photo(index)}
+                    className={`relative overflow-hidden border border-noir/10 transition-colors duration-500 hover:border-ciel ${cellClasses}`}
+                  >
+                    <Image
+                      src={photo(index)}
+                      alt={`La terrasse, image ${index + 1}`}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 50vw"
+                      className="nubi-photo nubi-crop-centre transition duration-1000 hover:scale-[1.04]"
+                    />
+                  </div>
+                ))}
+          </div>
+        </div>
+      </section>
 
-              <div className="mt-16 hidden text-[10px] uppercase tracking-[0.3em] lg:block">
-                <span className="text-or">01</span>
-                <span className="mx-3 text-noir/30">/</span>
-                <span className="text-noir/50">Terrasse</span>
-              </div>
-            </div>
+      {/* =========================================================
+          04 — LE LIEU (où s'asseoir dehors)
+      ========================================================= */}
 
-            <div className="lg:col-span-8">
-              <h2 className="font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-noir">
-                Le soleil,
+      <section
+        id="lieu"
+        className="relative border-t border-ivoire/10 py-28 md:py-40"
+      >
+        <div className="nubi-shell">
+          <div className="grid gap-12 md:grid-cols-2 md:items-center">
+            <div>
+              <Eyebrow tone="or">04 / Le lieu</Eyebrow>
+
+              <Display className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)] text-noir">
+                Vingt minutes
                 <br />
-                <span className="text-vert">le vent,</span>
-                <br />
-                <span className="text-noir/30">et le temps.</span>
-              </h2>
+                <span className="text-vert">hors de la ville.</span>
+              </Display>
 
-              <p className="mt-12 max-w-md border-t border-noir/10 pt-8 text-sm leading-7 text-noir/50">
-                Un espace de respiration, où la lumière prend autant de place
-                que la table.
+              <p className="mt-10 max-w-md text-sm leading-7 text-noir/60">
+                La terrasse est la première chose que l&apos;on voit en
+                arrivant : une ligne de tables face à l&apos;eau, à Togbin,
+                sur la Route des Pêches.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section className="py-3 md:py-5">
-        <div className="nubi-shell">
-          <div className="relative mx-auto max-w-[1500px] overflow-hidden border border-argent transition-colors duration-500 hover:border-ciel">
-            <div className="relative h-[65vh] min-h-[520px]">
-              <Image
-                src={photo(0)}
-                alt="Table extérieure"
-                fill
-                sizes="100vw"
-                className="object-cover transition duration-1000 hover:scale-[1.025]"
-              />
-
-              {/* Repli visuel le temps de la réponse de la galerie. */}
-              {isGalleryLoading ? (
-                <div className="absolute inset-0 animate-pulse bg-nuit" />
-              ) : null}
-            </div>
-
-            {/* Rien d'écrit sur la photo : la légende descend sous le
-                cadre, sur la nuit du lieu. */}
-            <div className="nubi-nuit flex flex-col gap-6 border-t border-ivoire/10 bg-nuit px-8 py-9 md:flex-row md:items-end md:justify-between md:px-12">
-              <p className="font-revolve text-5xl leading-[0.86] tracking-[-0.02em] text-ivoire md:text-7xl">
-                À ciel ouvert.
-              </p>
-
-              <div className="flex items-center gap-5">
-                <span className="border border-ivoire/35 px-3 py-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/80">
-                  02 / Atmosphère
-                </span>
-
-                <div className="flex items-center gap-4">
-                  <span className="h-px w-14 bg-or" />
-
-                  <Eyebrow>NUBI Terrasse</Eyebrow>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-3 md:py-5">
-        <div className="nubi-shell">
-          <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-12">
-            <div className="nubi-nuit group flex min-h-[650px] flex-col overflow-hidden border border-argent md:col-span-7">
-              <div className="relative flex-1">
-                <Image
-                  src={photo(1)}
-                  alt="Moment sur la terrasse"
-                  fill
-                  sizes="60vw"
-                  className="object-cover transition duration-1000 group-hover:scale-105"
-                />
-
-                {isGalleryLoading ? (
-                  <div className="absolute inset-0 animate-pulse bg-nuit" />
-                ) : null}
-              </div>
-
-              {/* Le titre est posé sous la photo, dans la nuit du cadre :
-                  rien n'est écrit sur l'image. */}
-              <div className="flex items-end justify-between gap-6 border-t border-ivoire/10 bg-nuit px-8 py-7">
-                <p className="font-revolve text-4xl leading-[0.86] tracking-[-0.02em] text-ivoire md:text-5xl">
-                  Rester un peu.
-                </p>
-
-                <span className="text-[10px] uppercase tracking-[0.3em] text-ivoire/60">
-                  03 / Le moment
-                </span>
-              </div>
-            </div>
-
-            <div className="relative min-h-[650px] overflow-hidden border border-argent bg-ciel-profond p-8 md:col-span-5 md:p-12">
-              <div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-lumiere/10 blur-3xl" />
-
-              <div className="relative flex h-full flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <Eyebrow tone="ivoire">04 / L&apos;expérience</Eyebrow>
-
-                  <span className="h-2 w-2 bg-or" />
-                </div>
-
-                <div>
-                  <Display className="text-[clamp(2.2rem,5vw,4.2rem)]">
-                    Pas besoin
-                    <br />
-                    <span className="text-lumiere">de se presser.</span>
-                  </Display>
-
-                  <UnderlineLink href="/book" className="mt-10">
-                    Réserver
-                  </UnderlineLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="nubi-voile-jour border-t border-ivoire/10 py-28 text-noir md:py-40">
-        <div className="nubi-shell">
-          <div className="relative mx-auto max-w-[1100px] text-center">
-            <div className="flex items-center justify-center gap-4">
-              <span className="h-px w-14 bg-or" />
-
-              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-vert">
-                NUBI · Terrasse
+            <div className="nubi-nuit relative overflow-hidden border border-ivoire/10 bg-nuit p-8 transition-colors duration-500 hover:border-or md:p-12">
+              <span className="flex h-16 w-16 items-center justify-center border border-or/40">
+                <MapPin className="h-7 w-7 text-or" strokeWidth={1} />
               </span>
 
-              <span className="h-px w-14 bg-or" />
+              <h3 className="mt-10 font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire">
+                {CONTACT.address.city}
+              </h3>
+
+              <p className="mt-4 max-w-[400px] text-sm leading-7 text-ivoire/50">
+                {CONTACT.address.street}, {CONTACT.address.district},{" "}
+                {CONTACT.address.city} — pour un déjeuner, un goûter ou un
+                verre au coucher du soleil.
+              </p>
+
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-10 inline-flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.25em] text-or transition-colors duration-500 hover:text-lumiere"
+              >
+                Voir l&apos;itinéraire
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <h2 className="mt-8 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-noir">
-              La journée
+      {/* =========================================================
+          LE SOIR (la planche pleine largeur, puis la porte unique)
+
+          Une seule bande de fin : la photo du soir pose le lieu, son
+          bandeau d'encre porte le titre et les deux portes latérales. La
+          réservation, elle, n'est plus dite deux fois — le `ReserveBanner`
+          qui suit en est la seule voix.
+      ========================================================= */}
+
+      <section className="border-t border-ivoire/10">
+        <div className="relative h-[70vh] min-h-[460px]">
+          <Image
+            src={NUBI_IMAGES.soireeTerrasseBar}
+            alt="Fin de journée sur la terrasse"
+            fill
+            sizes="100vw"
+            className="nubi-photo nubi-crop-bas"
+          />
+        </div>
+
+        {/* La nuit du lieu sous la photo : le titre s'écrit dans le bandeau,
+            jamais sur l'image. */}
+        <div className="nubi-nuit border-t border-ivoire/10 bg-nuit px-6 py-16 md:px-10 md:py-20">
+          <div className="nubi-shell flex flex-col items-center gap-7 text-center">
+            <Eyebrow tone="lumiere">
+              {CONTACT.address.district} · {CONTACT.address.city}
+            </Eyebrow>
+
+            <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              À ciel ouvert,
               <br />
-              <span className="text-vert">autrement.</span>
-            </h2>
+              <span className="text-or">jusqu&apos;au soir.</span>
+            </Display>
 
-            <p className="mx-auto mt-9 max-w-sm text-sm leading-7 text-noir/50">
-              Du premier café au dernier verre, sans imposer son rythme.
-            </p>
-
-            <div className="mt-10 flex justify-center">
+            <div className="flex flex-col items-center justify-center gap-7 sm:flex-row sm:gap-12">
               <UnderlineLink href="/restaurant" tone="or">
                 Voir aussi le restaurant
               </UnderlineLink>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section className="py-3 md:py-5">
-        <div className="nubi-shell">
-          <div className="overflow-hidden border border-argent">
-            <div className="relative h-[60vh] min-h-[440px]">
-              <Image
-                src={NUBI_IMAGES.soireeTerrasseBar}
-                alt="Fin de journée sur la terrasse"
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-            </div>
-
-            {/* La nuit du lieu sous la photo : le titre y est écrit, pas sur
-                l'image. */}
-            <div className="nubi-nuit flex flex-col items-center gap-6 bg-nuit px-6 py-12 text-center md:py-14">
-              <Eyebrow tone="lumiere">
-                Route des Pêches · Cotonou
-              </Eyebrow>
-
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                La lumière dorée.
-              </Display>
-
-              <UnderlineLink href="/club">
+              <UnderlineLink href="/club" tone="or">
                 Découvrir la nuit
-                <ArrowRight className="h-3.5 w-3.5" />
               </UnderlineLink>
             </div>
           </div>

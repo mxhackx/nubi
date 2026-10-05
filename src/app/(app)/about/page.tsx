@@ -7,7 +7,6 @@ import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
   Display,
   Eyebrow,
-  Glow,
   PageHero,
   ReserveBanner,
   UnderlineLink,
@@ -36,7 +35,7 @@ const principles = [
 
 export default function AboutPage() {
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
         eyebrow="NUBI · À propos"
@@ -56,9 +55,11 @@ export default function AboutPage() {
         }
       />
 
-      <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#130932" opacity="30" className="-left-32 top-10" />
-        <Glow color="#B98CE8" opacity="12" className="-right-24 bottom-0" />
+      {/* Une page de jour ne porte pas de `Glow` : la veilleuse colorée est
+          un geste de nuit, sur le blanc elle ne fait qu'une tache. Le fond
+          prend le blanc de la marque (`--nubi-blanc`, #eef3f7) et les bandes
+          de photos restent des bandes de photos. */}
+      <section className="relative overflow-hidden py-28 md:py-40">
 
         <div className="nubi-shell relative">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
@@ -75,13 +76,13 @@ export default function AboutPage() {
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-sm leading-7 text-ivoire/50">
+                <p className="text-sm leading-7 text-ivoire/60">
                   La cuisine rencontre la musique. Le jour rencontre la
                   nuit. Les traditions rencontrent les nouvelles façons de
                   créer, de partager et de vivre.
                 </p>
 
-                <p className="mt-6 text-sm leading-7 text-ivoire/50">
+                <p className="mt-6 text-sm leading-7 text-ivoire/60">
                   Chaque détail de NUBI est pensé pour créer une expérience
                   cohérente, de l&apos;assiette à l&apos;espace, de
                   l&apos;accueil à l&apos;atmosphère.
@@ -92,22 +93,29 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-ivoire/10 bg-noir-profond">
+      {/* La bande des trois temps reste une bande de photos, mais elle
+          redevient des PHOTOS : à 30 % sur un fond noir, elles lisaient
+          « trois panneaux vides » au milieu d'une page blanche. Chaque cadre
+          declare son fond d'encre (`bg-noir`), ce qui rend l'ivoire a tout ce
+          qui s'ecrit dessus, et le titre le dit explicitement — un titre sans
+          classe de couleur herite de l'encre de la page et disparait sur la
+          photo. */}
+      <section className="border-y border-ivoire/10">
         <div className="grid grid-cols-1 md:grid-cols-3">
           {principles.map((item, index) => (
             <div
               key={item.number}
-              className={`group relative min-h-[560px] overflow-hidden border-ivoire/10 ${
+              className={`group relative min-h-[560px] overflow-hidden bg-noir border-ivoire/10 ${
                 index !== principles.length - 1 ? "md:border-r" : ""
               }`}
             >
               <img
                 src={item.image}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-30 saturate-[0.6] transition duration-1000 group-hover:scale-105 group-hover:opacity-50 group-hover:saturate-100"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[0.9] transition duration-1000 group-hover:scale-105 group-hover:opacity-100 group-hover:saturate-100"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-noir/10" />
 
               <div className="relative flex min-h-[560px] flex-col justify-between p-7 md:p-9">
                 <span className="text-[10px] tracking-[0.25em] text-or">
@@ -115,11 +123,11 @@ export default function AboutPage() {
                 </span>
 
                 <div>
-                  <h3 className="font-revolve text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[0.9] tracking-[-0.02em]">
+                  <h3 className="font-revolve text-[clamp(2.4rem,3.4vw,3.4rem)] leading-[0.9] tracking-[-0.02em] text-ivoire">
                     {item.title}
                   </h3>
 
-                  <p className="mt-5 max-w-sm text-sm leading-7 text-ivoire/50">
+                  <p className="mt-5 max-w-sm text-sm leading-7 text-ivoire/70">
                     {item.text}
                   </p>
                 </div>
@@ -129,12 +137,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#B98CE8" opacity="14" className="right-0 top-1/4" />
-
+      <section className="relative overflow-hidden py-28 md:py-40">
         <div className="nubi-shell relative">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <div className="relative aspect-[4/5] overflow-hidden">
+            {/* Le cadre photo declare son propre fond d'encre : c'est ce qui
+                rend l'ivoire a l'etiquette posee en bas de l'image, alors que
+                toute la page autour est ecrite a l'encre. */}
+            <div className="relative aspect-[4/5] overflow-hidden bg-noir">
               <img
                 src={NUBI_IMAGES.comptoirService}
                 alt="La cuisine de NUBI"
@@ -159,13 +168,13 @@ export default function AboutPage() {
                 <span className="text-or">qui évolue.</span>
               </Display>
 
-              <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/60">
                 NUBI imagine une cuisine libre, généreuse et contemporaine,
                 inspirée par son environnement, ses produits et les personnes
                 qui la font vivre.
               </p>
 
-              <p className="mt-5 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-5 max-w-md text-sm leading-7 text-ivoire/60">
                 La carte évolue au fil des envies, des saisons et des
                 expériences que nous voulons partager.
               </p>
@@ -202,7 +211,7 @@ export default function AboutPage() {
                 <span className="text-or">à Cotonou.</span>
               </Display>
 
-              <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">
+              <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/60">
                 Le lieu a été imaginé comme un espace vivant, capable
                 d&apos;accueillir aussi bien un dîner qu&apos;une soirée,
                 une rencontre ou un événement privé.
@@ -223,7 +232,7 @@ export default function AboutPage() {
                       {CONTACT.address.street}, {CONTACT.address.district}
                     </p>
 
-                    <p className="mt-1 text-sm text-ivoire/50">
+                    <p className="mt-1 text-sm text-ivoire/60">
                       {CONTACT.address.city}, {CONTACT.address.country}
                     </p>
                   </div>
@@ -235,12 +244,12 @@ export default function AboutPage() {
                       key={row.days}
                       className="flex items-center justify-between py-3.5 text-[10px] uppercase tracking-[0.2em]"
                     >
-                      <span className="text-ivoire/45">{row.days}</span>
+                      <span className="text-ivoire/60">{row.days}</span>
 
                       <span
                         className={
                           row.time === "Fermé"
-                            ? "text-ivoire/30"
+                            ? "text-ivoire/60"
                             : "text-or"
                         }
                       >
@@ -255,7 +264,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-ivoire/10 bg-noir">
+      {/* Cette bande de lien était une bande d'encre : sur la page de jour,
+          le titre sans classe de couleur héritait de l'encre et disparaissait
+          sur le noir. Elle prend l'argent, le reflet froid qui sert déjà de
+          nuance sur la carte. Le survol garde une écriture claire, parce que
+          `--nubi-or` vaut le violet profond sur le jour et que l'encre ne s'y
+          lit pas (2,9). */}
+      <section className="border-t border-ivoire/10 bg-argent">
         <div className="nubi-shell">
           <Link
             href="/events"
@@ -266,12 +281,12 @@ export default function AboutPage() {
                 Découvrez
               </p>
 
-              <p className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.9] tracking-[-0.02em]">
+              <p className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.9] tracking-[-0.02em] text-noir">
                 Les événements NUBI
               </p>
             </div>
 
-            <div className="flex h-12 w-12 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-noir">
+            <div className="flex h-12 w-12 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-blanc">
               <ArrowUpRight
                 size={19}
                 className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

@@ -38,6 +38,11 @@ export function NubiOuverture() {
         <span className="nubi-ouverture-baseline text-[10px] font-medium uppercase tracking-[0.32em]">
           {NUBI.baseline}
         </span>
+
+        {/* Le second filet n'est pas un cadre : c'est le compte à rebours.
+            Il se tend sous la baseline et s'arrête à pleine largeur quand
+            le store commence à monter. */}
+        <span className="nubi-ouverture-fil" />
       </div>
     </div>
   );

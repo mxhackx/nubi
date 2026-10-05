@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Cta, Eyebrow, Glow, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import { Cta, Eyebrow, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
@@ -16,20 +16,22 @@ import { findSectionIn, useCarte } from "./use-carte";
    références se lit sur le site du bar. */
 const SELECTION_LIMIT = 4;
 
+/* L'ordre de visite du lieu : les terrasses d'abord, puis la salle, puis la
+   piste — le même que sur l'accueil, dans le header et le pied de page. */
 const univers = [
   {
     number: "01",
-    name: "Le restaurant gastronomique",
-    text: "Une cuisine de produits, servie jusqu'à une heure du matin.",
-    href: "/restaurant",
-    image: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    number: "02",
     name: "Les terrasses",
     text: "Cocktails, lumière du jour et brunch les week-ends.",
     href: "/terrasse",
     image: NUBI_IMAGES.terrasseCabanesAlignees,
+  },
+  {
+    number: "02",
+    name: "Le restaurant gastronomique",
+    text: "Une cuisine de produits, servie jusqu'à une heure du matin.",
+    href: "/restaurant",
+    image: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "03",
@@ -65,7 +67,7 @@ function CardList({ items }: { items: MenuItem[] }) {
               {item.name}
             </h3>
 
-            <p className="mt-2 text-[11px] leading-5 text-ivoire/45">
+            <p className="mt-2 text-[11px] leading-5 text-ivoire/60">
               {item.description}
             </p>
           </div>
@@ -83,7 +85,7 @@ function FullMenuLink({ section }: { section: MenuSection | undefined }) {
 
   return (
     <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/45 sm:block">
+      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
         {section.items.length} références sur la carte du bar
       </p>
 
@@ -98,7 +100,7 @@ export default function CartePage() {
   const table = findSectionIn(sections, "la-table");
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.lectureMenuNeon}
         eyebrow="NUBI · La carte"
@@ -120,8 +122,6 @@ export default function CartePage() {
       ========================================================= */}
 
       <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <Glow color="#130932" opacity="30" className="-left-40 top-24" />
-
         <div className="nubi-shell relative">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -148,7 +148,15 @@ export default function CartePage() {
           PLATS
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
+      {/* La page se lit sur le blanc de la marque (`--nubi-blanc`, #eef3f7 —
+          une lumière du jour, jamais un blanc pur) et cette bande prend
+          l'argent (`--nubi-argent`, #cdd8e2) : le reflet froid du lieu. Les
+          blancs de NUBI sont voilés et froids, jamais crème — le nacré, trop
+          jaune, est écarté. Deux blancs côte à côte, pas une page de
+          clinique. `nubi-jour` retourne l'ivoire en encre, donc les filets
+          `border-ivoire/10` et les écritures atténuées suivent tout seuls ;
+          les cartes photos restent des cartes photos. */}
+      <section className="border-t border-ivoire/10 bg-argent px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -192,14 +200,21 @@ export default function CartePage() {
                 href={item.href}
                 className="group relative min-h-[420px] overflow-hidden bg-noir"
               >
+                {/* Sur une page d'encre, ces trois cadres étaient des photos
+                    à demi éteintes : elles se confondaient avec le fond. Sur
+                    le blanc, une photo à 35 % lit « image cassée ». Elles
+                    reprennent donc leur lumière (0,8 au repos, pleine sous la
+                    main) et c'est le voile du bas, opaque, qui tient
+                    l'écriture : blanc sur noir = 18,2 pour le titre, 4,8 pour
+                    l'atténué. */}
                 <img
                   src={item.image}
                   alt={item.name}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
+                  className="absolute inset-0 h-full w-full object-cover opacity-80 grayscale-[0.2] transition duration-1000 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/55 to-noir/10" />
 
                 <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
                   <span className="text-[10px] tracking-[0.25em] text-or">
@@ -215,7 +230,7 @@ export default function CartePage() {
                       {item.name}
                     </h3>
 
-                    <p className="mt-4 max-w-xs text-sm leading-7 text-ivoire/50">
+                    <p className="mt-4 max-w-xs text-sm leading-7 text-ivoire/60">
                       {item.text}
                     </p>
                   </div>

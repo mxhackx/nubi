@@ -315,7 +315,7 @@ export default function EventPage({
               {event.description[1]}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivoire/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivoire/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               <span className="flex items-center gap-3 text-or">
                 <MapPin size={14} />
                 {event.location}
@@ -355,7 +355,7 @@ export default function EventPage({
       <section className="nubi-shell border-b border-ivoire/10 py-16">
         <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               Date
             </p>
 
@@ -367,7 +367,7 @@ export default function EventPage({
           </div>
 
           <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               Horaires
             </p>
 
@@ -379,7 +379,7 @@ export default function EventPage({
           </div>
 
           <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               Lieu
             </p>
 
@@ -399,10 +399,10 @@ export default function EventPage({
               href={`/events/${previousEvent.slug}`}
               className="group flex min-w-0 items-center gap-4"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0 text-ivoire/35 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-or" />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-ivoire/60 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-or" />
 
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
                   Précédent
                 </p>
 
@@ -414,7 +414,7 @@ export default function EventPage({
 
             <Link
               href="/events"
-              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/40 transition-colors hover:text-or sm:flex"
+              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors hover:text-or sm:flex"
             >
               Tous les événements
             </Link>
@@ -424,7 +424,7 @@ export default function EventPage({
               className="group flex min-w-0 items-center gap-4 text-right"
             >
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
                   Suivant
                 </p>
 
@@ -433,7 +433,7 @@ export default function EventPage({
                 </Display>
               </div>
 
-              <ArrowRight className="h-4 w-4 shrink-0 text-ivoire/35 transition-all duration-500 group-hover:translate-x-1 group-hover:text-or" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-ivoire/60 transition-all duration-500 group-hover:translate-x-1 group-hover:text-or" />
             </Link>
           </div>
         </section>

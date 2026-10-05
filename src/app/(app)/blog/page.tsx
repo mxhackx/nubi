@@ -182,7 +182,7 @@ function EventCard({ event }: { event: EventItem }) {
         </div>
 
         <div className="border-b border-ivoire/10 py-6">
-          <div className="mb-3 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
+          <div className="mb-3 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
             <span>{event.date}</span>
             <span>{event.time}</span>
           </div>
@@ -235,7 +235,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
             <div className="mb-10 flex items-center justify-between">
               <Eyebrow>À la une</Eyebrow>
 
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/40">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 {event.categoryLabel}
               </span>
             </div>
@@ -251,7 +251,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
 
           <div className="mt-12 flex items-center justify-between border-t border-ivoire/10 pt-6">
             <div>
-              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/35">
+              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 <Clock3 size={13} className="text-or" />
                 Horaires
               </p>
@@ -535,7 +535,7 @@ export default function EventsPage() {
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading eyebrow="02 / Calendar" title="Septembre" accent="2026." />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
                     {septemberEvents.length} événement
                     {septemberEvents.length > 1 ? "s" : ""}
                   </span>
@@ -572,7 +572,7 @@ export default function EventsPage() {
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading eyebrow="03 / Calendar" title="Octobre" accent="2026." />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/35 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
                     {octoberEvents.length} événement
                     {octoberEvents.length > 1 ? "s" : ""}
                   </span>
@@ -675,7 +675,7 @@ export default function EventsPage() {
               </h2>
             </div>
 
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
               {filteredEvents.length} événement
               {filteredEvents.length > 1 ? "s" : ""} trouvé
               {filteredEvents.length > 1 ? "s" : ""}
@@ -743,7 +743,7 @@ export default function EventsPage() {
 
           {hasActiveFilters && (
             <div className="mt-7 flex items-center justify-between border-t border-ivoire/10 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 Filtres actifs
               </p>
 

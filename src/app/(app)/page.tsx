@@ -19,9 +19,14 @@ import {
    WORLDS — libellés locaux, description et image depuis la base
 ========================================================= */
 
-/* Chaque univers a sa propre couleur de lieu : le rouge des tables, le bleu
-   de la mer, le violet de la piste. Elle ne se montre que sur la reponse au
-   survol de « Decouvrir », jamais a l'etat repose. */
+/* Chaque univers a sa propre couleur de lieu : le bleu de la mer, le rouge
+   des tables, le violet de la piste. Elle ne se montre que sur la reponse au
+   survol de « Decouvrir », jamais a l'etat repose.
+
+   L'ordre de visite est celui du lieu : on commence dehors. Les trois
+   largeurs (`col-span-4`, `-3`, `-5`) restent attachees au emplacement dans
+   la rangee, pas a l'univers — la silhouette de la bande ne bouge pas quand
+   le contenu tourne, seule la tete de liste change. */
 
 const worldLabels: {
   number: string;
@@ -35,23 +40,23 @@ const worldLabels: {
 }[] = [
   {
     number: "01",
-    type: "RESTAURANT",
-    title: "LE RESTAURANT GASTRONOMIQUE",
-    subtitle: "GASTRONOMIE",
-    href: "/restaurant",
-    className: "md:col-span-4",
-    tone: "group-hover:text-rouge-clair",
-    fallbackImage: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    number: "02",
     type: "TERRASSE",
     title: "LES TERRASSES",
     subtitle: "AIR · LUMIÈRE · COCKTAILS",
     href: "/terrasse",
-    className: "md:col-span-3",
+    className: "md:col-span-4",
     tone: "group-hover:text-ciel-clair",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
+  },
+  {
+    number: "02",
+    type: "RESTAURANT",
+    title: "LE RESTAURANT GASTRONOMIQUE",
+    subtitle: "GASTRONOMIE",
+    href: "/restaurant",
+    className: "md:col-span-3",
+    tone: "group-hover:text-rouge-clair",
+    fallbackImage: NUBI_IMAGES.evenementGrandeTable,
   },
   {
     number: "03",
@@ -202,7 +207,7 @@ export function EventsSection() {
             >
               WHAT&apos;S
               <br />
-              <span className="text-ivoire/20">
+              <span className="text-ivoire/45">
                 HAPPENING.
               </span>
             </h2>
@@ -213,7 +218,7 @@ export function EventsSection() {
 
             <p className="max-w-sm text-sm leading-7 text-encre/70">
               Des nuits particulières, des artistes, des performances
-              et des rendez-vous qui donnent un autre rythme à NUBI.
+              et des rendez-vous qui donnent un autre rythme à <span className="font-revolve">NUBI</span>.
             </p>
 
             <Link
@@ -419,7 +424,26 @@ export function ReviewsSection() {
     };
   }, []);
 
-  const review = testimonials?.[activeReview] ?? null;
+  const total = testimonials?.length ?? 0;
+
+  /* La loi est nette : pas d'avis, pas de bande. Un « THEY FELT IT. »
+     posé au-dessus du vide serait une promesse sans réponse. */
+  if (testimonials !== null && total === 0) {
+    return null;
+  }
+
+  /* Le reste n'est pas un affichage : une fenêtre qui glisse. Le modulo
+    tient le doigt juste — si la base rendait moins d'avis qu'on en a
+    parcourus, on repart au premier plutôt que dans le vide. */
+  const active = total > 0 ? activeReview % total : 0;
+
+  const slide = (step: number) => {
+    if (total < 2) {
+      return;
+    }
+
+    setActiveReview((current) => (current + step + total) % total);
+  };
 
   return (
     <section
@@ -494,104 +518,183 @@ export function ReviewsSection() {
           >
             THEY
             <br />
-            <span className="text-ivoire/20">
+            <span className="text-ivoire/45">
               FELT IT.
             </span>
           </h2>
 
         </div>
 
-        {/* QUOTE */}
+        {/* LA GLISSIÈRE
 
-        {review && (
-        <div className="mx-auto mt-20 max-w-5xl text-center md:mt-28">
+           Un avis à la fois, mais tous à portée : les vignettes restent dans
+           le document et dans l'ordre du rail, seule la fenêtre glisse. La
+           hauteur du rail suit la vignette la plus longue, donc rien ne saute
+           sous le lecteur quand on passe d'une phrase de deux lignes à une
+           phrase de cinq. Le rognage est porté par le parent, jamais par le
+           rail : rogné sur lui-même, il ne resterait rien à faire glisser. */}
 
-          <div className="mb-10 font-serif text-7xl leading-none text-or/60">
-            “
+        {testimonials === null && (
+          <div className="mx-auto mt-20 max-w-3xl animate-pulse space-y-5 md:mt-28">
+            <div className="mx-auto h-7 w-full bg-ivoire/10" />
+            <div className="mx-auto h-7 w-4/5 bg-ivoire/10" />
+            <div className="mx-auto h-3 w-28 bg-ivoire/10" />
           </div>
-
-          <blockquote
-            className="
-              font-revolve
-              text-3xl leading-[1.1]
-              md:text-5xl
-              lg:text-6xl
-            "
-          >
-            {review.quote}
-          </blockquote>
-
-          <div className="mt-10">
-
-            <p className="text-xs uppercase tracking-[0.25em] text-ivoire/80">
-              {review.author}
-            </p>
-
-            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
-              {review.type}
-            </p>
-
-            {/* Les étoiles de l'avis, dans la couleur du lieu. */}
-
-            <div className="mt-6 flex items-center justify-center gap-2">
-              {Array.from({ length: 5 }, (_, index) => {
-                const filled = index < review.stars;
-
-                return (
-                  <Star
-                    key={index}
-                    aria-hidden="true"
-                    fill={filled ? "currentColor" : "none"}
-                    strokeWidth={1.2}
-                    className={`h-3.5 w-3.5 ${
-                      filled ? "text-or" : "text-ivoire/25"
-                    }`}
-                  />
-                );
-              })}
-
-              <span className="ml-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
-                {review.stars},0 / 5
-              </span>
-
-              <span className="sr-only">
-                {`Note : ${review.stars} sur 5`}
-              </span>
-            </div>
-
-          </div>
-        </div>
         )}
 
-        {/* NAVIGATION */}
+        {total > 0 && (
+          <div
+            className="mx-auto mt-20 max-w-5xl overflow-hidden md:mt-28"
+            aria-live="polite"
+          >
+            <div
+              className="nubi-glisse"
+              style={{ translate: `${-active * 100}% 0` }}
+            >
+              {(testimonials ?? []).map((item, index) => (
+                <figure
+                  key={item.id}
+                  className="w-full flex-none px-2 text-center md:px-8"
+                  aria-hidden={index !== active}
+                >
+                  <div className="mb-10 font-serif text-7xl leading-none text-or/60">
+                    “
+                  </div>
 
-        <div className="mt-16 flex items-center justify-center gap-3">
+                  <blockquote
+                    className="
+                      font-revolve
+                      text-3xl leading-[1.1]
+                      md:text-5xl
+                      lg:text-6xl
+                    "
+                  >
+                    {item.quote}
+                  </blockquote>
 
-          {(testimonials ?? []).map((_, index) => (
+                  <figcaption className="mt-10">
+
+                    <p className="text-xs uppercase tracking-[0.25em] text-ivoire/80">
+                      {item.author}
+                    </p>
+
+                    <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                      {item.type}
+                    </p>
+
+                    {/* Les étoiles de l'avis, dans la couleur du lieu. */}
+
+                    <div className="mt-6 flex items-center justify-center gap-2">
+                      {Array.from({ length: 5 }, (_, starIndex) => {
+                        const filled = starIndex < item.stars;
+
+                        return (
+                          <Star
+                            key={starIndex}
+                            aria-hidden="true"
+                            fill={filled ? "currentColor" : "none"}
+                            strokeWidth={1.2}
+                            className={`h-3.5 w-3.5 ${
+                              filled ? "text-or" : "text-ivoire/25"
+                            }`}
+                          />
+                        );
+                      })}
+
+                      <span className="ml-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+                        {item.stars},0 / 5
+                      </span>
+
+                      <span className="sr-only">
+                        {`Note : ${item.stars} sur 5`}
+                      </span>
+                    </div>
+
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* NAVIGATION
+
+           Deux glyphes de chaque côté des traits, et rien d'autre : ils
+           répondent par la couleur seule, jamais par un fond ni un cercle.
+           Les traits restent le index direct -- une vignette cachée par la
+           glissière ne doit pas devenir inaccessible. Un tour sur soi-même :
+           après le dernier avis vient le premier, donc aucun des deux boutons
+           n'a jamais besoin d'être grisé. */}
+
+        {total > 1 && (
+          <div className="mt-16 flex items-center justify-center gap-6 md:gap-10">
+
             <button
-              key={index}
-              onClick={() => setActiveReview(index)}
-              aria-label={`Avis ${index + 1}`}
-              className={`
-                h-px transition-all duration-500
-                ${
-                  index === activeReview
-                    ? "w-16 bg-or"
-                    : "w-8 bg-ivoire/20 hover:bg-ivoire/40"
-                }
-              `}
-            />
-          ))}
+              type="button"
+              onClick={() => slide(-1)}
+              aria-label="Avis précédent"
+              className="
+                flex h-10 w-10 shrink-0
+                items-center justify-center
+                font-revolve text-xl leading-none
+                text-ivoire/60
+                transition-colors duration-500
+                hover:text-or
+                focus-visible:text-or
+              "
+            >
+              <span aria-hidden="true">&lt;</span>
+            </button>
 
-        </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+
+              {(testimonials ?? []).map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveReview(index)}
+                  aria-label={`Avis ${index + 1} sur ${total}`}
+                  aria-current={index === active ? "true" : undefined}
+                  className={`
+                    h-px transition-all duration-500
+                    ${
+                      index === active
+                        ? "w-16 bg-or"
+                        : "w-8 bg-ivoire/20 hover:bg-ivoire/40"
+                    }
+                  `}
+                />
+              ))}
+
+            </div>
+
+            <button
+              type="button"
+              onClick={() => slide(1)}
+              aria-label="Avis suivant"
+              className="
+                flex h-10 w-10 shrink-0
+                items-center justify-center
+                font-revolve text-xl leading-none
+                text-ivoire/60
+                transition-colors duration-500
+                hover:text-or
+                focus-visible:text-or
+              "
+            >
+              <span aria-hidden="true">&gt;</span>
+            </button>
+
+          </div>
+        )}
 
         {/* BOTTOM TEXT */}
 
         <div className="mt-20 flex justify-center">
 
-          <p className="max-w-md text-center text-xs leading-6 text-ivoire/35">
+          <p className="max-w-md text-center text-xs leading-6 text-ivoire/60">
             Une expérience se raconte rarement en quelques mots.
-            Merci à celles et ceux qui viennent vivre NUBI.
+            Merci à celles et ceux qui viennent vivre <span className="font-revolve">NUBI</span>.
           </p>
 
         </div>
@@ -738,18 +841,20 @@ export default function NubiHome() {
           {/* Le bloc de tete prend toute la hauteur restante : c'est ce qui
               fait descendre les deux portes en bas de scene tant que la largeur
               ne permet pas de les caler contre le mot. A partir de 1280 px la
-              colonne droite de 19 rem s'ouvre — le mot l'occupe presque tout
-              entier avant, et un bouton pose sur une lettre n'est plus un
-              bouton. Les deux y tiennent, egales de largeur, a mi-hauteur du
-              bloc. */}
-          <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_19rem] xl:content-start xl:items-start xl:gap-x-16">
+              colonne droite s'ouvre — 19 rem au minimum, 18 vw ensuite, 24 rem
+              au plafond : le mot l'occupe presque tout entier avant 1280, et un
+              bouton pose sur une lettre n'est plus un bouton. Les deux y
+              tiennent, empilees et egales de largeur, a mi-hauteur du bloc, et
+              la colonne grandit avec l'ecran au lieu de rester a sa taille
+              minimale sur un moniteur. */}
+          <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_clamp(19rem,18vw,24rem)] xl:content-start xl:items-start xl:gap-x-16">
 
             <div className="mb-8 flex items-center gap-4 xl:col-span-2 xl:row-start-1">
 
               <span className="h-px w-12 bg-or" />
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/55">
-                Togbin · Route des Pêches · Bénin
+                Cotonou · Route des Pêches · Bénin
               </span>
 
             </div>
@@ -783,17 +888,23 @@ export default function NubiHome() {
 
             </div>
 
-            <div className="mt-auto flex flex-col gap-4 pt-12 sm:flex-row sm:gap-5 xl:col-start-2 xl:row-span-2 xl:row-start-2 xl:mt-0 xl:flex-col xl:self-center xl:pt-0">
-              <Cta href="/book" size="lg" className="w-full sm:w-auto xl:w-full">
+            {/* Les deux portes prennent toute la place qu'on leur offre, à
+                toutes les largeurs : `w-full` dans le pas `lg`, donc empilées
+                elles remplissent la gouttière, et de côté à partir de 640 px
+                elles se la partagent exactement à moitié (deux enfants en
+                `width:100%` dans une rangée flex se réduisent également). La
+                différence entre elles se fait par la MATIÈRE, jamais par une
+                couleur de plus — « réserver » est posé en pleine couleur,
+                exactement l'état que le survol accorde à l'autre ; « voir la
+                carte » reste en glace frugale et monte vers ce même plein sous
+                la main. Une teinte de plus ici serait une quatrième matière,
+                pas une hiérarchie. */}
+            <div className="mt-auto flex w-full flex-col gap-4 pt-12 sm:flex-row sm:gap-5 xl:col-start-2 xl:row-span-2 xl:row-start-2 xl:mt-0 xl:flex-col xl:self-center xl:pt-0">
+              <Cta href="/book" variant="pleine" size="lg">
                 Réserver une table
               </Cta>
 
-              <Cta
-                href="/carte"
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto xl:w-full"
-              >
+              <Cta href="/carte" variant="outline" size="lg">
                 Voir la carte
               </Cta>
             </div>
@@ -812,9 +923,9 @@ export default function NubiHome() {
                 md:block
               "
             >
-              Gastronomie
-              <br />
               Terrasses
+              <br />
+              Gastronomie
               <br />
               Nightlife
             </div>
@@ -922,7 +1033,7 @@ export default function NubiHome() {
               >
                 THREE WORLDS.
                 <br />
-                <span className="text-noir/20">
+                <span className="text-noir/55">
                   ONE EXPERIENCE.
                 </span>
               </h2>
@@ -931,7 +1042,7 @@ export default function NubiHome() {
                 className="
                   mt-12 max-w-2xl
                   text-base leading-8
-                  text-noir/55
+                  text-noir/60
                   md:text-lg
                 "
               >
@@ -999,7 +1110,7 @@ export default function NubiHome() {
               >
                 ENTER
                 <br />
-                <span className="text-ivoire/25">
+                <span className="text-ivoire/60">
                   NUBI.
                 </span>
               </h2>
@@ -1019,7 +1130,7 @@ export default function NubiHome() {
             variante précédente — 7 puis 5 décalé de 128 px puis 8 poussé
             à droite — laissait deux trouées vides, une sous la terrasse
             et une a gauche de la boite. Leurs pieds alignés, les trois
-            cadres montent en cascade du repas vers la piste sans jamais
+            cadres montent en cascade du dehors vers la piste sans jamais
             ouvrir de blanc. */}
 
           <div className="grid gap-6 md:grid-cols-12 md:items-end md:gap-8">
@@ -1091,7 +1202,7 @@ export default function NubiHome() {
                       )}
 
                       {/* « Decouvrir » prend la couleur du lieu survole : le
-                          rouge des tables, le bleu de la mer, le violet de la
+                          bleu de la mer, le rouge des tables, le violet de la
                           piste. Au repose, la ligne reste ivoire. */}
 
                       <div
@@ -1209,7 +1320,7 @@ export default function NubiHome() {
             >
               FEEL
               <br />
-              <span className="text-ivoire/20">
+              <span className="text-ivoire/45">
                 THE
               </span>
               <br />
@@ -1262,7 +1373,7 @@ export default function NubiHome() {
               >
                 ENTER
                 <br />
-                <span className="text-ivoire/20">
+                <span className="text-ivoire/45">
                   NUBI.
                 </span>
               </h2>
@@ -1271,7 +1382,7 @@ export default function NubiHome() {
 
                 <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire-eteint/50">
                   Choisissez votre univers.
-                  Le restaurant gastronomique, les terrasses ou la boîte de
+                  Les terrasses, le restaurant gastronomique ou la boîte de
                   nuit.
                 </p>
 

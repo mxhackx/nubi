@@ -14,7 +14,6 @@ import {
   Music2,
   Sun,
   MapPin,
-  InspectIcon as Instagram,
   ChevronDown,
   Wine,
   Sparkles,
@@ -22,6 +21,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { Instagram } from "./marques";
 
 interface NavLink {
   name: string;
@@ -29,16 +29,18 @@ interface NavLink {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
 
+/* L'ordre de visite du lieu : dehors, la salle, la piste. Le même que sur
+   l'accueil, dans le sommaire, le pied de page et la carte. */
 const experienceLinks: NavLink[] = [
-  {
-    name: "Restaurant Gastronomique",
-    href: "/restaurant",
-    icon: Utensils,
-  },
   {
     name: "Les Terrasses",
     href: "/terrasse",
     icon: Sun,
+  },
+  {
+    name: "Restaurant Gastronomique",
+    href: "/restaurant",
+    icon: Utensils,
   },
   {
     name: "Boîte de nuit",
@@ -302,7 +304,7 @@ export function Header() {
                     <div className="px-4 pb-3 pt-3">
 
                       <span className="text-[8px] uppercase tracking-[0.3em] text-or">
-                        Les univers NUBI
+                        Les univers <span className="font-revolve">NUBI</span>
                       </span>
 
                     </div>
@@ -841,7 +843,7 @@ export function Footer() {
                 text-ivoire-eteint/60
               "
             >
-              NUBI est un lieu où la gastronomie,
+              <span className="font-revolve">NUBI</span> est un lieu où la gastronomie,
               la convivialité et la nuit se rencontrent
               à Togbin, sur la Route des Pêches.
             </p>
@@ -897,17 +899,17 @@ export function Footer() {
             >
 
               <Link
-                href="/restaurant"
-                className="transition-colors hover:text-ivoire"
-              >
-                Restaurant gastronomique
-              </Link>
-
-              <Link
                 href="/terrasse"
                 className="transition-colors hover:text-ivoire"
               >
                 Les terrasses
+              </Link>
+
+              <Link
+                href="/restaurant"
+                className="transition-colors hover:text-ivoire"
+              >
+                Restaurant gastronomique
               </Link>
 
               <Link
@@ -1104,7 +1106,7 @@ export function Footer() {
               Une table.
               <br />
 
-              <span className="text-ivoire/25">
+              <span className="text-ivoire/60">
                 Une soirée.
               </span>
 
@@ -1163,7 +1165,7 @@ export function Footer() {
         >
 
           <span>
-            © 2026 NUBI Bar & Restaurant. Tous droits réservés.
+            © 2026 <span className="font-revolve">NUBI</span> Bar & Restaurant. Tous droits réservés.
           </span>
 
           <div className="flex items-center gap-7">

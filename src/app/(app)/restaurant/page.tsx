@@ -120,7 +120,7 @@ export default function GastronomicPage() {
   const galleryRows = chunk(gallery ?? FALLBACK_GALLERY, GALLERY_CHUNK);
 
   return (
-    <main className="nubi-jour min-h-screen overflow-hidden bg-blanc text-encre">
+    <main className="nubi-jour nubi-table min-h-screen overflow-hidden bg-blanc text-encre">
       {/* =========================================================
           NAVIGATION
       ========================================================= */}
@@ -154,8 +154,8 @@ export default function GastronomicPage() {
             <div className="mb-8 flex items-center gap-4">
               <span className="h-px w-14 bg-[#9D3C45]" />
 
-              <span className="text-[9px] uppercase tracking-[0.3em] text-white/60">
-                NUBI · Restaurant gastronomique
+              <span className="text-[9px] uppercase tracking-[0.3em] text-white/75">
+                <span className="font-revolve">NUBI</span> · Restaurant gastronomique
               </span>
             </div>
 
@@ -166,7 +166,7 @@ export default function GastronomicPage() {
             </h1>
 
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-md text-[14px] leading-7 text-white/60">
+              <p className="max-w-md text-[14px] leading-7 text-white/75">
                 Une cuisine contemporaine où le produit, le feu et le temps
                 composent une expérience pensée jusque dans les moindres
                 détails.
@@ -182,11 +182,11 @@ export default function GastronomicPage() {
           </div>
 
           <div className="mt-16 flex items-end justify-between border-t border-white/10 pt-5">
-            <span className="text-[8px] uppercase tracking-[0.25em] text-white/35">
+            <span className="text-[8px] uppercase tracking-[0.25em] text-white/65">
               Togbin · Route des Pêches · Bénin
             </span>
 
-            <span className="hidden text-[8px] uppercase tracking-[0.25em] text-white/35 md:block">
+            <span className="hidden text-[8px] uppercase tracking-[0.25em] text-white/65 md:block">
               Scroll to discover
             </span>
           </div>
@@ -217,7 +217,7 @@ export default function GastronomicPage() {
             <div className="flex items-end lg:col-span-5">
               <div>
                 <p className="text-[15px] leading-8 text-encre/70">
-                  NUBI imagine une cuisine qui ne cherche pas à en faire trop.
+                  <span className="font-revolve">NUBI</span> imagine une cuisine qui ne cherche pas à en faire trop.
                   Elle observe le produit, respecte son caractère et construit
                   autour de lui.
                 </p>
@@ -236,6 +236,19 @@ export default function GastronomicPage() {
           THREE PRINCIPLES
       ========================================================= */}
 
+      {/* Trois principes : la photographie se montre, elle ne sert plus de
+         fond d'encre. Elle reste voilée là où l'écriture se pose — en bas, où
+         le titre et la phrase trempent dans le noir plein, et en haut, où le
+         numéro cherche une assiette assez sombre pour lui — mais le ventre de
+         l'image, entre les deux, respire. Le dégradé descend donc du noir à
+         un voile léger puis remonte : trois paliers, jamais un voile uniforme
+         qui éteindrait la photo.
+
+         L'écriture, elle, se dit explicitement claire : la page est de jour
+         et son `text-encre` descendait jusqu'ici dans le bandeau, donc le
+         titre s'écrivait en noir sur du noir. Ici `text-ivoire` reprend sa
+         valeur de nuit (le bandeau porte `bg-noir-profond`), et le numéro
+         prend la braise claire, seule rougeur qui tienne sur un fond voilé. */}
       <section className="border-y border-white/10 bg-noir-profond">
         <div className="grid grid-cols-1 md:grid-cols-3">
           {dishes.map((item, index) => (
@@ -248,22 +261,22 @@ export default function GastronomicPage() {
               <img
                 src={item.image}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-55 group-hover:grayscale-0"
+                className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale-[0.6] transition duration-1000 group-hover:scale-105 group-hover:opacity-85 group-hover:grayscale-0"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-noir/65" />
 
               <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[9px] tracking-[0.25em] text-rouge">
+                <span className="text-[9px] tracking-[0.25em] text-rouge-clair">
                   [{item.number}]
                 </span>
 
                 <div>
-                  <h3 className="font-revolve text-[48px] leading-none">
+                  <h3 className="font-revolve text-[48px] leading-none text-ivoire">
                     {item.title}
                   </h3>
 
-                  <p className="mt-5 max-w-sm text-sm leading-7 text-white/55">
+                  <p className="mt-5 max-w-sm text-sm leading-7 text-ivoire/80">
                     {item.text}
                   </p>
                 </div>
@@ -289,8 +302,8 @@ export default function GastronomicPage() {
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-              <span className="absolute bottom-6 left-6 text-[8px] uppercase tracking-[0.25em] text-white/60">
-                Une création NUBI
+              <span className="absolute bottom-6 left-6 text-[8px] uppercase tracking-[0.25em] text-white/75">
+                Une création <span className="font-revolve">NUBI</span>
               </span>
             </div>
 
@@ -308,7 +321,7 @@ export default function GastronomicPage() {
               </h2>
 
               <p className="mt-9 max-w-md text-[15px] leading-8 text-encre/70">
-                Une assiette NUBI se construit comme une composition. Texture,
+                Une assiette <span className="font-revolve">NUBI</span> se construit comme une composition. Texture,
                 température, acidité, profondeur et contraste trouvent leur
                 équilibre autour du produit.
               </p>
@@ -343,7 +356,7 @@ export default function GastronomicPage() {
             </h2>
 
             {carteSections[0]?.intro ? (
-              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-black/50">
+              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-black/65">
                 {carteSections[0].intro}
               </p>
             ) : null}
@@ -382,7 +395,7 @@ export default function GastronomicPage() {
                         {item.name}
                       </h3>
 
-                      <p className="mt-3 max-w-lg text-sm leading-6 text-black/50">
+                      <p className="mt-3 max-w-lg text-sm leading-6 text-black/65">
                         {item.description}
                       </p>
                     </div>
@@ -427,13 +440,13 @@ export default function GastronomicPage() {
               Le lieu
             </p>
 
-            <h2 className="font-revolve text-[58px] leading-[0.88] md:text-[100px]">
+            <h2 className="font-revolve text-[58px] leading-[0.88] md:text-[100px] text-ivoire">
               Une salle
               <br />
               <span className="text-rouge">hors du temps.</span>
             </h2>
 
-            <p className="mt-8 max-w-xl text-[15px] leading-8 text-white/55">
+            <p className="mt-8 max-w-xl text-[15px] leading-8 text-ivoire/80">
               Matières brutes, lumière tamisée et architecture ouverte sur la
               nature. Le restaurant a été pensé comme un écrin pour laisser la
               cuisine occuper le premier rôle.
@@ -451,7 +464,7 @@ export default function GastronomicPage() {
           <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-rouge-vin">
-                L'univers NUBI
+                L'univers <span className="font-revolve">NUBI</span>
               </p>
 
               <h2 className="font-revolve text-[55px] leading-none md:text-[82px]">
@@ -515,19 +528,19 @@ export default function GastronomicPage() {
         <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#681923]/20 blur-[150px]" />
 
         <div className="relative mx-auto max-w-[1000px] text-center">
-          <p className="text-[9px] uppercase tracking-[0.3em] text-rouge">
-            NUBI Gastronomique
+          <p className="text-[9px] uppercase tracking-[0.3em] text-rouge-clair">
+            <span className="font-revolve">NUBI</span> Gastronomique
           </p>
 
-          <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px]">
+          <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px] text-ivoire">
             Prenez
             <br />
             <span className="text-rouge">place.</span>
           </h2>
 
-          <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-white/45">
+          <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-ivoire/80">
             Pour un dîner à deux, une célébration ou simplement l'envie de
-            découvrir NUBI autrement.
+            découvrir <span className="font-revolve">NUBI</span> autrement.
           </p>
 
           <Link

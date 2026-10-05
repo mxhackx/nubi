@@ -107,13 +107,16 @@ export const NAV = {
     { name: "Contact", href: "/contact" },
     { name: "À propos", href: "/about" },
   ],
+  /* L'ordre de visite du lieu : dehors d'abord, puis la salle, puis la nuit.
+     Le même ordre partout où les trois espaces se suivent (accueil, header,
+     drawer, pied de page, carte, réservation, privatisation). */
   experiences: [
+    { name: "Les terrasses", href: "/terrasse", number: "01" },
     {
       name: "Restaurant gastronomique",
       href: "/restaurant",
-      number: "01",
+      number: "02",
     },
-    { name: "Les terrasses", href: "/terrasse", number: "02" },
     { name: "La boîte de nuit", href: "/club", number: "03" },
   ],
 } as const;

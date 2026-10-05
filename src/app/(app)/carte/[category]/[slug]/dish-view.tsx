@@ -90,7 +90,7 @@ export default function DishView({
           <div className="border-t border-ivoire/10">
             {item.ingredients && item.ingredients.length > 0 && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
                   Ingrédients
                 </p>
 
@@ -110,7 +110,7 @@ export default function DishView({
 
             {item.preparation && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
                   Préparation
                 </p>
 
@@ -122,7 +122,7 @@ export default function DishView({
 
             {item.note && (
               <div className="grid gap-5 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/35">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
                   À savoir
                 </p>
 
@@ -148,7 +148,7 @@ export default function DishView({
               {item.name}
             </h3>
 
-            <p className="mt-3 text-sm text-ivoire/45">
+            <p className="mt-3 text-sm text-ivoire/60">
               Prix indiqué sur la carte remise en salle
             </p>
           </div>
