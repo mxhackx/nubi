@@ -112,6 +112,16 @@
   --nubi-lumiere: var(--nubi-ciel-clair);
   --nubi-vert: var(--nubi-violet-profond);
   --nubi-vert-profond: #0c0620;
+
+  /* --- L'or du sunset, rendu à la terrasse ---
+     Mesuré sur les photos de fin de journée : la lumière basse est un
+     jaune chaud, pas un blanc. Il n'entre que sur la page dehors, là où
+     le ciel bleu et l'or se partagent la scène. `dore-profond` est la
+     valeur qui se lit sur le blanc, `dore-clair` celle qui se lit sur
+     l'encre ; `dore` reste la pleine couleur pour un aplat. */
+  --nubi-dore: #c9a349;
+  --nubi-dore-clair: #e2c47b;
+  --nubi-dore-profond: #8a6a1e;
 }
 
 /* =========================================================
@@ -148,6 +158,7 @@
 [class~="bg-nuit"],
 [class~="bg-nuit-profond"],
 [class~="bg-violet-profond"],
+[class~="bg-ciel-profond"],
 [class~="bg-panneau"],
 [class~="text-ivoire"],
 [class~="text-blanc"],
@@ -186,6 +197,7 @@
 [class*="bg-panneau"],
 [class*="bg-nuit"],
 [class*="bg-violet-profond"],
+[class*="bg-ciel-profond"],
 [class*="bg-vert-profond"],
 .nubi-nuit {
   --nubi-ivoire: var(--nubi-blanc);
@@ -199,6 +211,94 @@
 [class~="bg-or"],
 [class~="bg-lumiere"] {
   color: var(--nubi-ecriture-accent);
+}
+
+/* =========================================================
+   LA BASCULE : BLEU ET VIOLET, JAMAIS L'UN SEUL
+
+   Le lieu a deux lumières — le ciel du jour et le néon de la boîte. Une
+   page qui ne montrerait que le violet en oublierait une. Plutôt que de
+   retoucher les classes de chaque page, une portée de page inverse les
+   rôles des deux tokens d'accent : là où le site écrit `or`, le bleu
+   prend la valeur principale et le violet devient la réponse au survol ;
+   le survol reste donc une deuxième température, jamais la même couleur
+   en plus fort. Les bandeaux sombres d'une page de jour reprennent la
+   valeur lisible sur l'encre, les panneaux clairs d'une page de nuit la
+   valeur profonde : la surface décide, comme partout ailleurs.
+========================================================= */
+
+/* Le bleu mène, le violet répond. */
+.nubi-bleu {
+  --nubi-or: var(--nubi-ciel-clair);
+  --nubi-lumiere: var(--nubi-violet-clair);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+}
+
+.nubi-bleu [class*="bg-blanc"],
+.nubi-bleu [class*="bg-perle"],
+.nubi-bleu [class*="bg-nacre"],
+.nubi-bleu [class*="bg-argent"],
+.nubi-bleu [class*="bg-white"],
+.nubi-bleu [class*="nubi-voile-jour"],
+.nubi-bleu [class*="nubi-voile-ciel"],
+.nubi-bleu [class*="nubi-glass-jour"],
+.nubi-bleu [class*="text-noir"] {
+  --nubi-or: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-violet);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+}
+
+/* Une nuit posée dans une page de bleu : elle garde la valeur lisible
+   sur l'encre, sinon la règle générale lui rendrait le violet du site. */
+.nubi-bleu [class*="nubi-nuit"],
+.nubi-bleu [class*="bg-nuit"],
+.nubi-bleu [class*="bg-noir"],
+.nubi-bleu [class*="bg-encre"],
+.nubi-bleu [class*="bg-ciel-profond"],
+.nubi-bleu [class*="bg-panneau"] {
+  --nubi-or: var(--nubi-ciel-clair);
+  --nubi-lumiere: var(--nubi-violet-clair);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+}
+
+/* Le dehors : le ciel mène toujours, l'or du sunset vient avec lui. */
+.nubi-terrasse {
+  --nubi-or: var(--nubi-dore-clair);
+  --nubi-lumiere: var(--nubi-ciel-clair);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+}
+
+.nubi-terrasse [class*="bg-blanc"],
+.nubi-terrasse [class*="bg-perle"],
+.nubi-terrasse [class*="bg-nacre"],
+.nubi-terrasse [class*="bg-argent"],
+.nubi-terrasse [class*="bg-white"],
+.nubi-terrasse [class*="nubi-voile-jour"],
+.nubi-terrasse [class*="nubi-voile-ciel"],
+.nubi-terrasse [class*="nubi-glass-jour"],
+.nubi-terrasse [class*="text-noir"] {
+  --nubi-or: var(--nubi-dore-profond);
+  --nubi-lumiere: var(--nubi-ciel);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
+}
+
+/* Le cadre photo, la carte de nuit, le panneau bleu : l'or y reprend sa
+   lumière et le bleu de mer devient la réponse au survol. */
+.nubi-terrasse [class*="nubi-nuit"],
+.nubi-terrasse [class*="bg-nuit"],
+.nubi-terrasse [class*="bg-noir"],
+.nubi-terrasse [class*="bg-encre"],
+.nubi-terrasse [class*="bg-ciel-profond"],
+.nubi-terrasse [class*="bg-panneau"] {
+  --nubi-or: var(--nubi-dore-clair);
+  --nubi-lumiere: var(--nubi-ciel-clair);
+  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-vert-profond: var(--nubi-nuit-profond);
 }
 
 @theme inline {
@@ -253,6 +353,12 @@
   --color-lumiere: var(--nubi-lumiere);
   --color-vert: var(--nubi-vert);
   --color-vert-profond: var(--nubi-vert-profond);
+
+  /* L'or du sunset, servi en tant que couleur à part : il ne remplace
+     l'accent nulle part ailleurs que sur la terrasse. */
+  --color-dore: var(--nubi-dore);
+  --color-dore-clair: var(--nubi-dore-clair);
+  --color-dore-profond: var(--nubi-dore-profond);
 
   /* Rondeurs : aucune. Tout est d'angle droit, la saisie comprise
      — c'est le trait d'arrêt de la maison, posé au sol et au mur. */

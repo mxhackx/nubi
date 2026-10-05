@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Mail,
   Minus,
   Phone,
   Plus,
@@ -50,7 +49,6 @@ const SPACE_API_VALUES: Record<SpaceType, ReservationSpace> = {
 
 interface GuestInfo {
   name: string;
-  email: string;
   telephone: string;
   occasion: string;
   notes: string;
@@ -58,6 +56,11 @@ interface GuestInfo {
 
 const RESERVATION_AMOUNT = 10000;
 const CURRENCY = "XOF";
+
+/* La réservation en ligne s'arrête à dix couverts. Au-delà, la table ne se
+   prend pas sur le site : elle se négocie avec l'équipe. C'est la
+   privatisation — aucune ligne en base, aucun acompte en ligne. */
+const MAX_ONLINE_GUESTS = 10;
 
 const SPACE_OPTIONS: Array<{
   id: SpaceType;
@@ -194,9 +197,12 @@ export default function BookPage() {
   const [selectedTime, setSelectedTime] = useState("");
   const [guests, setGuests] = useState(2);
 
+  /* Le onzième convive ne s'ajoute pas : il ouvre le relais de
+     privatisation à la place du compteur. */
+  const [isPrivatisation, setIsPrivatisation] = useState(false);
+
   const [guestInfo, setGuestInfo] = useState<GuestInfo>({
     name: "",
-    email: "",
     telephone: "",
     occasion: "",
     notes: "",
@@ -260,6 +266,23 @@ export default function BookPage() {
         year: "numeric",
       })
     : "";
+
+  /* Le relais écrit la demande à la place du visiteur : WhatsApp et l'appel
+     partent avec la date, l'espace et l'heure déjà renseignés. C'est un
+     relais, pas une réservation — la base ne bouge pas. */
+  const privatisationMessage = [
+    `Bonjour NUBI, nous souhaiterions privatiser le lieu (plus de ${MAX_ONLINE_GUESTS} personnes).`,
+    `Ma demande : ${selectedSpaceData?.label ?? "espace non sélectionné"}, le ${
+      formattedDate || "date non sélectionnée"
+    } à ${selectedTime || "heure non sélectionnée"}.`,
+    "Pouvez-vous me renseigner ?",
+  ].join(" ");
+
+  const privatisationWhatsAppHref = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+    privatisationMessage
+  )}`;
+
+  const privatisationCallHref = `tel:${CONTACT.phoneDial}`;
 
   function isSameDay(a: Date | null, b: Date | null) {
     if (!a || !b) return false;
@@ -344,16 +367,6 @@ export default function BookPage() {
       return false;
     }
 
-    if (!guestInfo.email.trim()) {
-      setErrorMessage("Veuillez renseigner votre adresse email.");
-      return false;
-    }
-
-    if (!guestInfo.email.includes("@")) {
-      setErrorMessage("Veuillez renseigner une adresse email valide.");
-      return false;
-    }
-
     if (!guestInfo.telephone.trim()) {
       setErrorMessage("Veuillez renseigner votre numéro de téléphone.");
       return false;
@@ -390,7 +403,6 @@ export default function BookPage() {
         space: SPACE_API_VALUES[selectedSpace],
         guests,
         name: guestInfo.name.trim(),
-        email: guestInfo.email.trim(),
         telephone: guestInfo.telephone.trim(),
         occasion: guestInfo.occasion.trim() || null,
         notes: guestInfo.notes.trim() || null,
@@ -416,10 +428,10 @@ export default function BookPage() {
     setSelectedSpace(null);
     setSelectedTime("");
     setGuests(2);
+    setIsPrivatisation(false);
 
     setGuestInfo({
       name: "",
-      email: "",
       telephone: "",
       occasion: "",
       notes: "",
@@ -714,8 +726,9 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* STEP 4 — INVITÉS */}
-            {step === 4 && (
+            {/* STEP 4 — INVITÉS : dix couverts en ligne. Au-delà, l'étape
+                devient un relais de privatisation. */}
+            {step === 4 && !isPrivatisation && (
               <div>
                 <StepHeading
                   number="Étape 04"
@@ -734,7 +747,7 @@ export default function BookPage() {
                     </p>
 
                     <p className="mt-2 text-xs text-ivoire/40">
-                      Maximum 8 personnes
+                      De 1 à {MAX_ONLINE_GUESTS} personnes en ligne
                     </p>
 
                     <div className="mt-8 flex items-center border border-ivoire/15">
@@ -753,17 +766,36 @@ export default function BookPage() {
                         {guests}
                       </span>
 
+                      {/* Le convive de trop ne s'ajoute pas : il ouvre la
+                          privatisation. */}
                       <button
                         type="button"
-                        disabled={guests >= 8}
-                        onClick={() =>
-                          setGuests((value) => Math.min(8, value + 1))
-                        }
-                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-ivoire/70"
+                        onClick={() => {
+                          if (guests >= MAX_ONLINE_GUESTS) {
+                            setIsPrivatisation(true);
+
+                            return;
+                          }
+
+                          setGuests((value) => value + 1);
+                        }}
+                        className="flex h-12 w-12 items-center justify-center rounded-r-xl text-ivoire/70 transition-colors hover:bg-lumiere hover:text-noir"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErrorMessage("");
+                        setIsPrivatisation(true);
+                      }}
+                      className="mt-9 border-b border-ivoire/20 pb-2 text-center text-[9px] uppercase tracking-[0.22em] text-ivoire/45 transition-colors duration-500 hover:border-or hover:text-or"
+                    >
+                      Vous serez plus de {MAX_ONLINE_GUESTS} ?{" "}
+                      <span className="text-ivoire">Privatiser le lieu</span>
+                    </button>
                   </div>
 
                   <button
@@ -782,13 +814,135 @@ export default function BookPage() {
               </div>
             )}
 
+            {/* STEP 4, relais — PRIVATISATION : la demande est déjà écrite,
+                l'équipe la conclut par message ou par appel. Ni acompte, ni
+                ligne en base. */}
+            {step === 4 && isPrivatisation && (
+              <div>
+                <StepHeading
+                  number="Étape 04"
+                  title="Le lieu, rien que pour vous"
+                  sub="Au-delà de 10 couverts, NUBI ouvre en exclusivité : la terrasse, la table ou la boîte, selon votre soirée. Le format, les horaires et le budget se discutent avec l'équipe — rien n'est enregistré ici et aucun acompte ne vous est demandé."
+                />
+
+                <div className="max-w-2xl border border-ivoire/15 bg-noir-profond">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivoire/10 px-6 py-5 md:px-10">
+                    <p className="text-[9px] uppercase tracking-[0.22em] text-or">
+                      Privatisation · Cotonou
+                    </p>
+
+                    <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/45">
+                      Votre demande
+                    </p>
+                  </div>
+
+                  <div className="divide-y divide-ivoire/5 px-6 md:px-10">
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <CalendarDays className="h-4 w-4 text-or" />
+                        Date
+                      </span>
+
+                      <span className="text-xs capitalize text-ivoire">
+                        {formattedDate || "Non sélectionnée"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Building2 className="h-4 w-4 text-or" />
+                        Espace
+                      </span>
+
+                      <span className="text-xs text-ivoire">
+                        {selectedSpaceData?.label || "Non sélectionné"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Clock3 className="h-4 w-4 text-or" />
+                        Heure
+                      </span>
+
+                      <span className="text-xs text-ivoire">
+                        {selectedTime || "Non sélectionnée"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-4">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <Users className="h-4 w-4 text-or" />
+                        Invités
+                      </span>
+
+                      <span className="text-xs text-ivoire">
+                        Plus de {MAX_ONLINE_GUESTS} personnes
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between bg-ivoire/5 py-5">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/50">
+                        <CreditCard className="h-4 w-4 text-or" />
+                        Acompte
+                      </span>
+
+                      <span className="text-xs text-ivoire">À convenir</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-ivoire/10 px-6 py-8 md:px-10">
+                    {/* Le relais part dans un onglet à part : le parcours en
+                        six étapes reste en place derrière. */}
+                    <a
+                      href={privatisationWhatsAppHref}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      className="group inline-flex w-full items-center justify-center gap-4 border border-or bg-or px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-noir transition-all duration-500 hover:border-lumiere hover:bg-lumiere"
+                    >
+                      <Phone className="h-4 w-4" />
+
+                      Continuer sur WhatsApp
+
+                      <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+                    </a>
+
+                    <div className="mt-4">
+                      <Cta className="w-full" href={privatisationCallHref} variant="outline">
+                        Appeler NUBI
+                      </Cta>
+                    </div>
+
+                    <p className="mt-8 text-[10px] leading-6 text-ivoire/45">
+                      L&apos;équipe vous répond du mardi au dimanche et garde
+                      votre date jusqu&apos;à votre accord.
+                    </p>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4">
+                      <UnderlineLink href="/privatisation">
+                        Voir la rubrique privatisation
+                      </UnderlineLink>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsPrivatisation(false)}
+                        className="border-b border-ivoire/20 pb-2 text-[9px] uppercase tracking-[0.22em] text-ivoire/45 transition-colors duration-500 hover:border-or hover:text-or"
+                      >
+                        Revenir à la réservation en ligne
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* STEP 5 — INFORMATIONS */}
             {step === 5 && (
               <div>
                 <StepHeading
                   number="Étape 05"
                   title="Vos informations"
-                  sub="Ces informations nous permettront de vous contacter concernant votre réservation."
+                  sub="Un nom et un numéro suffisent. Aucun compte à créer, aucun mot de passe à retenir : l'équipe NUBI vous appelle sur ce numéro."
                 />
 
                 <form
@@ -809,26 +963,6 @@ export default function BookPage() {
                       placeholder="Votre nom"
                       className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50">
-                      Adresse email
-                    </label>
-
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ivoire/30" />
-
-                      <input
-                        type="email"
-                        value={guestInfo.email}
-                        onChange={(event) =>
-                          updateGuestInfo("email", event.target.value)
-                        }
-                        placeholder="vous@exemple.com"
-                        className="w-full border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
-                      />
-                    </div>
                   </div>
 
                   <div>
@@ -858,7 +992,8 @@ export default function BookPage() {
                     </div>
 
                     <p className="mt-2 text-[10px] text-ivoire/40">
-                      Sélectionnez votre pays puis renseignez votre numéro.
+                      Sélectionnez votre pays puis indiquez votre numéro :
+                      c&apos;est là que l&apos;équipe vous rappelle.
                     </p>
                   </div>
 
@@ -1002,13 +1137,14 @@ export default function BookPage() {
                         </p>
 
                         <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/45">
-                          Conservez cette référence, elle vous sera demandée
-                          par l&apos;équipe NUBI. Vos réservations restent
-                          également visibles dans votre espace personnel.
+                          Notez cette référence ou gardez cette page ouverte :
+                          l&apos;équipe NUBI vous la demandera au téléphone.
                         </p>
 
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-                          <Cta href="/account">Voir mon compte</Cta>
+                          <Cta href={`tel:${CONTACT.phoneDial}`}>
+                            Appeler l&apos;équipe
+                          </Cta>
 
                           <button
                             type="button"

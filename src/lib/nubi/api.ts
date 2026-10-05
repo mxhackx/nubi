@@ -110,26 +110,6 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   return apiSend<T>(path, "POST", body);
 }
 
-export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
-  return apiSend<T>(path, "PATCH", body);
-}
-
-/* Lecture tolérante au 401 : renvoie null quand le visiteur n'est pas
-   connecté, lève ApiError pour toute autre réponse erronée. */
-async function apiGetIfAuthorized<T>(path: string): Promise<T | null> {
-  const { status, payload } = await apiRequest(path);
-
-  if (status === 401) {
-    return null;
-  }
-
-  if (status < 200 || status > 299) {
-    throw new ApiError(errorMessage(payload, path, status));
-  }
-
-  return payload as T;
-}
-
 /* --- Carte --- */
 
 export function toMenuSections(
@@ -323,7 +303,9 @@ export type ReservationInput = {
   space: SpaceType;
   guests: number;
   name: string;
-  email: string;
+  /* Facultatif : sans e-mail déclaré, le compte est identifié par le
+     téléphone côté API. */
+  email?: string;
   /* Le champ côté API est bien `telephone` (contrairement au contact). */
   telephone: string;
   occasion?: string | null;
@@ -351,85 +333,6 @@ export async function sendContactMessage(input: {
   message: string;
 }): Promise<{ message: string; contact: { id: string } }> {
   return apiPost("/api/contact", input);
-}
-
-/* --- Authentification visiteur --- */
-
-export type ApiAuthUser = {
-  id: string;
-  email: string;
-  name: string;
-  phone: string | null;
-  emailVerifiedAt?: string | null;
-  createdAt?: string;
-};
-
-export async function logInUser(input: {
-  email: string;
-  password: string;
-}): Promise<ApiAuthUser> {
-  const payload = await apiPost<{
-    success: boolean;
-    user: ApiAuthUser;
-  }>("/api/auth/user/login", input);
-
-  return payload.user;
-}
-
-export async function registerUser(input: {
-  name: string;
-  email: string;
-  password: string;
-  phone?: string;
-}): Promise<ApiAuthUser> {
-  const payload = await apiPost<{
-    success: boolean;
-    user: ApiAuthUser;
-  }>("/api/auth/user/register", input);
-
-  return payload.user;
-}
-
-export async function logOutUser(): Promise<void> {
-  await apiPost<{ success: boolean }>("/api/auth/user/logout", {});
-}
-
-/* --- Espace personnel --- */
-
-export async function fetchAccountUser(): Promise<ApiAuthUser | null> {
-  const payload = await apiGetIfAuthorized<{
-    success: boolean;
-    user: ApiAuthUser;
-  }>("/api/account/me");
-
-  return payload?.user ?? null;
-}
-
-export async function fetchAccountReservations(): Promise<ApiReservation[]> {
-  const payload = await apiGetIfAuthorized<{
-    success: boolean;
-    reservations: ApiReservation[];
-  }>("/api/account/reservations");
-
-  return payload?.reservations ?? [];
-}
-
-export async function updateAccountProfile(input: {
-  name?: string;
-  phone?: string;
-}): Promise<ApiAuthUser> {
-  const payload = await apiPatch<{ success: boolean; user: ApiAuthUser }>(
-    "/api/account/profile",
-    input
-  );
-
-  return payload.user;
-}
-
-export async function cancelAccountReservation(
-  id: string
-): Promise<{ message: string }> {
-  return apiPost(`/api/account/reservations/${id}/cancel`, {});
 }
 
 /* --- Format d'affichage --- */

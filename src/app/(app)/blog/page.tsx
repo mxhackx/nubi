@@ -484,84 +484,6 @@ export default function EventsPage() {
         }
       />
 
-      <section className="border-b border-ivoire/10 bg-noir-profond">
-        <div className="nubi-shell flex flex-col gap-3 py-6 lg:flex-row">
-          <div className="relative flex-1">
-            <Search
-              size={17}
-              strokeWidth={1.4}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-or"
-            />
-
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setVisibleCount(3);
-              }}
-              placeholder="Rechercher un événement"
-              className="h-12 w-full border border-ivoire/15 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/50 transition-colors hover:text-lumiere"
-              >
-                <X size={15} strokeWidth={1.4} />
-              </button>
-            )}
-          </div>
-
-          <SelectField
-            value={month}
-            onChange={(value) => {
-              setMonth(value);
-              setVisibleCount(3);
-            }}
-            options={monthFilters}
-          />
-
-          <SelectField
-            value={weekday}
-            onChange={(value) => {
-              setWeekday(value);
-              setVisibleCount(3);
-            }}
-            options={weekdayFilters}
-          />
-
-          <SelectField
-            value={category}
-            onChange={(value) => {
-              setCategory(value);
-              setVisibleCount(3);
-            }}
-            options={categoryFilters}
-          />
-        </div>
-
-        {hasActiveFilters && (
-          <div className="nubi-shell flex items-center justify-between border-t border-ivoire/10 py-4">
-            <p className="text-xs text-ivoire/50">
-              {filteredEvents.length} événement
-              {filteredEvents.length > 1 ? "s" : ""} trouvé
-              {filteredEvents.length > 1 ? "s" : ""}
-            </p>
-
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-lumiere"
-            >
-              Réinitialiser
-            </button>
-          </div>
-        )}
-      </section>
-
       {!eventItems && !error && <EventsSkeleton />}
 
       {error && <EventsError message={error} />}
@@ -708,7 +630,9 @@ export default function EventsPage() {
                   setCategory(item.value);
                   setVisibleCount(3);
 
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  document
+                    .getElementById("filtrer")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
                 className="group relative flex items-center justify-between border-b border-ivoire/10 py-6 text-left transition-all duration-500 hover:px-4"
               >
@@ -732,6 +656,106 @@ export default function EventsPage() {
               </button>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          FILTRES — la bande de fin de parcours : choisir un genre de
+          soirée se fait après avoir vu la programmation.
+      ========================================================= */}
+
+      <section id="filtrer" className="scroll-mt-32 border-t border-ivoire/10 bg-noir-profond">
+        <div className="nubi-shell py-14 md:py-16">
+          <div className="mb-9 flex flex-col gap-4 border-b border-ivoire/10 pb-7 md:flex-row md:items-end md:justify-between">
+            <div>
+              <Eyebrow>NUBI · Filtres</Eyebrow>
+
+              <h2 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-none tracking-[-0.02em] text-ivoire">
+                Trouver sa soirée
+              </h2>
+            </div>
+
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
+              {filteredEvents.length} événement
+              {filteredEvents.length > 1 ? "s" : ""} trouvé
+              {filteredEvents.length > 1 ? "s" : ""}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 lg:flex-row">
+            <div className="relative flex-1">
+              <Search
+                size={17}
+                strokeWidth={1.4}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-or"
+              />
+
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setVisibleCount(3);
+                }}
+                placeholder="Rechercher un événement"
+                className="h-12 w-full border border-ivoire/15 bg-noir pl-11 pr-11 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Effacer la recherche"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/50 transition-colors hover:text-lumiere"
+                >
+                  <X size={15} strokeWidth={1.4} />
+                </button>
+              )}
+            </div>
+
+            <SelectField
+              value={month}
+              onChange={(value) => {
+                setMonth(value);
+                setVisibleCount(3);
+              }}
+              options={monthFilters}
+            />
+
+            <SelectField
+              value={weekday}
+              onChange={(value) => {
+                setWeekday(value);
+                setVisibleCount(3);
+              }}
+              options={weekdayFilters}
+            />
+
+            <SelectField
+              value={category}
+              onChange={(value) => {
+                setCategory(value);
+                setVisibleCount(3);
+              }}
+              options={categoryFilters}
+            />
+          </div>
+
+          {hasActiveFilters && (
+            <div className="mt-7 flex items-center justify-between border-t border-ivoire/10 pt-6">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
+                Filtres actifs
+              </p>
+
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-lumiere"
+              >
+                Réinitialiser
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

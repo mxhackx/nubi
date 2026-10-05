@@ -198,7 +198,7 @@ export default function GastronomicPage() {
       ========================================================= */}
 
       <section className="relative px-5 py-32 md:px-10 md:py-44">
-        <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-[#53151D]/10 blur-[150px]" />
+        <div className="nubi-halo-jour pointer-events-none absolute right-0 top-0 h-[500px] w-[500px] rounded-full blur-[150px]" />
 
         <div className="relative mx-auto max-w-[1200px]">
           <div className="grid grid-cols-1 gap-20 lg:grid-cols-12 lg:gap-16">

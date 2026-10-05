@@ -17,6 +17,7 @@ import {
   InspectIcon as Instagram,
   ChevronDown,
   Wine,
+  Sparkles,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -61,6 +62,11 @@ const mainNavLinks: NavLink[] = [
     name: "À la une",
     href: "/blog",
     icon: BookOpen,
+  },
+  {
+    name: "Privatisation",
+    href: "/privatisation",
+    icon: Sparkles,
   },
   {
     name: "Contact",
@@ -420,51 +426,6 @@ export function Header() {
 
             <div className="ml-1 flex items-center gap-5">
 
-              {/* COMPTE */}
-
-              <Link
-                href="/account"
-                aria-label="Mon compte"
-                className={`
-                  group
-                  flex items-center gap-3
-                  border-l border-ivoire/10
-                  pl-5
-                  transition-all duration-300
-                  ${
-                    pathname === "/account"
-                      ? "text-ivoire"
-                      : "text-ivoire-eteint/60"
-                  }
-                `}
-              >
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    flex h-8 w-8
-                    items-center
-                    justify-center
-                    rounded-full
-                    border border-ivoire/15
-                    bg-ivoire/5
-                    font-revolve
-                    text-[13px]
-                    text-ivoire
-                    transition-all duration-300
-                    group-hover:border-or/60
-                    group-hover:text-or
-                  "
-                >
-                  N
-                </span>
-
-                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-ivoire">
-                  Compte
-                </span>
-
-              </Link>
-
               {/* RESERVER */}
 
               <Link
@@ -506,34 +467,6 @@ export function Header() {
           ===================================================== */}
 
           <div className="ml-auto flex items-center gap-3 min-[1200px]:hidden">
-
-            {/* COMPTE */}
-
-            <Link
-              href="/account"
-              aria-label="Mon compte"
-              className={`
-                flex h-9 w-9
-                items-center justify-center
-                overflow-hidden
-                rounded-full
-                border
-                border-ivoire/15
-                bg-ivoire/5
-                ${
-                  pathname === "/account"
-                    ? "ring-1 ring-or"
-                    : ""
-                }
-              `}
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-full w-full items-center justify-center font-revolve text-[11px] text-ivoire"
-              >
-                N
-              </span>
-            </Link>
 
             {/* RESERVER */}
 
@@ -781,46 +714,6 @@ export function Header() {
                   );
                 }
               )}
-
-              {/* ACCOUNT */}
-
-              <Link
-                href="/account"
-                onClick={() => setOpen(false)}
-                className={`
-                  flex items-center gap-4
-                  px-4 py-4
-                  text-[11px]
-                  uppercase
-                  tracking-[0.15em]
-                  transition-all duration-300
-                  ${
-                    pathname === "/account"
-                      ? "bg-vert text-ivoire"
-                      : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
-                  }
-                `}
-              >
-
-                <span
-                  aria-hidden="true"
-                  className="
-                    flex h-4 w-4
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-full
-                    border border-ivoire/20
-                    font-revolve
-                    text-[8px]
-                  "
-                >
-                  N
-                </span>
-
-                Compte
-
-              </Link>
 
               {/* RESERVATION */}
 

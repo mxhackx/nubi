@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowRight, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
@@ -148,6 +148,7 @@ export function EventsSection() {
     <section
       id="events"
       className="
+        nubi-bleu
         relative overflow-hidden
         bg-noir
         px-6 py-28
@@ -189,7 +190,7 @@ export function EventsSection() {
           <div className="md:col-span-7">
 
             <span className="text-[10px] uppercase tracking-[0.4em] text-or">
-              04 / Events
+              01 / Events
             </span>
 
             <h2
@@ -361,6 +362,10 @@ function toTestimonial(review: ApiReview) {
     quote: review.content,
     author: review.name,
     type: review.space?.name ? `Visite · ${review.space.name}` : "Visite",
+
+    /* Les avis de la maison se notent quatre ou cinq : en dessous, ce
+       n'est pas un avis que l'on affiche, c'est une réserve. */
+    stars: Math.min(5, Math.max(4, Math.round(review.rating ?? 5))),
   };
 }
 
@@ -394,7 +399,7 @@ export function ReviewsSection() {
       id="reviews"
       className="
         relative overflow-hidden
-        bg-vert
+        bg-nuit
         px-6 py-32
         text-ivoire
         md:px-12 md:py-44
@@ -498,6 +503,34 @@ export function ReviewsSection() {
             <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
               {review.type}
             </p>
+
+            {/* Les étoiles de l'avis, dans la couleur du lieu. */}
+
+            <div className="mt-6 flex items-center justify-center gap-2">
+              {Array.from({ length: 5 }, (_, index) => {
+                const filled = index < review.stars;
+
+                return (
+                  <Star
+                    key={index}
+                    aria-hidden="true"
+                    fill={filled ? "currentColor" : "none"}
+                    strokeWidth={1.2}
+                    className={`h-3.5 w-3.5 ${
+                      filled ? "text-or" : "text-ivoire/25"
+                    }`}
+                  />
+                );
+              })}
+
+              <span className="ml-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/45">
+                {review.stars},0 / 5
+              </span>
+
+              <span className="sr-only">
+                {`Note : ${review.stars} sur 5`}
+              </span>
+            </div>
 
           </div>
         </div>
@@ -764,6 +797,12 @@ export default function NubiHome() {
       </section>
 
       {/* =========================================================
+          EVENTS — le premier rendez-vous, pas le dernier mot
+      ========================================================= */}
+
+      <EventsSection />
+
+      {/* =========================================================
           INTRO
       ========================================================= */}
 
@@ -811,7 +850,7 @@ export default function NubiHome() {
             <div className="md:col-span-3">
 
               <span className="text-[10px] uppercase tracking-[0.35em] text-or">
-                00 / NUBI
+                02 / NUBI
               </span>
 
             </div>
@@ -1103,243 +1142,6 @@ export default function NubiHome() {
 
         </div>
       </section>
-
-      {/* =========================================================
-          AMBER / GREEN ATMOSPHERE
-      ========================================================= */}
-
-      <section
-        className="
-          relative overflow-hidden
-          bg-vert
-          px-6 py-32
-          md:px-12 md:py-44
-          lg:px-20
-        "
-      >
-
-        {/* GOLD LIGHT */}
-
-        <div
-          className="
-            absolute -right-40 top-1/2
-            h-[600px] w-[600px]
-            -translate-y-1/2
-            rounded-full
-            bg-or/[0.14]
-            blur-[180px]
-          "
-        />
-
-        {/* SMALL LIGHT */}
-
-        <div
-          className="
-            absolute left-[10%] top-[-20%]
-            h-[400px] w-[400px]
-            rounded-full
-            bg-lumiere/[0.06]
-            blur-[140px]
-          "
-        />
-
-        <div className="relative mx-auto max-w-[1400px]">
-
-          <div className="grid gap-16 md:grid-cols-12">
-
-            <div className="md:col-span-3">
-
-              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/45">
-                After dark
-              </span>
-
-            </div>
-
-            <div className="md:col-span-8 md:col-start-5">
-
-              <h2
-                className="
-                  font-revolve
-                  text-5xl leading-[0.85]
-                  md:text-7xl
-                  lg:text-[8rem]
-                "
-              >
-                WHEN THE
-                <br />
-                LIGHT
-                <br />
-                <span className="text-or">
-                  CHANGES.
-                </span>
-              </h2>
-
-              <p className="mt-12 max-w-xl text-sm leading-7 text-ivoire/60 md:text-base">
-                Quand la nuit tombe, l'énergie monte.
-                Musique, lumière, cocktails et silhouettes se mélangent
-                pour créer une autre version de NUBI.
-              </p>
-
-              <Link
-                href="/club"
-                className="
-                  mt-10 inline-flex items-center gap-4
-                  border border-ivoire/25
-                  px-6 py-4
-                  text-[10px] uppercase
-                  tracking-[0.25em]
-                  text-ivoire
-                  transition-all
-                  hover:border-or
-                  hover:bg-or
-                  hover:text-noir
-                "
-              >
-                Découvrir la nuit
-
-                <ArrowUpRight size={15} />
-              </Link>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          NUBI INSTINCT
-      ========================================================= */}
-
-      <section
-        className="
-          relative overflow-hidden
-          bg-ivoire
-          px-6 py-32
-          text-noir
-          md:px-12 md:py-44
-          lg:px-20
-        "
-      >
-
-        {/* BOTANICAL ABSTRACT FORMS */}
-
-        <div
-          className="
-            pointer-events-none absolute
-            right-[8%] top-1/2
-            hidden
-            -translate-y-1/2
-            rotate-[-12deg]
-            md:block
-          "
-        >
-
-          <div className="mb-6 h-[2px] w-[300px] rotate-[8deg] bg-vert/20" />
-
-          <div className="mb-6 h-[2px] w-[340px] rotate-[6deg] bg-or/30" />
-
-          <div className="mb-6 h-[2px] w-[320px] rotate-[4deg] bg-vert/15" />
-
-          <div className="absolute -right-10 top-[-80px] h-[260px] w-[100px] rotate-[20deg] rounded-[50%] border border-vert/10" />
-
-        </div>
-
-        <div className="relative mx-auto max-w-[1300px]">
-
-          <div className="max-w-4xl">
-
-            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
-              The NUBI instinct
-            </span>
-
-            <h2
-              className="
-                mt-8 font-revolve
-                text-5xl leading-[0.88]
-                md:text-7xl
-                lg:text-[8rem]
-              "
-            >
-              NOT MADE
-              <br />
-              <span className="text-vert">
-                TO FIT IN.
-              </span>
-            </h2>
-
-            <p className="mt-10 max-w-xl text-sm leading-8 text-noir/55 md:text-base">
-              Une identité brute, élégante et imprévisible.
-              NUBI ne cherche pas à ressembler aux autres.
-              Il crée son propre rythme entre gastronomie,
-              lumière, musique et mouvement.
-            </p>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================
-          FINAL IMAGE
-      ========================================================= */}
-
-      <section className="relative h-[75vh] min-h-[550px] overflow-hidden bg-noir">
-
-        <img
-          src={NUBI_IMAGES.nuitIlluminee2}
-          alt=""
-          className="
-            h-full w-full object-cover
-            saturate-[0.8]
-            brightness-[0.75]
-          "
-        />
-
-        <div className="absolute inset-0 bg-noir/45" />
-
-        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/45" />
-
-        {/* AMBER LIGHT */}
-
-        <div
-          className="
-            absolute right-[15%] top-1/3
-            h-[350px] w-[350px]
-            rounded-full
-            bg-or/[0.08]
-            blur-[130px]
-          "
-        />
-
-        <div className="absolute inset-0 flex items-center justify-center text-center">
-
-          <div>
-
-            <span className="text-[10px] uppercase tracking-[0.4em] text-ivoire/55">
-              Togbin · Cotonou
-            </span>
-
-            <h2
-              className="
-                mt-8 font-revolve
-                text-7xl leading-none
-                text-ivoire
-                md:text-[10rem]
-              "
-            >
-              NUBI
-            </h2>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================
-          EVENTS
-      ========================================================= */}
-
-      <EventsSection />
 
       {/* =========================================================
           REVIEWS

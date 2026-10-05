@@ -107,7 +107,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="nubi-jour bg-blanc text-encre">
+    <main className="nubi-jour nubi-bleu bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
         eyebrow="Contact · NUBI"
@@ -125,7 +125,9 @@ export default function ContactPage() {
       />
 
       {/* COORDONNÉES */}
-      <section className="nubi-shell border-t border-ivoire/10 py-28 md:py-40">
+      <section className="nubi-shell relative border-t border-ivoire/10 py-28 md:py-40">
+        <div className="nubi-halo-jour pointer-events-none absolute -left-40 -top-16 h-[520px] w-[520px] rounded-full blur-[150px]" />
+
         <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <SectionHeading

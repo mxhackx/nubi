@@ -176,7 +176,11 @@ export function UnderlineLink({
   );
 }
 
-/* --- Hero pleine largeur commun à toutes les pages --- */
+/* --- Hero commune à toutes les pages ---
+
+   La photo est un cadre, l'écriture est une glace posée dessous. Aucun mot
+   ne se pose sur l'image — donc jamais sur un visage. Les pages appellent
+   le même hero avec les mêmes mots : seule la composition bouge. */
 
 export function PageHero({
   image,
@@ -207,53 +211,55 @@ export function PageHero({
   };
 
   return (
-    <section className="relative min-h-[92vh] overflow-hidden bg-noir">
-      <img
-        src={image}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+    <section className="relative overflow-hidden bg-noir pb-14 pt-28 md:pb-16 md:pt-32">
+      <div className="nubi-shell relative">
+        <div className="relative h-[38vh] overflow-hidden border border-ivoire/12 md:h-[48vh] lg:h-[56vh]">
+          <img
+            src={image}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
 
-      <div className="absolute inset-0 bg-noir/60" />
-      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
-      <Glow color={glows[tone]} opacity="22" className="-left-32 top-1/3" />
+          <div className="absolute inset-0 bg-gradient-to-t from-noir/70 via-noir/10 to-noir/25" />
+          <Glow color={glows[tone]} opacity="22" className="-left-32 bottom-0" />
+        </div>
 
-      <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
-        <div className="max-w-5xl">
-          <Eyebrow tone={tone} rule className="mb-8">
-            {eyebrow}
-          </Eyebrow>
+        <div className="nubi-glass relative mt-4 px-6 py-10 md:mt-5 md:px-10 md:py-12">
+          <div className="max-w-5xl">
+            <Eyebrow tone={tone} className="mb-7">
+              {eyebrow}
+            </Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(3.6rem,11vw,10rem)] leading-[0.82] tracking-[-0.03em] text-ivoire">
-            {title}
-            {accent && (
-              <>
-                <br />
-                <span className={accents[tone]}>{accent}</span>
-              </>
-            )}
-          </h1>
-
-          {(lead || cta) && (
-            <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              {lead && (
-                <p className="max-w-md text-sm leading-7 text-ivoire/60">
-                  {lead}
-                </p>
+            <h1 className="font-revolve text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.84] tracking-[-0.03em] text-ivoire">
+              {title}
+              {accent && (
+                <>
+                  <br />
+                  <span className={accents[tone]}>{accent}</span>
+                </>
               )}
+            </h1>
 
-              {cta && ctaHref && <Cta href={ctaHref}>{cta}</Cta>}
+            {(lead || cta) && (
+              <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+                {lead && (
+                  <p className="max-w-md text-sm leading-7 text-ivoire/60">
+                    {lead}
+                  </p>
+                )}
+
+                {cta && ctaHref && <Cta href={ctaHref}>{cta}</Cta>}
+              </div>
+            )}
+          </div>
+
+          {footer && (
+            <div className="mt-10 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
+              {footer}
             </div>
           )}
         </div>
-
-        {footer && (
-          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/35">
-            {footer}
-          </div>
-        )}
       </div>
     </section>
   );

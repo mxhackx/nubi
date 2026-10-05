@@ -71,6 +71,18 @@ function generateReference() {
   return `NUBI-${timestamp}-${random}`;
 }
 
+/* L'e-mail reste la clé unique du compte, mais le visiteur ne donne
+   désormais que son numéro : l'adresse est dérivée du téléphone et
+   logée dans un domaine réservé (RFC 2606), donc jamais délivrable.
+   Le même numéro ramène le même historique. */
+const PHONE_ACCOUNT_DOMAIN = "phone.nubi.invalid";
+
+function accountEmailFromPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+
+  return digits ? `${digits}@${PHONE_ACCOUNT_DOMAIN}` : "";
+}
+
 // GET /api/reservations
 //
 // Filtres disponibles :
@@ -403,11 +415,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!name || !email || !telephone) {
+    if (!name || !telephone) {
       return NextResponse.json(
         {
           message:
-            "name, email et telephone sont obligatoires",
+            "name et telephone sont obligatoires",
         },
         { status: 400 }
       );
@@ -416,10 +428,21 @@ export async function POST(request: Request) {
     const emailRegex =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailRegex.test(email)) {
+    if (email && !emailRegex.test(email)) {
       return NextResponse.json(
         {
           message: "Adresse email invalide",
+        },
+        { status: 400 }
+      );
+    }
+
+    const contactEmail = email || accountEmailFromPhone(telephone);
+
+    if (!contactEmail) {
+      return NextResponse.json(
+        {
+          message: "Numéro de téléphone invalide",
         },
         { status: 400 }
       );
@@ -464,7 +487,7 @@ export async function POST(request: Request) {
 
     try {
       user = await getOrCreateUser({
-        email,
+        email: contactEmail,
         name,
         phone: telephone,
       });
@@ -533,7 +556,7 @@ export async function POST(request: Request) {
           guests,
 
           name,
-          email,
+          email: contactEmail,
           telephone,
 
           occasion,
