@@ -79,14 +79,14 @@ const mainNavLinks: NavLink[] = [
    NUBI — DIRECTION ARTISTIQUE
 ========================================================= */
 
-const charcoal = "#1C1B1A";
-const charcoalDeep = "#141312";
-const ivory = "#F5F3EE";
-const ivoryMuted = "#C8C3B9";
-const botanical = "#18382D";
-const botanicalDeep = "#10271F";
-const gold = "#D4A44B";
-const yellow = "#F1C75B";
+const charcoal = "#0A0A0B";
+const charcoalDeep = "#050505";
+const ivory = "#EEF3F7";
+const ivoryMuted = "#D2D9DC";
+const botanical = "#130932";
+const botanicalDeep = "#0C0620";
+const gold = "#B98CE8";
+const yellow = "#46BCE4";
 
 /* =========================================================
    HEADER
@@ -137,9 +137,9 @@ export function Header() {
         className="
           fixed inset-x-0 top-0 z-50
           h-[88px]
-          border-b border-[#F5F3EE]/[0.07]
-          bg-[#1C1B1A]/90
-          text-[#F5F3EE]
+          border-b border-ivoire/[0.07]
+          bg-noir/90
+          text-ivoire
           backdrop-blur-xl
         "
       >
@@ -192,8 +192,8 @@ export function Header() {
                   transition-colors duration-300
                   ${
                     pathname === "/"
-                      ? "text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                      ? "text-ivoire"
+                      : "text-ivoire-eteint/65 hover:text-ivoire"
                   }
                 `}
               >
@@ -205,7 +205,7 @@ export function Header() {
                     bottom-1
                     left-0
                     h-px
-                    bg-[#D4A44B]
+                    bg-or
                     transition-all duration-300
                     ${
                       pathname === "/"
@@ -237,8 +237,8 @@ export function Header() {
                     transition-colors duration-300
                     ${
                       isExperienceActive
-                        ? "text-[#F5F3EE]"
-                        : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                        ? "text-ivoire"
+                        : "text-ivoire-eteint/65 hover:text-ivoire"
                     }
                   `}
                 >
@@ -258,7 +258,7 @@ export function Header() {
                       bottom-1
                       left-0
                       h-px
-                      bg-[#D4A44B]
+                      bg-or
                       transition-all duration-300
                       ${
                         isExperienceActive
@@ -283,8 +283,8 @@ export function Header() {
                       -translate-x-1/2
                       overflow-hidden
                       border
-                      border-[#F5F3EE]/10
-                      bg-[#141312]/98
+                      border-ivoire/10
+                      bg-noir-profond/98
                       p-2
                       shadow-[0_25px_80px_rgba(0,0,0,0.35)]
                       backdrop-blur-2xl
@@ -295,13 +295,13 @@ export function Header() {
 
                     <div className="px-4 pb-3 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-[#D4A44B]">
+                      <span className="text-[8px] uppercase tracking-[0.3em] text-or">
                         Les univers NUBI
                       </span>
 
                     </div>
 
-                    <div className="h-px bg-[#F5F3EE]/[0.07]" />
+                    <div className="h-px bg-ivoire/[0.07]" />
 
                     {experienceLinks.map(
                       ({ name, href, icon: Icon }) => {
@@ -323,8 +323,8 @@ export function Header() {
                               transition-all duration-300
                               ${
                                 active
-                                  ? "bg-[#18382D] text-[#F5F3EE]"
-                                  : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
+                                  ? "bg-vert text-ivoire"
+                                  : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
                               }
                             `}
                           >
@@ -334,8 +334,8 @@ export function Header() {
                                 h-4 w-4
                                 ${
                                   active
-                                    ? "text-[#D4A44B]"
-                                    : "text-[#C8C3B9]/45 group-hover/item:text-[#D4A44B]"
+                                    ? "text-or"
+                                    : "text-ivoire-eteint/45 group-hover/item:text-or"
                                 }
                               `}
                             />
@@ -386,8 +386,8 @@ export function Header() {
                       transition-colors duration-300
                       ${
                         active
-                          ? "text-[#F5F3EE]"
-                          : "text-[#C8C3B9]/65 hover:text-[#F5F3EE]"
+                          ? "text-ivoire"
+                          : "text-ivoire-eteint/65 hover:text-ivoire"
                       }
                     `}
                   >
@@ -399,7 +399,7 @@ export function Header() {
                         bottom-1
                         left-0
                         h-px
-                        bg-[#D4A44B]
+                        bg-or
                         transition-all duration-300
                         ${
                           active
@@ -428,13 +428,13 @@ export function Header() {
                 className={`
                   group
                   flex items-center gap-3
-                  border-l border-[#F5F3EE]/10
+                  border-l border-ivoire/10
                   pl-5
                   transition-all duration-300
                   ${
                     pathname === "/account"
-                      ? "text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/60"
+                      ? "text-ivoire"
+                      : "text-ivoire-eteint/60"
                   }
                 `}
               >
@@ -446,20 +446,20 @@ export function Header() {
                     items-center
                     justify-center
                     rounded-full
-                    border border-[#F5F3EE]/15
-                    bg-[#F5F3EE]/5
+                    border border-ivoire/15
+                    bg-ivoire/5
                     font-revolve
                     text-[13px]
-                    text-[#F5F3EE]
+                    text-ivoire
                     transition-all duration-300
-                    group-hover:border-[#D4A44B]/60
-                    group-hover:text-[#D4A44B]
+                    group-hover:border-or/60
+                    group-hover:text-or
                   "
                 >
                   N
                 </span>
 
-                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-[#F5F3EE]">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.16em] transition-colors group-hover:text-ivoire">
                   Compte
                 </span>
 
@@ -474,17 +474,17 @@ export function Header() {
                   inline-flex
                   items-center gap-4
                   border
-                  border-[#D4A44B]
-                  bg-[#D4A44B]
+                  border-or
+                  bg-or
                   px-5 py-3
                   text-[9px]
                   font-semibold
                   uppercase
                   tracking-[0.2em]
-                  text-[#1C1B1A]
+                  text-noir
                   transition-all duration-300
-                  hover:border-[#F1C75B]
-                  hover:bg-[#F1C75B]
+                  hover:border-lumiere
+                  hover:bg-lumiere
                 "
               >
                 Réserver
@@ -518,18 +518,18 @@ export function Header() {
                 overflow-hidden
                 rounded-full
                 border
-                border-[#F5F3EE]/15
-                bg-[#F5F3EE]/5
+                border-ivoire/15
+                bg-ivoire/5
                 ${
                   pathname === "/account"
-                    ? "ring-1 ring-[#D4A44B]"
+                    ? "ring-1 ring-or"
                     : ""
                 }
               `}
             >
               <span
                 aria-hidden="true"
-                className="flex h-full w-full items-center justify-center font-revolve text-[11px] text-[#F5F3EE]"
+                className="flex h-full w-full items-center justify-center font-revolve text-[11px] text-ivoire"
               >
                 N
               </span>
@@ -541,16 +541,16 @@ export function Header() {
               href="/book"
               className="
                 border
-                border-[#D4A44B]
-                bg-[#D4A44B]
+                border-or
+                bg-or
                 px-4 py-2.5
                 text-[9px]
                 font-semibold
                 uppercase
                 tracking-[0.14em]
-                text-[#1C1B1A]
+                text-noir
                 transition-colors duration-300
-                hover:bg-[#F1C75B]
+                hover:bg-lumiere
               "
             >
               Réserver
@@ -565,13 +565,13 @@ export function Header() {
               aria-expanded={open}
               className="
                 border
-                border-[#F5F3EE]/15
-                bg-[#F5F3EE]/5
+                border-ivoire/15
+                bg-ivoire/5
                 p-2.5
-                text-[#F5F3EE]
+                text-ivoire
                 transition-all duration-300
-                hover:border-[#D4A44B]/60
-                hover:bg-[#18382D]
+                hover:border-or/60
+                hover:bg-vert
               "
             >
               {open ? (
@@ -596,9 +596,9 @@ export function Header() {
               top-[calc(100%+0.5rem)]
               overflow-hidden
               border
-              border-[#F5F3EE]/10
-              bg-[#1C1B1A]/98
-              text-[#F5F3EE]
+              border-ivoire/10
+              bg-noir/98
+              text-ivoire
               shadow-[0_30px_100px_rgba(0,0,0,0.45)]
               backdrop-blur-2xl
               min-[1200px]:hidden
@@ -616,7 +616,7 @@ export function Header() {
                 h-[400px]
                 w-[400px]
                 rounded-full
-                bg-[#18382D]/40
+                bg-vert/40
                 blur-[130px]
               "
             />
@@ -630,7 +630,7 @@ export function Header() {
                 h-[350px]
                 w-[350px]
                 rounded-full
-                bg-[#D4A44B]/[0.06]
+                bg-or/[0.06]
                 blur-[120px]
               "
             />
@@ -641,7 +641,7 @@ export function Header() {
 
               <div className="px-4 pb-4 pt-3">
 
-                <span className="text-[8px] uppercase tracking-[0.35em] text-[#D4A44B]">
+                <span className="text-[8px] uppercase tracking-[0.35em] text-or">
                   Navigation
                 </span>
 
@@ -661,8 +661,8 @@ export function Header() {
                   transition-all duration-300
                   ${
                     pathname === "/"
-                      ? "bg-[#18382D] text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
+                      ? "bg-vert text-ivoire"
+                      : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
                   }
                 `}
               >
@@ -673,7 +673,7 @@ export function Header() {
 
               {/* EXPERIENCE */}
 
-              <div className="my-1 border-y border-[#F5F3EE]/[0.07]">
+              <div className="my-1 border-y border-ivoire/[0.07]">
 
                 <button
                   type="button"
@@ -685,9 +685,9 @@ export function Header() {
                     text-[11px]
                     uppercase
                     tracking-[0.15em]
-                    text-[#C8C3B9]/65
+                    text-ivoire-eteint/65
                     transition-colors
-                    hover:text-[#F5F3EE]
+                    hover:text-ivoire
                   "
                 >
                   <span className="flex items-center gap-4">
@@ -700,7 +700,7 @@ export function Header() {
                       transition-transform duration-300
                       ${
                         mobileExpOpen
-                          ? "rotate-180 text-[#D4A44B]"
+                          ? "rotate-180 text-or"
                           : ""
                       }
                     `}
@@ -709,7 +709,7 @@ export function Header() {
                 </button>
 
                 {mobileExpOpen && (
-                  <div className="bg-[#10271F] px-2 py-2">
+                  <div className="bg-vert-profond px-2 py-2">
 
                     {experienceLinks.map(
                       ({ name, href, icon: Icon }) => {
@@ -730,8 +730,8 @@ export function Header() {
                               transition-all duration-300
                               ${
                                 active
-                                  ? "text-[#D4A44B]"
-                                  : "text-[#C8C3B9]/55 hover:text-[#F5F3EE]"
+                                  ? "text-or"
+                                  : "text-ivoire-eteint/55 hover:text-ivoire"
                               }
                             `}
                           >
@@ -769,8 +769,8 @@ export function Header() {
                         transition-all duration-300
                         ${
                           active
-                            ? "bg-[#18382D] text-[#F5F3EE]"
-                            : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
+                            ? "bg-vert text-ivoire"
+                            : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
                         }
                       `}
                     >
@@ -796,8 +796,8 @@ export function Header() {
                   transition-all duration-300
                   ${
                     pathname === "/account"
-                      ? "bg-[#18382D] text-[#F5F3EE]"
-                      : "text-[#C8C3B9]/65 hover:bg-[#F5F3EE]/[0.04] hover:text-[#F5F3EE]"
+                      ? "bg-vert text-ivoire"
+                      : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
                   }
                 `}
               >
@@ -810,7 +810,7 @@ export function Header() {
                     items-center
                     justify-center
                     rounded-full
-                    border border-[#F5F3EE]/20
+                    border border-ivoire/20
                     font-revolve
                     text-[8px]
                   "
@@ -830,15 +830,15 @@ export function Header() {
                 className="
                   mt-2
                   flex items-center justify-between
-                  bg-[#D4A44B]
+                  bg-or
                   px-4 py-4
                   text-[10px]
                   font-semibold
                   uppercase
                   tracking-[0.16em]
-                  text-[#1C1B1A]
+                  text-noir
                   transition-colors
-                  hover:bg-[#F1C75B]
+                  hover:bg-lumiere
                 "
               >
                 <span className="flex items-center gap-3">
@@ -871,11 +871,9 @@ export function Footer() {
       className="
         relative
         overflow-hidden
-        border-t
-        border-[#F5F3EE]/[0.08]
-        bg-[#1C1B1A]
+        bg-noir
         px-6 py-20
-        text-[#F5F3EE]
+        text-ivoire
         md:px-10
       "
     >
@@ -893,7 +891,7 @@ export function Footer() {
           h-[550px]
           w-[550px]
           rounded-full
-          bg-[#18382D]/35
+          bg-vert/35
           blur-[160px]
         "
       />
@@ -907,7 +905,7 @@ export function Footer() {
           h-[450px]
           w-[450px]
           rounded-full
-          bg-[#D4A44B]/[0.06]
+          bg-or/[0.06]
           blur-[140px]
         "
       />
@@ -922,7 +920,7 @@ export function Footer() {
           className="
             grid gap-14
             border-b
-            border-[#F5F3EE]/[0.08]
+            border-ivoire/[0.08]
             pb-16
             sm:grid-cols-2
             lg:grid-cols-[1.5fr_1fr_1fr_1fr]
@@ -961,7 +959,7 @@ export function Footer() {
                 max-w-md
                 text-sm
                 leading-7
-                text-[#C8C3B9]/60
+                text-ivoire-eteint/60
               "
             >
               NUBI est un lieu où la gastronomie,
@@ -977,10 +975,10 @@ export function Footer() {
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                text-[#C8C3B9]
+                text-ivoire-eteint
               "
             >
-              <MapPin className="h-4 w-4 text-[#D4A44B]" />
+              <MapPin className="h-4 w-4 text-or" />
 
               Togbin · Route des Pêches
 
@@ -1000,7 +998,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-or
               "
             >
               L'expérience
@@ -1015,41 +1013,41 @@ export function Footer() {
                 text-[11px]
                 uppercase
                 tracking-[0.12em]
-                text-[#C8C3B9]/55
+                text-ivoire-eteint/55
               "
             >
 
               <Link
                 href="/restaurant"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 Restaurant
               </Link>
 
               <Link
                 href="/terrasse"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 Terrasse
               </Link>
 
               <Link
                 href="/club"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 Club
               </Link>
 
               <Link
                 href="/carte"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 La carte
               </Link>
 
               <Link
                 href="/blog"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 À la une
               </Link>
@@ -1069,7 +1067,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-or
               "
             >
               Informations
@@ -1082,7 +1080,7 @@ export function Footer() {
                 text-[11px]
                 leading-6
                 tracking-[0.05em]
-                text-[#C8C3B9]/55
+                text-ivoire-eteint/55
               "
             >
 
@@ -1109,7 +1107,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-or
               "
             >
               Nous trouver
@@ -1121,20 +1119,20 @@ export function Footer() {
                 flex flex-col gap-4
                 text-[11px]
                 tracking-[0.05em]
-                text-[#C8C3B9]/55
+                text-ivoire-eteint/55
               "
             >
 
               <a
                 href="tel:+2290167210332"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 +229 01 67 21 03 32
               </a>
 
               <Link
                 href="/contact"
-                className="transition-colors hover:text-[#F5F3EE]"
+                className="transition-colors hover:text-ivoire"
               >
                 Nous contacter
               </Link>
@@ -1146,10 +1144,10 @@ export function Footer() {
                 className="
                   flex items-start gap-2
                   transition-colors
-                  hover:text-[#F5F3EE]
+                  hover:text-ivoire
                 "
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A44B]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-or" />
 
                 <span>
                   Route des Pêches
@@ -1169,10 +1167,10 @@ export function Footer() {
                   items-center
                   gap-2
                   transition-colors
-                  hover:text-[#F5F3EE]
+                  hover:text-ivoire
                 "
               >
-                <Instagram className="h-4 w-4 text-[#D4A44B]" />
+                <Instagram className="h-4 w-4 text-or" />
 
                 Instagram
               </a>
@@ -1190,7 +1188,7 @@ export function Footer() {
           className="
             flex flex-col gap-8
             border-b
-            border-[#F5F3EE]/[0.08]
+            border-ivoire/[0.08]
             py-16
             md:flex-row
             md:items-center
@@ -1206,7 +1204,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-[#D4A44B]
+                text-or
               "
             >
               Votre prochaine expérience
@@ -1220,14 +1218,14 @@ export function Footer() {
                 text-5xl
                 leading-[0.9]
                 tracking-[-0.02em]
-                text-[#F5F3EE]
+                text-ivoire
                 md:text-7xl
               "
             >
               Une table.
               <br />
 
-              <span className="text-[#F5F3EE]/25">
+              <span className="text-ivoire/25">
                 Une soirée.
               </span>
 
@@ -1247,17 +1245,17 @@ export function Footer() {
               items-center
               gap-5
               border
-              border-[#D4A44B]
-              bg-[#D4A44B]
+              border-or
+              bg-or
               px-7 py-5
               text-[9px]
               font-semibold
               uppercase
               tracking-[0.2em]
-              text-[#1C1B1A]
+              text-noir
               transition-all duration-300
-              hover:border-[#F1C75B]
-              hover:bg-[#F1C75B]
+              hover:border-lumiere
+              hover:bg-lumiere
             "
           >
             Réserver une table
@@ -1284,7 +1282,7 @@ export function Footer() {
             text-[9px]
             uppercase
             tracking-[0.15em]
-            text-[#C8C3B9]/30
+            text-ivoire-eteint/30
             sm:flex-row
             sm:items-center
             sm:justify-between
@@ -1299,7 +1297,7 @@ export function Footer() {
 
             <Link
               href="/contact"
-              className="transition-colors hover:text-[#F5F3EE]"
+              className="transition-colors hover:text-ivoire"
             >
               Contact
             </Link>
@@ -1308,9 +1306,9 @@ export function Footer() {
               href="/book"
               className="
                 flex items-center gap-2
-                text-[#D4A44B]
+                text-or
                 transition-colors
-                hover:text-[#F1C75B]
+                hover:text-lumiere
               "
             >
               Réserver

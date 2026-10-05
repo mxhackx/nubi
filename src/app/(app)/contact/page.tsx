@@ -51,10 +51,10 @@ const details = [
 ] as const;
 
 const inputClasses =
-  "w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or";
+ "w-full  border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or";
 
 const labelClasses =
-  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
+ "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/50";
 
 export default function ContactPage() {
   const [form, setForm] = useState<Form>({
@@ -107,7 +107,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
         eyebrow="Contact · NUBI"
@@ -141,14 +141,14 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-xl border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
+        <div className="grid gap-px overflow-hidden border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
           {details.map(({ icon: Icon, label, title, description }, index) => (
             <div
               key={label}
               className="group bg-noir-profond p-8 transition-colors duration-500 hover:bg-noir md:p-10"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-noir">
+                <div className="flex h-10 w-10 items-center justify-center border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-noir">
                   <Icon className="h-4 w-4 stroke-[1.5]" />
                 </div>
 
@@ -177,7 +177,7 @@ export default function ContactPage() {
       <section className="border-y border-ivoire/10 bg-noir-profond">
         <div className="nubi-shell flex flex-col gap-10 py-12 md:flex-row md:items-center md:justify-between md:py-14">
           <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-or/40 text-or">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-or/40 text-or">
               <Clock3 className="h-4 w-4 stroke-[1.5]" />
             </div>
 
@@ -219,7 +219,7 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <div className="relative overflow-hidden rounded-xl border border-ivoire/15">
+        <div className="relative overflow-hidden border border-ivoire/15">
           <div className="relative h-[390px] sm:h-[520px]">
             <iframe
               title="NUBI — Cotonou, Bénin"
@@ -231,7 +231,7 @@ export default function ContactPage() {
 
             <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-noir/20" />
 
-            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs rounded-xl border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
+            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <Eyebrow>
@@ -247,7 +247,7 @@ export default function ContactPage() {
                   </p>
                 </div>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-or text-noir">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-or text-noir">
                   <MapPin className="h-4 w-4" />
                 </div>
               </div>
@@ -382,13 +382,13 @@ export default function ContactPage() {
             </div>
 
             {errorMessage && (
-              <div className="mt-8 rounded-xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
+              <div className="mt-8 border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
                 {errorMessage}
               </div>
             )}
 
             {successMessage && (
-              <div className="mt-8 rounded-xl border border-ivoire/15 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
+              <div className="mt-8 border border-ivoire/15 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
                 {successMessage}
               </div>
             )}
@@ -401,7 +401,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isSending}
-                className="group inline-flex items-center justify-center gap-3 rounded-xl bg-or px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                className="group inline-flex items-center justify-center gap-3 bg-or px-8 py-4 text-[10px] uppercase tracking-[0.2em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 

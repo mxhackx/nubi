@@ -97,7 +97,7 @@ export default function TerrassePage() {
   const photo = (index: number) => images[index] ?? FALLBACK_GALLERY[index];
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.terrasseVueJour}
         eyebrow="NUBI · Cotonou · Terrasse"
@@ -118,7 +118,7 @@ export default function TerrassePage() {
         }
       />
 
-      <section className="border-t border-ivoire/10 bg-ivoire py-28 text-noir md:py-40">
+      <section className="border-t border-ivoire/10 bg-perle py-28 text-noir md:py-40">
         <div className="nubi-shell">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-24">
             <div className="lg:col-span-4">
@@ -167,7 +167,7 @@ export default function TerrassePage() {
       <section className="py-3 md:py-5">
         <div className="nubi-shell">
           <div className="relative mx-auto max-w-[1500px] overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or">
-            <div className="relative h-[65vh] min-h-[520px]">
+            <div className="nubi-nuit relative h-[65vh] min-h-[520px]">
               <Image
                 src={photo(0)}
                 alt="Table extérieure"
@@ -261,7 +261,7 @@ export default function TerrassePage() {
       <section className="py-3 md:py-5">
         <div className="nubi-shell">
           <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-12">
-            <div className="group relative h-[650px] overflow-hidden border border-ivoire/10 md:col-span-7">
+            <div className="nubi-nuit group relative h-[650px] overflow-hidden border border-encre/10 md:col-span-7">
               <Image
                 src={photo(1)}
                 alt="Moment sur la terrasse"
@@ -274,7 +274,7 @@ export default function TerrassePage() {
                 <div className="absolute inset-0 animate-pulse bg-noir-profond" />
               ) : null}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-vert/80 via-transparent to-noir/20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-violet-profond/80 via-transparent to-noir/20" />
 
               <div className="absolute left-7 top-7 md:left-10 md:top-10">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-ivoire/60">
@@ -289,7 +289,7 @@ export default function TerrassePage() {
               </div>
             </div>
 
-            <div className="relative min-h-[650px] overflow-hidden border border-ivoire/10 bg-vert p-8 md:col-span-5 md:p-12">
+            <div className="relative min-h-[650px] overflow-hidden border border-encre/10 bg-violet-profond p-8 md:col-span-5 md:p-12">
               <div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-lumiere/10 blur-3xl" />
 
               <div className="relative flex h-full flex-col justify-between">
@@ -322,7 +322,7 @@ export default function TerrassePage() {
         </div>
       </section>
 
-      <section className="border-t border-ivoire/10 bg-ivoire py-28 text-noir md:py-40">
+      <section className="border-t border-ivoire/10 bg-perle py-28 text-noir md:py-40">
         <div className="nubi-shell">
           <div className="relative mx-auto max-w-[1100px] text-center">
             <div className="flex items-center justify-center gap-4">
@@ -357,7 +357,7 @@ export default function TerrassePage() {
 
       <section className="py-3 md:py-5">
         <div className="nubi-shell">
-          <div className="relative min-h-[650px] overflow-hidden border border-ivoire/10">
+          <div className="nubi-nuit relative min-h-[650px] overflow-hidden border border-encre/10">
             <Image
               src={NUBI_IMAGES.soireeTerrasseBar}
               alt="Fin de journée sur la terrasse"
@@ -367,7 +367,7 @@ export default function TerrassePage() {
             />
 
             <div className="absolute inset-0 bg-noir/45" />
-            <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-vert/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-violet-profond/20" />
 
             <div className="relative z-10 flex min-h-[650px] flex-col items-center justify-end px-6 pb-12 text-center md:pb-16">
               <Eyebrow tone="lumiere" rule>

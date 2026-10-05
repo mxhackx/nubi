@@ -49,7 +49,7 @@ export default function LoadingPage() {
 
       <style jsx>{`
         .nubi-light-text {
-          color: #f1c75b;
+          color: #46BCE4;
 
           text-shadow: 0 0 18px rgba(212, 164, 75, 0.65);
 
@@ -57,8 +57,8 @@ export default function LoadingPage() {
             90deg,
             transparent 0%,
             transparent 44%,
-            #f5f3ee 49%,
-            #f5f3ee 51%,
+            #EEF3F7 49%,
+            #EEF3F7 51%,
             transparent 56%,
             transparent 100%
           );
@@ -67,8 +67,8 @@ export default function LoadingPage() {
             90deg,
             transparent 0%,
             transparent 44%,
-            #f5f3ee 49%,
-            #f5f3ee 51%,
+            #EEF3F7 49%,
+            #EEF3F7 51%,
             transparent 56%,
             transparent 100%
           );

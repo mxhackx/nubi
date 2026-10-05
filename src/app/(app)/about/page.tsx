@@ -57,8 +57,8 @@ export default function AboutPage() {
       />
 
       <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#18382D" opacity="30" className="-left-32 top-10" />
-        <Glow color="#D4A44B" opacity="12" className="-right-24 bottom-0" />
+        <Glow color="#130932" opacity="30" className="-left-32 top-10" />
+        <Glow color="#B98CE8" opacity="12" className="-right-24 bottom-0" />
 
         <div className="nubi-shell relative">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
@@ -130,7 +130,7 @@ export default function AboutPage() {
       </section>
 
       <section className="relative overflow-hidden bg-noir py-28 md:py-40">
-        <Glow color="#D4A44B" opacity="14" className="right-0 top-1/4" />
+        <Glow color="#B98CE8" opacity="14" className="right-0 top-1/4" />
 
         <div className="nubi-shell relative">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">

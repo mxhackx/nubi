@@ -98,7 +98,7 @@ export default function CartePage() {
       ========================================================= */}
 
       <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <Glow color="#18382D" opacity="30" className="-left-40 top-24" />
+        <Glow color="#130932" opacity="30" className="-left-40 top-24" />
 
         <div className="nubi-shell relative">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
@@ -116,7 +116,7 @@ export default function CartePage() {
             )}
           </div>
 
-          {cocktails && <CardList items={cocktails.items} />}
+          {cocktails && <CardList items={cocktails.items.slice(0, 4)} />}
         </div>
       </section>
 
@@ -147,7 +147,7 @@ export default function CartePage() {
             </div>
           </div>
 
-          {table && <CardList items={table.items} />}
+          {table && <CardList items={table.items.slice(0, 4)} />}
         </div>
       </section>
 

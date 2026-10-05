@@ -186,7 +186,7 @@ export default function AdminDashboardPage() {
         setError(null);
 
         const response = await fetch(
-          "/api/admin/dashboard",
+ "/api/admin/dashboard",
           {
             method: "GET",
             cache: "no-store",
@@ -195,7 +195,7 @@ export default function AdminDashboardPage() {
 
         if (!response.ok) {
           throw new Error(
-            "Impossible de charger le tableau de bord."
+ "Impossible de charger le tableau de bord."
           );
         }
 
@@ -205,7 +205,7 @@ export default function AdminDashboardPage() {
         if (!result.success) {
           throw new Error(
             result.message ||
-              "Une erreur est survenue."
+ "Une erreur est survenue."
           );
         }
 
@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
       <div className="px-5 py-8 sm:px-7 lg:px-10">
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="max-w-md text-center">
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1C1B1A] text-white">
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-noir text-white">
               <XCircle
                 size={20}
                 strokeWidth={1.5}
@@ -250,7 +250,7 @@ export default function AdminDashboardPage() {
 
             <p className="mt-2 text-[13px] leading-6 text-black/45">
               {error ||
-                "Les données du tableau de bord sont indisponibles."}
+ "Les données du tableau de bord sont indisponibles."}
             </p>
 
             <button
@@ -258,7 +258,7 @@ export default function AdminDashboardPage() {
               onClick={() =>
                 loadDashboard()
               }
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1B1A] px-5 text-[11px] font-medium text-white transition hover:bg-black"
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-noir px-5 text-[11px] font-medium text-white transition hover:bg-black"
             >
               <RefreshCw
                 size={14}
@@ -293,14 +293,14 @@ export default function AdminDashboardPage() {
         <header className="mb-9 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-or" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-black/40">
                 Administration
               </span>
             </div>
 
-            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-[#1C1B1A] sm:text-[38px]">
+            <h1 className="text-[32px] font-medium tracking-[-0.035em] text-noir sm:text-[38px]">
               Bonjour.
             </h1>
 
@@ -401,9 +401,9 @@ export default function AdminDashboardPage() {
         ================================================== */}
 
         {attentionCount > 0 && (
-          <div className="mt-5 flex flex-col gap-3 rounded-[14px] border border-[#D4A44B]/20 bg-[#D4A44B]/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 rounded-[14px] border border-or/20 bg-or/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D4A44B]/15 text-[#A27820]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-or/15 text-[#6A3FA8]">
                 <Activity
                   size={15}
                   strokeWidth={1.7}
@@ -432,7 +432,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/activity"
-              className="inline-flex items-center gap-2 text-[11px] font-medium text-[#A27820] transition hover:text-black"
+              className="inline-flex items-center gap-2 text-[11px] font-medium text-[#6A3FA8] transition hover:text-black"
             >
               Voir l'activité
               <ArrowRight size={13} />
@@ -483,7 +483,7 @@ export default function AdminDashboardPage() {
               SPACES
           ------------------------------------------------ */}
 
-          <section className="rounded-[18px] border border-black/[0.07] bg-[#1C1B1A] text-white">
+          <section className="rounded-[18px] border border-black/[0.07] bg-noir text-white">
             <div className="border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-start justify-between">
                 <div>
@@ -496,7 +496,7 @@ export default function AdminDashboardPage() {
                   </h2>
                 </div>
 
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.1] text-[#D4A44B]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.1] text-or">
                   <Users
                     size={14}
                     strokeWidth={1.5}
@@ -607,7 +607,7 @@ export default function AdminDashboardPage() {
 
               <div className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#D4A44B]/10 text-[#A27820]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-or/10 text-[#6A3FA8]">
                     <Star
                       size={16}
                       strokeWidth={1.5}
@@ -772,7 +772,7 @@ function Metric({
         </div>
 
         {accent && value > 0 && (
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D4A44B]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-or" />
         )}
       </div>
 
@@ -862,7 +862,7 @@ function ReservationRow({
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C1B1A] text-[10px] font-medium text-white">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-noir text-[10px] font-medium text-white">
           {getInitials(
             reservation.name
           )}
@@ -921,7 +921,7 @@ function SpaceRow({
         <span
           className={`h-1.5 w-1.5 rounded-full ${
             space.isActive
-              ? "bg-[#D4A44B]"
+              ? "bg-or"
               : "bg-white/20"
           }`}
         />
@@ -970,7 +970,7 @@ function ActivityRow({
         <span className="absolute bottom-0 left-[5px] top-[27px] w-px bg-black/[0.07]" />
       )}
 
-      <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-[3px] border-white bg-[#D4A44B] ring-1 ring-black/[0.08]" />
+      <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-[3px] border-white bg-or ring-1 ring-black/[0.08]" />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-col justify-between gap-1 sm:flex-row">
@@ -1015,7 +1015,7 @@ function QuickAction({
       href={href}
       className="group flex items-center gap-4 rounded-[14px] border border-black/[0.07] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-black/[0.13] hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/[0.045] text-black/55 transition group-hover:bg-[#1C1B1A] group-hover:text-[#D4A44B]">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/[0.045] text-black/55 transition group-hover:bg-noir group-hover:text-or">
         <Icon
           size={16}
           strokeWidth={1.5}
@@ -1103,31 +1103,31 @@ function StatusBadge({
     PENDING: {
       label: "En attente",
       className:
-        "bg-[#D4A44B]/10 text-[#A27820]",
+ "bg-or/10 text-[#6A3FA8]",
     },
 
     CONFIRMED: {
       label: "Confirmée",
       className:
-        "bg-emerald-500/[0.08] text-emerald-700",
+ "bg-emerald-500/[0.08] text-emerald-700",
     },
 
     COMPLETED: {
       label: "Terminée",
       className:
-        "bg-black/[0.05] text-black/50",
+ "bg-black/[0.05] text-black/50",
     },
 
     CANCELLED: {
       label: "Annulée",
       className:
-        "bg-red-500/[0.07] text-red-700",
+ "bg-red-500/[0.07] text-red-700",
     },
 
     NO_SHOW: {
       label: "Absent",
       className:
-        "bg-black/[0.05] text-black/45",
+ "bg-black/[0.05] text-black/45",
     },
   };
 
@@ -1135,7 +1135,7 @@ function StatusBadge({
     config[status] || {
       label: status,
       className:
-        "bg-black/[0.05] text-black/45",
+ "bg-black/[0.05] text-black/45",
     };
 
   return (
@@ -1183,11 +1183,11 @@ function DashboardSkeleton() {
     <div className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
       <div className="mx-auto max-w-[1600px] animate-pulse">
         <div className="mb-9">
-          <div className="h-3 w-24 rounded bg-black/[0.06]" />
+          <div className="h-3 w-24 bg-black/[0.06]" />
 
-          <div className="mt-4 h-10 w-48 rounded bg-black/[0.07]" />
+          <div className="mt-4 h-10 w-48 bg-black/[0.07]" />
 
-          <div className="mt-3 h-3 w-72 rounded bg-black/[0.05]" />
+          <div className="mt-3 h-3 w-72 bg-black/[0.05]" />
         </div>
 
         <div className="grid gap-px overflow-hidden rounded-[18px] bg-black/[0.06] md:grid-cols-2 xl:grid-cols-4">
@@ -1199,11 +1199,11 @@ function DashboardSkeleton() {
               >
                 <div className="h-8 w-8 rounded-full bg-black/[0.05]" />
 
-                <div className="mt-7 h-8 w-14 rounded bg-black/[0.06]" />
+                <div className="mt-7 h-8 w-14 bg-black/[0.06]" />
 
-                <div className="mt-4 h-3 w-32 rounded bg-black/[0.05]" />
+                <div className="mt-4 h-3 w-32 bg-black/[0.05]" />
 
-                <div className="mt-2 h-2 w-24 rounded bg-black/[0.04]" />
+                <div className="mt-2 h-2 w-24 bg-black/[0.04]" />
               </div>
             )
           )}
@@ -1212,7 +1212,7 @@ function DashboardSkeleton() {
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.65fr_0.8fr]">
           <div className="h-[480px] rounded-[18px] bg-white" />
 
-          <div className="h-[480px] rounded-[18px] bg-[#1C1B1A]" />
+          <div className="h-[480px] rounded-[18px] bg-noir" />
         </div>
       </div>
     </div>
@@ -1227,7 +1227,7 @@ function formatDate(
   value: string
 ) {
   return new Intl.DateTimeFormat(
-    "fr-FR",
+ "fr-FR",
     {
       day: "2-digit",
       month: "short",
@@ -1241,7 +1241,7 @@ function formatTime(
   value: string
 ) {
   return new Intl.DateTimeFormat(
-    "fr-FR",
+ "fr-FR",
     {
       hour: "2-digit",
       minute: "2-digit",
@@ -1291,7 +1291,7 @@ function formatRelativeDate(
   }
 
   return new Intl.DateTimeFormat(
-    "fr-FR",
+ "fr-FR",
     {
       day: "2-digit",
       month: "short",

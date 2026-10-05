@@ -89,7 +89,7 @@ export default function RegisterPage() {
           <div className="absolute inset-0 bg-noir/50" />
           <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-noir/10 lg:bg-gradient-to-r lg:from-noir lg:via-noir/40 lg:to-noir/15" />
 
-          <Glow color="#18382D" opacity="34" className="-right-24 top-8" size={520} />
+          <Glow color="#130932" opacity="34" className="-right-24 top-8" size={520} />
 
           <div className="relative z-10 flex min-h-[46vh] flex-col justify-end px-6 pb-12 md:px-10 lg:min-h-full lg:justify-center lg:px-14 lg:pb-0 xl:px-20">
             <div className="max-w-xl">
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                     }
                     placeholder="Votre prénom"
                     autoComplete="given-name"
-                    className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                    className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
                 </Field>
 
@@ -156,7 +156,7 @@ export default function RegisterPage() {
                     }
                     placeholder="Votre nom"
                     autoComplete="family-name"
-                    className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                    className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
                 </Field>
               </div>
@@ -168,7 +168,7 @@ export default function RegisterPage() {
                   onChange={(event) => updateField("email", event.target.value)}
                   placeholder="vous@exemple.com"
                   autoComplete="email"
-                  className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                  className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                 />
               </Field>
 
@@ -182,7 +182,7 @@ export default function RegisterPage() {
                     }
                     placeholder="Minimum 8 caractères"
                     autoComplete="new-password"
-                    className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                    className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
 
                   <button
@@ -210,7 +210,7 @@ export default function RegisterPage() {
                     }
                     placeholder="Retapez votre mot de passe"
                     autoComplete="new-password"
-                    className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                    className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
 
                   <button

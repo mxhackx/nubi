@@ -74,7 +74,7 @@ export default function DishView({
       ========================================================= */}
 
       <section className="relative bg-noir-profond px-6 py-24 md:px-10 md:py-32">
-        <Glow color="#18382D" opacity="26" className="-right-40 top-16" />
+        <Glow color="#130932" opacity="26" className="-right-40 top-16" />
 
         <div className="nubi-shell relative grid gap-16 md:grid-cols-[0.4fr_1fr]">
           <div>

@@ -87,54 +87,54 @@ const SPACE_OPTIONS: Array<{
 
 const TIME_SLOTS: Record<SpaceType, string[]> = {
   terrasse: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
+ "12:00",
+ "12:30",
+ "13:00",
+ "13:30",
+ "14:00",
+ "14:30",
+ "19:00",
+ "19:30",
+ "20:00",
+ "20:30",
+ "21:00",
   ],
   gastro: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
+ "12:00",
+ "12:30",
+ "13:00",
+ "13:30",
+ "14:00",
+ "14:30",
+ "19:00",
+ "19:30",
+ "20:00",
+ "20:30",
+ "21:00",
+ "21:30",
   ],
   boite: [
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
-    "22:00",
-    "22:30",
-    "23:00",
-    "23:30",
-    "00:00",
-    "00:30",
-    "01:00",
+ "20:00",
+ "20:30",
+ "21:00",
+ "21:30",
+ "22:00",
+ "22:30",
+ "23:00",
+ "23:30",
+ "00:00",
+ "00:30",
+ "01:00",
   ],
 };
 
 const OCCASIONS = [
-  "Aucune occasion particulière",
-  "Anniversaire",
-  "Dîner romantique",
-  "Déjeuner professionnel",
-  "Réunion",
-  "Autre",
+ "Aucune occasion particulière",
+ "Anniversaire",
+ "Dîner romantique",
+ "Déjeuner professionnel",
+ "Réunion",
+ "Autre",
 ];
 
 const STEP_LABELS = [
@@ -443,7 +443,7 @@ export default function BookPage() {
 
         <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
 
-        <Glow color="#D4A44B" opacity="14" size={460} className="-left-40 top-8" />
+        <Glow color="#B98CE8" opacity="14" size={460} className="-left-40 top-8" />
 
         <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
           <Eyebrow rule>NUBI · Réservation</Eyebrow>
@@ -474,7 +474,7 @@ export default function BookPage() {
                   <div className="flex flex-col items-center">
                     <div
                       className={[
-                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
+ "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
                           ? "border-or bg-or text-noir"
                           : "border-ivoire/15 bg-transparent text-ivoire/40",
@@ -490,7 +490,7 @@ export default function BookPage() {
 
                     <span
                       className={[
-                        "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
+ "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
                         active ? "text-ivoire/70" : "text-ivoire/30",
                       ].join(" ")}
                     >
@@ -501,7 +501,7 @@ export default function BookPage() {
                   {index < 5 && (
                     <div
                       className={[
-                        "mx-2 h-px flex-1 transition-colors duration-500",
+ "mx-2 h-px flex-1 transition-colors duration-500",
                         step > item.id ? "bg-or" : "bg-ivoire/10",
                       ].join(" ")}
                     />
@@ -526,12 +526,12 @@ export default function BookPage() {
                   sub="Sélectionnez le jour auquel vous souhaitez profiter de votre expérience."
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
+                <div className="max-w-2xl border border-ivoire/15 bg-noir-profond">
                   <div className="flex items-center justify-between border-b border-ivoire/10 px-5 py-5">
                     <button
                       type="button"
                       onClick={() => changeMonth(-1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -547,7 +547,7 @@ export default function BookPage() {
                     <button
                       type="button"
                       onClick={() => changeMonth(1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -588,7 +588,7 @@ export default function BookPage() {
                           disabled={past}
                           onClick={() => selectDate(date)}
                           className={[
-                            "relative aspect-square border-b border-r border-ivoire/5 text-sm transition-colors duration-300",
+ "relative aspect-square border-b border-r border-ivoire/5 text-sm transition-colors duration-300",
                             past
                               ? "cursor-not-allowed text-ivoire/15"
                               : "text-ivoire/70 hover:bg-lumiere hover:text-noir",
@@ -630,7 +630,7 @@ export default function BookPage() {
                         type="button"
                         onClick={() => selectSpace(space.id)}
                         className={[
-                          "group relative flex min-h-[230px] flex-col justify-between rounded-xl border p-6 text-left transition-colors duration-500",
+ "group relative flex min-h-[230px] flex-col justify-between  border p-6 text-left transition-colors duration-500",
                           selected
                             ? "border-or bg-or text-noir"
                             : "border-ivoire/15 bg-transparent text-ivoire hover:border-or",
@@ -638,7 +638,7 @@ export default function BookPage() {
                       >
                         <div
                           className={[
-                            "flex h-12 w-12 items-center justify-center rounded-lg border transition-colors duration-500",
+ "flex h-12 w-12 items-center justify-center  border transition-colors duration-500",
                             selected
                               ? "border-noir/20 bg-noir/10"
                               : "border-ivoire/15",
@@ -646,7 +646,7 @@ export default function BookPage() {
                         >
                           <Icon
                             className={[
-                              "h-5 w-5",
+ "h-5 w-5",
                               selected ? "text-noir" : "text-ivoire/50",
                             ].join(" ")}
                           />
@@ -659,7 +659,7 @@ export default function BookPage() {
 
                           <p
                             className={[
-                              "mt-3 text-xs leading-6",
+ "mt-3 text-xs leading-6",
                               selected
                                 ? "text-noir/60"
                                 : "text-ivoire/45",
@@ -677,7 +677,7 @@ export default function BookPage() {
 
                         <ArrowRight
                           className={[
-                            "absolute bottom-6 right-6 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1",
+ "absolute bottom-6 right-6 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1",
                             selected ? "text-noir" : "text-ivoire/25",
                           ].join(" ")}
                         />
@@ -703,7 +703,7 @@ export default function BookPage() {
                       key={time}
                       type="button"
                       onClick={() => selectTime(time)}
-                      className="group flex items-center justify-center gap-3 rounded-xl border border-ivoire/15 px-5 py-5 text-sm text-ivoire/70 transition-colors duration-300 hover:border-lumiere hover:bg-lumiere hover:text-noir"
+                      className="group flex items-center justify-center gap-3 border border-ivoire/15 px-5 py-5 text-sm text-ivoire/70 transition-colors duration-300 hover:border-lumiere hover:bg-lumiere hover:text-noir"
                     >
                       <Clock3 className="h-4 w-4 text-ivoire/35 transition-colors group-hover:text-noir" />
 
@@ -723,9 +723,9 @@ export default function BookPage() {
                   sub={`${formattedDate} · ${selectedSpaceData?.label} · ${selectedTime}`}
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond p-6 md:p-10">
+                <div className="max-w-2xl border border-ivoire/15 bg-noir-profond p-6 md:p-10">
                   <div className="flex flex-col items-center justify-center py-8">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-ivoire/15">
+                    <div className="flex h-16 w-16 items-center justify-center border border-ivoire/15">
                       <Users className="h-7 w-7 text-or" />
                     </div>
 
@@ -737,7 +737,7 @@ export default function BookPage() {
                       Maximum 8 personnes
                     </p>
 
-                    <div className="mt-8 flex items-center rounded-xl border border-ivoire/15">
+                    <div className="mt-8 flex items-center border border-ivoire/15">
                       <button
                         type="button"
                         disabled={guests <= 1}
@@ -772,7 +772,7 @@ export default function BookPage() {
                       setErrorMessage("");
                       setStep(5);
                     }}
-                    className="group mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="group mt-8 flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
                     Continuer
 
@@ -807,7 +807,7 @@ export default function BookPage() {
                         updateGuestInfo("name", event.target.value)
                       }
                       placeholder="Votre nom"
-                      className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
                   </div>
 
@@ -826,7 +826,7 @@ export default function BookPage() {
                           updateGuestInfo("email", event.target.value)
                         }
                         placeholder="vous@exemple.com"
-                        className="w-full rounded-xl border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                        className="w-full border border-ivoire/15 bg-transparent pl-11 pr-4 py-3.5 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                       />
                     </div>
                   </div>
@@ -872,7 +872,7 @@ export default function BookPage() {
                       onChange={(event) =>
                         updateGuestInfo("occasion", event.target.value)
                       }
-                      className="w-full appearance-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
+                      className="w-full appearance-none border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm text-ivoire outline-none transition-colors focus:border-or"
                     >
                       <option value="" className="bg-noir text-ivoire">
                         Sélectionner une occasion
@@ -902,13 +902,13 @@ export default function BookPage() {
                       }
                       placeholder="Une demande particulière ?"
                       rows={5}
-                      className="w-full resize-none rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
+                      className="w-full resize-none border border-ivoire/15 bg-transparent px-4 py-3.5 text-sm leading-7 text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
+                    className="group flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere"
                   >
                     Vérifier ma réservation
 
@@ -931,7 +931,7 @@ export default function BookPage() {
                   }
                 />
 
-                <div className="max-w-2xl rounded-xl border border-ivoire/15 bg-noir-profond">
+                <div className="max-w-2xl border border-ivoire/15 bg-noir-profond">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/50">
@@ -992,7 +992,7 @@ export default function BookPage() {
 
                   <div className="p-6">
                     {bookingReference ? (
-                      <div className="rounded-xl border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
+                      <div className="border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
                         <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/50">
                           Référence de votre réservation
                         </p>
@@ -1025,7 +1025,7 @@ export default function BookPage() {
                           type="button"
                           onClick={submitReservation}
                           disabled={isSubmittingReservation}
-                          className="group flex w-full items-center justify-center gap-3 rounded-xl bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
+                          className="group flex w-full items-center justify-center gap-3 bg-or px-6 py-4 text-[9px] uppercase tracking-[0.18em] text-noir transition-colors hover:bg-lumiere disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isSubmittingReservation ? (
                             <>
@@ -1054,7 +1054,7 @@ export default function BookPage() {
 
             {/* ERROR */}
             {errorMessage && (
-              <div className="mt-6 max-w-2xl rounded-xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-xs text-lumiere">
+              <div className="mt-6 max-w-2xl border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-xs text-lumiere">
                 {errorMessage}
               </div>
             )}
@@ -1075,7 +1075,7 @@ export default function BookPage() {
           {/* SUMMARY */}
           {step < 6 && (
             <aside>
-              <div className="sticky top-8 rounded-xl border border-ivoire/15 bg-noir-profond">
+              <div className="sticky top-8 border border-ivoire/15 bg-noir-profond">
                 <div className="border-b border-ivoire/10 px-6 py-5">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/45">
                     Votre réservation

@@ -26,7 +26,7 @@ export function Grain() {
 /* --- Halo de lumière tamisée --- */
 
 export function Glow({
-  color = "#18382D",
+  color = "#130932",
   className = "",
   opacity = "35",
   size = 500,
@@ -201,9 +201,9 @@ export function PageHero({
 }) {
   const accents = { or: "text-or", rouge: "text-rouge", lumiere: "text-lumiere" };
   const glows = {
-    or: "#D4A44B",
-    rouge: "#5E1820",
-    lumiere: "#F1C75B",
+    or: "#B98CE8",
+    rouge: "#7A2620",
+    lumiere: "#46BCE4",
   };
 
   return (
@@ -340,7 +340,7 @@ export function ReserveBanner({
   tone?: "or" | "rouge";
 }) {
   const accents = { or: "text-or", rouge: "text-rouge" };
-  const glows = { or: "#D4A44B", rouge: "#5E1820" };
+  const glows = { or: "#B98CE8", rouge: "#7A2620" };
 
   return (
     <section className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">

@@ -19,7 +19,7 @@ export default function NotFound() {
 
       <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
 
-      <Glow color="#D4A44B" opacity="18" className="left-1/2 top-1/4 -translate-x-1/2" />
+      <Glow color="#B98CE8" opacity="18" className="left-1/2 top-1/4 -translate-x-1/2" />
 
       <div className="absolute left-0 right-0 top-0 z-10 flex justify-center pt-10">
         <Link href="/" aria-label="Retour à l'accueil NUBI">

@@ -68,7 +68,7 @@ export default function LoginPage() {
           <div className="absolute inset-0 bg-noir/50" />
           <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-noir/10 lg:bg-gradient-to-r lg:from-noir lg:via-noir/40 lg:to-noir/15" />
 
-          <Glow color="#D4A44B" opacity="18" className="-left-28 bottom-4" size={460} />
+          <Glow color="#B98CE8" opacity="18" className="-left-28 bottom-4" size={460} />
 
           <div className="relative z-10 flex min-h-[46vh] flex-col justify-end px-6 pb-12 md:px-10 lg:min-h-full lg:justify-center lg:px-14 lg:pb-0 xl:px-20">
             <div className="max-w-xl">
@@ -118,7 +118,7 @@ export default function LoginPage() {
                   onChange={(event) => updateField("email", event.target.value)}
                   placeholder="vous@exemple.com"
                   autoComplete="email"
-                  className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                  className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                 />
               </Field>
 
@@ -132,7 +132,7 @@ export default function LoginPage() {
                     }
                     placeholder="Votre mot de passe"
                     autoComplete="current-password"
-                    className="w-full rounded-xl border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
+                    className="w-full border border-ivoire/15 bg-transparent px-4 py-3.5 pr-12 text-ivoire placeholder:text-ivoire/30 outline-none transition-colors focus:border-or"
                   />
 
                   <button

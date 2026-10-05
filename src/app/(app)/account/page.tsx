@@ -260,7 +260,7 @@ function ReservationCard({ reservation }: { reservation: Reservation }) {
 
 export default function AccountPage() {
   const [activeTab, setActiveTab] = useState<"upcoming" | "history">(
-    "upcoming"
+ "upcoming"
   );
 
   const [user, setUser] = useState<ApiAuthUser | null>(null);
@@ -388,7 +388,7 @@ export default function AccountPage() {
 
   return (
     <main className="relative overflow-hidden bg-noir text-ivoire">
-      <Glow color="#D4A44B" opacity="12" className="-left-32 top-0" size={520} />
+      <Glow color="#B98CE8" opacity="12" className="-left-32 top-0" size={520} />
 
       <div className="nubi-shell relative py-12 lg:py-16">
         <section className="border-b border-ivoire/10 pb-10">
@@ -852,7 +852,7 @@ function ProfileField({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.currentTarget.value)}
-      className="mt-2 w-full rounded-lg border border-ivoire/15 bg-noir px-3 py-2 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or disabled:opacity-50"
+      className="mt-2 w-full border border-ivoire/15 bg-noir px-3 py-2 text-sm text-ivoire outline-none transition-colors placeholder:text-ivoire/30 focus:border-or disabled:opacity-50"
     />
   );
 }

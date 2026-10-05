@@ -254,16 +254,16 @@ export default function NubiNightPage() {
           className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-ivoire/20 md:block"
         >
           <div
-            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-or shadow-[0_0_30px_#D4A44B]"
+            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-or shadow-[0_0_30px_#B98CE8]"
             aria-hidden="true"
           />
 
           <div
-            className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-lumiere shadow-[0_0_30px_#F1C75B]"
+            className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-lumiere shadow-[0_0_30px_#46BCE4]"
             aria-hidden="true"
           />
 
-          <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivoire shadow-[0_0_20px_#F5F3EE]" />
+          <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivoire shadow-[0_0_20px_#EEF3F7]" />
         </motion.div>
 
         <div className="nubi-shell relative z-10 w-full pt-36 md:pt-28">
@@ -273,7 +273,7 @@ export default function NubiNightPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-10 flex items-center gap-4"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#D4A44B]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#B98CE8]" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
                 Cotonou · Bénin · Every Night
@@ -325,7 +325,7 @@ export default function NubiNightPage() {
                     duration: 1.5,
                     repeat: Infinity,
                   }}
-                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-or shadow-[0_0_40px_#D4A44B] md:block"
+                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-or shadow-[0_0_40px_#B98CE8] md:block"
                   aria-hidden="true"
                 />
               </div>
@@ -354,12 +354,12 @@ export default function NubiNightPage() {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="absolute bottom-[4%] right-[25%] hidden h-5 w-5 bg-lumiere shadow-[0_0_30px_#F1C75B] md:block"
+                className="absolute bottom-[4%] right-[25%] hidden h-5 w-5 bg-lumiere shadow-[0_0_30px_#46BCE4] md:block"
                 aria-hidden="true"
               />
 
               <div
-                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-or shadow-[0_0_30px_#D4A44B]"
+                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-or shadow-[0_0_30px_#B98CE8]"
                 aria-hidden="true"
               />
 
@@ -442,7 +442,7 @@ export default function NubiNightPage() {
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#F1C75B]" />
+                <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#46BCE4]" />
 
                 <Eyebrow tone="ivoire">About NUBI</Eyebrow>
               </div>

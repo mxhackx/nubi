@@ -120,7 +120,7 @@ export default function GastronomicPage() {
   const galleryRows = chunk(gallery ?? FALLBACK_GALLERY, GALLERY_CHUNK);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#1C1B1A] text-[#F5F3EE]">
+    <main className="nubi-jour min-h-screen overflow-hidden bg-blanc text-encre">
       {/* =========================================================
           NAVIGATION
       ========================================================= */}
@@ -143,13 +143,13 @@ export default function GastronomicPage() {
 
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/30 to-black/10" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-black/30" />
 
           {/* Red atmospheric glow */}
-          <div className="absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full bg-[#5E1820]/20 blur-[140px]" />
+          <div className="absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full bg-rouge-profond/20 blur-[140px]" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-[1500px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
+        <div className="nubi-nuit relative z-10 mx-auto flex min-h-screen max-w-[1500px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
           <div className="max-w-6xl">
             <div className="mb-8 flex items-center gap-4">
               <span className="h-px w-14 bg-[#9D3C45]" />
@@ -162,7 +162,7 @@ export default function GastronomicPage() {
             <h1 className="font-revolve text-[76px] leading-[0.82] tracking-[-0.035em] text-white sm:text-[100px] md:text-[150px] lg:text-[190px]">
               L'art
               <br />
-              <span className="text-[#A9444E]">de la table.</span>
+              <span className="text-rouge">de la table.</span>
             </h1>
 
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
@@ -174,7 +174,7 @@ export default function GastronomicPage() {
 
               <Link
                 href="/book"
-                className="flex h-14 w-fit items-center justify-center bg-[#F5F3EE] px-8 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
+                className="flex h-14 w-fit items-center justify-center bg-ivoire px-8 text-[9px] uppercase tracking-[0.22em] text-noir transition hover:bg-rouge hover:text-white"
               >
                 Réserver une table
               </Link>
@@ -203,26 +203,26 @@ export default function GastronomicPage() {
         <div className="relative mx-auto max-w-[1200px]">
           <div className="grid grid-cols-1 gap-20 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
-              <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-7 text-[9px] uppercase tracking-[0.3em] text-rouge-vin">
                 Notre cuisine
               </p>
 
               <h2 className="font-revolve text-[55px] leading-[0.9] tracking-[-0.025em] md:text-[88px]">
                 La nature
                 <br />
-                <span className="text-[#A9444E]">comme origine.</span>
+                <span className="text-rouge">comme origine.</span>
               </h2>
             </div>
 
             <div className="flex items-end lg:col-span-5">
               <div>
-                <p className="text-[15px] leading-8 text-white/55">
+                <p className="text-[15px] leading-8 text-encre/70">
                   NUBI imagine une cuisine qui ne cherche pas à en faire trop.
                   Elle observe le produit, respecte son caractère et construit
                   autour de lui.
                 </p>
 
-                <p className="mt-6 text-[15px] leading-8 text-white/55">
+                <p className="mt-6 text-[15px] leading-8 text-encre/70">
                   Une cuisine vivante, précise et profondément attachée à son
                   environnement.
                 </p>
@@ -236,7 +236,7 @@ export default function GastronomicPage() {
           THREE PRINCIPLES
       ========================================================= */}
 
-      <section className="border-y border-white/10 bg-[#141312]">
+      <section className="border-y border-white/10 bg-noir-profond">
         <div className="grid grid-cols-1 md:grid-cols-3">
           {dishes.map((item, index) => (
             <div
@@ -251,10 +251,10 @@ export default function GastronomicPage() {
                 className="absolute inset-0 h-full w-full object-cover opacity-35 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-55 group-hover:grayscale-0"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" />
 
               <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[9px] tracking-[0.25em] text-[#A9444E]">
+                <span className="text-[9px] tracking-[0.25em] text-rouge">
                   [{item.number}]
                 </span>
 
@@ -295,7 +295,7 @@ export default function GastronomicPage() {
             </div>
 
             <div className="flex flex-col justify-center lg:order-2 lg:col-span-6">
-              <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-rouge-vin">
                 L'assiette
               </p>
 
@@ -304,10 +304,10 @@ export default function GastronomicPage() {
                 <br />
                 détail
                 <br />
-                <span className="text-[#A9444E]">compte.</span>
+                <span className="text-rouge">compte.</span>
               </h2>
 
-              <p className="mt-9 max-w-md text-[15px] leading-8 text-white/55">
+              <p className="mt-9 max-w-md text-[15px] leading-8 text-encre/70">
                 Une assiette NUBI se construit comme une composition. Texture,
                 température, acidité, profondeur et contraste trouvent leur
                 équilibre autour du produit.
@@ -315,7 +315,7 @@ export default function GastronomicPage() {
 
               <Link
                 href="/carte"
-                className="mt-9 flex w-fit items-center gap-5 border-b border-white/20 pb-3 text-[9px] uppercase tracking-[0.22em] text-white transition hover:border-[#A9444E] hover:text-[#A9444E]"
+                className="mt-9 flex w-fit items-center gap-5 border-b border-encre/20 pb-3 text-[9px] uppercase tracking-[0.22em] text-encre transition hover:border-rouge-vin hover:text-rouge-vin"
               >
                 Découvrir la carte
                 <span>↗</span>
@@ -329,8 +329,8 @@ export default function GastronomicPage() {
           MENU
       ========================================================= */}
 
-      <section className="relative overflow-hidden bg-[#F5F3EE] px-5 py-32 text-[#1C1B1A] md:px-10 md:py-40">
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#A9444E]/10 blur-[120px]" />
+      <section className="relative overflow-hidden bg-perle px-5 py-32 text-noir md:px-10 md:py-40">
+        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-rouge/10 blur-[120px]" />
 
         <div className="relative mx-auto max-w-[1100px]">
           <div className="text-center">
@@ -399,7 +399,7 @@ export default function GastronomicPage() {
           <div className="mt-14 flex justify-center">
             <Link
               href="/carte"
-              className="inline-flex h-14 items-center justify-center bg-[#1C1B1A] px-10 text-[9px] uppercase tracking-[0.22em] text-[#F5F3EE] transition hover:bg-[#A9444E] hover:text-white"
+              className="inline-flex h-14 items-center justify-center bg-noir px-10 text-[9px] uppercase tracking-[0.22em] text-ivoire transition hover:bg-rouge hover:text-white"
             >
               Découvrir toute la carte
             </Link>
@@ -421,16 +421,16 @@ export default function GastronomicPage() {
         <div className="absolute inset-0 bg-black/60" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
 
-        <div className="relative z-10 mx-auto flex min-h-[800px] max-w-[1500px] items-end px-5 pb-16 md:px-10 md:pb-20">
+        <div className="nubi-nuit relative z-10 mx-auto flex min-h-[800px] max-w-[1500px] items-end px-5 pb-16 md:px-10 md:pb-20">
           <div className="max-w-3xl">
-            <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-[#C15A65]">
+            <p className="mb-6 text-[9px] uppercase tracking-[0.3em] text-rouge-clair">
               Le lieu
             </p>
 
             <h2 className="font-revolve text-[58px] leading-[0.88] md:text-[100px]">
               Une salle
               <br />
-              <span className="text-[#A9444E]">hors du temps.</span>
+              <span className="text-rouge">hors du temps.</span>
             </h2>
 
             <p className="mt-8 max-w-xl text-[15px] leading-8 text-white/55">
@@ -450,18 +450,18 @@ export default function GastronomicPage() {
         <div className="mx-auto max-w-[1300px]">
           <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+              <p className="mb-5 text-[9px] uppercase tracking-[0.3em] text-rouge-vin">
                 L'univers NUBI
               </p>
 
               <h2 className="font-revolve text-[55px] leading-none md:text-[82px]">
                 Matière.
                 <br />
-                <span className="text-[#A9444E]">Lumière.</span>
+                <span className="text-rouge">Lumière.</span>
               </h2>
             </div>
 
-            <p className="max-w-sm text-sm leading-7 text-white/45">
+            <p className="max-w-sm text-sm leading-7 text-encre/70">
               Une expérience où l'espace, la cuisine et la lumière racontent
               la même histoire.
             </p>
@@ -471,12 +471,12 @@ export default function GastronomicPage() {
             {isGalleryLoading
               ? [0].map((row) => (
                   <Fragment key={row}>
-                    <div className="h-[560px] animate-pulse bg-white/10 md:col-span-7" />
+                    <div className="h-[560px] animate-pulse bg-encre/10 md:col-span-7" />
 
                     <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
-                      <div className="h-[270px] animate-pulse bg-white/10" />
+                      <div className="h-[270px] animate-pulse bg-encre/10" />
 
-                      <div className="h-[270px] animate-pulse bg-white/10" />
+                      <div className="h-[270px] animate-pulse bg-encre/10" />
                     </div>
                   </Fragment>
                 ))
@@ -511,18 +511,18 @@ export default function GastronomicPage() {
           RESERVATION
       ========================================================= */}
 
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#141312] px-5 py-32 md:px-10 md:py-44">
+      <section className="relative overflow-hidden border-t border-white/10 bg-noir-profond px-5 py-32 md:px-10 md:py-44">
         <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#681923]/20 blur-[150px]" />
 
         <div className="relative mx-auto max-w-[1000px] text-center">
-          <p className="text-[9px] uppercase tracking-[0.3em] text-[#A9444E]">
+          <p className="text-[9px] uppercase tracking-[0.3em] text-rouge">
             NUBI Gastronomique
           </p>
 
           <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px]">
             Prenez
             <br />
-            <span className="text-[#A9444E]">place.</span>
+            <span className="text-rouge">place.</span>
           </h2>
 
           <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-white/45">
@@ -532,7 +532,7 @@ export default function GastronomicPage() {
 
           <Link
             href="/book"
-            className="mt-10 inline-flex h-14 items-center justify-center bg-[#F5F3EE] px-10 text-[9px] uppercase tracking-[0.22em] text-[#1C1B1A] transition hover:bg-[#A9444E] hover:text-white"
+            className="mt-10 inline-flex h-14 items-center justify-center bg-ivoire px-10 text-[9px] uppercase tracking-[0.22em] text-noir transition hover:bg-rouge hover:text-white"
           >
             Réserver une table
           </Link>

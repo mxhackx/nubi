@@ -17,7 +17,7 @@ export default function NotFound() {
 
       <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
 
-      <Glow color="#D4A44B" opacity="18" className="left-1/2 top-1/4 -translate-x-1/2" />
+      <Glow color="#B98CE8" opacity="18" className="left-1/2 top-1/4 -translate-x-1/2" />
 
       <div className="nubi-shell relative z-10">
         <div className="mx-auto max-w-3xl text-center">

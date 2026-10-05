@@ -37,20 +37,61 @@ export const HOURS = [
   { days: "Lundi", time: "Fermé" },
 ] as const;
 
-/* Charte graphique — palette officielle, pour les styles inline
-   (dégradés, halos, SVG) que les classes utilitaires ne couvrent pas. */
+/* Palette du lieu — pour les styles inline (dégradés, halos, SVG) que les
+   classes utilitaires ne couvrent pas. Elle reprend exactement les tokens
+   de `globals.css` : les anciens noms de la charte dorée/verte restent
+   servis, basculés sur la nouvelle famille.
+
+   Deux règles de substitution :
+   · le VERT devient le violet des néons ;
+   · l'OR ne devient pas du blanc — une page d'un seul blanc sur noir serait
+     monochrome. Il devient la couleur du lieu (violet), et `lumiere` son
+     contre-jour bleu. La glace garde ses deux reflets à elle, `nacre`
+     tiède et `argent` bleuté, pour les filets et les surfaces.
+
+   Ces valeurs sont celles des fonds sombres ; sur une surface claire,
+   `globals.css` inverse les rôles des classes utilitaires. */
 export const COLORS = {
-  noir: "#1C1B1A",
-  noirProfond: "#141312",
-  ivoire: "#F5F3EE",
-  ivoireEteint: "#C8C3B9",
-  or: "#D4A44B",
-  lumiere: "#F1C75B",
-  vert: "#18382D",
-  vertProfond: "#10271F",
-  rouge: "#A9444E",
-  rougeProfond: "#5E1820",
-  rougeClair: "#C15A65",
+  /* Noirs — le ciel, pas un gris */
+  noir: "#0A0A0B",
+  noirProfond: "#050505",
+  panneau: "#121011",
+
+  /* Glaces — deux reflets d'une même surface */
+  ivoire: "#EEF3F7",
+  ivoireEteint: "#D2D9DC",
+  blanc: "#EEF3F7",
+  perle: "#D2D9DC",
+  nacre: "#EAE4D7",
+  argent: "#CDD8E2",
+  or: "#B98CE8",
+  lumiere: "#46BCE4",
+
+  /* Néons — la griffe */
+  violet: "#8127CB",
+  violetClair: "#B98CE8",
+  violetProfond: "#130932",
+  neon: "#CA16F6",
+  neonClair: "#DE7BEA",
+  vert: "#130932",
+  vertProfond: "#0C0620",
+
+  /* Terrasse et piste — l'envers bleu du décor */
+  ciel: "#2D7F9D",
+  cielClair: "#46BCE4",
+  cielProfond: "#1B4A5C",
+  nuit: "#0D1329",
+  nuitProfond: "#060A18",
+
+  /* Neutres mauves levés dans les ombres de la façade */
+  mauve: "#876C8B",
+  mauveClair: "#BFADB3",
+
+  /* Rouge — les tables gastro */
+  rouge: "#C84338",
+  rougeProfond: "#7A2620",
+  rougeClair: "#D9614F",
+  rougeVin: "#840D1D",
 } as const;
 
 export const NAV = {

@@ -126,7 +126,7 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EE] text-[#1C1B1A]">
+    <div className="min-h-screen bg-ivoire text-noir">
       {/* =====================================================
           MOBILE OVERLAY
       ===================================================== */}
@@ -145,7 +145,7 @@ export default function AdminLayout({
       ===================================================== */}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-white/10 bg-[#1C1B1A] text-white transition-transform duration-300 ease-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-white/10 bg-noir text-white transition-transform duration-300 ease-out lg:translate-x-0 ${
           mobileOpen
             ? "translate-x-0"
             : "-translate-x-full"
@@ -164,7 +164,7 @@ export default function AdminLayout({
               NUBI
             </span>
 
-            <span className="ml-3 h-[5px] w-[5px] rounded-full bg-[#D4A44B]" />
+            <span className="ml-3 h-[5px] w-[5px] rounded-full bg-or" />
           </Link>
 
           <button
@@ -206,7 +206,7 @@ export default function AdminLayout({
         <div className="shrink-0 border-t border-white/[0.08] p-4">
           <div className="rounded-[14px] bg-white/[0.045] p-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D4A44B] text-[13px] font-medium text-[#1C1B1A]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-or text-[13px] font-medium text-noir">
                 N
               </div>
 
@@ -238,7 +238,7 @@ export default function AdminLayout({
             TOPBAR
         --------------------------------------------------- */}
 
-        <header className="sticky top-0 z-30 flex h-[76px] items-center border-b border-black/[0.07] bg-[#F5F3EE]/95 px-5 backdrop-blur-xl sm:px-7 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center border-b border-black/[0.07] bg-ivoire/95 px-5 backdrop-blur-xl sm:px-7 lg:px-10">
           <div className="flex w-full items-center justify-between">
             {/* Mobile menu */}
 
@@ -247,7 +247,7 @@ export default function AdminLayout({
               onClick={() =>
                 setMobileOpen(true)
               }
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#1C1B1A] transition hover:bg-[#F5F3EE] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-noir transition hover:bg-ivoire lg:hidden"
               aria-label="Ouvrir le menu"
             >
               <Menu
@@ -291,7 +291,7 @@ export default function AdminLayout({
                 type="button"
                 className="flex h-9 items-center gap-2 rounded-full border border-black/[0.08] bg-white pl-1 pr-3 transition hover:border-black/15"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1C1B1A] text-[10px] font-medium text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-noir text-[10px] font-medium text-white">
                   N
                 </span>
 
@@ -365,7 +365,7 @@ function NavigationGroup({
               }`}
             >
               {active && (
-                <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#D4A44B]" />
+                <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-or" />
               )}
 
               <Icon
@@ -375,7 +375,7 @@ function NavigationGroup({
                 }
                 className={
                   active
-                    ? "text-[#D4A44B]"
+                    ? "text-or"
                     : "text-white/35 transition-colors group-hover:text-white/60"
                 }
               />

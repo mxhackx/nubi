@@ -19,14 +19,14 @@ import {
 ========================================================= */
 
 const COLORS = {
-  charcoal: "#1C1B1A",
-  charcoalDeep: "#141312",
-  ivory: "#F5F3EE",
-  ivoryMuted: "#C8C3B9",
-  gold: "#D4A44B",
-  yellow: "#F1C75B",
-  green: "#18382D",
-  greenDeep: "#10271F",
+  charcoal: "#0A0A0B",
+  charcoalDeep: "#050505",
+  ivory: "#EEF3F7",
+  ivoryMuted: "#D2D9DC",
+  gold: "#B98CE8",
+  yellow: "#46BCE4",
+  green: "#130932",
+  greenDeep: "#0C0620",
 };
 
 /* =========================================================
@@ -149,9 +149,9 @@ export function EventsSection() {
       id="events"
       className="
         relative overflow-hidden
-        bg-[#1C1B1A]
+        bg-noir
         px-6 py-28
-        text-[#F5F3EE]
+        text-ivoire
         md:px-12 md:py-40
         lg:px-20
       "
@@ -164,7 +164,7 @@ export function EventsSection() {
           -left-40 top-1/3
           h-[500px] w-[500px]
           rounded-full
-          bg-[#D4A44B]/[0.07]
+          bg-or/[0.07]
           blur-[160px]
         "
       />
@@ -175,7 +175,7 @@ export function EventsSection() {
           right-[-20%] bottom-[-30%]
           h-[600px] w-[600px]
           rounded-full
-          bg-[#18382D]/20
+          bg-vert/20
           blur-[180px]
         "
       />
@@ -188,7 +188,7 @@ export function EventsSection() {
 
           <div className="md:col-span-7">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
               04 / Events
             </span>
 
@@ -202,7 +202,7 @@ export function EventsSection() {
             >
               WHAT'S
               <br />
-              <span className="text-[#F5F3EE]/20">
+              <span className="text-ivoire/20">
                 HAPPENING.
               </span>
             </h2>
@@ -211,7 +211,7 @@ export function EventsSection() {
 
           <div className="md:col-span-4 md:col-start-9">
 
-            <p className="max-w-sm text-sm leading-7 text-[#C8C3B9]/65">
+            <p className="max-w-sm text-sm leading-7 text-ivoire-eteint/65">
               Des nuits particulières, des artistes, des performances
               et des rendez-vous qui donnent un autre rythme à NUBI.
             </p>
@@ -222,9 +222,9 @@ export function EventsSection() {
                 mt-7 inline-flex items-center gap-3
                 text-[10px] uppercase
                 tracking-[0.25em]
-                text-[#C8C3B9]
+                text-ivoire-eteint
                 transition-colors
-                hover:text-[#D4A44B]
+                hover:text-or
               "
             >
               Tous les événements
@@ -237,7 +237,7 @@ export function EventsSection() {
 
         {/* EVENTS */}
 
-        <div className="divide-y divide-[#F5F3EE]/[0.08] border-y border-[#F5F3EE]/[0.08]">
+        <div className="divide-y divide-ivoire/[0.08] border-y border-ivoire/[0.08]">
 
           {upcomingEvents.map((event) => (
             <Link
@@ -263,14 +263,14 @@ export function EventsSection() {
                     className="
                       font-revolve
                       text-5xl leading-none
-                      text-[#F5F3EE]
+                      text-ivoire
                       md:text-6xl
                     "
                   >
                     {event.date}
                   </span>
 
-                  <span className="text-[10px] tracking-[0.25em] text-[#D4A44B] md:mt-2 md:block">
+                  <span className="text-[10px] tracking-[0.25em] text-or md:mt-2 md:block">
                     {event.month}
                   </span>
 
@@ -295,7 +295,7 @@ export function EventsSection() {
                     "
                   />
 
-                  <div className="absolute inset-0 bg-[#1C1B1A]/20 transition-colors duration-500 group-hover:bg-[#1C1B1A]/5" />
+                  <div className="absolute inset-0 bg-noir/20 transition-colors duration-500 group-hover:bg-noir/5" />
 
                 </div>
                 )}
@@ -304,7 +304,7 @@ export function EventsSection() {
 
                 <div>
 
-                  <span className="text-[9px] uppercase tracking-[0.3em] text-[#D4A44B]">
+                  <span className="text-[9px] uppercase tracking-[0.3em] text-or">
                     {event.category}
                   </span>
 
@@ -318,7 +318,7 @@ export function EventsSection() {
                     {event.title}
                   </h3>
 
-                  <p className="mt-4 max-w-md text-xs leading-6 text-[#C8C3B9]/55">
+                  <p className="mt-4 max-w-md text-xs leading-6 text-ivoire-eteint/55">
                     {event.description}
                   </p>
 
@@ -330,12 +330,12 @@ export function EventsSection() {
                   className="
                     flex h-11 w-11
                     items-center justify-center
-                    border border-[#F5F3EE]/10
-                    text-[#C8C3B9]/60
+                    border border-ivoire/10
+                    text-ivoire-eteint/60
                     transition-all duration-500
-                    group-hover:border-[#D4A44B]
-                    group-hover:bg-[#D4A44B]
-                    group-hover:text-[#1C1B1A]
+                    group-hover:border-or
+                    group-hover:bg-or
+                    group-hover:text-noir
                   "
                 >
                   <ArrowUpRight className="h-4 w-4" />
@@ -394,9 +394,9 @@ export function ReviewsSection() {
       id="reviews"
       className="
         relative overflow-hidden
-        bg-[#18382D]
+        bg-vert
         px-6 py-32
-        text-[#F5F3EE]
+        text-ivoire
         md:px-12 md:py-44
         lg:px-20
       "
@@ -412,7 +412,7 @@ export function ReviewsSection() {
           -translate-x-1/2
           -translate-y-1/2
           rounded-full
-          bg-[#F1C75B]/[0.035]
+          bg-lumiere/[0.035]
           blur-[140px]
         "
       />
@@ -426,8 +426,8 @@ export function ReviewsSection() {
           h-[420px] w-[220px]
           rotate-[28deg]
           rounded-[50%]
-          border border-[#F5F3EE]/[0.04]
-          bg-[#F5F3EE]/[0.01]
+          border border-ivoire/[0.04]
+          bg-ivoire/[0.01]
         "
       />
 
@@ -438,7 +438,7 @@ export function ReviewsSection() {
           h-[330px] w-[160px]
           rotate-[28deg]
           rounded-[50%]
-          border border-[#D4A44B]/[0.08]
+          border border-or/[0.08]
         "
       />
 
@@ -448,7 +448,7 @@ export function ReviewsSection() {
 
         <div className="text-center">
 
-          <span className="text-[10px] uppercase tracking-[0.4em] text-[#F1C75B]">
+          <span className="text-[10px] uppercase tracking-[0.4em] text-lumiere">
             05 / NUBI
           </span>
 
@@ -462,7 +462,7 @@ export function ReviewsSection() {
           >
             THEY
             <br />
-            <span className="text-[#F5F3EE]/20">
+            <span className="text-ivoire/20">
               FELT IT.
             </span>
           </h2>
@@ -474,7 +474,7 @@ export function ReviewsSection() {
         {review && (
         <div className="mx-auto mt-20 max-w-5xl text-center md:mt-28">
 
-          <div className="mb-10 font-serif text-7xl leading-none text-[#D4A44B]/60">
+          <div className="mb-10 font-serif text-7xl leading-none text-or/60">
             “
           </div>
 
@@ -491,11 +491,11 @@ export function ReviewsSection() {
 
           <div className="mt-10">
 
-            <p className="text-xs uppercase tracking-[0.25em] text-[#F5F3EE]/80">
+            <p className="text-xs uppercase tracking-[0.25em] text-ivoire/80">
               {review.author}
             </p>
 
-            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-[#F5F3EE]/35">
+            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivoire/35">
               {review.type}
             </p>
 
@@ -516,8 +516,8 @@ export function ReviewsSection() {
                 h-px transition-all duration-500
                 ${
                   index === activeReview
-                    ? "w-16 bg-[#D4A44B]"
-                    : "w-8 bg-[#F5F3EE]/20 hover:bg-[#F5F3EE]/40"
+                    ? "w-16 bg-or"
+                    : "w-8 bg-ivoire/20 hover:bg-ivoire/40"
                 }
               `}
             />
@@ -529,7 +529,7 @@ export function ReviewsSection() {
 
         <div className="mt-20 flex justify-center">
 
-          <p className="max-w-md text-center text-xs leading-6 text-[#F5F3EE]/35">
+          <p className="max-w-md text-center text-xs leading-6 text-ivoire/35">
             Une expérience se raconte rarement en quelques mots.
             Merci à celles et ceux qui viennent vivre NUBI.
           </p>
@@ -579,7 +579,7 @@ export default function NubiHome() {
   );
 
   return (
-    <main className="overflow-x-hidden bg-[#1C1B1A] text-[#F5F3EE]">
+    <main className="overflow-x-hidden bg-noir text-ivoire">
 
       {/* =========================================================
           GLOBAL ATMOSPHERE
@@ -600,7 +600,7 @@ export default function NubiHome() {
           HERO
       ========================================================= */}
 
-      <section className="relative min-h-screen overflow-hidden bg-[#1C1B1A]">
+      <section className="relative min-h-screen overflow-hidden bg-noir">
 
         {/* BACKGROUND IMAGE */}
 
@@ -619,7 +619,7 @@ export default function NubiHome() {
 
           {/* CINEMATIC GRADIENT */}
 
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1C1B1A]/90 via-[#1C1B1A]/35 to-[#1C1B1A]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-noir/90 via-noir/35 to-noir" />
 
           {/* BOTANICAL GREEN */}
 
@@ -629,7 +629,7 @@ export default function NubiHome() {
               -left-[15%] top-[25%]
               h-[550px] w-[550px]
               rounded-full
-              bg-[#18382D]/30
+              bg-vert/30
               blur-[170px]
             "
           />
@@ -642,7 +642,7 @@ export default function NubiHome() {
               -right-[10%] top-[20%]
               h-[500px] w-[500px]
               rounded-full
-              bg-[#D4A44B]/[0.13]
+              bg-or/[0.13]
               blur-[170px]
             "
           />
@@ -653,7 +653,7 @@ export default function NubiHome() {
             className="
               absolute bottom-0 left-[-10%]
               h-[35%] w-[120%]
-              bg-[#F5F3EE]/[0.035]
+              bg-ivoire/[0.035]
               blur-[90px]
             "
           />
@@ -662,7 +662,7 @@ export default function NubiHome() {
 
         {/* THIN VERTICAL LINE */}
 
-        <div className="absolute bottom-0 left-1/2 hidden h-28 w-px bg-[#F5F3EE]/15 md:block" />
+        <div className="absolute bottom-0 left-1/2 hidden h-28 w-px bg-ivoire/15 md:block" />
 
         <div
           className="
@@ -679,9 +679,9 @@ export default function NubiHome() {
 
             <div className="mb-8 flex items-center gap-4">
 
-              <span className="h-px w-12 bg-[#D4A44B]" />
+              <span className="h-px w-12 bg-or" />
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#F5F3EE]/55">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/55">
                 Togbin · Route des Pêches · Bénin
               </span>
 
@@ -693,7 +693,7 @@ export default function NubiHome() {
                 text-[26vw]
                 leading-[0.68]
                 tracking-[-0.045em]
-                text-[#F5F3EE]
+                text-ivoire
                 md:text-[22vw]
               "
             >
@@ -702,11 +702,11 @@ export default function NubiHome() {
 
             <div className="mt-12 max-w-xl md:ml-[8vw]">
 
-              <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A44B]">
+              <p className="text-[11px] uppercase tracking-[0.3em] text-or">
                 Urban · Gastronomy · Nightlife
               </p>
 
-              <p className="mt-6 text-base leading-8 text-[#C8C3B9]/70 md:text-lg">
+              <p className="mt-6 text-base leading-8 text-ivoire-eteint/70 md:text-lg">
                 Un lieu qui change avec la lumière.
                 <br />
                 Trois univers, une même expérience.
@@ -722,7 +722,7 @@ export default function NubiHome() {
                 hidden max-w-xs
                 text-[11px] uppercase
                 leading-6 tracking-[0.18em]
-                text-[#C8C3B9]/45
+                text-ivoire-eteint/45
                 md:block
               "
             >
@@ -739,7 +739,7 @@ export default function NubiHome() {
                 group flex items-center gap-4
                 text-[10px] uppercase
                 tracking-[0.28em]
-                text-[#C8C3B9]
+                text-ivoire-eteint
               "
             >
               Explorer
@@ -748,11 +748,11 @@ export default function NubiHome() {
                 className="
                   flex h-11 w-11
                   items-center justify-center
-                  border border-[#F5F3EE]/20
+                  border border-ivoire/20
                   transition-all duration-500
-                  group-hover:border-[#D4A44B]
-                  group-hover:bg-[#D4A44B]
-                  group-hover:text-[#1C1B1A]
+                  group-hover:border-or
+                  group-hover:bg-or
+                  group-hover:text-noir
                 "
               >
                 <ArrowDown size={15} />
@@ -771,9 +771,9 @@ export default function NubiHome() {
         id="nubi"
         className="
           relative overflow-hidden
-          bg-[#F5F3EE]
+          bg-ivoire
           px-6 py-32
-          text-[#1C1B1A]
+          text-noir
           md:px-12 md:py-48
           lg:px-20
         "
@@ -788,8 +788,8 @@ export default function NubiHome() {
             h-[450px] w-[300px]
             rotate-[25deg]
             rounded-[50%]
-            border border-[#18382D]/[0.08]
-            bg-[#18382D]/[0.025]
+            border border-vert/[0.08]
+            bg-vert/[0.025]
           "
         />
 
@@ -799,7 +799,7 @@ export default function NubiHome() {
             -right-40 top-[35%]
             h-[350px] w-[350px]
             rounded-full
-            bg-[#D4A44B]/[0.08]
+            bg-or/[0.08]
             blur-[120px]
           "
         />
@@ -810,7 +810,7 @@ export default function NubiHome() {
 
             <div className="md:col-span-3">
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#D4A44B]">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-or">
                 00 / NUBI
               </span>
 
@@ -822,14 +822,14 @@ export default function NubiHome() {
                 className="
                   font-revolve
                   text-5xl leading-[0.9]
-                  text-[#1C1B1A]
+                  text-noir
                   md:text-7xl
                   lg:text-[7rem]
                 "
               >
                 THREE WORLDS.
                 <br />
-                <span className="text-[#1C1B1A]/20">
+                <span className="text-noir/20">
                   ONE EXPERIENCE.
                 </span>
               </h2>
@@ -838,7 +838,7 @@ export default function NubiHome() {
                 className="
                   mt-12 max-w-2xl
                   text-base leading-8
-                  text-[#1C1B1A]/55
+                  text-noir/55
                   md:text-lg
                 "
               >
@@ -862,7 +862,7 @@ export default function NubiHome() {
         id="worlds"
         className="
           relative
-          bg-[#1C1B1A]
+          bg-noir
           px-6 py-28
           md:px-12 md:py-40
           lg:px-20
@@ -877,7 +877,7 @@ export default function NubiHome() {
             left-[-20%] top-[35%]
             h-[600px] w-[600px]
             rounded-full
-            bg-[#18382D]/25
+            bg-vert/25
             blur-[180px]
           "
         />
@@ -888,7 +888,7 @@ export default function NubiHome() {
 
             <div>
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#D4A44B]">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-or">
                 The experiences
               </span>
 
@@ -901,14 +901,14 @@ export default function NubiHome() {
               >
                 ENTER
                 <br />
-                <span className="text-[#F5F3EE]/25">
+                <span className="text-ivoire/25">
                   NUBI.
                 </span>
               </h2>
 
             </div>
 
-            <p className="max-w-sm text-xs leading-7 text-[#C8C3B9]/50">
+            <p className="max-w-sm text-xs leading-7 text-ivoire-eteint/50">
               Trois espaces. Trois atmosphères.
               Une destination qui ne ressemble à aucune autre.
             </p>
@@ -941,23 +941,23 @@ export default function NubiHome() {
                       "
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-transparent to-[#1C1B1A]/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/10" />
 
                     {/* GOLD TOP DETAIL */}
 
                     <div className="absolute left-5 top-5 flex items-center gap-3 md:left-7 md:top-7">
 
-                      <span className="text-[10px] tracking-[0.25em] text-[#F5F3EE]/50">
+                      <span className="text-[10px] tracking-[0.25em] text-ivoire/50">
                         {world.number}
                       </span>
 
-                      <span className="h-px w-8 bg-[#D4A44B]" />
+                      <span className="h-px w-8 bg-or" />
 
                     </div>
 
                     <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
 
-                      <span className="text-[9px] uppercase tracking-[0.28em] text-[#F5F3EE]/55">
+                      <span className="text-[9px] uppercase tracking-[0.28em] text-ivoire/55">
                         {world.subtitle}
                       </span>
 
@@ -972,7 +972,7 @@ export default function NubiHome() {
                       </h3>
 
                       {world.description && (
-                      <p className="mt-5 max-w-md text-xs leading-6 text-[#C8C3B9]/60">
+                      <p className="mt-5 max-w-md text-xs leading-6 text-ivoire-eteint/60">
                         {world.description}
                       </p>
                       )}
@@ -982,9 +982,9 @@ export default function NubiHome() {
                           mt-7 flex items-center gap-3
                           text-[9px] uppercase
                           tracking-[0.25em]
-                          text-[#C8C3B9]/65
+                          text-ivoire-eteint/65
                           transition-colors
-                          group-hover:text-[#D4A44B]
+                          group-hover:text-or
                         "
                       >
                         Découvrir
@@ -1015,7 +1015,7 @@ export default function NubiHome() {
           CRYSTAL / STATEMENT
       ========================================================= */}
 
-      <section className="relative min-h-[90vh] overflow-hidden bg-[#1C1B1A]">
+      <section className="relative min-h-[90vh] overflow-hidden bg-noir">
 
         {/* ABSTRACT BOTANICAL FORM */}
 
@@ -1027,11 +1027,11 @@ export default function NubiHome() {
             -translate-y-1/2
             rotate-[25deg]
             rounded-[50%]
-            border border-[#F5F3EE]/[0.07]
+            border border-ivoire/[0.07]
             bg-gradient-to-br
-            from-[#F5F3EE]/[0.05]
+            from-ivoire/[0.05]
             via-transparent
-            to-[#D4A44B]/[0.08]
+            to-or/[0.08]
             shadow-[0_0_120px_rgba(212,164,75,0.04)]
           "
         />
@@ -1044,7 +1044,7 @@ export default function NubiHome() {
             -translate-y-1/2
             rotate-[25deg]
             rounded-[50%]
-            border border-[#F5F3EE]/[0.07]
+            border border-ivoire/[0.07]
           "
         />
 
@@ -1057,7 +1057,7 @@ export default function NubiHome() {
             -translate-x-1/2
             -translate-y-1/2
             rounded-full
-            bg-[#D4A44B]/[0.07]
+            bg-or/[0.07]
             blur-[160px]
           "
         />
@@ -1069,7 +1069,7 @@ export default function NubiHome() {
             absolute left-[15%] top-[25%]
             h-[400px] w-[400px]
             rounded-full
-            bg-[#18382D]/30
+            bg-vert/30
             blur-[150px]
           "
         />
@@ -1078,7 +1078,7 @@ export default function NubiHome() {
 
           <div>
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
               NUBI / 01
             </span>
 
@@ -1092,7 +1092,7 @@ export default function NubiHome() {
             >
               FEEL
               <br />
-              <span className="text-[#F5F3EE]/20">
+              <span className="text-ivoire/20">
                 THE
               </span>
               <br />
@@ -1111,7 +1111,7 @@ export default function NubiHome() {
       <section
         className="
           relative overflow-hidden
-          bg-[#18382D]
+          bg-vert
           px-6 py-32
           md:px-12 md:py-44
           lg:px-20
@@ -1126,7 +1126,7 @@ export default function NubiHome() {
             h-[600px] w-[600px]
             -translate-y-1/2
             rounded-full
-            bg-[#D4A44B]/[0.14]
+            bg-or/[0.14]
             blur-[180px]
           "
         />
@@ -1138,7 +1138,7 @@ export default function NubiHome() {
             absolute left-[10%] top-[-20%]
             h-[400px] w-[400px]
             rounded-full
-            bg-[#F1C75B]/[0.06]
+            bg-lumiere/[0.06]
             blur-[140px]
           "
         />
@@ -1149,7 +1149,7 @@ export default function NubiHome() {
 
             <div className="md:col-span-3">
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#F5F3EE]/45">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/45">
                 After dark
               </span>
 
@@ -1169,12 +1169,12 @@ export default function NubiHome() {
                 <br />
                 LIGHT
                 <br />
-                <span className="text-[#D4A44B]">
+                <span className="text-or">
                   CHANGES.
                 </span>
               </h2>
 
-              <p className="mt-12 max-w-xl text-sm leading-7 text-[#F5F3EE]/60 md:text-base">
+              <p className="mt-12 max-w-xl text-sm leading-7 text-ivoire/60 md:text-base">
                 Quand la nuit tombe, l'énergie monte.
                 Musique, lumière, cocktails et silhouettes se mélangent
                 pour créer une autre version de NUBI.
@@ -1184,15 +1184,15 @@ export default function NubiHome() {
                 href="/club"
                 className="
                   mt-10 inline-flex items-center gap-4
-                  border border-[#F5F3EE]/25
+                  border border-ivoire/25
                   px-6 py-4
                   text-[10px] uppercase
                   tracking-[0.25em]
-                  text-[#F5F3EE]
+                  text-ivoire
                   transition-all
-                  hover:border-[#D4A44B]
-                  hover:bg-[#D4A44B]
-                  hover:text-[#1C1B1A]
+                  hover:border-or
+                  hover:bg-or
+                  hover:text-noir
                 "
               >
                 Découvrir la nuit
@@ -1213,9 +1213,9 @@ export default function NubiHome() {
       <section
         className="
           relative overflow-hidden
-          bg-[#F5F3EE]
+          bg-ivoire
           px-6 py-32
-          text-[#1C1B1A]
+          text-noir
           md:px-12 md:py-44
           lg:px-20
         "
@@ -1234,13 +1234,13 @@ export default function NubiHome() {
           "
         >
 
-          <div className="mb-6 h-[2px] w-[300px] rotate-[8deg] bg-[#18382D]/20" />
+          <div className="mb-6 h-[2px] w-[300px] rotate-[8deg] bg-vert/20" />
 
-          <div className="mb-6 h-[2px] w-[340px] rotate-[6deg] bg-[#D4A44B]/30" />
+          <div className="mb-6 h-[2px] w-[340px] rotate-[6deg] bg-or/30" />
 
-          <div className="mb-6 h-[2px] w-[320px] rotate-[4deg] bg-[#18382D]/15" />
+          <div className="mb-6 h-[2px] w-[320px] rotate-[4deg] bg-vert/15" />
 
-          <div className="absolute -right-10 top-[-80px] h-[260px] w-[100px] rotate-[20deg] rounded-[50%] border border-[#18382D]/10" />
+          <div className="absolute -right-10 top-[-80px] h-[260px] w-[100px] rotate-[20deg] rounded-[50%] border border-vert/10" />
 
         </div>
 
@@ -1248,7 +1248,7 @@ export default function NubiHome() {
 
           <div className="max-w-4xl">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
               The NUBI instinct
             </span>
 
@@ -1262,12 +1262,12 @@ export default function NubiHome() {
             >
               NOT MADE
               <br />
-              <span className="text-[#18382D]">
+              <span className="text-vert">
                 TO FIT IN.
               </span>
             </h2>
 
-            <p className="mt-10 max-w-xl text-sm leading-8 text-[#1C1B1A]/55 md:text-base">
+            <p className="mt-10 max-w-xl text-sm leading-8 text-noir/55 md:text-base">
               Une identité brute, élégante et imprévisible.
               NUBI ne cherche pas à ressembler aux autres.
               Il crée son propre rythme entre gastronomie,
@@ -1283,7 +1283,7 @@ export default function NubiHome() {
           FINAL IMAGE
       ========================================================= */}
 
-      <section className="relative h-[75vh] min-h-[550px] overflow-hidden bg-[#1C1B1A]">
+      <section className="relative h-[75vh] min-h-[550px] overflow-hidden bg-noir">
 
         <img
           src={NUBI_IMAGES.nuitIlluminee2}
@@ -1295,9 +1295,9 @@ export default function NubiHome() {
           "
         />
 
-        <div className="absolute inset-0 bg-[#1C1B1A]/45" />
+        <div className="absolute inset-0 bg-noir/45" />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-transparent to-[#1C1B1A]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/45" />
 
         {/* AMBER LIGHT */}
 
@@ -1306,7 +1306,7 @@ export default function NubiHome() {
             absolute right-[15%] top-1/3
             h-[350px] w-[350px]
             rounded-full
-            bg-[#D4A44B]/[0.08]
+            bg-or/[0.08]
             blur-[130px]
           "
         />
@@ -1315,7 +1315,7 @@ export default function NubiHome() {
 
           <div>
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#F5F3EE]/55">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-ivoire/55">
               Togbin · Cotonou
             </span>
 
@@ -1323,7 +1323,7 @@ export default function NubiHome() {
               className="
                 mt-8 font-revolve
                 text-7xl leading-none
-                text-[#F5F3EE]
+                text-ivoire
                 md:text-[10rem]
               "
             >
@@ -1354,7 +1354,7 @@ export default function NubiHome() {
       <section
         id="contact"
         className="
-          bg-[#1C1B1A]
+          bg-noir
           px-6 py-32
           md:px-12 md:py-44
           lg:px-20
@@ -1363,9 +1363,9 @@ export default function NubiHome() {
 
         <div className="mx-auto max-w-[1400px]">
 
-          <div className="border-t border-[#F5F3EE]/[0.08] pt-12 md:pt-16">
+          <div className="border-t border-ivoire/[0.08] pt-12 md:pt-16">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4A44B]">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
               Your next experience
             </span>
 
@@ -1375,21 +1375,21 @@ export default function NubiHome() {
                 className="
                   font-revolve
                   text-6xl leading-[0.82]
-                  text-[#F5F3EE]
+                  text-ivoire
                   md:text-8xl
                   lg:text-[9rem]
                 "
               >
                 ENTER
                 <br />
-                <span className="text-[#F5F3EE]/20">
+                <span className="text-ivoire/20">
                   NUBI.
                 </span>
               </h2>
 
               <div>
 
-                <p className="mb-7 max-w-sm text-sm leading-7 text-[#C8C3B9]/50">
+                <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire-eteint/50">
                   Choisissez votre univers.
                   La table, la terrasse ou la nuit.
                 </p>
@@ -1398,15 +1398,15 @@ export default function NubiHome() {
                   href="/book"
                   className="
                     group inline-flex items-center gap-5
-                    border border-[#D4A44B]
-                    bg-[#D4A44B]
+                    border border-or
+                    bg-or
                     px-7 py-5
                     text-[10px] uppercase
                     tracking-[0.25em]
-                    text-[#1C1B1A]
+                    text-noir
                     transition-all
-                    hover:border-[#F1C75B]
-                    hover:bg-[#F1C75B]
+                    hover:border-lumiere
+                    hover:bg-lumiere
                   "
                 >
                   Réserver

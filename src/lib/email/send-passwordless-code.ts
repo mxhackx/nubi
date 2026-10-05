@@ -36,7 +36,7 @@ export async function sendPasswordlessCode(
               max-width: 560px;
               margin: 0 auto;
               padding: 48px 24px;
-              color: #1c1b1a;
+              color: #0A0A0B;
             "
           >
             <div
@@ -73,7 +73,7 @@ export async function sendPasswordlessCode(
               style="
                 margin: 32px 0;
                 padding: 24px;
-                background: #f5f3ee;
+                background: #EEF3F7;
                 text-align: center;
                 font-size: 36px;
                 font-weight: 700;
