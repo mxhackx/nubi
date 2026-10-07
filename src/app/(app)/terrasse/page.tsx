@@ -420,7 +420,6 @@ export default function TerrassePage() {
         title="Le soleil"
         accent="vous attend."
         lead="Du petit déjeuner au golden hour, la terrasse NUBI vous garde une place dehors."
-        glow="#CDD8E2"
       />
     </main>
   );

@@ -311,7 +311,7 @@ export default function NubiNightPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-10 flex items-center gap-4"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#B98CE8]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#B155DD]" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
                 Cotonou · Bénin · Every Night
@@ -397,7 +397,7 @@ export default function NubiNightPage() {
               />
 
               <div
-                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-or shadow-[0_0_30px_#B98CE8]"
+                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-or shadow-[0_0_30px_#B155DD]"
                 aria-hidden="true"
               />
 
@@ -656,7 +656,7 @@ export default function NubiNightPage() {
               scale: 1.08,
               rotate: 8,
             }}
-            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(185,140,232,0.5)] md:h-48 md:w-48"
+            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(177,85,221,0.5)] md:h-48 md:w-48"
           >
             <Play fill="currentColor" className="ml-2 text-noir" size={45} />
           </motion.div>

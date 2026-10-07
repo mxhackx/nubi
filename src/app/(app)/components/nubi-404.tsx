@@ -56,8 +56,9 @@ export function Page404({ isole = false }: { isole?: boolean }) {
       <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/72 to-noir" />
       <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
 
+      {/* La nappe lit `--nubi-halo` : sur le site elle est d'argent, et la
+          page introuvable ne la dit plus elle-même. */}
       <Glow
-        color="#B98CE8"
         opacity="20"
         size={560}
         className="left-1/2 top-1/4 -translate-x-1/2"

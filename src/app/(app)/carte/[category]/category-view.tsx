@@ -79,7 +79,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
 
                       <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-transparent" />
 
-                      <span className="absolute left-5 top-5 text-[10px] tracking-[0.25em] text-or">
+                      <span className="absolute left-5 top-5 text-[10px] tracking-[0.25em] text-metal">
                         {String(itemIndex + 1).padStart(2, "0")}
                       </span>
 

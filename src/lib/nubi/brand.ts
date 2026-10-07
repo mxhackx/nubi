@@ -69,12 +69,12 @@ export const COLORS = {
   perle: "#D2D9DC",
   nacre: "#EAE4D7",
   argent: "#CDD8E2",
-  or: "#B98CE8",
+  or: "#B155DD",
   lumiere: "#46BCE4",
 
-  /* Néons — la griffe */
-  violet: "#8127CB",
-  violetClair: "#B98CE8",
+  /* Néons — la griffe (violet mesuré sur les façades de nuit, 2026-10-06) */
+  violet: "#8B17D4",
+  violetClair: "#B155DD",
   violetProfond: "#130932",
   neon: "#CA16F6",
   neonClair: "#DE7BEA",

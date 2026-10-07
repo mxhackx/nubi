@@ -118,7 +118,7 @@ export default function AboutPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-noir/10" />
 
               <div className="relative flex min-h-[560px] flex-col justify-between p-7 md:p-9">
-                <span className="text-[10px] tracking-[0.25em] text-or">
+                <span className="text-[10px] tracking-[0.25em] text-metal">
                   [{item.number}]
                 </span>
 
@@ -277,7 +277,7 @@ export default function AboutPage() {
             className="group flex items-center justify-between py-10"
           >
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-or">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-metal">
                 Découvrez
               </p>
 

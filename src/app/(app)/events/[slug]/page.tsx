@@ -127,7 +127,7 @@ function toEventDetail(news: ApiNews): EventDetail {
 
 function EventSkeleton() {
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
       <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-36 md:py-44">
         <div className="h-3 w-32 bg-ivoire/10" />
         <div className="mt-8 h-16 w-2/3 bg-ivoire/10" />
@@ -147,7 +147,7 @@ function EventSkeleton() {
 
 function EventError({ message }: { message: string }) {
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
       <section className="nubi-shell py-24">
         <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
           {message}
@@ -209,7 +209,7 @@ export default function EventPage({
 
   if (missing) {
     return (
-      <main className="min-h-screen bg-noir text-ivoire">
+      <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
         <section className="nubi-shell py-24">
           <Eyebrow className="mb-8">NUBI · À la une</Eyebrow>
 
@@ -252,7 +252,7 @@ export default function EventPage({
       : null;
 
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
       <PageHero
         image={event.heroImage}
         eyebrow={`${event.category} · ${event.date}`}

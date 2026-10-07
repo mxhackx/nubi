@@ -107,7 +107,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="nubi-jour nubi-bleu bg-blanc text-encre">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
         eyebrow="Contact · NUBI"
@@ -146,8 +146,9 @@ export default function ContactPage() {
         {/* Les trois fiches étaient des panneaux d'encre posés en travers
             d'une page blanche : la page se lisait alors par trois trous noirs.
             Elles prennent le fond de la page et l'argent au survol. Le survol
-            de la pastille garde une écriture claire — sur le jour, `lumiere`
-            vaut le bleu profond (#1B4A5C) et l'encre ne s'y lit pas (2,1). */}
+            de la pastille garde une écriture claire — loi du 2026-10-06 : sur
+            le jour, `lumiere` vaut l'argent profond (#4A5661) et le blanc s'y
+            lit à 7,5:1, alors que l'encre sur ce même bleu ne montait qu'à 2,1. */}
         <div className="grid gap-px overflow-hidden border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
           {details.map(({ icon: Icon, label, title, description }, index) => (
             <div

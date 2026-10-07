@@ -20,7 +20,7 @@ export default function LoadingPage() {
       <div className="relative flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="absolute h-40 w-40 animate-pulse rounded-full bg-or/15 blur-[60px]"
+          className="absolute h-40 w-40 animate-pulse rounded-full bg-halo/15 blur-[60px]"
         />
 
         <img
@@ -43,15 +43,15 @@ export default function LoadingPage() {
         </span>
       </div>
 
-      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-or">
+      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-metal">
         Chargement
       </p>
 
       <style jsx>{`
         .nubi-light-text {
-          color: #46BCE4;
+          color: var(--nubi-argent-clair);
 
-          text-shadow: 0 0 18px rgba(212, 164, 75, 0.65);
+          text-shadow: 0 0 18px rgba(205, 216, 226, 0.55);
 
           -webkit-mask-image: linear-gradient(
             90deg,

@@ -62,7 +62,7 @@ const etapes = [
 
 export default function PrivatisationPage() {
   return (
-    <main className="nubi-jour nubi-bleu bg-blanc text-encre">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.evenementTableFleurs}
         eyebrow="NUBI · Privatisation"
@@ -125,7 +125,7 @@ export default function PrivatisationPage() {
                 </div>
 
                 <div className="p-7 md:p-8">
-                  <p className="text-[10px] tracking-[0.25em] text-or">
+                  <p className="text-[10px] tracking-[0.25em] text-metal">
                     {cadre.number}
                   </p>
 

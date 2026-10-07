@@ -19,9 +19,13 @@ import {
    WORLDS — libellés locaux, description et image depuis la base
 ========================================================= */
 
-/* Chaque univers a sa propre couleur de lieu : le bleu de la mer, le rouge
-   des tables, le violet de la piste. Elle ne se montre que sur la reponse au
-   survol de « Decouvrir », jamais a l'etat repose.
+/* Chaque univers a sa couleur de lieu, mais elle ne se montre que sur la
+   reponse au survol de « Decouvrir », jamais a l'etat repose. Sur l'accueil,
+   la regle du 2026-10-06 s'applique : le dehors y rend son bleu de mer a
+   l'argent (`lumiere`, que la surface assombrit ou eclaire selon son fond),
+   et ne garde que le rouge des tables et le neon de la piste — la signature
+   de la boite est preservee, elle. Les trois pages des espaces reprennent
+   chacune leur couleur pleine chez elles.
 
    L'ordre de visite est celui du lieu : on commence dehors. Les trois
    largeurs (`col-span-4`, `-3`, `-5`) restent attachees au emplacement dans
@@ -45,7 +49,7 @@ const worldLabels: {
     subtitle: "AIR · LUMIÈRE · COCKTAILS",
     href: "/terrasse",
     className: "md:col-span-4",
-    tone: "group-hover:text-ciel-clair",
+    tone: "group-hover:text-lumiere",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
   },
   {
@@ -148,7 +152,7 @@ export function EventsSection() {
       id="events"
       className="
         nubi-jour
-        nubi-bleu
+        nubi-agenda
         relative overflow-hidden
         bg-blanc
         px-6 py-28
@@ -156,12 +160,13 @@ export function EventsSection() {
         lg:px-20
       "
     >
-      {/* ATMOSPHERE — la bande est de jour, ses nappes prennent donc les
-          valeurs de jour. Le bleu profond y répond toujours, et la seconde
-          nappe n'est plus le violet du néon en pleine puissance mais son
-          alliage avec l'argent : sur le marbre, une vapeur de métal se lit
-          mieux qu'une nappe pourpre. C'est la couleur secondaire du lieu,
-          pas sa griffe — les surtitres et les liens gardent le néon. */}
+      {/* ATMOSPHERE — la bande porte `nubi-agenda` : c'est le royaume du ciel
+          hors des trois espaces, et loi du 2026-10-06 y veut que le bleu y
+          reste la seconde température. Les deux nappes la lisent donc par les
+          rôles — `lumiere` au premier plan, `halo` en second — et non par une
+          hexagonale : la page d'événements répond la même nappe, et la bande
+          de l'accueil ne peut plus se désaccorder d'elle. Le néon garde la
+          griffe (le titre d'appel), l'argent reprend le décor (le surtitre). */}
 
       <div
         className="
@@ -180,7 +185,7 @@ export function EventsSection() {
           right-[-20%] bottom-[-30%]
           h-[600px] w-[600px]
           rounded-full
-          bg-argent-violet-profond/[0.1]
+          bg-halo/[0.1]
           blur-[180px]
         "
       />
@@ -192,11 +197,11 @@ export function EventsSection() {
 
         {/* HEADER */}
 
-        <div className="mb-20 grid gap-10 md:grid-cols-12 md:items-end">
+        <div className="mb-14 grid gap-8 md:grid-cols-12 md:items-end">
 
           <div className="md:col-span-7">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
               01 / Events
             </span>
 
@@ -294,7 +299,7 @@ export function EventsSection() {
                     {event.date}
                   </span>
 
-                  <span className="text-[10px] tracking-[0.25em] text-or md:mt-2 md:block">
+                  <span className="text-[10px] tracking-[0.25em] text-metal md:mt-2 md:block">
                     {event.month}
                   </span>
 
@@ -337,7 +342,7 @@ export function EventsSection() {
                   className={`${colonneTexte} row-start-2 md:col-start-auto md:row-start-auto`}
                 >
 
-                  <span className="text-[9px] uppercase tracking-[0.3em] text-or">
+                  <span className="text-[9px] uppercase tracking-[0.3em] text-metal">
                     {event.category}
                   </span>
 
@@ -357,7 +362,19 @@ export function EventsSection() {
 
                 </div>
 
-                {/* ARROW */}
+                {/* ARROW — loi du 2026-10-06 (« sur les events de la page
+                    d'accueil, l'arrow oblique passe de violet à bleu nuit »).
+                    Le geste est pris par le rôle, jamais par un hex : sous
+                    cette bande `nubi-jour nubi-agenda`, `lumiere` vaut
+                    `ciel-profond #1B4A5C` — le bleu nuit de l'agenda — alors
+                    qu'il vaut le violet du site sur `or`. C'est aussi la
+                    définition que s'est donnée l'agenda : « le violet mène,
+                    le bleu répond » sur les survols, pastilles et liens
+                    faibles. Mesure : blanc #EEF3F7 sur #1B4A5C = 8,62 (le
+                    violet d'avant y tenait 5,93, on ne perd donc rien).
+                    L'étiquette reste demandée en `text-blanc` : la loi
+                    d'écriture sur aplat d'accent `[class~="hover:bg-lumiere"]`
+                    ne capture que la variante `hover:`, pas `group-hover:`. */}
 
                 <div
                   className={`
@@ -366,8 +383,8 @@ export function EventsSection() {
                     border border-encre/15
                     text-encre/60
                     transition-all duration-500
-                    group-hover:border-or
-                    group-hover:bg-or
+                    group-hover:border-lumiere
+                    group-hover:bg-lumiere
                     group-hover:text-blanc
                     ${colonneTexte} row-start-3
                     md:col-start-auto md:row-start-auto
@@ -454,9 +471,9 @@ export function ReviewsSection() {
       className="
         relative overflow-hidden
         bg-nuit
-        px-6 py-32
+        px-6 py-28
         text-ivoire
-        md:px-12 md:py-44
+        md:px-12 md:py-40
         lg:px-20
       "
     >
@@ -521,7 +538,7 @@ export function ReviewsSection() {
           >
             THEY
             <br />
-            <span className="text-metal/40">
+            <span className="text-metal/55">
               FELT IT.
             </span>
           </h2>
@@ -538,7 +555,7 @@ export function ReviewsSection() {
            rail : rogné sur lui-même, il ne resterait rien à faire glisser. */}
 
         {testimonials === null && (
-          <div className="mx-auto mt-20 max-w-3xl animate-pulse space-y-5 md:mt-28">
+          <div className="mx-auto mt-12 max-w-3xl animate-pulse space-y-5 md:mt-16">
             <div className="mx-auto h-7 w-full bg-ivoire/10" />
             <div className="mx-auto h-7 w-4/5 bg-ivoire/10" />
             <div className="mx-auto h-3 w-28 bg-ivoire/10" />
@@ -547,7 +564,7 @@ export function ReviewsSection() {
 
         {total > 0 && (
           <div
-            className="mx-auto mt-20 max-w-5xl overflow-hidden md:mt-28"
+            className="mx-auto mt-12 max-w-5xl overflow-hidden md:mt-16"
             aria-live="polite"
           >
             <div
@@ -630,7 +647,7 @@ export function ReviewsSection() {
            n'a jamais besoin d'être grisé. */}
 
         {total > 1 && (
-          <div className="mt-16 flex items-center justify-center gap-6 md:gap-10">
+          <div className="mt-10 flex items-center justify-center gap-6 md:gap-10">
 
             <button
               type="button"
@@ -693,7 +710,7 @@ export function ReviewsSection() {
 
         {/* BOTTOM TEXT */}
 
-        <div className="mt-20 flex justify-center">
+        <div className="mt-12 flex justify-center">
 
           <p className="max-w-md text-center text-xs leading-6 text-ivoire/60">
             Une expérience se raconte rarement en quelques mots.
@@ -776,16 +793,20 @@ export default function NubiHome() {
             src={NUBI_IMAGES.facadeNuitLarge}
             alt=""
             className="
-              h-full w-full object-cover
+              h-full w-full object-cover object-[50%_28%]
               scale-[1.08]
               opacity-40
               saturate-[0.75]
             "
           />
 
-          {/* CINEMATIC GRADIENT */}
+          {/* CINEMATIC GRADIENT
 
-          <div className="absolute inset-0 bg-gradient-to-b from-noir/90 via-noir/35 to-noir" />
+              Le voile du milieu est allégé (`/25` et non plus `/35`) : la
+              colonne de lecture est pleine à gauche, elle n'a plus besoin
+              d'un noir porté au centre pour rester lisible. */}
+
+          <div className="absolute inset-0 bg-gradient-to-b from-noir/90 via-noir/25 to-noir" />
 
           {/* BOTANICAL GREEN */}
 
@@ -826,31 +847,44 @@ export default function NubiHome() {
 
         </div>
 
-        {/* THIN VERTICAL LINE */}
+        {/* THIN VERTICAL LINE — le fil de descente est dans la gouttière, il
+            prolonge la colonne de lecture ; au centre il couperait l'écran en
+            deux et contredirait le geste du store, qui écrit à gauche. */}
 
-        <div className="absolute bottom-0 left-1/2 hidden h-28 w-px bg-ivoire/15 md:block" />
+        <div className="absolute bottom-0 left-6 hidden h-28 w-px bg-ivoire/15 md:left-12 md:block lg:left-20" />
 
+        {/* `pt-28 md:pt-32` : l'air du haut est une mesure, pas un vide. Il
+            laisse passer l'enseigne du chrome sans installer deux hauteurs
+            d'air au-dessus du mot. */}
         <div
           className="
             relative z-10
             flex min-h-screen
-            flex-col justify-between
-            px-6 pb-10 pt-36
-            md:px-12 md:pt-44
+            flex-col
+            px-6 pb-10 pt-28
+            md:px-12 md:pt-32
             lg:px-20
           "
         >
 
-          {/* Le bloc de tete prend toute la hauteur restante : c'est ce qui
-              fait descendre les deux portes en bas de scene tant que la largeur
-              ne permet pas de les caler contre le mot. A partir de 1280 px la
-              colonne droite s'ouvre — 19 rem au minimum, 18 vw ensuite, 24 rem
-              au plafond : le mot l'occupe presque tout entier avant 1280, et un
-              bouton pose sur une lettre n'est plus un bouton. Les deux y
-              tiennent, empilees et egales de largeur, a mi-hauteur du bloc, et
-              la colonne grandit avec l'ecran au lieu de rester a sa taille
-              minimale sur un moniteur. */}
-          <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_clamp(19rem,18vw,24rem)] xl:content-start xl:items-start xl:gap-x-16">
+          {/* Le hero dit une chose : le lieu, et l'on y entre.
+
+              Une seule colonne de lecture, dans l'ordre : où l'on est, le
+              mot, ce qu'on y vit, les deux portes. Rien n'est poussé en bas
+              de scène par un `mt-auto` — les portes suivent le mot, collées
+              à lui, comme elles suivraient n'importe quelle ligne. A
+              partir de 1280 px la colonne droite s'ouvre — 19 rem au minimum,
+              18 vw ensuite, 24 rem au plafond : le mot l'occupe presque tout
+              entier avant 1280, et un bouton posé sur une lettre n'est plus un
+              bouton. Les deux y tiennent, empilées et égales de largeur, à
+              mi-hauteur du bloc, et la colonne grandit avec l'écran au lieu de
+              rester à sa taille minimale sur un moniteur.
+
+              Les deux énumérations ont été retirées : « Urban · Gastronomy ·
+              Nightlife » et « Terrasses / Gastronomie / Nightlife » disent
+              toutes deux ce que les trois cartes du bas montrent déjà, et la
+              bande ne peut pas porter deux surtitres. */}
+          <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_clamp(19rem,18vw,24rem)] xl:content-center xl:items-start xl:gap-x-16">
 
             <div className="mb-8 flex items-center gap-4 xl:col-span-2 xl:row-start-1">
 
@@ -877,16 +911,10 @@ export default function NubiHome() {
               NUBI
             </h1>
 
-            <div className="mt-12 max-w-xl md:ml-[8vw] xl:col-start-1 xl:row-start-3">
+            <div className="mt-10 max-w-xl md:ml-[8vw] xl:col-start-1 xl:row-start-3">
 
-              <p className="text-[11px] uppercase tracking-[0.3em] text-or">
-                Urban · Gastronomy · Nightlife
-              </p>
-
-              <p className="mt-6 text-base leading-8 text-ivoire-eteint/70 md:text-lg">
+              <p className="text-base leading-8 text-ivoire-eteint/70 md:text-lg">
                 Un lieu qui change avec la lumière.
-                <br />
-                Trois univers, une même expérience.
               </p>
 
             </div>
@@ -902,7 +930,7 @@ export default function NubiHome() {
                 carte » reste en glace frugale et monte vers ce même plein sous
                 la main. Une teinte de plus ici serait une quatrième matière,
                 pas une hiérarchie. */}
-            <div className="mt-auto flex w-full flex-col gap-4 pt-12 sm:flex-row sm:gap-5 xl:col-start-2 xl:row-span-2 xl:row-start-2 xl:mt-0 xl:flex-col xl:self-center xl:pt-0">
+            <div className="mt-10 flex w-full flex-col gap-4 sm:flex-row sm:gap-5 xl:col-start-2 xl:row-span-2 xl:row-start-2 xl:mt-0 xl:flex-col xl:self-center">
               <Cta href="/book" variant="pleine" size="lg">
                 Réserver une table
               </Cta>
@@ -913,25 +941,9 @@ export default function NubiHome() {
             </div>
           </div>
 
-          {/* `mt-10` : sur mobile, les deux portes sont poussees en bas du bloc
-              par `mt-auto` et colleraient au lien « Explorer » sans ce souffle. */}
-          <div className="mt-10 flex items-end justify-between">
-
-            <div
-              className="
-                hidden max-w-xs
-                text-[11px] uppercase
-                leading-6 tracking-[0.18em]
-                text-ivoire-eteint/45
-                md:block
-              "
-            >
-              Terrasses
-              <br />
-              Gastronomie
-              <br />
-              Nightlife
-            </div>
+          {/* Le lien « Explorer » reste seul en bas : c'est la seule chose qui
+              parle du mouvement, le reste de la page étant déjà descendu. */}
+          <div className="mt-auto flex justify-end pt-12">
 
             <a
               href="#worlds"
@@ -979,9 +991,9 @@ export default function NubiHome() {
           relative overflow-hidden
           nubi-couture
           bg-ivoire
-          px-6 py-32
+          px-6 py-28
           text-noir
-          md:px-12 md:py-48
+          md:px-12 md:py-40
           lg:px-20
         "
       >
@@ -1013,11 +1025,11 @@ export default function NubiHome() {
 
         <div className="mx-auto max-w-[1400px]">
 
-          <div className="grid gap-20 md:grid-cols-12">
+          <div className="grid gap-8 md:grid-cols-12">
 
             <div className="md:col-span-3">
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-or">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-metal">
                 02 / NUBI
               </span>
 
@@ -1089,41 +1101,99 @@ export default function NubiHome() {
 
         <div className="relative mx-auto max-w-[1500px]">
 
+          {/* FRONTON — loi du 2026-10-06 (« au niveau de Enter NUBI je ne
+            kiffe pas trop la disposition », puis « surprends-moi mais rien
+            de tout ce que tu as proposé »).
+
+            Le fronton ne plane plus AU-DESSUS des trois planches : il est
+            écrit dans leur grille. Ses retraits sont leurs gouttières
+            (`md:gap-x-8`, le même pas), ses coupes sont leurs coupes. Le
+            surtitre se pose sur la colonne de la terrasse (1→4), le
+            chapeau sur celle de la boîte (8→12), tous deux sur la même
+            ligne et calés sur la même ligne de base : la bande s'ouvre
+            comme un sommaire de revue, pas comme un bandeau de titre.
+            Puis ENTER court depuis le bord gauche, et NUBI. RENTRE D'UNE
+            COLONNE — il démarque à la coupe du restaurant, exactement là
+            où commence la deuxième planche — et il est plus grand. Le
+            lecteur descend donc deux marches, une dans le titre, une dans
+            les cadres : le fronton imite la descente que le fond fait déjà,
+            du blanc du jour à l'encre de la nuit. C'est la seule raison
+            d'être du décalage — il prédit la cascade du dessous, il ne
+            l'orne pas.
+
+            Deux crans de l'echelle, et pas un de plus : la déclaration
+            médiane `clamp(3rem,8vw,6.8rem)` pour ENTER, le monument
+            `clamp(4rem,12vw,9rem)` pour NUBI. — la loi dit déjà que ce
+            cran-là est « le monument (h1 des heroes, mot NUBI) », ici c'est
+            littéralement le mot. `leading-[0.86] tracking-[-0.02em]`, la
+            loi du display. Le pas vertical est `mb-14 md:mb-16` (resserré
+            le 2026-10-06, « il a trop d'espaces a certains endroits ») :
+            le fronton est une tête de bande, pas une bande entière, il ne
+            paie donc pas les `py-28 md:py-40` du dessous. Geste d'entrée : `nubi-essuyage`, le
+            titre s'essuie de gauche à droite en venant dans le champ —
+            aucune ligne de JS, cette bande joue ses entrées en CSS.
+
+            La couleur n'a pas bougé d'un poil : `nubi-jour text-noir` rend
+            l'ivoire à l'encre sur le jour de la descente, le surtitre
+            reste `text-metal` (l'argent du décor, loi du 2026-10-06), et
+            `text-ivoire/60` garde NUBI. en dessous du plein. */}
+
           <div
             className="
               nubi-jour text-noir
-              mb-24 flex flex-col gap-6
-              md:flex-row md:items-end md:justify-between
+              mb-14 grid grid-cols-1
+              gap-y-5
+              md:mb-16 md:grid-cols-12 md:gap-x-8 md:items-baseline
             "
           >
 
-            <div>
+            <span className="
+              text-[10px] uppercase tracking-[0.35em] text-metal
+              md:col-span-4
+            ">
+              The experiences
+            </span>
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-or">
-                The experiences
-              </span>
-
-              <h2
-                className="
-                  mt-6 font-revolve
-                  text-5xl leading-[0.9]
-                  text-ivoire
-                  md:text-7xl
-                "
-              >
-                ENTER
-                <br />
-                <span className="text-ivoire/60">
-                  NUBI.
-                </span>
-              </h2>
-
-            </div>
-
-            <p className="max-w-sm text-xs leading-7 text-ivoire/75">
+            <p className="
+              max-w-sm text-xs leading-7 text-ivoire/75
+              md:col-span-5 md:col-start-8
+              md:ml-auto md:max-w-[22rem] md:text-right
+            ">
               Trois espaces. Trois atmosphères.
               Une destination qui ne ressemble à aucune autre.
             </p>
+
+            <h2
+              className="
+                nubi-essuyage
+                grid grid-cols-1
+                md:col-span-12 md:grid-cols-12 md:gap-x-8
+              "
+            >
+
+              <span
+                className="
+                  font-revolve text-ivoire
+                  text-[clamp(3rem,8vw,6.8rem)]
+                  leading-[0.86] tracking-[-0.02em]
+                  md:col-span-8
+                "
+              >
+                ENTER
+              </span>
+
+              <span
+                className="
+                  font-revolve text-ivoire/60
+                  text-[clamp(4rem,12vw,9rem)]
+                  leading-[0.86] tracking-[-0.02em]
+                  md:col-span-8 md:col-start-5
+                "
+              >
+                NUBI.
+              </span>
+
+            </h2>
 
           </div>
 
@@ -1162,25 +1232,45 @@ export default function NubiHome() {
                       "
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/10" />
+                    {/* LE TAPIS.
 
-                    {/* GOLD TOP DETAIL */}
-
-                    <div className="absolute left-5 top-5 flex items-center gap-3 md:left-7 md:top-7">
-
-                      <span className="text-[10px] tracking-[0.25em] text-metal/70">
-                        {world.number}
-                      </span>
-
-                      <span className="h-px w-8 bg-metal" />
-
-                    </div>
+                       Le titre d'une planche est la plus haute des écritures
+                       qu'elle porte, et il montait jusque dans la
+                       moitié nue de la photo : l'ancien voile ne tenait qu'au
+                       pied (`via-transparent` des 50 %), « LES TERRASSES » se
+                       posait sur le ciel de jour — du blanc sur du blanc. La
+                       toile est donc pleine sur les 35 % du bas, encore à
+                       65 % à 62 % de la hauteur, et ne se dissout qu'au
+                       sommet : la photo garde son ciel, l'écriture garde son
+                       tapis. Contrastes calculés — pas mesurés à l'écran — sur
+                       le fond le plus clair que la bande connaisse (le ciel de
+                       la terrasse, déjà passé au `brightness-[0.8]`), au cran
+                       le plus haut du bloc, là où le tapis se dissout : titre
+                       11:1, numéro 9:1, surtitre 6,4:1, propos 6,3:1, lien
+                       5,7:1. Le plus faible des cinq rangs tient donc au-
+                       dessus des 4,5 de la maison, y compris sur le mobile où
+                       le bloc monte plus haut dans la photo. */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-noir from-35% via-noir/65 via-62% to-transparent" />
 
                     <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
 
-                      <span className="text-[9px] uppercase tracking-[0.28em] text-ivoire/55">
-                        {world.subtitle}
-                      </span>
+                      {/* Le numéro de la planche descend avec le reste : posé
+                          en argent à 70 % dans le coin haut gauche, sur le ciel
+                          de jour, il ne pouvait pas être lisible — et le rendre
+                          lisible là-haut demandait de griser la photo. Le
+                          numéro, comme l'écriture, se pose donc sur le tapis,
+                          dans le même rang que le surtitre. */}
+                      <div className="flex items-baseline gap-4">
+
+                        <span className="text-[10px] tracking-[0.25em] text-metal">
+                          {world.number}
+                        </span>
+
+                        <span className="text-[9px] uppercase tracking-[0.28em] text-ivoire/70">
+                          {world.subtitle}
+                        </span>
+
+                      </div>
 
                       {/* Les noms des trois univers sont longs : l'echelle du
                           titre se regle donc au viseur plutot qu'a deux
@@ -1199,7 +1289,7 @@ export default function NubiHome() {
                       </h3>
 
                       {world.description && (
-                      <p className="mt-5 max-w-md text-xs leading-6 text-ivoire-eteint/60">
+                      <p className="mt-5 max-w-md text-xs leading-6 text-ivoire-eteint/80">
                         {world.description}
                       </p>
                       )}
@@ -1213,7 +1303,7 @@ export default function NubiHome() {
                           mt-7 flex items-center gap-3
                           text-[9px] uppercase
                           tracking-[0.25em]
-                          text-ivoire-eteint/65
+                          text-ivoire-eteint/75
                           transition-colors
                           ${world.tone}
                         `}
@@ -1262,8 +1352,8 @@ export default function NubiHome() {
             bg-gradient-to-br
             from-ivoire/[0.05]
             via-transparent
-            to-or/[0.08]
-            shadow-[0_0_120px_rgba(212,164,75,0.04)]
+            to-metal/[0.08]
+            shadow-[0_0_120px_rgba(205,216,226,0.05)]
           "
         />
 
@@ -1309,7 +1399,7 @@ export default function NubiHome() {
 
           <div>
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
               04 / Nuit
             </span>
 
@@ -1323,7 +1413,7 @@ export default function NubiHome() {
             >
               FEEL
               <br />
-              <span className="text-metal/40">
+              <span className="text-metal/55">
                 THE
               </span>
               <br />
@@ -1349,8 +1439,8 @@ export default function NubiHome() {
         id="contact"
         className="
           bg-noir
-          px-6 py-32
-          md:px-12 md:py-44
+          px-6 py-28
+          md:px-12 md:py-40
           lg:px-20
         "
       >
@@ -1359,11 +1449,11 @@ export default function NubiHome() {
 
           <div className="border-t border-ivoire/[0.08] pt-12 md:pt-16">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-or">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
               Your next experience
             </span>
 
-            <div className="mt-10 flex flex-col justify-between gap-14 md:flex-row md:items-end">
+            <div className="mt-8 flex flex-col justify-between gap-8 md:flex-row md:items-end">
 
               <h2
                 className="
@@ -1376,14 +1466,17 @@ export default function NubiHome() {
               >
                 ENTER
                 <br />
-                <span className="text-metal/40">
+                <span className="text-metal/55">
                   NUBI.
                 </span>
               </h2>
 
               <div>
 
-                <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire-eteint/50">
+                {/* `/70` et non plus `/50` : c'est la ligne qui nomme les trois
+                    univers, et à 50 % sur le noir elle tombait à 3,9:1 — sous
+                    les 4,5 de la maison pour du texte courant. */}
+                <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire-eteint/70">
                   Choisissez votre univers.
                   Les terrasses, le restaurant gastronomique ou la boîte de
                   nuit.

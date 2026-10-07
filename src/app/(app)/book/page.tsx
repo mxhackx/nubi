@@ -559,7 +559,7 @@ export default function BookPage() {
                         {monthLabel}
                       </p>
 
-                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-or" />
+                      <CalendarDays className="mx-auto mt-2 h-4 w-4 text-metal" />
                     </div>
 
                     <button
@@ -831,7 +831,7 @@ export default function BookPage() {
 
                 <div className="max-w-2xl border border-ivoire/15 bg-blanc">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivoire/10 px-6 py-5 md:px-10">
-                    <p className="text-[9px] uppercase tracking-[0.22em] text-or">
+                    <p className="text-[9px] uppercase tracking-[0.22em] text-metal">
                       Privatisation · Cotonou
                     </p>
 

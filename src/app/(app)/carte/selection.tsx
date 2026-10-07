@@ -195,7 +195,7 @@ export function SelectionTray() {
      dans l'angle ne se laisse pas masquer par un bouton. */
   return (
     <div className="fixed inset-x-0 bottom-0 z-[75] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="nubi-nuit mx-auto max-w-[680px] border border-or/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <div className="nubi-nuit mx-auto max-w-[680px] border border-metal/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}

@@ -217,7 +217,7 @@ export default function CartePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/55 to-noir/10" />
 
                 <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
-                  <span className="text-[10px] tracking-[0.25em] text-or">
+                  <span className="text-[10px] tracking-[0.25em] text-metal">
                     [{item.number}]
                   </span>
 

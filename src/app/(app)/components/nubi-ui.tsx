@@ -25,8 +25,16 @@ export function Grain() {
 
 /* --- Halo de lumière tamisée --- */
 
+/* La nappe floue est du DÉCOR, et le décor du lieu se rend à l'argent (loi
+   du 2026-10-06). Elle est donc lue en `var(--nubi-halo)` : posée en
+   `style` inline, aucune utilitaire de surface ne l'atteindrait, mais un
+   token, lui, descend de la portée du lieu — argent sur le site, bleu de
+   mer sur l'agenda et le dehors, braise sur les tables, néon dans la boîte.
+   Un lieu peut toujours dire son halo en `color` explicite ; sans lui, c'est
+   la portée qui répond. */
+
 export function Glow({
-  color = "#130932",
+  color = "var(--nubi-halo)",
   className = "",
   opacity = "35",
   size = 500,
@@ -88,15 +96,23 @@ export function Eyebrow({
   rule?: boolean;
   className?: string;
 }) {
+  /* La clé `or` reste le nom historique de l'appel du lieu, mais un
+     surtitre n'est pas un appel : c'est une étiquette. Elle prend donc le
+     MÉTAL (loi du 2026-10-06 — « le décor de toutes les pages devient de
+     l'argent et des nuances d'argent »). `--nubi-metal` rend l'argent
+     profond sur le jour (6,7 sur le blanc de la marque) et l'argent clair
+     sur l'encre (14,7), et un lieu peut le reprendre : la boîte le rend à
+     son néon, parce que chez elle le métal EST la griffe. Le titre, lui,
+     garde sa couleur pleine — c'est `accents`, dans les primitives. */
   const tones = {
-    or: "text-or",
+    or: "text-metal",
     lumiere: "text-lumiere",
     rouge: "text-rouge",
     ivoire: "text-ivoire/60",
   };
 
   const rules = {
-    or: "bg-or",
+    or: "bg-metal",
     lumiere: "bg-lumiere",
     rouge: "bg-rouge",
     ivoire: "bg-ivoire/40",
@@ -266,11 +282,6 @@ export function PageHero({
   footer?: ReactNode;
 }) {
   const accents = { or: "text-or", rouge: "text-rouge", lumiere: "text-lumiere" };
-  const glows = {
-    or: "#B98CE8",
-    rouge: "#7A2620",
-    lumiere: "#46BCE4",
-  };
 
   return (
     <section className="relative min-h-[92vh] overflow-hidden bg-noir">
@@ -284,7 +295,11 @@ export function PageHero({
       <div className="absolute inset-0 bg-noir/60" />
       <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
-      <Glow color={glows[tone]} opacity="22" className="-left-32 top-1/3" />
+      {/* L'halo du hero n'est plus une hexagonale par ton : c'est
+          `--nubi-halo`, la nappe du lieu (argent sur le site, ciel sur
+          l'agenda et le dehors, braise sur les tables, néon dans la boîte).
+          Le `tone`, lui, ne sert plus qu'aux écritures pleines. */}
+      <Glow opacity="22" className="-left-32 top-1/3" />
 
       <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
         <div className="max-w-5xl">
@@ -398,26 +413,23 @@ export function ReserveBanner({
   accent = "place.",
   lead,
   tone = "or",
-  glow,
 }: {
   eyebrow?: string;
   title?: ReactNode;
   accent?: ReactNode;
   lead?: ReactNode;
   tone?: "or" | "rouge";
-  /* L'halo est une hexagonale posée en `style` inline : aucun token de
-     surface ne peut l'atteindre. Le lieu qui n'a pas le néon (la terrasse,
-     loi du 2026-10-05 — « pas de noir et le violet remplacé par de
-     l'argent ») le dit donc ici, et le texte garde son or. */
-  glow?: string;
 }) {
   const accents = { or: "text-or", rouge: "text-rouge" };
-  const glows = { or: "#B98CE8", rouge: "#7A2620" };
+
+  /* Une seule hexagonale posée en `style` inline ne se corrigait pas par la
+     surface : la terrasse devait le dire ici (`glow="#CDD8E2"`). Depuis la
+     loi du 2026-10-06, `Glow` lit `--nubi-halo` par défaut — le lieu répond
+     de sa nappe, et le bandeau ne garde que l'écriture de son appel. */
 
   return (
     <section className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
       <Glow
-        color={glow ?? glows[tone]}
         opacity="20"
         className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
         size={560}

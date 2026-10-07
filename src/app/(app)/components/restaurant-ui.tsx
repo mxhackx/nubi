@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   ArrowRight,
   CalendarPlus,
+  Camera,
   HomeIcon,
   Mail,
   Menu,
@@ -66,6 +67,14 @@ const mainNavLinks: NavLink[] = [
     icon: BookOpen,
   },
   {
+    /* La galerie n'est pas un quatrième univers : c'est le regard que l'on
+       porte sur les trois. Elle se place après l'agenda, avant la
+       privatisation, parce qu'elle montre le lieu avant d'en parler. */
+    name: "Galerie",
+    href: "/galerie",
+    icon: Camera,
+  },
+  {
     name: "Privatisation",
     href: "/privatisation",
     icon: Sparkles,
@@ -93,7 +102,7 @@ const ivory = "#EEF3F7";
 const ivoryMuted = "#D2D9DC";
 const botanical = "#130932";
 const botanicalDeep = "#0C0620";
-const gold = "#B98CE8";
+const gold = "#B155DD";
 const yellow = "#46BCE4";
 
 /* =========================================================
@@ -303,7 +312,7 @@ export function Header() {
 
                     <div className="px-4 pb-3 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-or">
+                      <span className="text-[8px] uppercase tracking-[0.3em] text-metal">
                         Les univers <span className="font-revolve">NUBI</span>
                       </span>
 
@@ -554,7 +563,7 @@ export function Header() {
                 h-[350px]
                 w-[350px]
                 rounded-full
-                bg-or/[0.06]
+                bg-halo/[0.06]
                 blur-[120px]
               "
             />
@@ -565,7 +574,7 @@ export function Header() {
 
               <div className="px-4 pb-4 pt-3">
 
-                <span className="text-[8px] uppercase tracking-[0.35em] text-or">
+                <span className="text-[8px] uppercase tracking-[0.35em] text-metal">
                   Navigation
                 </span>
 
@@ -786,7 +795,7 @@ export function Footer() {
           h-[450px]
           w-[450px]
           rounded-full
-          bg-or/[0.06]
+          bg-halo/[0.06]
           blur-[140px]
         "
       />
@@ -859,7 +868,7 @@ export function Footer() {
                 text-ivoire-eteint
               "
             >
-              <MapPin className="h-4 w-4 text-or" />
+              <MapPin className="h-4 w-4 text-metal" />
 
               Togbin · Route des Pêches
 
@@ -879,7 +888,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-or
+                text-metal
               "
             >
               L'expérience
@@ -927,6 +936,13 @@ export function Footer() {
               </Link>
 
               <Link
+                href="/galerie"
+                className="transition-colors hover:text-ivoire"
+              >
+                La galerie
+              </Link>
+
+              <Link
                 href="/blog"
                 className="transition-colors hover:text-ivoire"
               >
@@ -948,7 +964,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-or
+                text-metal
               "
             >
               Informations
@@ -988,7 +1004,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-or
+                text-metal
               "
             >
               Nous trouver
@@ -1028,7 +1044,7 @@ export function Footer() {
                   hover:text-ivoire
                 "
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-or" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-metal" />
 
                 <span>
                   Route des Pêches
@@ -1051,7 +1067,7 @@ export function Footer() {
                   hover:text-ivoire
                 "
               >
-                <Instagram className="h-4 w-4 text-or" />
+                <Instagram className="h-4 w-4 text-metal" />
 
                 Instagram
               </a>
@@ -1085,7 +1101,7 @@ export function Footer() {
                 font-semibold
                 uppercase
                 tracking-[0.3em]
-                text-or
+                text-metal
               "
             >
               Votre prochaine expérience

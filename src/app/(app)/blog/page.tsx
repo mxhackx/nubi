@@ -218,7 +218,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/20 to-transparent" />
 
           <div className="absolute bottom-5 left-5 flex items-center gap-3 border border-ivoire/20 bg-noir/80 px-4 py-3 backdrop-blur-sm">
-            <CalendarDays size={16} strokeWidth={1.4} className="text-or" />
+            <CalendarDays size={16} strokeWidth={1.4} className="text-metal" />
 
             <div>
               <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/50">
@@ -252,7 +252,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           <div className="mt-12 flex items-center justify-between border-t border-ivoire/10 pt-6">
             <div>
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                <Clock3 size={13} className="text-or" />
+                <Clock3 size={13} className="text-metal" />
                 Horaires
               </p>
 
@@ -467,7 +467,7 @@ export default function EventsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
       <PageHero
         image={heroImage}
         eyebrow="NUBI · Événements"
