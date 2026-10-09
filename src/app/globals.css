@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+/* =========================================================
+   NUBI — TOKENS
+
+   Quatre familles, quatre rôles :
+     --font-logo      Revolve, uniquement le lockup NUBI
+     --font-display   Creators Type, les grands titres sans accents
+     --font-serif     Instrument Serif, les titres qui ont des accents
+     --font-sans      Instrument Sans, corps, labels, boutons
+
+   Creators Type Free n'a que 62 glyphes : les lettres accentuées
+   y pointent vers la lettre simple (é -> e) et l'apostrophe, les
+   chiffres et la ponctuation large sont absents. On ne la donne
+   donc jamais à une ligne qui en contient — Instrument Serif,
+   sa cousine à plein jeu latin, prend le relais.
+========================================================= */
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --color-canvas: #f7f2e9;
+  --color-surface: #fdfaf5;
+  --color-surface-raised: #ffffff;
+  --color-ink: #14110f;
+  --color-ink-soft: #6b5f56;
+  --color-line: #e4dacb;
+  --color-line-strong: #d3c4b0;
+
+  --color-brand: #8e5e3e;
+  --color-brand-deep: #6d4429;
+  --color-brand-soft: #c79a76;
+  --color-wine: #a35061;
+  --color-wine-deep: #7c3a48;
+  --color-wine-soft: #d3a0ab;
+
+  /* Ni pilule ni angle droit : le rayon suit la taille de la surface. */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-photo: 10px;
+
+  --ease-nubi: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans), ui-sans-serif, sans-serif;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-brand) 22%, transparent);
+  }
+
+  /* Tant que l'intro est debout, la page ne bouge pas. */
+  html[data-intro="1"] body {
+    overflow: hidden;
+  }
+
+  /* Les ancres ne se calent pas sous l'en-tête fixe. */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    /* Le contenu ne doit jamais dépendre d’une animation pour apparaître. */
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-wine);
+}
+
+/* Le gabarit de page : 87 % de la largeur disponible, centré. Les blancs
+   latéraux restent (la charte veut des compositions aérées) mais ne donnent
+   plus cette sensation de marge écrasante d'un conteneur fixe. Au-delà de
+   100 rem la ligne de texte s'étire trop, on s'arrête là. */
+@utility shell {
+  width: min(87%, 100rem);
+  margin-inline: auto;
+}
+
+/* Le visage de la maison, là où l'orthographe tient dans ses 62 glyphes. */
+@utility face-display {
+  font-family: var(--font-display), var(--font-serif), ui-serif, Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+/* =========================================================
+   RÉVÉLATIONS AU SCROLL
+   Un seul mouvement : monter de 18px et arriver à opacité 1.
+========================================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.75s var(--ease-nubi),
+    transform 0.75s var(--ease-nubi);
+}
+
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   INTRO AU LOGO
+========================================================= */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  place-items: center;
+  background-color: var(--color-canvas);
+  transition: opacity 0.7s var(--ease-nubi);
+}
+
+/* Le visuel n’existe qu’à la phase jouée : rien ne reste affiché si l’effet
+   ne part pas (GBP, navigation privée, session déjà vue). */
+.intro[data-phase="in"],
+.intro[data-phase="leaving"] {
+  display: grid;
+}
+
+.intro[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   PAQUET D'AVIS
+========================================================= */
+
+.deck-card {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  transition:
+    transform 0.62s var(--ease-nubi),
+    opacity 0.45s var(--ease-nubi);
+  will-change: transform;
+}
+
+.deck-card[data-leaving="true"] {
+  transform: translate3d(-118%, 26px, 0) rotate(-9deg) !important;
+  opacity: 0;
+  transition-duration: 0.62s;
+}
+
+/* =========================================================
+   SPÉCIFIQUE AU FORMULAIRE
+========================================================= */
+
+.field {
+  width: 100%;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  transition:
+    border-color 0.25s var(--ease-nubi),
+    box-shadow 0.25s var(--ease-nubi);
+}
+
+.field::placeholder {
+  color: color-mix(in srgb, var(--color-ink-soft) 72%, transparent);
+}
+
+.field:hover {
+  border-color: var(--color-line-strong);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 16%, transparent);
+}
+
+/* Lien de navigation : le filet se déploie, la couleur glisse vers le lie-de-vin. */
+.navlink {
+  position: relative;
+  color: var(--color-ink-soft);
+  transition: color 0.3s var(--ease-nubi);
+}
+
+.navlink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background-color: var(--color-wine);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-nubi);
+}
+
+.navlink:hover {
+  color: var(--color-wine-deep);
+}
+
+.navlink:hover::after {
+  transform: scaleX(1);
+}

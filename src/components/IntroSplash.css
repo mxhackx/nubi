@@ -1,0 +1,85 @@
+.intro__stage {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  animation: intro-stage 0.7s var(--ease-nubi) 1.55s both;
+}
+
+.intro__word {
+  font-family: var(--font-logo);
+  color: var(--color-brand);
+  line-height: 0.9;
+  font-size: clamp(4rem, 15vw, 10rem);
+  letter-spacing: 0.2em;
+  margin-right: -0.2em; /* la dernière lettre doit rester centrée */
+  animation:
+    intro-word 1.15s var(--ease-nubi) 0.1s both,
+    intro-settle 1.2s var(--ease-nubi) 0.25s both;
+}
+
+.intro__baseline {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: clamp(0.6rem, 1.5vw, 0.8rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-brand);
+  animation: intro-baseline 0.8s var(--ease-nubi) 0.85s both;
+}
+
+.intro__baseline i {
+  display: block;
+  width: 2.6em;
+  height: 1px;
+  background-color: var(--color-brand);
+  opacity: 0.65;
+}
+
+@keyframes intro-word {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-settle {
+  from {
+    letter-spacing: 0.34em;
+    filter: blur(6px);
+  }
+  to {
+    letter-spacing: 0.2em;
+    filter: blur(0);
+  }
+}
+
+@keyframes intro-baseline {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* L’intro se retire en montant : la page apparaît derrière. */
+.intro[data-phase="leaving"] .intro__stage {
+  animation: intro-out 0.7s var(--ease-nubi) both;
+}
+
+@keyframes intro-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
