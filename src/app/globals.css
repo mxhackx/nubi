@@ -40,6 +40,22 @@
   --radius-card: 8px;
   --radius-photo: 10px;
 
+  /* Deux élévations seulement, teintées d'encre : jamais de noir pur (0,0,0)
+     sur un fond beige — l'ombre doit rester chaude.
+       · shadow-card   une surface posée sur la page (forment, menu, paquet) ;
+       · shadow-photo  une image qui porte son propre texte. */
+  --shadow-card: 0 10px 26px -20px color-mix(in srgb, var(--color-ink) 60%, transparent);
+  --shadow-photo: 0 16px 34px -22px color-mix(in srgb, var(--color-ink) 55%, transparent);
+
+  /* Trois voiles, du plus transparent au plus couvert, pour la même encre :
+       · veil-photo  il assombrit une image entière, sous une légende ;
+       · veil-plate  il porte un bloc de texte posé sur l'image ;
+       · veil-chip   il tient une pastille courte, date ou badge.
+     Le verre qui les rend n'a qu'une recette : flou 7, déplacement 6. */
+  --veil-photo: color-mix(in srgb, var(--color-ink) 30%, transparent);
+  --veil-plate: color-mix(in srgb, var(--color-ink) 52%, transparent);
+  --veil-chip: color-mix(in srgb, var(--color-ink) 40%, transparent);
+
   --ease-nubi: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -187,10 +203,19 @@
   pointer-events: none;
 }
 
+/* La ligne de la liste des espaces qui correspond au panneau ouvert :
+   seule la numérotation change de teinte, rien ne se décale. */
+.space-row .eyebrow {
+  transition: color 0.45s var(--ease-nubi);
+}
+
+.space-row[data-on] .eyebrow {
+  color: var(--color-wine-deep);
+}
+
 /* =========================================================
    PAQUET D'AVIS
 ========================================================= */
-
 .deck-card {
   position: absolute;
   top: 0;
@@ -206,6 +231,29 @@
   transform: translate3d(-118%, 26px, 0) rotate(-9deg) !important;
   opacity: 0;
   transition-duration: 0.62s;
+}
+
+/* Le fond de la carte est posé ici, sous la nappe de verre : comme
+   backdrop-filter ne capte que ce qui est peint dans son propre
+   « backdrop root », un ancêtre transformé limite le champ. On garde
+   donc une carte toujours opaque, et le verre ajoute la teinte,
+   le dépoli et le filet de lumière — jamais un trou dans le paquet.
+
+   La carte du dessus suit le pointeur de 3° au maximum : la perspective
+   tient dans la transformation, le paquet n'a pas besoin d'un contexte 3D. */
+.deck-tilt {
+  position: relative;
+  border-radius: inherit;
+  background-color: var(--color-surface-raised);
+  transform: perspective(900px)
+    rotateX(var(--deck-tilt-x, 0deg)) rotateY(var(--deck-tilt-y, 0deg));
+  transition: transform 0.5s var(--ease-nubi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-tilt {
+    transform: none;
+  }
 }
 
 /* =========================================================

@@ -1,0 +1,57 @@
+/* La surface ne peint rien sur le contenu : elle ne traite que le fond.
+   Tout est dans @layer components pour qu'une utilitaire Tailwind
+   (`absolute inset-0`, par exemple) puisse reprendre la main. */
+
+@layer components {
+.glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: transparent;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Distorsion réelle quand le moteur sait la faire ; sinon on garde le flou seul. */
+@supports (backdrop-filter: blur(2px) url("#a")) {
+  .glass {
+    backdrop-filter: blur(var(--glass-blur)) var(--glass-url);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) var(--glass-url);
+  }
+}
+
+.glass__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* La teinte : une couleur plate, jamais un dégradé. */
+.glass__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--glass-tint);
+  opacity: var(--glass-opacity);
+  pointer-events: none;
+}
+
+/* Le fil clair qui donne la sensation d'épaisseur. */
+.glass__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-surface-raised) 62%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-surface-raised) 40%, transparent);
+  pointer-events: none;
+}
+
+.glass > :not(.glass__defs, .glass__tint, .glass__edge) {
+  position: relative;
+  z-index: 2;
+}
+
+}

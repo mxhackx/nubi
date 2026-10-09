@@ -1,0 +1,264 @@
+/* =========================================================
+   Accordéon de lieux — les panneaux partagent une largeur,
+   celui qui est ouvert la prend tout entière (ou presque).
+========================================================= */
+
+.acc {
+  --acc-flow: row;
+  --acc-shift-x: var(--acc-shift);
+  --acc-shift-y: 0px;
+
+  display: flex;
+  flex-direction: var(--acc-flow);
+  gap: var(--acc-gap);
+  height: var(--acc-h);
+  perspective: 1100px;
+}
+
+.acc[data-orientation="vertical"] {
+  --acc-flow: column;
+  --acc-shift-x: 0px;
+  --acc-shift-y: var(--acc-shift);
+}
+
+.acc__panel {
+  position: relative;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--color-line);
+  border-radius: var(--acc-radius);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-canvas) 18%, transparent);
+  text-align: left;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition:
+    flex-grow var(--acc-dur) var(--acc-ease),
+    transform calc(var(--acc-dur) * 0.8) var(--acc-ease),
+    box-shadow var(--acc-dur) var(--acc-ease);
+}
+
+/* Le panneau ouvert prend un fil plus clair que les tranches repliées :
+   la même lèvre que les cartes d'image, seulement plus franche. */
+.acc__panel[data-on] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-canvas) 34%, transparent);
+}
+
+.acc__media {
+  position: absolute;
+  inset-block: calc(var(--acc-px) * -1);
+  inset-inline: calc(var(--acc-px) * -1);
+  width: calc(100% + var(--acc-px) * 2);
+  height: calc(100% + var(--acc-px) * 2);
+  transform: translate(var(--acc-shift-x), var(--acc-shift-y));
+  transition: transform var(--acc-dur) var(--acc-ease);
+}
+
+.acc__img {
+  object-fit: cover;
+}
+
+.acc__img--gray {
+  filter: grayscale(1) contrast(1.04);
+}
+
+.acc__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: var(--acc-overlay);
+  opacity: 0.9;
+  transition: opacity var(--acc-dur) var(--acc-ease);
+}
+
+.acc__panel[data-on] .acc__scrim {
+  opacity: 0.55;
+}
+
+.acc__stack {
+  position: absolute;
+  inset: 0;
+  color: var(--acc-text);
+}
+
+/* --- Replié : le titre se lit à la verticale --- */
+
+.acc__side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: var(--acc-flow);
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 0;
+  opacity: 1;
+  transition: opacity calc(var(--acc-dur) * 0.5) var(--acc-ease);
+}
+
+.acc__side-number,
+.acc__side-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.acc__side-number {
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  color: var(--acc-accent);
+}
+
+.acc__side-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.acc__panel[data-on] .acc__side {
+  opacity: 0;
+}
+
+/* --- Ouvert : titre, badge et phrase, en cascade --- */
+
+/* La légende se tient sur une plaque, comme sur les cartes d'événements :
+   posée à 12 px du bord, rayon 6, teinte --veil-plate. Sans elle, un mot
+   clair sur une photo claire (les bacs du NUBI, à midi) devenait illisible. */
+.acc__body {
+  position: absolute;
+  inset: auto 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border-radius: 6px;
+  background-color: var(--veil-plate);
+}
+
+.acc__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.acc__label {
+  font-size: 1.375rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s var(--acc-ease),
+    transform 0.4s var(--acc-ease);
+}
+
+.acc__badge {
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--acc-text) 45%, transparent);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.4s var(--acc-ease);
+}
+
+.acc__caption {
+  max-width: 34ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--acc-text) 82%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s var(--acc-ease),
+    transform 0.4s var(--acc-ease);
+}
+
+.acc__panel[data-on] .acc__label {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--acc-stagger) * 1.4);
+}
+
+.acc__panel[data-on] .acc__badge {
+  opacity: 1;
+  transition-delay: calc(var(--acc-stagger) * 2.2);
+}
+
+.acc__panel[data-on] .acc__caption {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--acc-stagger) * 2.6);
+}
+
+/* --- Un panneau unique : respiration lente au lieu de l'ouverture --- */
+
+@keyframes acc-breathe {
+  from {
+    transform: scale(1.02) translateX(0);
+  }
+
+  to {
+    transform: scale(1.09) translateX(calc(var(--acc-px) * -0.35));
+  }
+}
+
+.acc__panel[data-breathe] .acc__img {
+  animation: acc-breathe 26s var(--acc-ease) infinite alternate;
+}
+
+/* --- Au-delà d'un seul panneau, le clavier et le focus restent lisibles --- */
+
+.acc__panel:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Sur petit écran, l'accordéon se couche : les tranches deviennent
+   horizontales et le titre se relit à plat. */
+@media (max-width: 767px) {
+  .acc[data-orientation="horizontal"] {
+    --acc-flow: column;
+    --acc-shift-x: 0px;
+    --acc-shift-y: var(--acc-shift);
+  }
+
+  .acc {
+    height: var(--acc-h-sm);
+  }
+
+  .acc__side {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 0 14px 14px;
+    gap: 10px;
+  }
+
+  .acc__side-number,
+  .acc__side-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .acc__body {
+    inset: auto 10px 10px;
+    padding: 14px 16px 16px;
+  }
+
+  .acc__label {
+    font-size: 1.125rem;
+  }
+
+  .acc__caption {
+    display: none;
+  }
+}

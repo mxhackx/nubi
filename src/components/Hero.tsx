@@ -1,12 +1,15 @@
-import Image from "next/image";
 import Reveal from "./Reveal";
+import AccordionGallery from "./ui/AccordionGallery";
 import SpecularButton from "./ui/SpecularButton";
 import { CONTACT, HOURS } from "@/lib/content";
 
 export default function Hero() {
+  /* Le hero occupe le premier écran et s'y centre : les blancs du haut et du
+     bas sont les mêmes (py-28), donc la ligne de titre tombe à hauteur d'œil
+     sous l'en-tête fixe au lieu de coller sous celui-ci. */
   return (
-    <section className="relative pt-28 pb-16 sm:pt-36 sm:pb-24">
-      <div className="shell grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
+    <section className="relative flex min-h-[100svh] items-center py-28 sm:py-32">
+      <div className="shell grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-16">
         <div>
           <Reveal>
             <p className="eyebrow">
@@ -66,22 +69,25 @@ export default function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={140} className="relative">
-          <figure className="relative">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-photo)]">
-              <Image
-                src="/images/nubi-nuit-illumine-3.webp"
-                alt="Le NUBI de nuit, terrasses et façade illuminées"
-                fill
-                priority
-                sizes="(max-width: 1023px) 92vw, 46vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 text-xs text-ink-soft">
-              La terrasse du NUBI, une heure après le coucher du soleil.
-            </figcaption>
-          </figure>
+        <Reveal delay={140}>
+          <AccordionGallery
+            items={[
+              {
+                image: "/images/nubi-nuit-illumine-3.webp",
+                alt: "Le NUBI de nuit, terrasses et façade illuminées",
+                label: "La terrasse",
+                caption: "Une heure après le coucher du soleil.",
+              },
+            ]}
+            ariaLabel="Le NUBI de nuit"
+            breathe
+            priority
+            sizes="(max-width: 1023px) 92vw, 46vw"
+            height={520}
+            mobileHeight={400}
+            radius={10}
+            overlayColor="var(--veil-photo)"
+          />
         </Reveal>
       </div>
     </section>

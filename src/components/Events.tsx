@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import Reveal from "./Reveal";
+import GlassSurface from "./ui/GlassSurface";
+import ReflectiveCard from "./ui/ReflectiveCard";
 import { EVENTS } from "@/lib/content";
 import { compactDate, isUpcoming, timeRange } from "@/lib/format";
 
@@ -34,38 +35,56 @@ export default function Events() {
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {UPCOMING.map((event, index) => (
             <Reveal as="li" key={event.slug} delay={index * 90}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-line)] bg-surface">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <Image
-                    src={event.image}
-                    alt={event.alt}
-                    fill
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
-                    className="object-cover transition-transform duration-[900ms] group-hover:scale-[1.05]"
-                  />
-                  <span className="absolute left-3 top-3 rounded-[5px] bg-canvas/95 px-2.5 py-1 text-[0.6875rem] font-medium tracking-[0.08em] text-wine uppercase">
-                    {compactDate(event.startsAt)}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <p className="eyebrow text-[0.625rem]">{event.category}</p>
-                  <h3 className="mt-2 text-[1.5rem] transition-colors duration-300 group-hover:text-wine">
-                    {event.title}
-                  </h3>
-                  <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-soft">
-                    {event.excerpt}
-                  </p>
-                  <p className="mt-5 text-xs text-ink-soft">
-                    {timeRange(event.startsAt, event.endsAt)} · {event.place}
-                  </p>
-                  <Link
-                    href="/reserver"
-                    className="navlink mt-3 self-start text-sm font-medium text-ink"
+              <ReflectiveCard
+                src={event.image}
+                alt={event.alt}
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
+                radius={10}
+                className="min-h-[400px]"
+                overlayColor="transparent"
+              >
+                <div className="flex h-full min-h-[400px] flex-col justify-between p-3">
+                  <GlassSurface
+                    borderRadius={6}
+                    blur={7}
+                    displace={6}
+                    tint="var(--veil-chip)"
+                    className="self-start"
                   >
-                    Réserver sa place
-                  </Link>
+                    <p className="px-2.5 py-1 text-[0.6875rem] font-medium tracking-[0.08em] text-canvas uppercase">
+                      {compactDate(event.startsAt)}
+                    </p>
+                  </GlassSurface>
+
+                  <GlassSurface
+                    borderRadius={6}
+                    blur={7}
+                    displace={6}
+                    tint="var(--veil-plate)"
+                  >
+                    <div className="p-5">
+                      <p className="text-[0.625rem] font-medium tracking-[0.16em] text-brand-soft uppercase">
+                        {event.category}
+                      </p>
+                      <h3 className="mt-2 text-[1.5rem] text-canvas">
+                        {event.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-canvas/82">
+                        {event.excerpt}
+                      </p>
+                      <p className="mt-4 text-xs text-canvas/64">
+                        {timeRange(event.startsAt, event.endsAt)} · {event.place}
+                      </p>
+                      <Link
+                        href="/reserver"
+                        className="mt-3 inline-block text-sm font-medium text-canvas underline decoration-[var(--color-brand-soft)]/60 underline-offset-4 transition-colors duration-300 hover:text-brand-soft"
+                      >
+                        Réserver sa place
+                      </Link>
+                    </div>
+                  </GlassSurface>
                 </div>
-              </article>
+              </ReflectiveCard>
             </Reveal>
           ))}
         </ul>

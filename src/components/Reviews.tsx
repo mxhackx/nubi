@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
+import GlassSurface from "./ui/GlassSurface";
 import SpecularButton from "./ui/SpecularButton";
 import { REVIEWS, type Review } from "@/lib/content";
 
@@ -17,6 +18,12 @@ type Card = Review & { id: string };
 const CARDS: Card[] = REVIEWS.map((review, index) => ({ ...review, id: `seed-${index}` }));
 const HOLD = 5600;
 const SWAP = 620;
+
+/* Une seule recette de verre pour la section entière : même rayon, même flou,
+   même teinte. Seule la surface qu'elle habille change. */
+const GLASS = { borderRadius: 8, blur: 7, displace: 6 };
+const GLASS_TINT = "color-mix(in srgb, var(--color-surface) 74%, transparent)";
+const GLASS_LAYER: React.CSSProperties = { position: "absolute", inset: 0 };
 
 export default function Reviews() {
   const [cards, setCards] = useState<Card[]>(CARDS);
@@ -61,11 +68,25 @@ export default function Reviews() {
      une carte ajoutée depuis le formulaire change le compte sans tout décaler. */
   const frontIndex = Math.max(0, cards.findIndex((card) => card.id === order[0]));
 
+  /* La carte du dessus s'incline au passage du pointeur : 3°, pas davantage.
+     Le geste est écrit dans des variables CSS, la carte garde sa transition. */
+  const tiltTo = (event: React.PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    event.currentTarget.style.setProperty("--deck-tilt-x", `${(-y * 3).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--deck-tilt-y", `${(x * 3).toFixed(2)}deg`);
+  };
+
+  const tiltHome = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty("--deck-tilt-x", "0deg");
+    event.currentTarget.style.setProperty("--deck-tilt-y", "0deg");
+  };
 
   return (
     <section id="avis" className="border-t border-[var(--color-line)]">
       <div className="shell py-20 sm:py-24">
-        <div className="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+        <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           {/* --------- Le paquet --------- */}
           <div>
             <Reveal>
@@ -79,7 +100,7 @@ export default function Reviews() {
 
             <Reveal delay={150}>
               <div
-                className="relative mt-10 h-[16.5rem] sm:h-[14.5rem]"
+                className="relative mt-12 h-[16.5rem] sm:h-[14.5rem]"
                 onMouseEnter={() => setPaused(true)}
                 onMouseLeave={() => setPaused(false)}
                 onFocus={() => setPaused(true)}
@@ -94,7 +115,9 @@ export default function Reviews() {
                   return (
                     <article
                       key={id}
-                      className="deck-card flex flex-col rounded-[var(--radius-card)] border border-[var(--color-line)] bg-surface-raised p-6 sm:p-7"
+                      className={`deck-card rounded-[var(--radius-card)]${
+                        isFront ? "" : " border border-[var(--color-line)]"
+                      }`}
                       data-leaving={leaving === id}
                       style={{
                         transform: `translate3d(0, ${-depth * 11}px, 0) scale(${1 - depth * 0.035}) rotate(${
@@ -103,25 +126,35 @@ export default function Reviews() {
                         opacity: position > 2 ? 0 : 1,
                         zIndex: 40 - depth,
                         pointerEvents: isFront ? "auto" : "none",
-                        boxShadow: isFront
-                          ? "0 18px 40px -28px color-mix(in srgb, var(--color-brand) 60%, transparent)"
-                          : "none",
+                        boxShadow: isFront ? "var(--shadow-card)" : "none",
                       }}
                       aria-hidden={!isFront}
                     >
-                      <Rating value={card.rating} />
-                      <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink">
-                        {card.content}
-                      </p>
-                      <footer className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--color-line)] pt-4 text-sm">
-                        <span className="font-medium">{card.name}</span>
-                        <span className="text-xs text-ink-soft">{card.context}</span>
-                      </footer>
-                      {card.pending && (
-                        <span className="absolute right-5 top-5 rounded-[5px] border border-[var(--color-wine)] px-2 py-0.5 text-[0.625rem] font-medium tracking-[0.12em] text-wine uppercase">
-                          En attente
-                        </span>
-                      )}
+                      <div
+                        className="deck-tilt"
+                        onPointerMove={isFront ? tiltTo : undefined}
+                        onPointerLeave={tiltHome}
+                      >
+                        {/* Le verre n’habille que la carte du dessus : elle seule a un fond
+                            à traverser — les cartes serrées juste derrière elle. */}
+                        {isFront && <GlassSurface style={GLASS_LAYER} {...GLASS} tint={GLASS_TINT} />}
+
+                        <div className="relative flex flex-col p-6 sm:p-7">
+                          <Rating value={card.rating} />
+                          <p className="mt-5 text-[1.0625rem] leading-relaxed text-ink">
+                            {card.content}
+                          </p>
+                          <footer className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--color-line)] pt-4 text-sm">
+                            <span className="font-medium">{card.name}</span>
+                            <span className="text-xs text-ink-soft">{card.context}</span>
+                          </footer>
+                          {card.pending && (
+                            <span className="absolute right-5 top-5 rounded-[5px] border border-[var(--color-wine)] px-2 py-0.5 text-[0.625rem] font-medium tracking-[0.12em] text-wine uppercase">
+                              En attente
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </article>
                   );
                 })}
@@ -219,20 +252,23 @@ function ReviewForm({ onAdd }: { onAdd: (card: Card) => void }) {
 
   if (done) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-surface p-7">
-        <p className="eyebrow">Merci</p>
-        <h3 className="mt-4 text-[1.75rem]">Votre carte rejoint le paquet.</h3>
-        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          Elle s’affiche ici même, marquée « en attente », jusqu’à ce que l’équipe la publie sur
-          le site. Rien n’est encore envoyé : la base d’avis en ligne reste à brancher.
-        </p>
-        <button
-          type="button"
-          onClick={() => setDone(false)}
-          className="navlink mt-6 text-sm font-medium text-ink"
-        >
-          Écrire un autre avis
-        </button>
+      <div className="relative rounded-[var(--radius-card)] border border-[var(--color-line)] p-7">
+        <GlassSurface style={GLASS_LAYER} {...GLASS} tint={GLASS_TINT} />
+        <div className="relative">
+          <p className="eyebrow">Merci</p>
+          <h3 className="mt-4 text-[1.75rem]">Votre carte rejoint le paquet.</h3>
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+            Elle s’affiche ici même, marquée « en attente », jusqu’à ce que l’équipe la publie sur
+            le site. Rien n’est encore envoyé : la base d’avis en ligne reste à brancher.
+          </p>
+          <button
+            type="button"
+            onClick={() => setDone(false)}
+            className="navlink mt-6 text-sm font-medium text-ink"
+          >
+            Écrire un autre avis
+          </button>
+        </div>
       </div>
     );
   }
@@ -240,63 +276,67 @@ function ReviewForm({ onAdd }: { onAdd: (card: Card) => void }) {
   return (
     <form
       onSubmit={submit}
-      className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-surface p-7"
+      className="relative rounded-[var(--radius-card)] border border-[var(--color-line)] p-7"
       noValidate
     >
-      <p className="eyebrow">Vous étiez au NUBI</p>
-      <h3 className="mt-4 text-[1.75rem]">Racontez la soirée.</h3>
+      <GlassSurface style={GLASS_LAYER} {...GLASS} tint={GLASS_TINT} />
 
-      <div className="mt-6 space-y-4">
-        <label className="block">
-          <span className="mb-1.5 block text-xs text-ink-soft">Prénom</span>
-          <input
-            className="field"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Aïcha"
-            maxLength={40}
-            autoComplete="name"
-          />
-        </label>
+      <div className="relative">
+        <p className="eyebrow">Vous étiez au NUBI</p>
+        <h3 className="mt-4 text-[1.75rem]">Racontez la soirée.</h3>
 
-        <fieldset>
-          <legend className="mb-2 block text-xs text-ink-soft">Votre note</legend>
-          <div className="flex items-center gap-1.5">
-            {[1, 2, 3, 4, 5].map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={`${value} sur 5`}
-                aria-pressed={rating === value}
-                onClick={() => setRating(value)}
-                className="grid h-8 w-8 place-items-center rounded-[6px] transition-transform duration-300 hover:scale-110"
-              >
-                <Star filled={value <= rating} size={18} />
-              </button>
-            ))}
-            <span className="ml-1 text-xs tabular-nums text-ink-soft">{rating} / 5</span>
-          </div>
-        </fieldset>
+        <div className="mt-6 space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-xs text-ink-soft">Prénom</span>
+            <input
+              className="field"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Aïcha"
+              maxLength={40}
+              autoComplete="name"
+            />
+          </label>
 
-        <label className="block">
-          <span className="mb-1.5 block text-xs text-ink-soft">Votre avis</span>
-          <textarea
-            className="field min-h-28 resize-y"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="La terrasse, le service, un plat ou un cocktail qui vous ont marqué…"
-            maxLength={400}
-          />
-        </label>
-      </div>
+          <fieldset>
+            <legend className="mb-2 block text-xs text-ink-soft">Votre note</legend>
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-label={`${value} sur 5`}
+                  aria-pressed={rating === value}
+                  onClick={() => setRating(value)}
+                  className="grid h-8 w-8 place-items-center rounded-[6px] transition-transform duration-300 hover:scale-110"
+                >
+                  <Star filled={value <= rating} size={18} />
+                </button>
+              ))}
+              <span className="ml-1 text-xs tabular-nums text-ink-soft">{rating} / 5</span>
+            </div>
+          </fieldset>
 
-      {error && <p className="mt-4 text-sm text-wine">{error}</p>}
+          <label className="block">
+            <span className="mb-1.5 block text-xs text-ink-soft">Votre avis</span>
+            <textarea
+              className="field min-h-28 resize-y"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="La terrasse, le service, un plat ou un cocktail qui vous ont marqué…"
+              maxLength={400}
+            />
+          </label>
+        </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <SpecularButton type="submit" size="md" accent="wine">
-          Envoyer mon avis
-        </SpecularButton>
-        <span className="text-xs text-ink-soft">Publication après relecture.</span>
+        {error && <p className="mt-4 text-sm text-wine">{error}</p>}
+
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <SpecularButton type="submit" size="md" accent="wine">
+            Envoyer mon avis
+          </SpecularButton>
+          <span className="text-xs text-ink-soft">Publication après relecture.</span>
+        </div>
       </div>
     </form>
   );

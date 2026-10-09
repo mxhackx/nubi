@@ -43,6 +43,42 @@ export const NAV = [
   { name: "Contact", href: "#contact" },
 ] as const;
 
+/* Les cinq entrées tiennent en trois cartes sous 768 px : la maison,
+   la nuit, et ce qui reste quand on veut parler à quelqu'un.
+   Les fonds viennent de la palette — brun, vin, brun profond. */
+export const NAV_CARDS = [
+  {
+    label: "La maison",
+    href: "#lieu",
+    bgColor: "var(--color-brand)",
+    textColor: "var(--color-canvas)",
+    links: [
+      { label: "Le lieu", href: "#lieu" },
+      { label: "Galerie", href: "#galerie" },
+    ],
+  },
+  {
+    label: "Les nuits",
+    href: "#evenements",
+    bgColor: "var(--color-wine)",
+    textColor: "var(--color-canvas)",
+    links: [
+      { label: "Événements", href: "#evenements" },
+      { label: "Avis", href: "#avis" },
+    ],
+  },
+  {
+    label: "Nous joindre",
+    href: "#contact",
+    bgColor: "var(--color-brand-deep)",
+    textColor: "var(--color-canvas)",
+    links: [
+      { label: "Contact", href: "#contact" },
+      { label: "Réserver", href: "/reserver" },
+    ],
+  },
+];
+
 /* ---------------------------------------------------------
    LES ESPACES — l’ordre de visite : dehors, la salle, la nuit.
 --------------------------------------------------------- */
@@ -52,6 +88,8 @@ export type Space = {
   name: string;
   number: string;
   status: "open" | "soon";
+  /** Une phrase, lisible sur une image : la charte veut court et net. */
+  teaser: string;
   lede: string;
   image: string;
   alt: string;
@@ -63,6 +101,7 @@ export const SPACES: Space[] = [
     name: "Les terrasses",
     number: "01",
     status: "open",
+    teaser: "Un verre au soleil, puis le dîner.",
     lede: "Cabanes, transats et couchers de soleil sur la Route des Pêches. On y vient pour un verre, on y dîne, la lumière fait le reste.",
     image: "/images/terrasse-cabanes-alignees.webp",
     alt: "Terrasses du NUBI au coucher du soleil",
@@ -72,6 +111,7 @@ export const SPACES: Space[] = [
     name: "Le bar et la nuit",
     number: "02",
     status: "open",
+    teaser: "Comptoir, cocktails, et la musique qui monte.",
     lede: "Comptoir, cocktails signatures et sélection musicale qui monte. Après minuit, le NUBI change de température.",
     image: "/images/bar-neon-comptoir.webp",
     alt: "Comptoir du bar et néons",
@@ -81,6 +121,7 @@ export const SPACES: Space[] = [
     name: "Restaurant gastronomique",
     number: "03",
     status: "soon",
+    teaser: "Une salle à part, un chef, un menu qui se suit.",
     lede: "Une salle à part, un chef, un menu qui se suit. Ouverture annoncée — la liste d’attente est ouverte.",
     image: "/images/evenement-grande-table.webp",
     alt: "Grande table dressée pour le restaurant gastronomique",
@@ -170,17 +211,23 @@ export const EVENTS: NubiEvent[] = [
    GALERIE
 --------------------------------------------------------- */
 
+/* Huit photos, rangées par paires : la galerie en fait quatre tas côte à côte,
+   qui occupent toute la largeur du gabarit. L'ordre compte deux fois :
+   · la première photo d'une paire est la carte du dessus — elle doit être
+     lumineuse, sinon le tas se lit comme un rectangle noir dans la rangée ;
+   · glisser la carte du dessus fait passer de la vue de jour à sa version de
+     nuit, la paire tient donc un même moment du lieu, matin puis soir.
+   L'ordre complet, lui, sert de défilement dans l'agrandissement. */
 export const GALLERY = [
-  { src: "/images/nubi-nuit-illumine-1.webp", alt: "Façade du NUBI illuminée la nuit" },
   { src: "/images/terrasse-vue-mer.webp", alt: "Vue sur la mer depuis la terrasse" },
-  { src: "/images/bar-cocktails-en-main.webp", alt: "Cocktails servis au comptoir" },
-  { src: "/images/plateau-fruits-mer-partage.webp", alt: "Plateau de fruits de mer à partager" },
-  { src: "/images/salle-neon-escaliers.webp", alt: "Escaliers et néons de la salle de nuit" },
+  { src: "/images/nubi-nuit-illumine-1.webp", alt: "Façade du NUBI illuminée la nuit" },
   { src: "/images/terrasse-canapes-tresses.webp", alt: "Canapés tressés du salon de terrasse" },
-  { src: "/images/plat-calamars-ail-persil.webp", alt: "Calamars à l’ail et au persil" },
   { src: "/images/facade-nuit-large.webp", alt: "Le NUBI de nuit, vue large" },
+  { src: "/images/bar-cocktails-en-main.webp", alt: "Cocktails servis au comptoir" },
+  { src: "/images/salle-neon-escaliers.webp", alt: "Escaliers et néons de la salle de nuit" },
+  { src: "/images/plateau-fruits-mer-partage.webp", alt: "Plateau de fruits de mer à partager" },
+  { src: "/images/plat-calamars-ail-persil.webp", alt: "Calamars à l’ail et au persil" },
 ];
-
 /* ---------------------------------------------------------
    AVIS — trois proviennent de la base du site actuel, trois
    autres sont en attente de validation par le lieu.

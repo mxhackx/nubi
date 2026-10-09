@@ -1,12 +1,24 @@
 "use client";
 
-/* Petite galerie : huit visuels, et un lightbox sobre pour les regarder
-   vraiment. Flèches et Échap au clavier. */
+/* =========================================================
+   Petite galerie : huit visuels rangés en quatre tas de deux.
+
+   Quatre tas côte à côte : la rangée occupe toute la largeur du
+   gabarit, et chaque paire tient un moment du lieu — le jour, le
+   bar, la table, la nuit. Un glissement fait passer la carte du
+   dessous, un clic agrandit. Flèches et Échap dans l'agrandissement.
+========================================================= */
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import Reveal from "./Reveal";
+import Stack from "./ui/Stack";
 import { GALLERY } from "@/lib/content";
+
+const PILE_SIZE = 2;
+const PILES = Array.from({ length: Math.ceil(GALLERY.length / PILE_SIZE) }, (_, index) =>
+  GALLERY.slice(index * PILE_SIZE, index * PILE_SIZE + PILE_SIZE)
+);
 
 export default function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
@@ -47,32 +59,43 @@ export default function Gallery() {
             </Reveal>
           </div>
           <Reveal delay={140}>
-            <p className="max-w-[16rem] text-sm leading-relaxed text-ink-soft">
-              Cliquez pour agrandir. Les photos viennent du lieu, jamais d’une banque d’images.
+            <p className="max-w-[18rem] text-sm leading-relaxed text-ink-soft">
+              Glissez la carte du dessus pour faire passer le tas. Un clic l’agrandit. Les
+              photos viennent du lieu, jamais d’une banque d’images.
             </p>
           </Reveal>
         </div>
 
-        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {GALLERY.map((photo, index) => (
-            <Reveal as="li" key={photo.src} delay={(index % 4) * 70}>
-              <button
-                type="button"
-                onClick={() => setOpen(index)}
-                aria-label={`Agrandir : ${photo.alt}`}
-                className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-photo)]"
-              >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 23vw"
-                  className="object-cover transition-transform duration-[900ms] group-hover:scale-[1.05]"
+        <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-10">
+          {PILES.map((pile, pileIndex) => (
+            <Reveal as="li" key={pileIndex} delay={pileIndex * 100}>
+              <div className="relative aspect-[4/5] w-full">
+                <Stack
+                  ariaLabel={`Images ${pileIndex * PILE_SIZE + 1} à ${
+                    pileIndex * PILE_SIZE + pile.length
+                  } du lieu`}
+                  layout="fan"
+                  visible={PILE_SIZE}
+                  spread={0.16}
+                  depth={0.5}
+                  radius={10}
+                  frame={0}
+                  shadow
+                  tilt={16}
+                  threshold={86}
+                  speed={1}
+                  onActivate={(index) => setOpen(pileIndex * PILE_SIZE + index)}
+                  cards={pile.map((photo) => (
+                    <Image
+                      key={photo.src}
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 1023px) 44vw, 21vw"
+                    />
+                  ))}
                 />
-                <span className="absolute inset-x-0 bottom-0 translate-y-full bg-ink/72 px-3 py-2 text-left text-[0.6875rem] text-canvas transition-transform duration-500 group-hover:translate-y-0">
-                  {photo.alt}
-                </span>
-              </button>
+              </div>
             </Reveal>
           ))}
         </ul>
