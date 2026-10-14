@@ -1,0 +1,168 @@
+/* =========================================================
+   Nav à cartes — version NUBI
+
+   La barre flotte dans le gabarit de page (87 %) et se transforme
+   en pile de trois cartes à 64 px du bord du haut. Les cartes se
+   lisent en lignes : le titre à gauche, les entrées à droite.
+========================================================= */
+
+.card-nav {
+  position: relative;
+  overflow: hidden;
+  height: 64px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  will-change: height;
+}
+
+.card-nav-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 2;
+}
+
+.card-nav-burger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.card-nav-burger-line {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.25s var(--ease-nubi),
+    opacity 0.2s var(--ease-nubi);
+}
+
+.card-nav-burger[data-open] .card-nav-burger-line:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.card-nav-burger[data-open] .card-nav-burger-line:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.card-nav-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+}
+
+.card-nav-content {
+  position: absolute;
+  inset: 64px 0 0 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-nav[data-open] .card-nav-content {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.card-nav-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 58px;
+  padding: 11px 13px;
+  border-radius: calc(var(--radius-card) - 2px);
+  user-select: none;
+}
+
+.card-nav-card-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.card-nav-card-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.card-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: inherit;
+  opacity: 0.82;
+  text-decoration: none;
+  transition: opacity 0.3s var(--ease-nubi);
+}
+
+.card-nav-link:hover {
+  opacity: 1;
+}
+
+.card-nav-link-icon {
+  opacity: 0.7;
+}
+
+/* L'entrée de la page affichée passe à l'opacité pleine et se souligne du
+   filet blanc du texte : la carte est déjà colorée, un fond ne s'y lirait pas. */
+.card-nav-link[data-active="true"],
+.card-nav-card-label[data-active="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* La ligne qui porte le badge reste à l'opacité pleine : à 0.82 sur un fond
+   brun, « Bientôt » de 10 px tombait sous le contraste d'usage. Le badge est
+   crème comme le texte — du lie-de-vin sur le brun de la carte ne passerait
+   pas, et la carte change de fond. */
+.card-nav-link-soon {
+  opacity: 1;
+}
+
+.card-nav-soon {
+  margin-left: 2px;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}

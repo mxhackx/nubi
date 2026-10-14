@@ -1,0 +1,450 @@
+@import "tailwindcss";
+
+/* =========================================================
+   NUBI SUR BLANC — TOKENS
+
+   Trois origines, une seule grille de lecture :
+     · la page est blanche et rangée comme dans booking-app —
+       fond blanc, filets gris, colonne de 1280, gouttière 24/40 ;
+     · la composition de l'accueil vient de nubi-remake : ses
+       sections, ses verres, ses filets, ses révélations ;
+     · le visage vient de nubi : Anton pour les titres, Poppins
+       pour tout le reste, Revolve pour le lockup NUBI.
+
+   Les noms de tokens restent ceux du remake (`canvas`, `brand`,
+   `wine`…) : les deux cents usages dans les composants basculent
+   avec la valeur, pas avec le markup.
+
+   LE VIOLET N'EST PAS LE NÉON. Le violet mesuré des façades de
+   nubi (#8b17d4) est une couleur de nuit, sur encre. Posé tel quel
+   sur du blanc, il crie. On garde le même parent à 280°, on baisse
+   la saturation et on descend la valeur : `brand` #6d4b96 tient
+   6,8:1 sur le blanc et reste la couleur du lieu, pas un avertissement.
+
+   LE MARRON-VIOLET. `wine` n'est plus du lie-de-vin rose mais le
+   mélange, en oklab, du brun de la marque (#6d4429) et du violet :
+   #6c4a5e. 7,6:1 sur le blanc. C'est la couleur des surtitres et
+   de l'état actif de la navigation, comme dans le remake.
+
+   L'ARGENT, MODESTEMENT. Une seule besogne : le fond des images
+   pendant qu'elles chargent, et les filets métalliques. Le blanc
+   et le violet restent les deux couleurs de la maison.
+========================================================= */
+
+@theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), var(--font-poppins), ui-sans-serif, sans-serif;
+  --font-logo: var(--font-revolve), var(--font-anton), sans-serif;
+  /* Le remake donnait les titres à une serif. Ici, l'impact de nubi
+     prend le relais ; `--font-serif` reste servi pour les composants
+     qui le lisent encore. */
+  --font-serif: var(--font-display);
+
+  /* --- Les blancs : la page, la bande, la carte --- */
+  --color-canvas: #ffffff;
+  --color-surface: #f6f5f9; /* une pointe de violet dans le gris, jamais un crème */
+  --color-surface-raised: #ffffff;
+
+  /* --- L'encre et ses deux températures --- */
+  --color-ink: #171717;
+  --color-ink-soft: #737373;
+  --color-line: #e7e5ec;
+  --color-line-strong: #d5d2dd;
+
+  /* --- Le violet du lieu, éteint --- */
+  --color-brand: #6d4b96;
+  --color-brand-deep: #4e3470;
+  --color-brand-soft: #e9e5f1;
+
+  /* --- Le marron-violet, seconde griffe --- */
+  --color-wine: #6c4a5e;
+  --color-wine-deep: #4f3444;
+  --color-wine-soft: #dcccd6;
+
+  /* --- L'argent : le chargement des images, les filets métalliques --- */
+  --color-argent: #cdd8e2;
+  --color-argent-clair: #edf1f5;
+  --color-nacre: #eae4d7;
+
+  /* --- La bande sombre, unique entorse au blanc --- */
+  --color-encre: #171717;
+
+  /* Le rayon suit la taille de la surface, sans jamais devenir pilule.
+     booking-app arrondit ses cartes : on suit, plus serré. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-photo: 14px;
+
+  /* Deux élévations, teintées d'encre. Sur du blanc, une ombre noire
+     franche salit la page : elle reste froide et très basse. */
+  --shadow-card: 0 12px 32px -26px rgb(23 23 23 / 0.42);
+  --shadow-photo: 0 18px 40px -28px rgb(23 23 23 / 0.38);
+
+  /* Trois voiles, du plus transparent au plus couvert, pour la même encre :
+       · veil-photo  il assombrit une image entière, sous une légende ;
+       · veil-plate  il porte un bloc de texte posé sur l'image ;
+       · veil-chip   il tient une pastille courte, date ou badge.
+     Sur blanc, l'exception est la même que dans le remake : le texte clair
+     ne vit que sur une photo, jamais sur la page. */
+  --veil-photo: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --veil-plate: color-mix(in srgb, var(--color-ink) 64%, transparent);
+  --veil-chip: color-mix(in srgb, var(--color-ink) 56%, transparent);
+
+  --ease-nubi: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-brand) 18%, transparent);
+  }
+
+  /* Tant que l'intro est debout, la page ne bouge pas. */
+  html[data-intro="1"] body {
+    overflow: hidden;
+  }
+
+  /* Les ancres ne se calent pas sous l'en-tête fixe. */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Anton est une seule graisse, condensée : elle a besoin d'un
+     interlignage serré et d'un léger resserrement, sinon elle flotte.
+     Les titres courants restent en Poppins, semigras. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    /* Le contenu ne doit jamais dépendre d'une animation pour apparaître. */
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* =========================================================
+   UTILITAIRES DE LA MAISON
+========================================================= */
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-wine);
+}
+
+/* Le gabarit de booking-app : 1280 de large, gouttière 24 puis 40.
+   Le gabarit du remake faisait 87 % de la fenêtre jusqu'à 1600 px —
+   trop d'air, et les pages secondaires ne se rangeaient plus sur
+   les mêmes plugs que l'accueil. */
+@utility shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* Le visage des grands titres. */
+@utility face-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+/* Le mot de la marque, n'importe où dans une phrase. */
+@utility marque {
+  font-family: var(--font-logo);
+  letter-spacing: 0.04em;
+}
+
+/* Le fond d'argent d'une image en attente : posé sur le conteneur,
+   il se dérobe dès que la photo est là. */
+@utility argent {
+  background-color: var(--color-argent-clair);
+  background-image: linear-gradient(
+    100deg,
+    var(--color-argent-clair) 20%,
+    color-mix(in srgb, var(--color-argent) 55%, var(--color-canvas)) 46%,
+    var(--color-argent-clair) 72%
+  );
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  animation: argent-courir 1.6s var(--ease-nubi) infinite;
+}
+
+@keyframes argent-courir {
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* =========================================================
+   RÉVÉLATIONS AU SCROLL
+   Un seul mouvement : monter de 18px et arriver à opacité 1.
+========================================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.75s var(--ease-nubi),
+    transform 0.75s var(--ease-nubi);
+}
+
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   INTRO AU LOGO
+========================================================= */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  place-items: center;
+  background-color: var(--color-canvas);
+  transition: opacity 0.7s var(--ease-nubi);
+}
+
+/* Le visuel n'existe qu'à la phase jouée : rien ne reste affiché si l'effet
+   ne part pas (GBP, navigation privée, session déjà vue). */
+.intro[data-phase="in"],
+.intro[data-phase="leaving"] {
+  display: grid;
+}
+
+.intro[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* La ligne de la liste des espaces qui correspond au panneau ouvert :
+   seule la numérotation change de teinte, rien ne se décale. */
+.space-row .eyebrow {
+  transition: color 0.45s var(--ease-nubi);
+}
+
+.space-row[data-on] .eyebrow {
+  color: var(--color-brand);
+}
+
+/* =========================================================
+   PAQUET D'AVIS
+========================================================= */
+/* Le paquet tient dans une grille d'une seule case : toutes les cartes s'y
+   empilent et s'étirent à la hauteur de la plus longue. */
+.deck {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: max(16.5rem, 100%);
+}
+
+.deck-card {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.62s var(--ease-nubi),
+    opacity 0.45s var(--ease-nubi);
+  will-change: transform;
+}
+
+.deck-card[data-leaving="true"] {
+  transform: translate3d(-118%, 26px, 0) rotate(-9deg) !important;
+  opacity: 0;
+  transition-duration: 0.62s;
+}
+
+/* La carte du dessus suit le pointeur de 3° au maximum. Son fond reste
+   opaque : le verre n'ajoute que la teinte et le filet de lumière. */
+.deck-tilt {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  background-color: var(--color-surface-raised);
+  transform: perspective(900px)
+    rotateX(var(--deck-tilt-x, 0deg)) rotateY(var(--deck-tilt-y, 0deg));
+  transition: transform 0.5s var(--ease-nubi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-tilt {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   SPÉCIFIQUE AU FORMULAIRE
+========================================================= */
+
+.field {
+  width: 100%;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  transition:
+    border-color 0.25s var(--ease-nubi),
+    box-shadow 0.25s var(--ease-nubi);
+}
+
+.field::placeholder {
+  color: color-mix(in srgb, var(--color-ink-soft) 72%, transparent);
+}
+
+.field:hover {
+  border-color: var(--color-line-strong);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 14%, transparent);
+}
+
+/* =========================================================
+   FICHE DE LA CARTE
+
+   Chaque produit est un <details> natif : le signe à droite change
+   d'apparence, le contenu se déplie, rien ne bouge ailleurs.
+========================================================= */
+
+.fiche > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.fiche > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fiche > summary::marker {
+  content: "";
+}
+
+.fiche .fiche-signe::before {
+  content: "+";
+}
+
+.fiche[open] .fiche-signe::before {
+  content: "−";
+}
+
+.fiche > summary:hover .fiche-nom {
+  color: var(--color-brand-deep);
+}
+
+.fiche-nom {
+  transition: color 0.3s var(--ease-nubi);
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+/* Lien de navigation : le filet se déploie, la couleur glisse vers
+   le violet. Sur blanc, `ink-soft` est le repos et `ink` l'attention. */
+.navlink {
+  position: relative;
+  color: var(--color-ink-soft);
+  transition: color 0.3s var(--ease-nubi);
+}
+
+.navlink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background-color: var(--color-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-nubi);
+}
+
+.navlink:hover {
+  color: var(--color-ink);
+}
+
+.navlink:hover::after {
+  transform: scaleX(1);
+}
+
+/* La page courante garde le filet déployé et la couleur du lieu :
+   la barre dit où l'on est. Attribut plutôt que classe — l'état vient
+   du chemin, pas d'un choix du composant. */
+.navlink[data-active="true"],
+.navlink[data-active="true"]:hover {
+  color: var(--color-brand-deep);
+}
+
+.navlink[data-active="true"]::after {
+  transform: scaleX(1);
+}
