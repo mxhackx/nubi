@@ -18,18 +18,27 @@ export const MANIFESTE = {
   ],
 };
 
+/* Les trois temps de la maison, tels que nubi les pose en mosaïque : une
+   photo par principe, tenue sous l'encre. La clé reste le titre — rien
+   n'est rangé par position. */
 export const PRINCIPES = [
   {
     title: "Cuisine",
     text: "Des assiettes pensées pour être découvertes, partagées et appréciées ensemble, au fil des produits et des saisons.",
+    image: "/images/plateau-fruits-mer-partage.webp",
+    alt: "Plateau de fruits de mer à partager au NUBI",
   },
   {
     title: "Musique",
     text: "La musique tient le lieu : elle baisse d’un ton quand l’assiette arrive, monte quand la terrasse se vide. Des sélections et des rendez-vous donnent au NUBI son rythme, du premier verre jusqu’au bout de la nuit.",
+    image: "/images/soiree-bar-neon-4.webp",
+    alt: "La salle du NUBI en pleine soirée",
   },
   {
     title: "Rencontre",
     text: "Un espace ouvert où les gens viennent manger, écouter, découvrir et se retrouver, sans jamais se croiser par hasard.",
+    image: "/images/evenement-decor-fleurs.webp",
+    alt: "Le décor fleuri d’une soirée au NUBI",
   },
 ];
 
@@ -42,9 +51,13 @@ export const CULTURE = {
   ],
 };
 
+/* Le titre se casse exprès : la source sépare l'adresse en deux lignes, la
+   seconde prenant la couleur de la nuit. Écrire un seul bloc et laisser le
+   navigateur couper ferait un « Retrouv-ez » ou un trait d'orphelin. */
 export const LIEU = {
   eyebrow: "Le lieu",
-  title: "Retrouvez-nous à Cotonou.",
+  title: "Retrouvez-nous",
+  accent: "à Cotonou.",
   lead: "On nous reconnaît à l’adresse et au tube d’orange qui dessine la façade dès la nuit tombée. Le lieu a été imaginé comme un espace vivant, capable d’accueillir aussi bien un dîner qu’une soirée, une rencontre ou un événement privé.",
 };
 

@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Subpage from "@/components/Subpage";
 import SubpageHero from "@/components/SubpageHero";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import CarteGrille from "@/components/CarteGrille";
+import Bouton from "@/components/ui/Bouton";
 import ReserveBand from "@/components/ReserveBand";
 import { CARTE, type CarteSection } from "@/lib/carte";
 
 /* =========================================================
    UNE SECTION DE LA CARTE
 
-   Le catalogue de /carte, tenu sur une seule page : les familles
-   dans l'ordre du service, chaque ligne ouvrant la fiche du
-   produit. Les compteurs sont calculés depuis CARTE : ils suivent
-   le catalogue, ils ne le précèdent pas.
+   La page de catégorie de nubi, rendue de jour : le compte et la
+   sous-titre en tête, puis la grille de toutes les fiches — une photo
+   en 4/5, le nom posé en bas sous un voile qui monte, la barre
+   « Découvrir » sous l'image —, puis la main tendue vers la section
+   suivante et le bandeau de réservation.
 
-   Comme sur la page parente : aucun prix.
+   Les familles ne font plus des sections à part : chacune est écrite
+   sur sa carte, comme au comptoir. C'est la structure de la source, et
+   elle tient parce que l'ordre du catalogue suit déjà l'ordre du
+   service.
+
+   Comme partout sur la carte : aucun prix.
 ========================================================= */
 
 export const dynamicParams = false;
@@ -80,16 +86,12 @@ const nom = (section: CarteSection) => NOM[section.slug] ?? "fiches";
 const total = (section: CarteSection) =>
   section.families.reduce((compte, famille) => compte + famille.items.length, 0);
 
-/* Les familles n'ont pas de slug : l'ancre se déduit du libellé,
-   débarrassé de ses accents. */
-function ancre(label: string) {
-  return label
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+/* Le photo du bandeau de fin change avec la moitié de la carte : le bar
+   et la cuisine ne se ressemblent pas au comptoir. */
+const FOND_BANDE: Record<string, string> = {
+  cocktails: "/images/bar-neon-comptoir.webp",
+  "la-table": "/images/plat-poisson-braise.webp",
+};
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -113,30 +115,51 @@ export default async function CarteCategoriePage({ params }: Props) {
 
   const fiches = nom(section);
   const nombre = total(section);
+  const toutes = section.families.flatMap((famille) => famille.items);
+
+  const index = CARTE.findIndex((entry) => entry.slug === category);
+  const suivante = CARTE[(index + 1) % CARTE.length];
 
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb={`La carte · ${section.title}`}
         eyebrow={`NUBI · ${section.title}`}
         title={section.title}
         lede={section.intro}
         image={section.image}
         alt={section.alt}
+        display
+        meta={[
+          { label: "Sur la carte", valeur: `${mot(nombre)} ${fiches}` },
+          { label: "Familles", valeur: `${lettres(section.families.length)} familles de service` },
+          { label: "Section", valeur: section.subtitle },
+        ]}
       >
-        <SpecularButton href="/book" size="md">
+        <Link
+          href="/carte"
+          className="group inline-flex items-center gap-3 text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-canvas/75 transition-colors duration-300 hover:text-canvas"
+        >
+          <ArrowLeft
+            aria-hidden="true"
+            className="h-3.5 w-3.5 -translate-x-1 text-wine-soft transition-transform duration-300 group-hover:translate-x-0"
+          />
+          Toute la carte
+        </Link>
+
+        <Bouton href="/book" taille="md"
+          fond="sombre">
           Réserver une table
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
-      {/* 01 — le compte et le sommaire des familles */}
+      {/* ---------- Toutes les fiches de la section ---------- */}
       <Section
-        id="familles"
+        id="fiches"
         heading={
           <SectionHeading
-            eyebrow="01 / Répartition"
-            title={`${mot(section.families.length)} familles, ${lettres(nombre)} ${fiches}.`}
-            lede="Les familles suivent l’ordre du service, telles qu’elles sont groupées au comptoir. Chaque ligne ouvre la fiche du produit."
+            eyebrow={`01 / ${section.subtitle}`}
+            title={`${mot(nombre)} ${fiches}.`}
+            lede="Chaque carte ouvre la fiche du bar ou de la cuisine : composition, préparation, et ce qu'il faut savoir avant de commander."
           />
         }
         aside={
@@ -146,66 +169,42 @@ export default async function CarteCategoriePage({ params }: Props) {
           </p>
         }
       >
-        <ul className="flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--color-line)] pt-7 text-sm">
-          {section.families.map((famille, index) => (
-            <Reveal as="li" key={famille.label} delay={index * 70}>
-              <a href={`#${ancre(famille.label)}`} className="navlink">
-                {famille.label}
-              </a>
-              <span className="ml-2 text-ink-soft">
-                {lettres(famille.items.length)} {fiches}
-              </span>
-            </Reveal>
-          ))}
-        </ul>
+        <CarteGrille
+          items={toutes}
+          colonnes="lg:grid-cols-3"
+          format="aspect-[4/5]"
+          tailles="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          decouvrir
+        />
       </Section>
 
-      {/* 02 et suivants — une famille par section, dans l'ordre de CARTE */}
-      {section.families.map((famille, index) => (
-        <Section
-          key={famille.label}
-          id={ancre(famille.label)}
-          heading={
-            <SectionHeading
-              eyebrow={`${String(index + 2).padStart(2, "0")} / ${famille.label}`}
-              title={famille.label}
-            />
-          }
-          aside={
-            <p>
-              {mot(famille.items.length)} {fiches} dans cette famille.
+      {/* ---------- La section suivante, la main tendue ---------- */}
+      <Section className="bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-8">
+          <div className="min-w-0">
+            <p className="eyebrow">Continuer</p>
+            <Link
+              href={`/carte/${suivante.slug}`}
+              className="face-display mt-4 block text-[clamp(1.9rem,4.4vw,2.9rem)] leading-none text-ink transition-colors duration-500 hover:text-brand-deep"
+            >
+              {suivante.title}
+            </Link>
+            <p className="mt-4 text-[0.6875rem] uppercase tracking-[0.16em] text-ink-soft">
+              {suivante.subtitle}
             </p>
-          }
-        >
-          <Reveal>
-            <ul className="border-b border-[var(--color-line)]">
-              {famille.items.map((item) => (
-                <li key={item.slug} className="border-t border-[var(--color-line)]">
-                  <Link
-                    href={`/carte/${section.slug}/${item.slug}`}
-                    className="fiche group flex items-baseline justify-between gap-6 py-5"
-                  >
-                    <span className="min-w-0">
-                      <span className="fiche-nom block text-[1.0625rem] transition-colors duration-300 group-hover:text-brand-deep">
-                        {item.name}
-                      </span>
-                      <span className="mt-1 block max-w-xl text-sm leading-relaxed text-ink-soft">
-                        {item.description}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 self-center text-wine transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </Section>
-      ))}
+          </div>
 
-      <ReserveBand />
+          <Bouton href={`/carte/${suivante.slug}`} taille="md" variante="nue">
+            Voir la section
+          </Bouton>
+        </div>
+      </Section>
+
+      <ReserveBand
+        image={FOND_BANDE[section.slug] ?? null}
+        title="Commander sur place."
+        lede={`Retrouvez les ${lettres(nombre)} ${fiches} de cette section au comptoir ou à votre table, préparées à la commande.`}
+      />
     </Subpage>
   );
 }

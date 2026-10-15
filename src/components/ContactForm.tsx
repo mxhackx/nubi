@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import SpecularButton from "./ui/SpecularButton";
+import Bouton from "./ui/Bouton";
 import { CONTACT } from "@/lib/content";
 import { CONTACT_PAGE, OBJETS, OBJET_PAR_DEFAUT, messageContact } from "@/lib/contact";
 import { lienMail, lienWhatsApp } from "@/lib/reservation";
@@ -75,12 +75,12 @@ export default function ContactForm() {
         </pre>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <SpecularButton href={lienWhatsApp(message)} size="md">
+          <Bouton href={lienWhatsApp(message)} taille="md">
             {t.whatsapp}
-          </SpecularButton>
-          <SpecularButton href={`tel:${CONTACT.phoneDial}`} size="md" tone="line">
+          </Bouton>
+          <Bouton href={`tel:${CONTACT.phoneDial}`} taille="md" variante="nue">
             {t.appel}
-          </SpecularButton>
+          </Bouton>
           <a href={lienMail(message)} className="navlink text-sm font-medium text-ink">
             {t.mail}
           </a>
@@ -178,9 +178,9 @@ export default function ContactForm() {
       )}
 
       <div className="flex flex-wrap items-center gap-4 border-t border-[var(--color-line)] pt-6">
-        <SpecularButton type="submit" size="lg">
+        <Bouton type="submit" taille="lg">
           {t.submit}
-        </SpecularButton>
+        </Bouton>
         <a
           href={CONTACT.whatsapp}
           target="_blank"

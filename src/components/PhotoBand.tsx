@@ -3,13 +3,18 @@ import Reveal from "./Reveal";
 import GlassSurface from "./ui/GlassSurface";
 
 /* =========================================================
-   BANDE PHOTO
+   BANDE PHOTO — bord à bord
 
-   Une section qui ne dit rien d'autre qu'une image et une phrase.
-   Le texte se pose sur la même nappe de verre que le hero des pages
-   secondaires — une seule recette de verre dans tout le site — et le
-   cadrage se règle à l'octave près : `position` quand le sujet n'est
-   pas au centre du cadre.
+   Une section qui ne dit rien d'autre qu'une image et une phrase. Elle
+   occupe toute la largeur de l'écran, comme le hero des pages
+   secondaires : la photo n'est plus une carte posée dans le gabarit,
+   c'est le fond de la section. Le texte reste dans le gabarit, en crème,
+   collé au bas de l'image, sur la même nappe de verre — une seule
+   recette de verre dans tout le site.
+
+   Le cadrage se règle à l'octave près : `position` quand le sujet n'est
+   pas au centre du cadre. La bande reste plus courte que le hero
+   (52 vh contre 64) pour qu'elle ponctue la page sans la recommencer.
 ========================================================= */
 
 export default function PhotoBand({
@@ -31,42 +36,52 @@ export default function PhotoBand({
   display?: boolean;
 }) {
   return (
-    <section className="border-t border-[var(--color-line)]">
-      <div className="shell py-20 sm:py-24">
-        <Reveal>
-          <div className="argent relative overflow-hidden rounded-[var(--radius-photo)] border border-[var(--color-line)] shadow-[var(--shadow-photo)]">
-            <Image
-              src={image}
-              alt={alt}
-              fill
-              sizes="(max-width: 1023px) 92vw, 88vw"
-              style={position ? { objectPosition: position } : undefined}
-              className="object-cover"
-            />
+    <section id="bande" className="border-t border-[var(--color-line)]">
+      <Reveal>
+        <div className="argent relative min-h-[52vh] overflow-hidden md:min-h-[62vh]">
+          <Image
+            src={image}
+            alt={alt}
+            fill
+            sizes="100vw"
+            style={position ? { objectPosition: position } : undefined}
+            className="object-cover"
+          />
 
-            <GlassSurface
-              className="absolute inset-0"
-              borderRadius={10}
-              blur={7}
-              displace={6}
-              distortionScale={170}
-              tint="var(--veil-plate)"
-            />
+          <div
+            className="absolute inset-0"
+            aria-hidden="true"
+            style={{
+              background:
+                "linear-gradient(180deg, var(--veil-2) 0%, var(--veil-3) 48%, var(--veil-6) 100%)",
+            }}
+          />
 
-            <div className="relative flex min-h-[320px] flex-col justify-end px-7 py-11 sm:min-h-[360px] sm:px-12 sm:py-14">
-              <p className="eyebrow text-canvas">{eyebrow}</p>
-              <h2
-                className={`mt-4 max-w-2xl text-[clamp(1.9rem,4.4vw,2.9rem)] text-canvas ${
-                  display ? "face-display" : ""
-                }`}
-              >
-                {title}
-              </h2>
-              <p className="mt-4 max-w-xl leading-relaxed text-canvas/82">{lede}</p>
-            </div>
+          <GlassSurface
+            className="absolute inset-0"
+            borderRadius={4}
+            blur={7}
+            displace={6}
+            distortionScale={170}
+            tint="var(--veil-plate)"
+          />
+
+          {/* Le texte se centre dans la bande en portrait, comme les bandeaux
+              de fin : la photo garde son sujet, l'écriture prend son axe. Le
+              bloc revient collé à gauche avec la place, à md. */}
+          <div className="shell relative z-10 flex min-h-[52vh] flex-col items-center justify-end pb-14 text-center md:min-h-[62vh] md:items-start md:pb-20 md:text-left">
+            <p className="eyebrow text-canvas">{eyebrow}</p>
+            <h2
+              className={`mx-auto mt-4 max-w-2xl text-[clamp(1.9rem,4.4vw,2.9rem)] text-canvas md:mx-0 ${
+                display ? "face-display" : ""
+              }`}
+            >
+              {title}
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl leading-relaxed text-canvas/85 md:mx-0">{lede}</p>
           </div>
-        </Reveal>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

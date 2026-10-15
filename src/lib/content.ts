@@ -36,23 +36,38 @@ export const HOURS = [
 ] as const;
 
 /* La barre du haut, dans l'ordre où elle se lit sur nubi : l'accueil,
-   l'expérience en trois univers, la carte, la une, la galerie, la
-   privatisation, le contact, la maison. Une de ses entrées n'est pas une
-   route mais un groupe : `{ group: "univers" }` appelle le déroulant des
-   trois univers, dont les lignes se déduisent de SPACES — jamais recopiées.
+   l'expérience en trois univers, la carte, la une, la maison. « Privatisation »
+   et « Réserver » n'y sont pas : elles tiennent le bloc de droite, l'une en
+   lien nu, l'autre en plaque.
+   Deux de ses entrées ne sont pas des routes mais
+   des groupes : `{ group: "univers" }` déplie les trois univers, dont les
+   lignes se déduisent de SPACES — jamais recopiées ; `{ group: "maison" }`
+   déplie « À propos » et « Contact », les deux pages du même compartiment.
    Les ancres s'écrivent "/#lieu", jamais "#lieu" : depuis /carte ou /book,
    une ancre nue pointerait une section qui n'existe pas sur la page courante. */
-export type NavItem = { name: string; href: string } | { group: "univers" };
+export type NavItem =
+  | { name: string; href: string }
+  | { group: "univers" }
+  | { group: "maison" };
+
+/* Le sol d'une page : « jour » partout dans la maison, « nuit » sur la page
+   de la boîte. L'en-tête et le pied de page le reçoivent en prop et portent
+   sa matière — voir `.barre` / `.barre-nuit` dans `globals.css`. */
+export type Sol = "jour" | "nuit";
+
+/* Les lignes du groupe « maison », dans l'ordre de lecture : on découvre la
+   maison, puis on l'écrit. */
+export const NAV_MAISON = [
+  { name: "À propos", href: "/about" },
+  { name: "Contact", href: "/contact" },
+] as const;
 
 export const NAV: NavItem[] = [
   { name: "Accueil", href: "/" },
   { group: "univers" },
   { name: "La carte", href: "/carte" },
   { name: "À la une", href: "/blog" },
-  { name: "Galerie", href: "/galerie" },
-  { name: "Privatisation", href: "/privatisation" },
-  { name: "Contact", href: "/contact" },
-  { name: "À propos", href: "/about" },
+  { group: "maison" },
 ];
 
 /* Le pied de page ne garde que les sections de l'accueil qui n'ont pas de
@@ -75,8 +90,6 @@ export const ROUTES = [
   { name: "Boîte de nuit", href: "/club" },
   { name: "La carte", href: "/carte" },
   { name: "À la une", href: "/blog" },
-  { name: "Galerie", href: "/galerie" },
-  { name: "Événements", href: "/events" },
   { name: "Privatisation", href: "/privatisation" },
   { name: "Contact", href: "/contact" },
   { name: "À propos", href: "/about" },

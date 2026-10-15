@@ -5,7 +5,7 @@ import SubpageHero from "@/components/SubpageHero";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import ContactForm from "@/components/ContactForm";
 import ReserveBand from "@/components/ReserveBand";
 import { CONTACT, HOURS } from "@/lib/content";
@@ -29,7 +29,6 @@ export default function ContactPage() {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb="Contact"
         eyebrow={c.hero.eyebrow}
         title={c.hero.title}
         lede={c.hero.lede}
@@ -37,18 +36,17 @@ export default function ContactPage() {
         alt="La façade du NUBI illuminée, vue de nuit"
         imagePosition="50% 78%"
       >
-        <SpecularButton href="/book" size="md">
+        <Bouton href="/book" taille="md"
+          fond="sombre">
           Réserver une table
-        </SpecularButton>
-        <SpecularButton
+        </Bouton>
+        <Bouton
           href="/carte"
-          size="md"
-          tone="line"
-          accent="wine"
-          textColor="#ffffff"
-        >
+          taille="md"
+          variante="nue"
+          fond="sombre">
           Voir la carte
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       {/* 01 — les trois façons de joindre la maison */}

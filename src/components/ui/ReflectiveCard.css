@@ -10,7 +10,7 @@
   background-color: var(--color-line);
   box-shadow:
     var(--shadow-photo),
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    inset 0 0 0 1px var(--veil-1);
 }
 
 .reflect__defs {

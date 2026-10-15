@@ -8,6 +8,10 @@ import Reveal from "../Reveal";
    du site), un titre, un chapeau. Les trois composants portent
    chacun leur Reveal : le décalage de 80 ms entre la ligne
    d'au-dessus et la suivante vient de là.
+
+   En portrait, le bloc se centre — il occupe toute la largeur et ses trois
+   lignes tombaient en escalier. L'alignement à gauche revient avec la
+   colonne, à partir de md.
 ========================================================= */
 
 export default function SectionHeading({
@@ -25,7 +29,7 @@ export default function SectionHeading({
   className?: string;
 }) {
   return (
-    <header className={className}>
+    <header className={`text-center md:text-left ${className}`}>
       <Reveal>
         <p className="eyebrow">{eyebrow}</p>
       </Reveal>
@@ -40,7 +44,7 @@ export default function SectionHeading({
       </Reveal>
       {lede && (
         <Reveal delay={150}>
-          <p className="mt-6 max-w-lg leading-relaxed text-ink-soft">{lede}</p>
+          <p className="mx-auto mt-6 max-w-lg leading-relaxed text-ink-soft md:mx-0">{lede}</p>
         </Reveal>
       )}
     </header>

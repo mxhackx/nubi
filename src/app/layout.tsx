@@ -1,22 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Poppins } from "next/font/google";
+import { Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
-/* Les trois visages de nubi, tels qu'ils sont servis en production :
-   Anton porte les titres, Poppins fait tout le reste, Revolve n'existe
-   que pour le lockup NUBI. Aucune serif : la maison n'en a pas. */
-
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
-  display: "swap",
-});
+/* Deux visages, deux emplois, rien de plus : Revolve tient les titres et le
+   lockup NUBI, Poppins fait tout le reste. Anton était servi pour les appels
+   condensés qu'aucune page ne demande — le fichier pèserait pour rien, il est
+   retiré de la chaîne. Il n'y a pas de serif : la maison n'en a pas. */
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  /* Trois graisses, pas une de plus : le 300 n'était demandé par aucune page. */
+  weight: ["400", "500", "600"],
   variable: "--font-poppins",
   display: "swap",
 });
@@ -53,10 +48,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="fr"
-      className={`${anton.variable} ${poppins.variable} ${revolve.variable}`}
-    >
+    <html lang="fr" className={`${poppins.variable} ${revolve.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

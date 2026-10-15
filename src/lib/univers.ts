@@ -254,6 +254,9 @@ export const UNIVERS: Record<Space["slug"], Univers> = {
       lede: "Une assiette NUBI se construit comme une composition. Texture, température, acidité, profondeur et contraste trouvent leur équilibre autour du produit.",
       image: img("plat-poulet-grille-sauces"),
       alt: "Poulet grillé et ses sauces",
+      /* La photo est en portrait et l'assiette tient son tiers bas : livrée
+         sans cadrage, la bande pleine largeur ne montrerait que le fond noir. */
+      position: "50% 88%",
     },
     carte: {
       eyebrow: "03 / La carte",

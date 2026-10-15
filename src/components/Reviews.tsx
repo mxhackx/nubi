@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
 import GlassSurface from "./ui/GlassSurface";
-import SpecularButton from "./ui/SpecularButton";
+import Bouton from "./ui/Bouton";
 import { REVIEWS, type Review } from "@/lib/content";
 
 type Card = Review & { id: string };
@@ -21,7 +21,7 @@ const SWAP = 620;
 
 /* Une seule recette de verre pour la section entière : même rayon, même flou,
    même teinte. Seule la surface qu'elle habille change. */
-const GLASS = { borderRadius: 8, blur: 7, displace: 6 };
+const GLASS = { borderRadius: 4, blur: 7, displace: 6 };
 const GLASS_TINT = "color-mix(in srgb, var(--color-surface) 74%, transparent)";
 const GLASS_LAYER: React.CSSProperties = { position: "absolute", inset: 0 };
 
@@ -89,14 +89,18 @@ export default function Reviews() {
         <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           {/* --------- Le paquet --------- */}
           <div className="flex h-full flex-col">
-            <Reveal>
-              <p className="eyebrow">Avis</p>
-            </Reveal>
-            <Reveal delay={80}>
-              <h2 className="face-display mt-5 max-w-md text-[clamp(2.1rem,4.8vw,3.2rem)]">
-                Le public en parle.
-              </h2>
-            </Reveal>
+            {/* Le titre se centre en portrait, comme les autres rangs de tête ;
+                le paquet de cartes, lui, garde sa composition. */}
+            <div className="text-center lg:text-left">
+              <Reveal>
+                <p className="eyebrow">Avis</p>
+              </Reveal>
+              <Reveal delay={80}>
+                <h2 className="face-display mx-auto mt-5 max-w-md text-[clamp(2.1rem,4.8vw,3.2rem)] lg:mx-0">
+                  Le public en parle.
+                </h2>
+              </Reveal>
+            </div>
 
             <Reveal delay={150} className="mt-12 flex-1">
               <div
@@ -338,9 +342,9 @@ function ReviewForm({ onAdd }: { onAdd: (card: Card) => void }) {
         {error && <p className="mt-4 text-sm text-wine">{error}</p>}
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <SpecularButton type="submit" size="md" accent="wine">
+          <Bouton type="submit" taille="md">
             Envoyer mon avis
-          </SpecularButton>
+          </Bouton>
           <span className="text-xs text-ink-soft">Publication après relecture.</span>
         </div>
       </div>

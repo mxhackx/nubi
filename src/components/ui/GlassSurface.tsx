@@ -42,7 +42,8 @@ export default function GlassSurface({
   children,
   className = "",
   style,
-  borderRadius = 8,
+  /* Le verre épouse le carré de la charte (4px), jamais un rayon propre. */
+  borderRadius = 4,
   blur = 7,
   displace = 7,
   distortionScale = 130,

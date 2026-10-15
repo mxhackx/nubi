@@ -51,10 +51,11 @@ export default function ReflectiveCard({
   displacementStrength = 4,
   noiseScale = 30,
   roughness = 0.16,
-  overlayColor = "color-mix(in srgb, var(--color-ink) 30%, transparent)",
+  overlayColor = "var(--veil-2)",
   grayscale = 0.12,
   blurStrength = 0,
-  radius = 10,
+  /* Rayon de la charte : le calque matière se coupe à 4px comme le cadre. */
+  radius = 4,
   className = "",
 }: ReflectiveCardProps) {
   // useId renvoie des « : » : on les retire pour garder un fragment d'URL propre.

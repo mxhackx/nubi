@@ -20,7 +20,7 @@ import ReserveBand from "@/components/ReserveBand";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import { CONTACT } from "@/lib/content";
 import { PRIVATISATION, lienWhatsApp, messagePrivatisation } from "@/lib/reservation";
 
@@ -42,7 +42,6 @@ export default function PrivatisationPage() {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb="Privatisation"
         eyebrow={PRIVATISATION.hero.eyebrow}
         title={PRIVATISATION.hero.title}
         lede={PRIVATISATION.hero.lede}
@@ -50,18 +49,17 @@ export default function PrivatisationPage() {
         imagePosition="50% 0%"
         alt="Table privée fleurie dressée pour une privatisation"
       >
-        <SpecularButton href={lienWhatsApp(message)} size="md">
+        <Bouton href={lienWhatsApp(message)} taille="md"
+          fond="sombre">
           {PRIVATISATION.relais.whatsapp}
-        </SpecularButton>
-        <SpecularButton
+        </Bouton>
+        <Bouton
           href={`tel:${CONTACT.phoneDial}`}
-          size="md"
-          tone="line"
-          accent="wine"
-          textColor="#ffffff"
-        >
+          taille="md"
+          variante="nue"
+          fond="sombre">
           {CONTACT.phoneDisplay}
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       {/* 01 — les trois cadres */}
@@ -181,12 +179,12 @@ export default function PrivatisationPage() {
             </pre>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <SpecularButton href={lienWhatsApp(message)} size="lg">
+              <Bouton href={lienWhatsApp(message)} taille="lg">
                 {PRIVATISATION.relais.whatsapp}
-              </SpecularButton>
-              <SpecularButton href={`tel:${CONTACT.phoneDial}`} size="lg" tone="line">
+              </Bouton>
+              <Bouton href={`tel:${CONTACT.phoneDial}`} taille="lg" variante="nue">
                 {PRIVATISATION.relais.appel}
-              </SpecularButton>
+              </Bouton>
               <Link href="/book" className="navlink text-sm font-medium text-ink">
                 {PRIVATISATION.relais.retour}
               </Link>

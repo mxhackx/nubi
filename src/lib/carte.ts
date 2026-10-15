@@ -445,3 +445,38 @@ export const COUNTS = {
   cocktails: CARTE[0].families.reduce((n, f) => n + f.items.length, 0),
   table: CARTE[1].families.reduce((n, f) => n + f.items.length, 0),
 };
+
+/* ---------------------------------------------------------
+   OÙ MÈNE CHAQUE FICHE
+
+   La section d'une fiche est une donnée du catalogue, pas une devinette
+   d'URL : `/carte/cocktails/dragon-kiss` n'existe que parce que le
+   dragon-kiss est rangé là. Cette table est donc établie une fois en
+   parcourant CARTE, par identité et jamais par position — n'importe
+   quelle grille (les incontournables, une page de catégorie, l'accueil)
+   y retrouve le chemin de la fiche et sa famille de service.
+--------------------------------------------------------- */
+
+const FICHE: Record<string, { chemin: string; famille: string; section: string }> = {};
+
+for (const section of CARTE) {
+  for (const famille of section.families) {
+    for (const item of famille.items) {
+      FICHE[item.slug] = {
+        chemin: `/carte/${section.slug}/${item.slug}`,
+        famille: famille.label,
+        section: section.slug,
+      };
+    }
+  }
+}
+
+/** Le chemin complet d'une fiche ; à défaut, la page de la carte. */
+export function cheminFiche(slug: string) {
+  return FICHE[slug]?.chemin ?? "/carte";
+}
+
+/** La famille de service d'une fiche, telle qu'elle est notée au comptoir. */
+export function familleFiche(slug: string) {
+  return FICHE[slug]?.famille ?? "La carte";
+}

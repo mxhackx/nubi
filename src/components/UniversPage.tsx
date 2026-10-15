@@ -4,7 +4,7 @@ import SubpageHero from "./SubpageHero";
 import Section from "./ui/Section";
 import SectionHeading from "./ui/SectionHeading";
 import Reveal from "./Reveal";
-import SpecularButton from "./ui/SpecularButton";
+import Bouton from "./ui/Bouton";
 import AccordionGallery from "./ui/AccordionGallery";
 import PhotoBand from "./PhotoBand";
 import PhotoSplit from "./PhotoSplit";
@@ -40,7 +40,6 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb={univers.navLabel}
         eyebrow={univers.hero.eyebrow}
         title={univers.hero.title}
         lede={univers.hero.lede}
@@ -54,18 +53,17 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
             Bientôt
           </span>
         )}
-        <SpecularButton href={univers.hero.primary.href} size="md">
+        <Bouton href={univers.hero.primary.href} taille="md"
+          fond="sombre">
           {univers.hero.primary.label}
-        </SpecularButton>
-        <SpecularButton
+        </Bouton>
+        <Bouton
           href={univers.hero.secondary.href}
-          size="md"
-          tone="line"
-          accent="wine"
-          textColor="#ffffff"
-        >
+          taille="md"
+          variante="nue"
+          fond="sombre">
           {univers.hero.secondary.label}
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       {/* 01 — l'esprit de l'univers, puis ses trois moments */}
@@ -157,7 +155,6 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
           mobileHeight={400}
           expandRatio={0.46}
           gap={8}
-          radius={10}
           overlayColor="var(--veil-photo)"
           parallax={26}
           duration={0.6}

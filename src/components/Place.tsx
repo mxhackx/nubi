@@ -1,37 +1,31 @@
-"use client";
+import Image from "next/image";
+import Link from "next/link";
+import Reveal from "./Reveal";
+import { SPACES } from "@/lib/content";
 
 /* =========================================================
    LE LIEU
 
-   La liste des trois espaces et l'accordéon de photos partagent
-   le même index : passer sur « Le bar et la nuit » ouvre le
-   panneau correspondant, et l'inverse aussi. Les vignettes qui
-   répétaient les photos ont sauté — l'accordéon les montre mieux.
+   Trois ambiances, trois carreaux. L'accordéon animé a sauté : ses
+   panneaux se tassaient et se rouvraient sous la main, et le geste
+   racontait mieux le mécanisme que le lieu. Les trois photos sont donc
+   posées côte à côte, à parts égales, chacune tenant son univers — le
+   filet est porté par la cellule, comme sur /carte, pour que la dernière
+   rangée ne laisse jamais de trou gris.
+
+   Le texte tient en une ligne : la page d'accueil annonce la maison, le
+   détail de chaque ambiance se lit sur sa page.
 ========================================================= */
 
-import { useState } from "react";
-import Link from "next/link";
-import Reveal from "./Reveal";
-import AccordionGallery from "./ui/AccordionGallery";
-import { SPACES } from "@/lib/content";
-
 export default function Place() {
-  const [active, setActive] = useState(0);
-
-  const panels = SPACES.map((space) => ({
-    image: space.image,
-    alt: space.alt,
-    label: space.name,
-    caption: space.teaser,
-    badge: space.status === "soon" ? "Bientôt" : undefined,
-  }));
-
   return (
     /* Filet plein cadre comme les autres sections : posé sur la section et non
-       sur le gabarit, il ne s'arrête pas à 87 % de la largeur. */
+       sur le gabarit, il ne s'arrête pas au bord du contenu. */
     <section id="lieu" className="border-t border-[var(--color-line)]">
       <div className="shell py-20 sm:py-24">
-        <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+        {/* Le rang de tête se pile et se centre en portrait ; le titre à
+            gauche et sa note à droite reviennent avec la place, à md. */}
+        <div className="flex flex-col items-center gap-y-6 text-center md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4 md:text-left">
           <div>
             <Reveal>
               <p className="eyebrow">Le lieu</p>
@@ -41,80 +35,66 @@ export default function Place() {
                 Une maison, trois ambiances.
               </h2>
             </Reveal>
-            <Reveal delay={150}>
-              <p className="mt-6 max-w-lg leading-relaxed text-ink-soft">
-                Le NUBI est une table et un bar ouverts sur des terrasses, à Togbin. On y mange
-                des assiettes à partager, on y boit des cocktails que l’on ne trouve qu’ici, et
-                quand la lumière baisse, la musique prend la place. Le restaurant gastronomique
-                s’ouvrira dans la continuité de la maison.
-              </p>
-            </Reveal>
-
-            {/* Les cinq valeurs de la charte, posées comme une ligne de crête. */}
-            <Reveal delay={200}>
-              <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-wine">
-                <span>Convivialité</span>
-                <span aria-hidden="true">·</span>
-                <span>Élégance</span>
-                <span aria-hidden="true">·</span>
-                <span>Immersion</span>
-                <span aria-hidden="true">·</span>
-                <span>Modernité</span>
-                <span aria-hidden="true">·</span>
-                <span>Expérience</span>
-              </p>
-            </Reveal>
-
-            <ul className="mt-10">
-              {SPACES.map((space, index) => (
-                <Reveal as="li" key={space.slug} delay={index * 90}>
-                  <div
-                    onPointerEnter={(event) => {
-                      if (event.pointerType === "mouse") setActive(index);
-                    }}
-                    data-on={active === index || undefined}
-                    className="space-row flex gap-5 border-t border-[var(--color-line)] py-6"
-                  >
-                    <span className="eyebrow w-6 shrink-0 pt-1 text-[0.625rem]">{space.number}</span>
-                    <div className="min-w-0">
-                      <h3 className="flex flex-wrap items-baseline gap-x-3 text-[1.35rem]">
-                        <Link
-                          href={space.route}
-                          className="transition-colors duration-300 hover:text-wine-deep"
-                        >
-                          {space.name}
-                        </Link>
-                        {space.status === "soon" && (
-                          <span className="rounded-[4px] border border-[var(--color-wine)] px-1.5 py-0.5 font-[family-name:var(--font-sans)] text-[0.625rem] font-medium tracking-[0.14em] text-wine uppercase">
-                            Bientôt
-                          </span>
-                        )}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{space.lede}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
           </div>
-
-          <Reveal delay={120}>
-            <AccordionGallery
-              items={panels}
-              activeIndex={active}
-              onActiveChange={setActive}
-              ariaLabel="Les trois espaces du NUBI"
-              height={470}
-              mobileHeight={430}
-              expandRatio={0.54}
-              gap={10}
-              radius={10}
-              overlayColor="var(--veil-photo)"
-              parallax={26}
-              duration={0.6}
-            />
+          <Reveal delay={140}>
+            <p className="max-w-xs text-sm leading-relaxed text-ink-soft">
+              Une table ouverte sur les terrasses, un comptoir de cocktails, une piste qui se
+              remplit après minuit.
+            </p>
           </Reveal>
         </div>
+
+        <ul className="mt-12 grid border-l border-t border-[var(--color-line)] sm:grid-cols-3">
+          {SPACES.map((space, index) => (
+            <Reveal as="li" key={space.slug} delay={index * 90}>
+              <Link
+                href={space.route}
+                className="argent group relative block aspect-[3/4] overflow-hidden bg-canvas"
+              >
+                <Image
+                  src={space.image}
+                  alt={space.alt}
+                  fill
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                  className="object-cover saturate-[0.82] transition-all duration-1000 ease-[var(--ease-nubi)] group-hover:scale-[1.05] group-hover:saturate-100"
+                />
+
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(0deg, var(--color-nuit) 12%, var(--veil-4) 44%, transparent 72%)",
+                  }}
+                />
+
+                <span className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5 md:px-6 md:pt-6">
+                  <span className="text-[0.625rem] font-medium tracking-[0.2em] text-canvas/60">
+                    {space.number}
+                  </span>
+                  {space.status === "soon" && (
+                    <span className="rounded-[4px] border border-[var(--color-wine-soft)] px-2 py-1 text-[0.5625rem] font-medium uppercase tracking-[0.14em] text-canvas">
+                      Bientôt
+                    </span>
+                  )}
+                </span>
+
+                <span className="absolute inset-x-0 bottom-0 block p-5 md:p-6">
+                  <span className="face-display block text-[1.5rem] leading-[1.14] text-canvas md:text-[1.75rem]">
+                    {space.name}
+                  </span>
+                  {/* L'emplacement de deux lignes est réservé : sans ça, la
+                      légende la plus courte ferait monter ou descendre le nom
+                      d'un carreau à l'autre, et la rangée ne lirait plus
+                      d'un bloc. */}
+                  <span className="mt-2 block min-h-[2.9rem] max-w-[28ch] text-sm leading-relaxed text-canvas/70">
+                    {space.teaser}
+                  </span>
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -22,7 +22,7 @@ import ReserveBand from "@/components/ReserveBand";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import { CONTACT } from "@/lib/content";
 import {
   CHAMPS,
@@ -148,7 +148,6 @@ export default function ReservePage() {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb="Réserver"
         eyebrow={HEROS_RESERVATION.eyebrow}
         title={HEROS_RESERVATION.title}
         lede={HEROS_RESERVATION.lede}
@@ -156,18 +155,17 @@ export default function ReservePage() {
         alt="Le salon de terrasse du NUBI"
         imagePosition="50% 88%"
       >
-        <SpecularButton href="#demande" size="md">
+        <Bouton href="#demande" taille="md"
+          fond="sombre">
           Composer une demande
-        </SpecularButton>
-        <SpecularButton
+        </Bouton>
+        <Bouton
           href={`tel:${CONTACT.phoneDial}`}
-          size="md"
-          tone="line"
-          accent="wine"
-          textColor="#ffffff"
-        >
+          taille="md"
+          variante="nue"
+          fond="sombre">
           {CONTACT.phoneDisplay}
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       <Section id="demande">
@@ -239,7 +237,7 @@ export default function ReservePage() {
             </fieldset>
 
             {/* Heure */}
-            <fieldset disabled={!(espace?.reservable ?? false)}>
+            <fieldset>
               <legend className="eyebrow">{CHAMPS.heure}</legend>
               {espace?.reservable ? (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -309,7 +307,7 @@ export default function ReservePage() {
                     {PRIVATISATION.hero.lede}
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <SpecularButton
+                    <Bouton
                       href={lienWhatsApp(
                         messagePrivatisation({
                           convives: `${demande.convives} personnes`,
@@ -317,11 +315,9 @@ export default function ReservePage() {
                           cadre: espace?.label ?? "à définir",
                         })
                       )}
-                      size="md"
-                      accent="wine"
-                    >
+                      taille="md">
                       {PRIVATISATION.relais.whatsapp}
-                    </SpecularButton>
+                    </Bouton>
                     <Link href="/privatisation" className="navlink text-sm font-medium text-ink">
                       {PRIVATISATION.relais.sectionPrivee}
                     </Link>
@@ -402,9 +398,9 @@ export default function ReservePage() {
             )}
 
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--color-line)] pt-7">
-              <SpecularButton type="submit" size="lg" accent="wine">
+              <Bouton type="submit" taille="lg">
                 Vérifier ma réservation
-              </SpecularButton>
+              </Bouton>
               <p className="text-xs text-ink-soft">Aucun acompte, aucun compte à créer.</p>
             </div>
           </form>
@@ -427,12 +423,12 @@ export default function ReservePage() {
                   </pre>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <SpecularButton href={lienWhatsApp(message)} size="md">
+                    <Bouton href={lienWhatsApp(message)} taille="md">
                       {SUCCES.whatsapp}
-                    </SpecularButton>
-                    <SpecularButton href={`tel:${CONTACT.phoneDial}`} size="md" tone="line">
+                    </Bouton>
+                    <Bouton href={`tel:${CONTACT.phoneDial}`} taille="md" variante="nue">
                       {SUCCES.appel}
-                    </SpecularButton>
+                    </Bouton>
                     <a href={lienMail(message)} className="navlink text-sm font-medium text-ink">
                       {SUCCES.ecrire}
                     </a>

@@ -45,9 +45,11 @@ type AccordionGalleryProps = {
   stagger?: number;
   /** Inclinaison maximale au pointeur, en degrés. 0 = aucune. */
   tilt?: number;
-  height?: number;
+  /** Hauteur en pixels, ou valeur CSS telle quelle : `calc(100svh - 12rem)`
+   *  sert quand le visuel doit absorber l'écran plutôt que de laisser du blanc. */
+  height?: number | string;
   /** Sous 768 px l'accordéon se couche : on peut lui donner une hauteur distincte. */
-  mobileHeight?: number;
+  mobileHeight?: number | string;
   gap?: number;
   radius?: number;
   orientation?: "horizontal" | "vertical";
@@ -68,6 +70,9 @@ type AccordionGalleryProps = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** Un nombre devient des pixels ; une chaîne est une valeur CSS déjà complète. */
+const longueur = (v: number | string) => (typeof v === "number" ? `${v}px` : v);
+
 export default function AccordionGallery({
   items,
   defaultIndex = 0,
@@ -83,7 +88,9 @@ export default function AccordionGallery({
   height = 460,
   mobileHeight,
   gap = 10,
-  radius = 10,
+  /* Le rayon suit la charte (`--radius-photo`, 4px) : la WebGL ne doit pas
+     arrondir plus carré que le contenant CSS qui la masque. */
+  radius = 4,
   orientation = "horizontal",
   grayscale = false,
   showLabels = true,
@@ -146,8 +153,8 @@ export default function AccordionGallery({
       aria-label={ariaLabel}
       style={
         {
-          "--acc-h": `${height}px`,
-          "--acc-h-sm": `${mobileHeight ?? height}px`,
+          "--acc-h": longueur(height),
+          "--acc-h-sm": longueur(mobileHeight ?? height),
           "--acc-gap": `${gap}px`,
           "--acc-radius": `${radius}px`,
           "--acc-dur": `${duration}s`,

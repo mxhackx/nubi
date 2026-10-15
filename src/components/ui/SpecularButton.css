@@ -1,5 +1,5 @@
 .specular-button {
-  --sb-radius: 8px;
+  --sb-radius: 4px;
   --sb-tint: transparent;
   --sb-text-color: var(--color-ink);
 

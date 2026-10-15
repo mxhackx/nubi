@@ -101,23 +101,21 @@ type Props = {
   type?: "button" | "submit";
 };
 
-/* Les deux accents de la maison, relevés dans les tokens de globals.css :
-   le violet éteint (#6d4b96, 6,8:1 sur blanc) et son marron-violet
-   (#6c4a5e, 7,6:1). Le `line` des bruns du remake est retiré — sur une
-   page blanche, un caramel n'est pas une couleur du lieu.
+/* Une seule couleur, relevée dans les tokens de globals.css : le violet
+   éteint du lieu (#6d4b96, 6,8:1 sur blanc). Le mot `wine` reste dans l'API
+   — seize appels le nomment — mais n'a plus de palette propre. Le WebGL ne
+   peut pas lire un token CSS : les hexaux sont écrits ici et changent en
+   même temps que `--color-brand`.
    `tint`  : le fond, posé plat ;
    `text`  : la graisse du libellé ;
    `line`  : le filet spéculaire, plus clair que le fond ;
    `base`  : l'ombre du fond, vers laquelle glisse la lumière. */
+const PLEIN = { tint: "#6d4b96", text: "#ffffff", line: "#d8cbe8", base: "#4e3470" } as const;
+const FIL = { tint: "transparent", text: "#171717", line: "#6d4b96", base: "#6d4b96" } as const;
+
 const TONES = {
-  solid: {
-    brand: { tint: "#6d4b96", text: "#ffffff", line: "#d8cbe8", base: "#4e3470" },
-    wine: { tint: "#6c4a5e", text: "#ffffff", line: "#e2d2da", base: "#4f3444" },
-  },
-  line: {
-    brand: { tint: "transparent", text: "#171717", line: "#6d4b96", base: "#6d4b96" },
-    wine: { tint: "transparent", text: "#171717", line: "#6c4a5e", base: "#6c4a5e" },
-  },
+  solid: { brand: PLEIN, wine: PLEIN },
+  line: { brand: FIL, wine: FIL },
 } as const;
 
 export default function SpecularButton({
@@ -126,7 +124,9 @@ export default function SpecularButton({
   size = "md",
   tone = "solid",
   accent = "brand",
-  radius = 6,
+  /* Doit rester égal à `--sb-radius` dans SpecularButton.css : la plaque SVG
+     et le calque WebGL du bouton ne peuvent pas diverger sur les coins. */
+  radius = 4,
   textColor,
   lineColor,
   baseColor,

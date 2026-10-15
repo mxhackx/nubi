@@ -6,7 +6,7 @@ import SubpageHero from "@/components/SubpageHero";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import ReserveBand from "@/components/ReserveBand";
 import { CARTE } from "@/lib/carte";
 
@@ -82,16 +82,16 @@ export default async function CarteProduitPage({ params }: Props) {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb={`La carte · ${item.name}`}
         eyebrow={`${section.title} · ${famille}`}
         title={item.name}
         lede={item.description}
         image={item.image}
         alt={item.alt}
       >
-        <SpecularButton href="/book" size="md">
+        <Bouton href="/book" taille="md"
+          fond="sombre">
           Réserver une table
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       {/* 01 — la fiche : le récit du bar ou de la cuisine, et les repères */}
@@ -187,7 +187,7 @@ export default async function CarteProduitPage({ params }: Props) {
       >
         <Reveal>
           <div className="flex flex-wrap items-center gap-x-10 gap-y-3 border-t border-[var(--color-line)] pt-7 text-sm">
-            <Link href={`/carte/${section.slug}`} className="navlink">
+            <Link href={`/carte/${section.slug}#fiches`} className="navlink">
               Retour à la section {section.title}
             </Link>
             <Link href="/carte" className="navlink">

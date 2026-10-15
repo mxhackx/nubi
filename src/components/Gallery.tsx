@@ -14,7 +14,9 @@ export default function Gallery() {
   return (
     <section id="galerie" className="border-t border-[var(--color-line)]">
       <div className="shell py-20 sm:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* Le rang de tête se pile et se centre en portrait ; le titre à
+            gauche et sa note à droite reviennent avec la place, à md. */}
+        <div className="flex flex-col items-center gap-y-6 text-center md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4 md:text-left">
           <div>
             <Reveal>
               <p className="eyebrow">Galerie</p>

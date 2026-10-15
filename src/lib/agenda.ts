@@ -156,6 +156,8 @@ export const AGENDA = {
   },
   filtres: {
     eyebrow: "02 / Les rendez-vous",
+    /* Le surtitre de la bande d'encre, en bout de parcours. */
+    eyebrowBande: "NUBI · Filtres",
     title: "Trouver sa soirée.",
     lede: "Par genre de soirée, par mois ou par jour de la semaine. Les rendez-vous passés restent visibles.",
     recherche: "Rechercher un événement",
@@ -179,7 +181,7 @@ export const AGENDA = {
   },
   suite: { label: "Voir plus de rendez-vous", reste: "Encore {n}" },
   types: {
-    eyebrow: "03 / Univers",
+    eyebrow: "04 / Univers",
     title: "Types d’événements.",
     lede: "Des expériences pensées autour de la table, de la musique, du mouvement et de la nuit.",
     action: "Filtrer sur ce type",

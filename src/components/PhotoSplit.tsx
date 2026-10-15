@@ -35,7 +35,9 @@ export default function PhotoSplit({
 }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
-      <div className={envers ? "lg:order-2" : ""}>
+      {/* La colonne de texte se centre en portrait, comme les rangs de tête ;
+          la photo reprenant sa colonne à lg, l'alignement revient à gauche. */}
+      <div className={`text-center lg:text-left ${envers ? "lg:order-2" : ""}`}>
         <Reveal>
           <p className="eyebrow">{eyebrow}</p>
         </Reveal>
@@ -47,11 +49,13 @@ export default function PhotoSplit({
           </h2>
         </Reveal>
         <Reveal delay={130}>
-          <p className="mt-5 max-w-lg leading-relaxed text-ink-soft">{lede}</p>
+          <p className="mx-auto mt-5 max-w-lg leading-relaxed text-ink-soft lg:mx-0">
+            {lede}
+          </p>
         </Reveal>
 
         {paragraphs.length > 0 && (
-          <div className="mt-5 max-w-lg space-y-4 leading-relaxed text-ink-soft">
+          <div className="mx-auto mt-5 max-w-lg space-y-4 text-left leading-relaxed text-ink-soft lg:mx-0">
             {paragraphs.map((paragraphe, index) => (
               <Reveal key={paragraphe} delay={170 + index * 60}>
                 <p>{paragraphe}</p>
@@ -70,7 +74,10 @@ export default function PhotoSplit({
       </div>
 
       <Reveal delay={120} className={envers ? "lg:order-1" : ""}>
-        <div className="argent relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-photo)] border border-[var(--color-line)] shadow-[var(--shadow-photo)]">
+        {/* Le cadre nu : le rayon de la maison, aucun filet ni aucune ombre.
+            La page voisine est faite de photos qui vont d'un bord à l'autre ;
+            une carte flottante y reprendrait le vieux geste. */}
+        <div className="argent relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-photo)]">
           <Image
             src={image}
             alt={alt}

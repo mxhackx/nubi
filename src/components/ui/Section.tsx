@@ -32,7 +32,11 @@ export default function Section({
     >
       <div className="shell py-20 sm:py-24">
         {(heading || aside) && (
-          <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+          /* Le rang de tête se pile et se centre en portrait : le titre et sa
+             note tenaient côte à côte dans 390 px, et la note tombait sous le
+             tout, collée au bord gauche. Le face-à-face revient avec la
+             place, à partir de md. */
+          <div className="flex flex-col items-center gap-y-6 text-center md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-16 md:text-left">
             <div className="min-w-0 max-w-2xl">{heading}</div>
             {aside && (
               <Reveal delay={140}>

@@ -1,290 +1,325 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import Subpage from "@/components/Subpage";
 import SubpageHero from "@/components/SubpageHero";
 import ReserveBand from "@/components/ReserveBand";
 import Section from "@/components/ui/Section";
-import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
-import { CONTACT, HOURS, SPACES } from "@/lib/content";
-import { CULTURE, ESPACES, LIEU, MANIFESTE, PRINCIPES } from "@/lib/maison";
-import { UNIVERS } from "@/lib/univers";
+import Bouton from "@/components/ui/Bouton";
+import { CONTACT, HOURS, NUBI } from "@/lib/content";
+import { CULTURE, LIEU, MANIFESTE, PRINCIPES } from "@/lib/maison";
 
 export const metadata: Metadata = {
-  title: "Découvrir NUBI — la maison, ses trois espaces",
+  title: "À propos — NUBI",
   description:
-    "Le manifeste du NUBI, sa cuisine, sa musique, ses rencontres, et ses trois espaces à Togbin sur la Route des Pêches : les terrasses, le bar et la nuit, le restaurant gastronomique à venir.",
+    "NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre, à Togbin sur la Route des Pêches, à Cotonou.",
 };
 
-export default function DecouvrirPage() {
+/* =========================================================
+   À PROPOS — la page de nubi, rendue de jour
+
+   Sept moments, dans l'ordre de la source : la façade, l'esprit en
+   deux colonnes, les trois principes en mosaïque bord à bord, la
+   culture en diptyque, le lieu en pleine page sombre, la bande de lien
+   vers la une, et le bandeau de réservation.
+
+   Ce que la page gardait de plus — le détail des trois espaces — n'est
+   pas perdu : il vit sur la page de chaque univers, et les trois
+   univers sont déjà posés en tuiles sur la carte et dans l'entête.
+
+   La page est blanche de bout en bout, avec une seule entorse sombre :
+   « Le lieu ». C'est le geste de nubi, et c'est le seul moment fort de
+   la page — les halos de couleur n'y ont rien à faire.
+========================================================= */
+
+export default function AProposPage() {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb="Découvrir"
-        eyebrow="NUBI · La maison"
+        eyebrow="NUBI · À propos"
         title="Un lieu. Une culture."
         lede="À Cotonou, sur la Route des Pêches, NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l’assiette à l’atmosphère."
-        image="/images/nubi-facade-plein-pied.webp"
-        alt="La façade du NUBI, vue de plein pied"
-        imagePosition="50% 80%"
+        image="/images/facade-nuit-large.webp"
+        alt="La façade du NUBI illuminée, la nuit"
+        meta={[
+          { label: "Adresse", valeur: CONTACT.addressLine },
+          { label: "Chez NUBI", valeur: NUBI.baseline },
+          { label: "Service", valeur: `${HOURS[0].days} · ${HOURS[0].time}` },
+        ]}
       >
-        <SpecularButton href="/book" size="md">
+        <Bouton href="/book" taille="md"
+          fond="sombre">
           Réserver une table
-        </SpecularButton>
-        <SpecularButton href="/carte" size="md" tone="line" accent="wine" textColor="#ffffff">
+        </Bouton>
+        <Bouton href="/carte" taille="md" variante="nue"
+          fond="sombre">
           Voir la carte
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
-      {/* 01 — le manifeste et ses trois principes */}
-      <Section
-        id="esprit"
-        heading={
-          <SectionHeading
-            eyebrow={`01 / ${MANIFESTE.eyebrow}`}
-            title={MANIFESTE.title}
-            display={false}
-          />
-        }
-      >
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="space-y-5 leading-relaxed text-ink-soft">
-            {MANIFESTE.paragraphs.map((paragraphe, index) => (
-              <Reveal key={paragraphe} delay={index * 80}>
-                <p>{paragraphe}</p>
-              </Reveal>
-            ))}
+      {/* ---------- 01 / L'esprit, en deux colonnes ----------
+          La phrase longue tient la colonne de gauche, les deux paragraphes
+          se calent en bas de la droite : la page se lit comme une
+          conversation, pas comme un bon de commande. */}
+      <Section id="esprit">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
+          <div className="text-center lg:col-span-7 lg:text-left">
+            <Reveal>
+              <p className="eyebrow">{MANIFESTE.eyebrow}</p>
+            </Reveal>
+            <Reveal delay={80}>
+              <h2 className="mt-8 text-[clamp(2rem,4.6vw,3.6rem)] leading-[1.06]">
+                {MANIFESTE.title}
+              </h2>
+            </Reveal>
           </div>
 
-          <ul>
-            {PRINCIPES.map((principe, index) => (
-              <Reveal as="li" key={principe.title} delay={index * 90}>
-                <div className="flex gap-6 border-t border-[var(--color-line)] py-6">
-                  <span className="eyebrow w-6 shrink-0 pt-1 text-[0.625rem]">
-                    {String(index + 1).padStart(2, "0")}
+          <div className="flex items-end lg:col-span-5">
+            <div className="space-y-6 leading-relaxed text-ink-soft">
+              {MANIFESTE.paragraphs.map((paragraphe, index) => (
+                <Reveal key={paragraphe} delay={140 + index * 70}>
+                  <p className="text-[0.9375rem]">{paragraphe}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ---------- La mosaïque des trois principes ----------
+          Bord à bord, comme sur nubi : la page reprend son souffle après la
+          colonne de texte. Chaque cadre déclare son fond d'encre — c'est ce
+          qui rend le crème lisible, la page autour étant écrite à l'encre. */}
+      <section aria-label="Les trois principes de NUBI" className="border-y border-[var(--color-line)]">
+        <div className="grid md:grid-cols-3">
+          {PRINCIPES.map((principe, index) => (
+            <Reveal key={principe.title} className="relative">
+              <div className="argent group relative min-h-[460px] overflow-hidden bg-ink md:min-h-[560px]">
+                <Image
+                  src={principe.image}
+                  alt={principe.alt}
+                  fill
+                  sizes="(max-width: 767px) 100vw, 33vw"
+                  className="object-cover opacity-85 saturate-[0.9] transition-all duration-1000 ease-[var(--ease-nubi)] group-hover:scale-105 group-hover:opacity-100 group-hover:saturate-100"
+                />
+
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(0deg, var(--color-nuit) 8%, var(--veil-3) 45%, var(--veil-1) 100%)",
+                  }}
+                />
+
+                <div className="relative flex min-h-[460px] flex-col justify-between p-7 md:min-h-[560px] md:p-9">
+                  <span className="text-[0.625rem] tracking-[0.25em] text-canvas/60 tabular-nums">
+                    [{String(index + 1).padStart(2, "0")}]
                   </span>
-                  <div className="min-w-0">
-                    <h3 className="text-[1.35rem]">{principe.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">{principe.text}</p>
+
+                  <div>
+                    {/* Les trois mots sont des titres, pas des rubriques :
+                        ils prennent la face d'affichage, et sa graisse
+                        unique — h3 hérite de Poppins semigras. */}
+                    <h3 className="face-display text-[clamp(2rem,3.2vw,3rem)] font-normal leading-[0.98] text-canvas">
+                      {principe.title}
+                    </h3>
+                    <p className="mt-5 max-w-sm text-sm leading-relaxed text-canvas/70">
+                      {principe.text}
+                    </p>
                   </div>
                 </div>
-              </Reveal>
-            ))}
-          </ul>
+              </div>
+            </Reveal>
+          ))}
         </div>
-      </Section>
+      </section>
 
-      {/* 02 — les trois espaces, dans l'ordre de la visite */}
-      <Section
-        id="espaces"
-        heading={
-          <SectionHeading
-            eyebrow="02 / Les espaces"
-            title="Une maison, trois ambiances."
-            lede="On entre par la terrasse, on repasse au comptoir, et la salle à part viendra dans la continuité. Chaque espace garde son rythme."
-            display
-          />
-        }
-      >
-        <div className="space-y-20 sm:space-y-24">
-          {SPACES.map((space, index) => {
-            const detail = ESPACES[space.slug];
-            const envers = index % 2 === 1;
-
-            return (
-              <article key={space.slug} aria-labelledby={`espace-${space.slug}`}>
-                <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
-                  <Reveal className={envers ? "lg:order-2" : ""}>
-                    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-photo)] border border-[var(--color-line)] shadow-[var(--shadow-photo)]">
-                      <Image
-                        src={space.image}
-                        alt={space.alt}
-                        fill
-                        sizes="(max-width: 1023px) 87vw, 43vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </Reveal>
-
-                  <div className={envers ? "lg:order-1" : ""}>
-                    <Reveal>
-                      <p className="eyebrow">
-                        {space.number} · {space.name}
-                      </p>
-                    </Reveal>
-
-                    <Reveal delay={70}>
-                      <h3
-                        id={`espace-${space.slug}`}
-                        className="mt-4 flex flex-wrap items-baseline gap-x-3 text-[clamp(1.7rem,3.4vw,2.3rem)]"
-                      >
-                        {space.teaser}
-                        {space.status === "soon" && (
-                          <span className="rounded-[4px] border border-[var(--color-wine)] px-1.5 py-0.5 font-[family-name:var(--font-sans)] text-[0.625rem] font-medium uppercase tracking-[0.14em] text-wine">
-                            Bientôt
-                          </span>
-                        )}
-                      </h3>
-                    </Reveal>
-
-                    <div className="mt-6 space-y-4 leading-relaxed text-ink-soft">
-                      {detail.paragraphs.map((paragraphe, pIndex) => (
-                        <Reveal key={paragraphe} delay={100 + pIndex * 60}>
-                          <p>{paragraphe}</p>
-                        </Reveal>
-                      ))}
-                    </div>
-
-                    {/* Le bloc propre à l'espace : les heures de la terrasse,
-                        le rythme de la nuit, les principes du restaurant. */}
-                    <Reveal delay={180}>
-                      <div className="mt-9 border-t border-[var(--color-line)] pt-7">
-                        <p className="eyebrow">{detail.detail.eyebrow}</p>
-                        <h4 className="mt-3 text-[1.3rem]">{detail.detail.title}</h4>
-
-                        <dl className="mt-5 space-y-5">
-                          {detail.detail.items.map((item) => (
-                            <div key={item.title} className="grid gap-2 sm:grid-cols-[7rem_1fr] sm:gap-6">
-                              <dt className="pt-0.5 text-[0.8125rem] font-medium tracking-[0.08em] text-wine uppercase">
-                                {item.label}
-                              </dt>
-                              <dd>
-                                <p className="text-[0.9375rem] font-medium">{item.title}</p>
-                                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                                  {item.text}
-                                </p>
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    </Reveal>
-
-                    {/* La page de l'univers prend le relais : elle a ses
-                        moments, sa galerie et ce qui s'y commande. */}
-                    <Reveal delay={230}>
-                      <Link
-                        href={space.route}
-                        className="navlink mt-8 inline-block text-sm font-medium text-ink"
-                      >
-                        Découvrir {UNIVERS[space.slug].navLabel.toLowerCase()}
-                      </Link>
-                    </Reveal>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </Section>
-
-      {/* 03 — la cuisine, et son lien avec la carte */}
-      <Section
-        id="cuisine"
-        heading={<SectionHeading eyebrow={`03 / ${CULTURE.eyebrow}`} title={CULTURE.title} />}
-        aside={
-          <Link href="/carte" className="navlink font-medium text-ink">
-            Découvrir la carte
-          </Link>
-        }
-      >
-        <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div className="space-y-5 leading-relaxed text-ink-soft">
-            {CULTURE.paragraphs.map((paragraphe, index) => (
-              <Reveal key={paragraphe} delay={index * 80}>
-                <p>{paragraphe}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={120}>
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-photo)] border border-[var(--color-line)] shadow-[var(--shadow-photo)]">
-              <Image
-                src="/images/plateau-fruits-mer-partage.webp"
-                alt="Plateau de fruits de mer partagé au NUBI"
-                fill
-                sizes="(max-width: 1023px) 87vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* 04 — l'adresse et les heures, les mêmes qu'au pied de page */}
-      <Section
-        id="adresse"
-        heading={<SectionHeading eyebrow={`04 / ${LIEU.eyebrow}`} title={LIEU.title} lede={LIEU.lead} />}
-      >
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_0.8fr_1fr] lg:gap-12">
+      {/* ---------- 02 / Une culture vivante ---------- */}
+      <Section id="cuisine">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal>
-            <div>
-              <p className="eyebrow text-[0.625rem]">Adresse</p>
-              <address className="mt-4 text-sm leading-relaxed not-italic">
-                {CONTACT.street}
-                <br />
-                <span className="text-ink-soft">
-                  {CONTACT.district}, {CONTACT.city}, {CONTACT.country}
-                </span>
-              </address>
-              <a
-                href={CONTACT.maps}
-                target="_blank"
-                rel="noreferrer"
-                className="navlink mt-4 inline-block text-sm font-medium text-ink"
+            <div className="argent relative aspect-[4/5] w-full overflow-hidden bg-ink">
+              <Image
+                src="/images/bar-comptoir-service.webp"
+                alt="Le comptoir du NUBI pendant le service"
+                fill
+                sizes="(max-width: 1023px) 88vw, 44vw"
+                className="object-cover saturate-[0.9] transition-transform duration-1000 ease-[var(--ease-nubi)] hover:scale-105"
+              />
+
+              <span
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(0deg, var(--veil-5) 0%, transparent 45%)",
+                }}
+              />
+
+              <span className="absolute bottom-6 left-6 text-[0.625rem] uppercase tracking-[0.25em] text-canvas/70">
+                {CONTACT.district} · {CONTACT.street}
+              </span>
+            </div>
+          </Reveal>
+
+          {/* Le titre se centre en portrait, la prose reste à gauche. */}
+          <div className="text-center lg:text-left">
+            <Reveal>
+              <p className="eyebrow">{CULTURE.eyebrow}</p>
+            </Reveal>
+            <Reveal delay={80}>
+              <h2 className="mt-8 text-[clamp(2.2rem,5.4vw,4rem)] leading-[1.02]">
+                {CULTURE.title}
+              </h2>
+            </Reveal>
+
+            <div className="mt-9 space-y-5 text-left text-[0.9375rem] leading-relaxed text-ink-soft">
+              {CULTURE.paragraphs.map((paragraphe, index) => (
+                <Reveal key={paragraphe} delay={150 + index * 70}>
+                  <p>{paragraphe}</p>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal delay={280}>
+              <Link
+                href="/carte"
+                className="navlink mt-10 inline-block text-sm font-medium text-ink"
               >
-                Voir l’itinéraire
-              </a>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div>
-              <p className="eyebrow text-[0.625rem]">Horaires</p>
-              <dl className="mt-4 space-y-2 text-sm">
-                {HOURS.map((slot) => (
-                  <div key={slot.days} className="flex justify-between gap-6">
-                    <dt className="text-ink-soft">{slot.days}</dt>
-                    <dd className={slot.time === "Fermé" ? "text-ink-soft" : ""}>{slot.time}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </Reveal>
-
-          <Reveal delay={140}>
-            <div>
-              <p className="eyebrow text-[0.625rem]">Joindre</p>
-              <ul className="mt-4 space-y-2 text-sm">
-                <li>
-                  <a href={`tel:${CONTACT.phoneDial}`} className="navlink">
-                    {CONTACT.phoneDisplay}
-                  </a>
-                </li>
-                <li>
-                  <a href={`mailto:${CONTACT.email}`} className="navlink">
-                    {CONTACT.email}
-                  </a>
-                </li>
-                <li>
-                  <a href={CONTACT.instagram} target="_blank" rel="noreferrer" className="navlink">
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <Link href="/privatisation" className="navlink">
-                    Privatisation
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </Reveal>
+                Découvrir la carte
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </Section>
 
-      <ReserveBand />
+      {/* ---------- Le lieu, en pleine page sombre ----------
+          Le seul fond dur de la page, comme sur nubi : la photo de la
+          façade, l'encre dessus, et à droite l'adresse avec les heures —
+          les mêmes qu'au pied de page, jamais resaisées. */}
+      <section className="relative isolate min-h-[85vh] overflow-hidden border-t border-[var(--color-line)] bg-ink">
+        <div className="argent absolute inset-0" aria-hidden="true">
+          <Image
+            src="/images/terrasse-facade-jour.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover saturate-[0.8] brightness-[0.72]"
+          />
+        </div>
+
+        {/* Deux voiles, pas un : la nappe pleine tient l'heure et l'adresse
+            à droite, où la façade est claire, et le dégradé porte le titre à
+            gauche. Un dégradé seul laissait le tableau des heures sur du
+            béton blanc. */}
+        <span
+          className="absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background: "var(--veil-3)",
+          }}
+        />
+
+        <span
+          className="absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--color-nuit) 4%, var(--veil-4) 52%, var(--veil-2) 100%)",
+          }}
+        />
+
+        <div className="shell relative z-10 flex min-h-[85vh] flex-col justify-end py-24">
+          <div className="grid gap-14 lg:grid-cols-12">
+            <div className="text-center lg:col-span-6 lg:text-left">
+              <Reveal>
+                <p className="eyebrow text-canvas/70">{LIEU.eyebrow}</p>
+              </Reveal>
+              <Reveal delay={80}>
+                <h2 className="mt-8 text-[clamp(2.2rem,5.6vw,4.2rem)] leading-[1.02] text-canvas">
+                  {LIEU.title}
+                  <br />
+                  <span className="text-lueur">{LIEU.accent}</span>
+                </h2>
+              </Reveal>
+              <Reveal delay={150}>
+                <p className="mx-auto mt-8 max-w-md text-[0.9375rem] leading-relaxed text-canvas/70 lg:mx-0">
+                  {LIEU.lead}
+                </p>
+              </Reveal>
+              <Reveal delay={220}>
+                <Link
+                  href="/contact"
+                  className="mt-10 inline-flex items-center gap-3 border-b border-canvas/25 pb-1 text-sm text-canvas transition-colors duration-300 hover:border-wine-soft hover:text-wine-soft"
+                >
+                  Nous trouver
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-5 lg:col-start-8 lg:pt-20">
+              <Reveal delay={120}>
+                <div className="border-t border-canvas/15 pt-6">
+                  <div className="flex items-start gap-4">
+                    <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-wine-soft" />
+                    <p className="text-[0.9375rem] leading-relaxed text-canvas">
+                      {CONTACT.street}, {CONTACT.district}
+                      <br />
+                      <span className="text-canvas/60">
+                        {CONTACT.city}, {CONTACT.country}
+                      </span>
+                    </p>
+                  </div>
+
+                  <dl className="mt-8 divide-y divide-canvas/10 border-y border-canvas/10">
+                    {HOURS.map((slot) => (
+                      <div
+                        key={slot.days}
+                        className="flex items-center justify-between gap-6 py-3.5 text-[0.625rem] uppercase tracking-[0.2em]"
+                      >
+                        <dt className="text-canvas/55">{slot.days}</dt>
+                        <dd className={slot.time === "Fermé" ? "text-canvas/45" : "text-canvas"}>
+                          {slot.time}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- La bande de lien, vers la une ---------- */}
+      <section className="border-b border-[var(--color-line)] bg-surface">
+        <div className="shell">
+          <Link href="/blog" className="group flex items-center justify-between gap-8 py-10">
+            <span>
+              <span className="eyebrow block">Découvrez</span>
+              <span className="mt-3 block text-[clamp(1.6rem,3vw,2.4rem)] leading-tight text-ink">
+                Les soirées du NUBI
+              </span>
+            </span>
+
+            <span className="flex size-12 shrink-0 items-center justify-center border border-[var(--color-line-strong)] text-ink-soft transition-all duration-500 group-hover:border-brand group-hover:bg-brand group-hover:text-canvas">
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <ReserveBand
+        title="Venez vivre l’expérience."
+        lede="Une table, un verre, une soirée ou simplement l’envie de découvrir NUBI."
+      />
     </Subpage>
   );
 }

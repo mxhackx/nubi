@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import { CONTACT } from "@/lib/content";
 
 /* Page d’attente : la route existe, le contenu arrive.
@@ -36,12 +36,12 @@ export default function Stub({
         </ul>
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          <SpecularButton href={`tel:${CONTACT.phoneDial}`} size="md">
+          <Bouton href={`tel:${CONTACT.phoneDial}`} taille="md">
             {CONTACT.phoneDisplay}
-          </SpecularButton>
-          <SpecularButton href="/" size="md" tone="line">
+          </Bouton>
+          <Bouton href="/" taille="md" variante="nue">
             Retour à l’accueil
-          </SpecularButton>
+          </Bouton>
         </div>
 
         <p className="mt-8 text-xs text-ink-soft">

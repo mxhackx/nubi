@@ -6,7 +6,7 @@ import SubpageHero from "@/components/SubpageHero";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/Reveal";
-import SpecularButton from "@/components/ui/SpecularButton";
+import Bouton from "@/components/ui/Bouton";
 import ReserveBand from "@/components/ReserveBand";
 import { AGENDA, findEvent, voisines } from "@/lib/agenda";
 import { EVENTS } from "@/lib/content";
@@ -71,25 +71,23 @@ export default async function EvenementPage({ params }: Props) {
   return (
     <Subpage>
       <SubpageHero
-        breadcrumb={AGENDA.fiche.breadcrumb}
         eyebrow={`${event.category} · ${longDate(event.startsAt)}`}
         title={event.title}
         lede={event.excerpt}
         image={event.image}
         alt={event.alt}
       >
-        <SpecularButton href="/book" size="md">
+        <Bouton href="/book" taille="md"
+          fond="sombre">
           {AGENDA.fiche.reserve}
-        </SpecularButton>
-        <SpecularButton
-          href="/events"
-          size="md"
-          tone="line"
-          accent="wine"
-          textColor="#ffffff"
-        >
+        </Bouton>
+        <Bouton
+          href="/blog"
+          taille="md"
+          variante="nue"
+          fond="sombre">
           {AGENDA.fiche.backToAgenda}
-        </SpecularButton>
+        </Bouton>
       </SubpageHero>
 
       {/* 01 — le récit et les repères, côte à côte */}

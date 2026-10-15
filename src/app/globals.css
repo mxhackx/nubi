@@ -8,8 +8,8 @@
        fond blanc, filets gris, colonne de 1280, gouttière 24/40 ;
      · la composition de l'accueil vient de nubi-remake : ses
        sections, ses verres, ses filets, ses révélations ;
-     · le visage vient de nubi : Anton pour les titres, Poppins
-       pour tout le reste, Revolve pour le lockup NUBI.
+     · le visage vient de nubi : Revolve pour les titres et le lockup NUBI,
+       Poppins pour tout le reste, l'angle droit pour les surfaces.
 
    Les noms de tokens restent ceux du remake (`canvas`, `brand`,
    `wine`…) : les deux cents usages dans les composants basculent
@@ -21,74 +21,143 @@
    la saturation et on descend la valeur : `brand` #6d4b96 tient
    6,8:1 sur le blanc et reste la couleur du lieu, pas un avertissement.
 
-   LE MARRON-VIOLET. `wine` n'est plus du lie-de-vin rose mais le
-   mélange, en oklab, du brun de la marque (#6d4429) et du violet :
-   #6c4a5e. 7,6:1 sur le blanc. C'est la couleur des surtitres et
-   de l'état actif de la navigation, comme dans le remake.
+   DEUX COULEURS, UNE RÈGLE. Le violet du lieu est la couleur de l'action et
+   de l'endroit — c'est lui qui tient les plaques pleines et la page courante.
+   Le bleu `bleu` est une couleur de survol, pas un second fond : il tient la
+   date et la flèche des rendez-vous, il répond sous la main sur les liens du
+   bandeau et sur les boutons nus. Il ne se pose sur aucune photo — un voile
+   bleuté changerait la couleur d'une image, et ce n'est pas son rôle. Le
+   marron-violet `wine` est tombé à la valeur du violet, et le crème `nacre` à
+   sa teinte la plus claire ; les noms restent dans le markup — cent trois
+   usages entre les composants et les verres WebGL — et ne portent plus
+   qu'une alias. Ce qui était 7,6:1 (le vin sur blanc) devient 6,8:1 :
+   au-dessus du AA, et c'est le seul prix de l'unité.
 
-   L'ARGENT, MODESTEMENT. Une seule besogne : le fond des images
-   pendant qu'elles chargent, et les filets métalliques. Le blanc
-   et le violet restent les deux couleurs de la maison.
+   LES GRISES NE SONT PLUS NEUTRES. `ink` reste le noir de l'écriture, et les
+   voiles posés sur les photos mélangent ce même noir — jamais une couleur.
+   Seuls `line`, `surface` et les bandes lavées se teintent de bleu : une page
+   blanche peut être froide sans crier qu'elle est bleue. `argent` l'était
+   déjà. `lueur` n'est pas une couleur de plus : c'est `brand` à 280°, remonté
+   en valeur pour tenir 6,8:1 sur le fond de nuit.
+
+   UNE SEULE SOURCE. Aucune valeur de couleur n'est écrite dans un composant :
+   ni hexadécimal, ni `rgb()`, ni recette `color-mix()`. Tout se nomme ici, et
+   le markup ne fait que lire un nom.
 ========================================================= */
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-anton), var(--font-poppins), ui-sans-serif, sans-serif;
-  --font-logo: var(--font-revolve), var(--font-anton), sans-serif;
-  /* Le remake donnait les titres à une serif. Ici, l'impact de nubi
-     prend le relais ; `--font-serif` reste servi pour les composants
-     qui le lisent encore. */
-  --font-serif: var(--font-display);
+  /* Deux visages servis, deux visages déclarés. Le visage de nubi est Revolve :
+     c'est elle qui tient les grands titres sur le site de production, pas
+     Anton, retirée de la chaîne parce qu'aucune page ne la demande. */
+  --font-display: var(--font-revolve), var(--font-poppins), ui-sans-serif, sans-serif;
+  --font-logo: var(--font-revolve), var(--font-poppins), sans-serif;
 
   /* --- Les blancs : la page, la bande, la carte --- */
   --color-canvas: #ffffff;
-  --color-surface: #f6f5f9; /* une pointe de violet dans le gris, jamais un crème */
+  --color-surface: #f4f6fa; /* une pointe de bleu dans le gris, jamais un crème */
   --color-surface-raised: #ffffff;
 
   /* --- L'encre et ses deux températures --- */
   --color-ink: #171717;
   --color-ink-soft: #737373;
-  --color-line: #e7e5ec;
-  --color-line-strong: #d5d2dd;
+  --color-line: #e4e8f0;
+  --color-line-strong: #ccd4e0;
 
-  /* --- Le violet du lieu, éteint --- */
+  /* --- La couleur du lieu, et elle seule --- */
   --color-brand: #6d4b96;
   --color-brand-deep: #4e3470;
   --color-brand-soft: #e9e5f1;
+  --color-brand-clair: #d8cbe8; /* le filet clair des verres de la boîte */
 
-  /* --- Le marron-violet, seconde griffe --- */
-  --color-wine: #6c4a5e;
-  --color-wine-deep: #4f3444;
-  --color-wine-soft: #dcccd6;
+  /* --- Le bleu : une couleur de survol, pas un second fond ---
+       `bleu` est un bleu clair à peine foncé — 211°, 65 % de saturation,
+       65 % de valeur. Il ne remplace le noir d'écriture nulle part et ne se
+       pose sur aucune photo : il tient la date et la flèche des rendez-vous,
+       il répond sous la main sur les liens du bandeau et sur les boutons nus.
+       5,3:1 sur blanc, et le crème tient 5,3:1 posé dessus — assez pour un
+       libellé de 13 px. `bleu-fonce` est son état appuyé et la teinte des
+       ombres (7,8:1 dans les deux sens), `bleu-pale` la bande qu'il laisse
+       derrière lui. */
+  --color-bleu: #3a6ea5;
+  --color-bleu-fonce: #2b5480;
+  --color-bleu-pale: #e9eef6;
+  /* La grille de la boîte : un filet crème à 80 %, jamais une ligne pleine. */
+  --color-nuit-grille: color-mix(in srgb, var(--color-argent-clair) 80%, transparent);
+
+  /* Alias : le markup garde ses noms de famille, la valeur est unique.
+     `var()` plutôt qu'un copier-coller — changer la couleur du lieu se fait
+     ici, une fois. */
+  --color-wine: var(--color-brand);
+  --color-wine-deep: var(--color-brand-deep);
+  --color-wine-soft: var(--color-brand-soft);
 
   /* --- L'argent : le chargement des images, les filets métalliques --- */
   --color-argent: #cdd8e2;
   --color-argent-clair: #edf1f5;
-  --color-nacre: #eae4d7;
+  --color-nacre: var(--color-brand-soft);
 
-  /* --- La bande sombre, unique entorse au blanc --- */
-  --color-encre: #171717;
+  /* --- La bande sombre : l'entorse au blanc, à la demande ---
+       L'encre reste le noir d'écriture. La page de nuit n'est pas bleue :
+       le bleu du site est une couleur de survol, il ne remplit pas un fond. */
+  --color-encre: var(--color-ink);
 
-  /* Le rayon suit la taille de la surface, sans jamais devenir pilule.
-     booking-app arrondit ses cartes : on suit, plus serré. */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-photo: 14px;
+  /* Le violet de la marque est calibré pour le blanc : posé sur l'encre de
+     la page « nuit », il s'éteint. `lueur` est le même parent à 280°,
+     remonté en valeur — 6,8:1 sur le fond de nuit. Il ne sert que sur fond
+     sombre. */
+  --color-lueur: #b495d6;
 
-  /* Deux élévations, teintées d'encre. Sur du blanc, une ombre noire
-     franche salit la page : elle reste froide et très basse. */
-  --shadow-card: 0 12px 32px -26px rgb(23 23 23 / 0.42);
-  --shadow-photo: 0 18px 40px -28px rgb(23 23 23 / 0.38);
+  /* nubi pose ses surfaces d'angle droit : la carte, la photo et la clé ne
+     s'arrondissent plus qu'à 4 px. Le rayon suit la taille de la surface,
+     sans jamais devenir pilule. */
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --radius-photo: 4px;
 
-  /* Trois voiles, du plus transparent au plus couvert, pour la même encre :
-       · veil-photo  il assombrit une image entière, sous une légende ;
-       · veil-plate  il porte un bloc de texte posé sur l'image ;
-       · veil-chip   il tient une pastille courte, date ou badge.
-     Sur blanc, l'exception est la même que dans le remake : le texte clair
-     ne vit que sur une photo, jamais sur la page. */
-  --veil-photo: color-mix(in srgb, var(--color-ink) 28%, transparent);
-  --veil-plate: color-mix(in srgb, var(--color-ink) 64%, transparent);
-  --veil-chip: color-mix(in srgb, var(--color-ink) 56%, transparent);
+  /* Deux élévations, teintées du bleu du survol. Sur du blanc, une ombre
+     noire franche salit la page : elle reste froide et très basse. */
+  --shadow-card: 0 12px 32px -26px
+    color-mix(in srgb, var(--color-bleu-fonce) 42%, transparent);
+  --shadow-photo: 0 18px 40px -28px
+    color-mix(in srgb, var(--color-bleu-fonce) 38%, transparent);
+  /* Le tiroir de la barre, à droite : la même teinte, posée de l'autre côté. */
+  --shadow-tiroir: -24px 0 48px -32px
+    color-mix(in srgb, var(--color-bleu-fonce) 50%, transparent);
+  /* Les deux halos de la page de nuit : la lueur projetée autour d'un point
+     et autour d'un disque. Aucun des deux n'est écrit dans un composant. */
+  --shadow-lueur: 0 0 25px var(--color-lueur);
+  --shadow-lueur-large: 0 0 80px color-mix(in srgb, var(--color-lueur) 45%, transparent);
+  /* La portée d'une barre posée sur la nuit : c'est l'encre, à 90 %, qui
+     porte l'élévation. */
+  --shadow-nuit: 0 18px 40px -26px
+    color-mix(in srgb, var(--color-encre) 90%, transparent);
+
+  /* L'échelle des voiles : la seule façon d'assombrir une photo, du plus
+     transparent au plus couvert. Sept marches, et elles se lisent dans
+     l'ordre — `--veil-1` laisse voir l'image, `--veil-7` ne laisse plus
+     que le texte. Elles mélangent toutes le noir d'écriture, jamais une
+     couleur : un voile bleu sur une photo change la photo, et le bleu du
+     site n'est pas fait pour ça.
+
+     Les trois noms d'avant restent en service — ils sont écrits dans une
+     soixantaine de composants — et ne sont plus que des marches de
+     l'échelle : `photo` la marche 2, `chip` la 4, `plate` la 5.
+
+     Une règle pour toute la maison : aucune valeur de couleur n'est
+     écrite dans un composant. Un littéral hexadécimal, un `rgb()` ou un
+     `color-mix()` posé dans le markup se remplace ici. */
+  --veil-1: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --veil-2: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --veil-3: color-mix(in srgb, var(--color-ink) 44%, transparent);
+  --veil-4: color-mix(in srgb, var(--color-ink) 56%, transparent);
+  --veil-5: color-mix(in srgb, var(--color-ink) 64%, transparent);
+  --veil-6: color-mix(in srgb, var(--color-ink) 76%, transparent);
+  --veil-7: color-mix(in srgb, var(--color-ink) 88%, transparent);
+
+  --veil-photo: var(--veil-2);
+  --veil-chip: var(--veil-4);
+  --veil-plate: var(--veil-5);
 
   --ease-nubi: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -124,15 +193,16 @@
     scroll-margin-top: 5.5rem;
   }
 
-  /* Anton est une seule graisse, condensée : elle a besoin d'un
-     interlignage serré et d'un léger resserrement, sinon elle flotte.
+  /* Revolve est une seule graisse, à larges jambages : elle se resserre
+     fortement (-0.02em, comme le `Display` de nubi) mais garde assez d'air
+     entre deux lignes pour que les descendantes ne se touchent pas.
      Les titres courants restent en Poppins, semigras. */
   h1,
   h2 {
     font-family: var(--font-display);
     font-weight: 400;
-    letter-spacing: -0.005em;
-    line-height: 1.02;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
     text-wrap: balance;
   }
 
@@ -191,13 +261,14 @@
   color: var(--color-wine);
 }
 
-/* Le gabarit de booking-app : 1280 de large, gouttière 24 puis 40.
-   Le gabarit du remake faisait 87 % de la fenêtre jusqu'à 1600 px —
-   trop d'air, et les pages secondaires ne se rangeaient plus sur
-   les mêmes plugs que l'accueil. */
+/* Le gabarit du site : 92 % de la place disponible, plafonné à 1600 px.
+   À 1280 (l'ancien plafond) les pages secondaires nageaient dans le blanc
+   sur les écrans larges ; sans plafond, le texte s'étirerait trop loin sur
+   un écran 4K. La gouttière reste dans la largeur, elle ne se retranche
+   pas du pourcentage. */
 @utility shell {
   width: 100%;
-  max-width: 80rem;
+  max-width: min(92%, 1600px);
   margin-inline: auto;
   padding-inline: clamp(1.5rem, 4vw, 2.5rem);
 }
@@ -205,7 +276,7 @@
 /* Le visage des grands titres. */
 @utility face-display {
   font-family: var(--font-display);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
 }
 
 /* Le mot de la marque, n'importe où dans une phrase. */
@@ -368,6 +439,50 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 14%, transparent);
 }
 
+/* Tout est dit dans la couche `components` : un utilitaire posé sur le champ
+   (`pl-11` de la loupe, `lg:min-w-…` des sélecteurs) doit lui passer
+   devant, ce que la règle hors couche ne permettait pas. */
+@layer components {
+  /* Le même champ, posé sur la bande d'encre : le `nubi-saisie` de nubi, rendu
+     à l'envers. Le fond reste transparent — c'est la bande qui porte la
+     surface, pas le champ. Les options se peignent en encre parce que
+     l'ascendant natif de la liste déroulante est clair sur la plupart
+     des navigateurs. */
+  .champ-nuit {
+    width: 100%;
+    height: 3rem;
+    background-color: transparent;
+    border: 1px solid color-mix(in srgb, var(--color-canvas) 18%, transparent);
+    border-radius: var(--radius-control);
+    padding: 0 0.9rem;
+    font-size: 0.875rem;
+    color: var(--color-canvas);
+    transition:
+      border-color 0.25s var(--ease-nubi),
+      box-shadow 0.25s var(--ease-nubi);
+  }
+
+  .champ-nuit::placeholder {
+    color: color-mix(in srgb, var(--color-canvas) 55%, transparent);
+  }
+
+  .champ-nuit:hover {
+    border-color: color-mix(in srgb, var(--color-canvas) 34%, transparent);
+  }
+
+  .champ-nuit:focus {
+    outline: none;
+    border-color: var(--color-brand-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-soft) 22%, transparent);
+  }
+
+  .champ-nuit option {
+    background-color: var(--color-encre);
+    color: var(--color-canvas);
+  }
+}
+
+
 /* =========================================================
    FICHE DE LA CARTE
 
@@ -408,8 +523,10 @@
    NAVIGATION
 ========================================================= */
 
-/* Lien de navigation : le filet se déploie, la couleur glisse vers
-   le violet. Sur blanc, `ink-soft` est le repos et `ink` l'attention. */
+/* Lien de navigation : le filet se déploie, la couleur glisse vers le bleu.
+   C'est un des trois usages du bleu — le survol. Le repos reste `ink-soft`,
+   l'attention `bleu`, la page courante `wine-deep` : le bleu dit « sous la
+   main », le violet dit « ici ». */
 .navlink {
   position: relative;
   color: var(--color-ink-soft);
@@ -423,14 +540,14 @@
   right: 0;
   bottom: -6px;
   height: 1px;
-  background-color: var(--color-brand);
+  background-color: var(--color-bleu);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s var(--ease-nubi);
 }
 
 .navlink:hover {
-  color: var(--color-ink);
+  color: var(--color-nuit);
 }
 
 .navlink:hover::after {
@@ -442,9 +559,341 @@
    du chemin, pas d'un choix du composant. */
 .navlink[data-active="true"],
 .navlink[data-active="true"]:hover {
-  color: var(--color-brand-deep);
+  color: var(--color-wine-deep);
 }
 
 .navlink[data-active="true"]::after {
   transform: scaleX(1);
 }
+
+/* Posées sur la nuit, les barres de la maison retournent leurs liens comme
+   le reste : le crème éteint pour le repos, la lueur pour l'attention. La
+   règle est non-couchée, comme `.navlink` qu'elle complète — sinon une
+   utilitaire la passerait. */
+.barre-nuit .navlink {
+  color: var(--barre-texte-eteint);
+}
+
+.barre-nuit .navlink:hover,
+.barre-nuit .navlink[data-active="true"],
+.barre-nuit .navlink[data-active="true"]:hover {
+  color: var(--barre-actif);
+}
+
+.barre-nuit .navlink::after {
+  background-color: var(--barre-actif);
+}
+
+/* =========================================================
+   MATIÈRE DE NUBI — GRAIN, NAPPE, MARQUEE, PLAQUE
+
+   Quatre effets repris du site de production, rendus en valeurs de
+   jour : le grain reste un voile, la nappe reste de l'argent, la
+   plaque reste de la porcelaine. Aucun ne se voit d'abord ; ils se
+   voient après.
+========================================================= */
+
+/* Le grain photographique, en data-URI comme sur nubi. Il se pose sur une
+   couche absolument positionnée, à très basse opacité : sur le blanc, le
+   bruit passe au-dessus de 0,05 et salit la page.
+
+     <div className="grain pointer-events-none absolute inset-0 opacity-[0.04]" />
+*/
+@layer components {
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  }
+
+  /* La nappe : le halo flou posé derrière un titre ou un bandeau. Sa couleur
+     se dit dans le markup (`bg-brand-soft`, `bg-argent`) ; la classe ne tient
+     que la géométrie et le flou, comme `Glow` sur nubi. */
+  .nappe {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    pointer-events: none;
+  }
+
+  /* Le bandeau qui court : le mot est écrit deux fois, l'animation décale
+     exactement la première copie et la boucle n'a pas de couture. */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-courir 34s linear infinite;
+  }
+
+  @keyframes marquee-courir {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation: none;
+    }
+  }
+
+  /* =========================================================
+     LES BOUTONS — deux styles, une seule matière de mouvement
+
+     `.plaque` tient ce que les deux styles partagent : la géométrie,
+     l'angle à 4 px, le relief de 2 px sous la main et le reflet qui traverse
+     la surface. Les deux skins viennent dessus, jamais à la place :
+
+       · `.plaque-pleine` — le style du pied de page, généralisé à tout le
+         site : au repos un lavis nacré tenu par un filet, sous la main la
+         porcelaine se retire et la couleur du lieu revient entière ;
+       · `.plaque-nue` — le second style, pour la seconde action d'une portée
+         (voir la carte, nous écrire, appeler) : le filet seul, aucun fond, et
+         c'est le bleu du lieu qui vient le remplir sous la main. Les deux
+         couleurs se partagent donc les boutons : la pleine répond en violet,
+         la nue en bleu.
+
+     Le lavis de la pleine est une matière de jour : posé sur une photo ou
+     sur l'encre, il ferait une assiette blanche. `.plaque-nuit` retourne les
+     deux styles sur fond sombre — la pleine se charge du violet du lieu dès
+     le repos, la nue prend le crème. Elle vient après les deux, à spécificité
+     égale, donc c'est elle qui gagne.
+     ========================================================= */
+  .plaque {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 0.5s var(--ease-nubi),
+      background-color 0.5s var(--ease-nubi),
+      color 0.5s var(--ease-nubi),
+      translate 0.5s var(--ease-nubi);
+  }
+
+  /* Le reflet : une bande de lumière qui traverse la plaque sous la main.
+     Les deux couches passent sous l'écriture, dans le contexte isolé. */
+  .plaque::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 34%,
+      rgb(255 255 255 / 0.85) 50%,
+      transparent 66%
+    );
+    translate: -150% 0;
+    transition: translate 0.7s var(--ease-nubi);
+  }
+
+  .plaque:hover::after,
+  .plaque:focus-visible::after {
+    translate: 150% 0;
+  }
+
+  /* La pression rend la plaque à son fond : le geste est court. */
+  .plaque:active {
+    translate: 0 0;
+  }
+
+  .plaque:disabled {
+    opacity: 0.55;
+    cursor: default;
+    translate: none;
+  }
+
+  /* — Style 1 : la pleine — */
+  .plaque-pleine {
+    border: 1px solid color-mix(in srgb, var(--color-brand) 30%, transparent);
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .plaque-pleine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--color-nacre) 92%, var(--color-canvas)),
+      color-mix(in srgb, var(--color-argent-clair) 88%, var(--color-canvas)) 52%,
+      color-mix(in srgb, var(--color-brand-soft) 80%, var(--color-canvas))
+    );
+    transition: opacity 0.5s var(--ease-nubi);
+  }
+
+  .plaque-pleine:hover,
+  .plaque-pleine:focus-visible {
+    background-color: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-canvas);
+    translate: 0 -2px;
+  }
+
+  .plaque-pleine:hover::before,
+  .plaque-pleine:focus-visible::before {
+    opacity: 0;
+  }
+
+  /* L'état choisi — une date, une catégorie, un espace : la pleine couleur
+     est déjà posée au repos, survoler ne change donc rien. */
+  .plaque-pleine[data-on="true"] {
+    background-color: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
+    color: var(--color-canvas);
+  }
+
+  .plaque-pleine[data-on="true"]::before {
+    opacity: 0;
+  }
+
+  /* — Style 2 : la nue — */
+  .plaque-nue {
+    border: 1px solid var(--color-line-strong);
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .plaque-nue:hover,
+  .plaque-nue:focus-visible {
+    border-color: var(--color-nuit);
+    background-color: var(--color-nuit);
+    color: var(--color-canvas);
+    translate: 0 -2px;
+  }
+
+  /* — Les deux, posés sur une photo ou sur l'encre — */
+  .plaque-nuit.plaque-pleine {
+    background-color: var(--color-brand);
+    border-color: color-mix(in srgb, var(--color-canvas) 24%, transparent);
+    color: var(--color-canvas);
+  }
+
+  .plaque-nuit.plaque-pleine::before,
+  .plaque-nuit.plaque-pleine:hover::before,
+  .plaque-nuit.plaque-pleine:focus-visible::before {
+    opacity: 0;
+  }
+
+  .plaque-nuit.plaque-pleine:hover,
+  .plaque-nuit.plaque-pleine:focus-visible,
+  .plaque-nuit.plaque-pleine[data-on="true"] {
+    background-color: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
+    color: var(--color-canvas);
+  }
+
+  .plaque-nuit.plaque-nue {
+    border-color: color-mix(in srgb, var(--color-canvas) 34%, transparent);
+    background-color: transparent;
+    color: var(--color-canvas);
+  }
+
+  .plaque-nuit.plaque-nue:hover,
+  .plaque-nuit.plaque-nue:focus-visible {
+    border-color: var(--color-canvas);
+    background-color: color-mix(in srgb, var(--color-canvas) 12%, transparent);
+    color: var(--color-canvas);
+  }
+
+  /* =========================================================
+     LA PORTÉE « NUIT » — la page de la boîte de nuit
+
+     Sur l'encre, l'échelle entière se retourne : le texte devient crème,
+     le filet devient du crème à 10 %, et le surtitre perd sa couleur de
+     jour. La classe ne change que ces trois-là ; le gabarit, les marges
+     et les rayons restent ceux du reste du site.
+     ========================================================= */
+  .nuit {
+    background-color: var(--color-encre);
+    color: var(--color-canvas);
+  }
+
+  /* Le surtitre de la nuit, même fontes que l'`eyebrow` de jour : seule la
+     couleur change. Classe distincte plutôt que `.nuit .eyebrow` — une règle
+     de la couche `components` ne passe jamais devant un utilitaire. */
+  .eyebrow-nuit {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-lueur);
+  }
+
+  /* =========================================================
+     LES BARRES SOUS LE SOL DE LA PAGE
+
+     L'en-tête et le pied de page ne sont pas deux zones blanches posées
+     sur n'importe quelle page : ils portent le sol de celle où l'on est.
+     Le jour, le blanc de la maison ; la nuit, l'encre. Une classe de plus
+     sur la balise, dix variables retournées — le voile du bandeau, le
+     fond des panneaux et du pied, les filets, le survol, la nappe du
+     tiroir, les deux graisses de texte, la couleur du lieu et son ombre.
+     Le gabarit, les fontes, les marges et les rayons ne bougent pas :
+     seule la matière change, et elle change d'un bloc.
+
+     L'assiette du bandeau (`--barre-fond`) se lit à travers : 72 %, pas 92 %.
+     La barre est une glace dépolie avant d'être une plaque — ce que la page
+     roule derrière elle reste devinable sous le flou.
+     ========================================================= */
+  .barre {
+    --barre-fond: color-mix(in srgb, var(--color-nuit-lavee) 78%, transparent);
+    --barre-panneau: var(--color-canvas);
+    --barre-pied: var(--color-surface);
+    --barre-filet: var(--color-line);
+    --barre-survol: var(--color-nuit-lavee);
+    --barre-nappe: color-mix(in srgb, var(--color-nuit) 34%, transparent);
+    --barre-texte: var(--color-ink);
+    --barre-texte-eteint: var(--color-ink-soft);
+    --barre-actif: var(--color-wine-deep);
+    --barre-ombre: var(--shadow-card);
+  }
+
+  .barre-nuit {
+    --barre-fond: color-mix(in srgb, var(--color-encre) 72%, transparent);
+    --barre-panneau: var(--color-encre);
+    --barre-pied: var(--color-encre);
+    --barre-filet: color-mix(in srgb, var(--color-canvas) 12%, transparent);
+    --barre-survol: color-mix(in srgb, var(--color-canvas) 6%, transparent);
+    --barre-nappe: color-mix(in srgb, var(--color-encre) 72%, transparent);
+    --barre-texte: var(--color-canvas);
+    --barre-texte-eteint: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+    --barre-actif: var(--color-lueur);
+    --barre-ombre: 0 18px 40px -26px rgb(0 0 0 / 0.9);
+  }
+
+  /* Les deux mouvements de décor, repris de l'anneau et du carré de nubi.
+     Aucun ne porte d'information : `prefers-reduced-motion` les coupe à la
+     source, dans la couche `base`. */
+  .tourne {
+    animation: tourne 25s linear infinite;
+  }
+
+  .flotte {
+    animation: flotte 5s var(--ease-nubi) infinite;
+  }
+
+  @keyframes tourne {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes flotte {
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+}
+
