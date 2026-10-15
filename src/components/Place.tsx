@@ -64,7 +64,7 @@ export default function Place() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(0deg, var(--color-nuit) 12%, var(--veil-4) 44%, transparent 72%)",
+                      "linear-gradient(0deg, var(--color-ink) 12%, var(--veil-4) 44%, transparent 72%)",
                   }}
                 />
 

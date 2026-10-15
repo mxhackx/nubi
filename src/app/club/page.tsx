@@ -220,7 +220,7 @@ export default function NuitPage() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(90deg, var(--color-nuit) 0%, var(--veil-3) 45%, var(--veil-1) 100%)",
+                  "linear-gradient(90deg, var(--color-ink) 0%, var(--veil-3) 45%, var(--veil-1) 100%)",
               }}
             />
             <div
@@ -440,7 +440,7 @@ export default function NuitPage() {
                           className="absolute inset-0"
                           style={{
                             background:
-                              "linear-gradient(0deg, var(--color-nuit) 0%, transparent 55%)",
+                              "linear-gradient(0deg, var(--color-ink) 0%, transparent 55%)",
                           }}
                         />
 

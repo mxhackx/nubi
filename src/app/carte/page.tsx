@@ -155,7 +155,7 @@ export default function MenuPage() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(0deg, var(--color-nuit) 6%, var(--veil-2) 45%, transparent 78%)",
+                      "linear-gradient(0deg, var(--color-ink) 6%, var(--veil-2) 45%, transparent 78%)",
                   }}
                 />
 

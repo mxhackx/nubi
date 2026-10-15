@@ -110,7 +110,7 @@ export default function AProposPage() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(0deg, var(--color-nuit) 8%, var(--veil-3) 45%, var(--veil-1) 100%)",
+                      "linear-gradient(0deg, var(--color-ink) 8%, var(--veil-3) 45%, var(--veil-1) 100%)",
                   }}
                 />
 
@@ -228,7 +228,7 @@ export default function AProposPage() {
           aria-hidden="true"
           style={{
             background:
-              "linear-gradient(90deg, var(--color-nuit) 4%, var(--veil-4) 52%, var(--veil-2) 100%)",
+              "linear-gradient(90deg, var(--color-ink) 4%, var(--veil-4) 52%, var(--veil-2) 100%)",
           }}
         />
 

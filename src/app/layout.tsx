@@ -1,18 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Open_Sans, Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
-/* Deux visages, deux emplois, rien de plus : Revolve tient les titres et le
-   lockup NUBI, Poppins fait tout le reste. Anton était servi pour les appels
-   condensés qu'aucune page ne demande — le fichier pèserait pour rien, il est
-   retiré de la chaîne. Il n'y a pas de serif : la maison n'en a pas. */
+/* Trois visages servis, trois emplois, rien de plus : Open Sans tient les
+   titres à toutes les tailles, Poppins fait tout le reste, et Revolve ne sert
+   que le lockup NUBI — un logo ne se relit pas comme une phrase. Anton était
+   servi pour des appels condensés qu'aucune page ne demande : retiré de la
+   chaîne.
+
+   Les titres ont eu trois visages selon l'écran — Revolve sur le poste fixe,
+   Open Sans en dessous, puis une serif à fort contraste pour le seul poste
+   fixe. Le retour est le même des deux côtés : le seuil de 1400 px ne règle
+   plus que la mise en page, plus jamais l'écriture. Ce qui se joue à un seul
+   endroit — `--font-titres` dans `globals.css`. */
 
 const poppins = Poppins({
   subsets: ["latin"],
   /* Trois graisses, pas une de plus : le 300 n'était demandé par aucune page. */
   weight: ["400", "500", "600"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+/* Le visage des titres, des deux côtés du seuil, donc uniquement du 400 : un
+   titre de la maison ne se bold pas. */
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-open-sans",
   display: "swap",
 });
 
@@ -48,7 +64,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${poppins.variable} ${revolve.variable}`}>
+    <html
+      lang="fr"
+      className={`${poppins.variable} ${openSans.variable} ${revolve.variable}`}
+    >
       <body className="antialiased">{children}</body>
     </html>
   );

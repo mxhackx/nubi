@@ -21,17 +21,24 @@
    la saturation et on descend la valeur : `brand` #6d4b96 tient
    6,8:1 sur le blanc et reste la couleur du lieu, pas un avertissement.
 
-   DEUX COULEURS, UNE RÈGLE. Le violet du lieu est la couleur de l'action et
-   de l'endroit — c'est lui qui tient les plaques pleines et la page courante.
-   Le bleu `bleu` est une couleur de survol, pas un second fond : il tient la
-   date et la flèche des rendez-vous, il répond sous la main sur les liens du
-   bandeau et sur les boutons nus. Il ne se pose sur aucune photo — un voile
-   bleuté changerait la couleur d'une image, et ce n'est pas son rôle. Le
-   marron-violet `wine` est tombé à la valeur du violet, et le crème `nacre` à
-   sa teinte la plus claire ; les noms restent dans le markup — cent trois
+   TROIS COULEURS, UNE RÈGLE PAR COULEUR. Le violet du lieu est la couleur de
+   l'action et de l'endroit — c'est lui qui tient les plaques pleines et la page
+   courante. Le bleu `bleu` est une couleur de survol, pas un second fond : il
+   répond sous la main sur les liens du bandeau, sur les boutons nus, et il
+   tient la date et la flèche des rendez-vous. L'or `or` est une couleur
+   d'étiquette : les surtitres de section et les étoiles d'une note, rien
+   d'autre. Aucune des deux nouvelles ne se pose sur une photo — un voile
+   bleuté ou doré changerait la couleur d'une image, et ce n'est pas leur rôle.
+   Le marron-violet `wine` est tombé à la valeur du violet, et le crème `nacre`
+   à sa teinte la plus claire ; les noms restent dans le markup — cent trois
    usages entre les composants et les verres WebGL — et ne portent plus
    qu'une alias. Ce qui était 7,6:1 (le vin sur blanc) devient 6,8:1 :
    au-dessus du AA, et c'est le seul prix de l'unité.
+
+   UN SEUL VISAGE POUR LES TITRES, À TOUTES LES TAILLES. Open Sans tient les
+   titres du téléphone au poste fixe ; le seuil de 1400 px ne retourne plus
+   l'écriture, seulement la mise en page. Le lockup NUBI reste en Revolve, sa
+   police de marque. Tout est réglé par `--font-titres`, une fois.
 
    LES GRISES NE SONT PLUS NEUTRES. `ink` reste le noir de l'écriture, et les
    voiles posés sur les photos mélangent ce même noir — jamais une couleur.
@@ -47,11 +54,28 @@
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  /* Deux visages servis, deux visages déclarés. Le visage de nubi est Revolve :
-     c'est elle qui tient les grands titres sur le site de production, pas
-     Anton, retirée de la chaîne parce qu'aucune page ne la demande. */
-  --font-display: var(--font-revolve), var(--font-poppins), ui-sans-serif, sans-serif;
+  /* Trois visages servis, trois emplois. Le visage de la marque est Revolve,
+     et il ne sert plus que le lockup NUBI : les titres sont passés au sans, et
+     Anton est retirée de la chaîne parce qu'aucune page ne la demande.
+
+     `--font-display` n'est PAS le visage des titres : il ne sert que de valeur
+     de repli. Le visage qui se lit à l'écran est `--font-titres`, déclaré hors
+     couche plus bas, où il tient lieu de règle unique. */
+  --font-display: var(--font-open-sans), var(--font-poppins), ui-sans-serif, sans-serif;
   --font-logo: var(--font-revolve), var(--font-poppins), sans-serif;
+
+  /* Le seuil du poste fixe : en dessous, la page se lit comme sur une
+     tablette — le hero garde sa photo en fond et le texte se centre. Il ne
+     règle plus que la mise en page, jamais l'écriture. 1400 px et non 1280 :
+     un iPad Pro posé à l'horizontale fait 1366 px, et c'est encore une
+     tablette.
+
+     Un piège, mesuré dans le CSS compilé : Tailwind range les paliers
+     personnalisés AVANT les paliers nommés (`grand` sort en 1400 px mais
+     avant `sm` en 640). Un `grand:` ne bat donc jamais un `md:` qui porte la
+     même propriété. Écrire le petit palier en intervalle — `md:max-grand:` —
+     pour que les deux se recouvrent sans se contredire. */
+  --breakpoint-grand: 1400px;
 
   /* --- Les blancs : la page, la bande, la carte --- */
   --color-canvas: #ffffff;
@@ -82,6 +106,14 @@
   --color-bleu: #3a6ea5;
   --color-bleu-fonce: #2b5480;
   --color-bleu-pale: #e9eef6;
+
+  /* --- L'or : la couleur de l'étiquette, et d'elle seule ---
+       Un laiton éteint, pas un jaune : 5,02:1 sur le blanc, ce qui laisse
+       lire les surtitres de 11 px en capitales espacées. Il ne remplit rien
+       — ni fond, ni photo, ni plaque. Il marque deux choses dans toute la
+       maison : le nom de la section, et les étoiles d'une note. Tout le
+       reste de la page reste noir, blanc et violet. */
+  --color-or: #8a6a2f;
   /* La grille de la boîte : un filet crème à 80 %, jamais une ligne pleine. */
   --color-nuit-grille: color-mix(in srgb, var(--color-argent-clair) 80%, transparent);
 
@@ -159,7 +191,70 @@
   --veil-chip: var(--veil-4);
   --veil-plate: var(--veil-5);
 
+  /* --- Laque : la teinte des surfaces de verre ---
+       Le verre de la maison ne peint rien : il ne fait que poser une marche du
+       blanc de la page, plus ou moins couvrante, sur le fond qui roule derrière.
+       Sept marches, de la nappe la plus claire (`--laque-1`, le blanc à 18 %) à
+       la plus pleine (`--laque-6`, 62 %). `--laque-5` est la marche par défaut
+       de toute surface, `--laque-creme` la teinte crème des grands carreaux
+       d'avis, `--laque-nacre` le disque de la page de nuit. Un composant qui
+       demandait `color-mix(…)` sans le nommer demande maintenant une marche. */
+  --laque-1: color-mix(in srgb, var(--color-canvas) 18%, transparent);
+  --laque-2: color-mix(in srgb, var(--color-canvas) 26%, transparent);
+  --laque-3: color-mix(in srgb, var(--color-canvas) 34%, transparent);
+  --laque-4: color-mix(in srgb, var(--color-canvas) 40%, transparent);
+  --laque-5: color-mix(in srgb, var(--color-canvas) 46%, transparent);
+  --laque-6: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+  --laque-creme: color-mix(in srgb, var(--color-surface) 74%, transparent);
+  --laque-nacre: color-mix(in srgb, var(--color-canvas) 88%, var(--color-nacre));
+
+  /* Le liseré d'un titre creux, sur la nuit : le crème de la page à 35 %. */
+  --filet-titre: color-mix(in srgb, var(--color-canvas) 35%, transparent);
+
+  /* Les deux lèvres d'une surface : le filet qui fait le tour, l'arête du haut
+     qui donne l'épaisseur. `verre` pour une surface de laque, `photo` pour un
+     panneau d'accordéon ou une carte posée sur une image. `nuage` et `franche`
+     sont les deux états du même fil d'un panneau, replié puis ouvert. */
+  --filet-verre: color-mix(in srgb, var(--color-surface-raised) 62%, transparent);
+  --arete-verre: color-mix(in srgb, var(--color-surface-raised) 40%, transparent);
+  --filet-photo: color-mix(in srgb, var(--color-canvas) 26%, transparent);
+  --arete-photo: color-mix(in srgb, var(--color-canvas) 18%, transparent);
+  --filet-nuage: var(--arete-photo);
+  --filet-franche: var(--laque-3);
+
+  /* Les deux nappes du dégradé de la page de nuit : la couleur du lieu d'un
+     côté, sa lueur de l'autre. Un dégradé de nuit, pas un fond bleu. */
+  --nappe-brand: color-mix(in srgb, var(--color-brand) 60%, transparent);
+  --nappe-lueur: color-mix(in srgb, var(--color-lueur) 40%, transparent);
+
+  /* Les deux portées des plaques du bouton de la maison : le fil intérieur de
+     la nue, l'ombre portée de la pleine. */
+  --shadow-plaque-nue: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-brand) 26%, transparent);
+  --shadow-plaque-pleine: 0 6px 16px -8px
+    color-mix(in srgb, var(--color-brand) 55%, transparent);
+
   --ease-nubi: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* =========================================================
+   LE VISAGE DES TITRES
+========================================================= */
+
+/* Déclaré HORS de `@theme`, donc hors de toute couche : une règle non couchée
+   l'emporte sur un utilitaire Tailwind. C'était nécessaire tant que le visage
+   des titres se retournait à un seuil ; ça ne l'est plus, et la place tient la
+   règle unique — autant qu'elle reste la seule à battre les classes.
+
+   Les titres sont en Open Sans des deux côtés du seuil : un sans humain
+   ordinaire, une seule graisse, qui se lit pareil à 30 px dans 390 px et à
+   60 px sur un poste fixe. Ils y sont passés après Revolve, puis après une
+   serif à fort contraste essayée pour le seul poste fixe ; les deux ont été
+   retirées de la chaîne des titres, et le seuil de 1400 px ne règle plus que
+   la mise en page. Le lockup NUBI, lui, reste en Revolve : un logo ne se
+   relit pas comme une phrase. */
+:root {
+  --font-titres: var(--font-open-sans), var(--font-poppins), ui-sans-serif, sans-serif;
 }
 
 @layer base {
@@ -193,13 +288,14 @@
     scroll-margin-top: 5.5rem;
   }
 
-  /* Revolve est une seule graisse, à larges jambages : elle se resserre
-     fortement (-0.02em, comme le `Display` de nubi) mais garde assez d'air
-     entre deux lignes pour que les descendantes ne se touchent pas.
-     Les titres courants restent en Poppins, semigras. */
+  /* Open Sans est servie en une seule graisse, et un titre de la maison ne se
+     bold pas : le 400 est écrit, pas subi. Le resserrage tient à -0.02em à
+     toutes les tailles, avec assez d'air entre deux lignes pour que les
+     descendantes ne se touchent pas. Les titres courants restent en Poppins,
+     semigras. */
   h1,
   h2 {
-    font-family: var(--font-display);
+    font-family: var(--font-titres);
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.04;
@@ -258,7 +354,10 @@
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-wine);
+  /* Le nom de la section s'écrit en laiton, pas en violet : c'est une
+     étiquette, pas une action. Le violet reste aux plaques et à la page
+     courante ; le bleu reste sous la main. */
+  color: var(--color-or);
 }
 
 /* Le gabarit du site : 92 % de la place disponible, plafonné à 1600 px.
@@ -275,7 +374,7 @@
 
 /* Le visage des grands titres. */
 @utility face-display {
-  font-family: var(--font-display);
+  font-family: var(--font-titres);
   letter-spacing: -0.02em;
 }
 
@@ -547,7 +646,7 @@
 }
 
 .navlink:hover {
-  color: var(--color-nuit);
+  color: var(--color-bleu);
 }
 
 .navlink:hover::after {
@@ -766,8 +865,8 @@
 
   .plaque-nue:hover,
   .plaque-nue:focus-visible {
-    border-color: var(--color-nuit);
-    background-color: var(--color-nuit);
+    border-color: var(--color-bleu);
+    background-color: var(--color-bleu);
     color: var(--color-canvas);
     translate: 0 -2px;
   }
@@ -848,12 +947,12 @@
      roule derrière elle reste devinable sous le flou.
      ========================================================= */
   .barre {
-    --barre-fond: color-mix(in srgb, var(--color-nuit-lavee) 78%, transparent);
+    --barre-fond: color-mix(in srgb, var(--color-bleu-pale) 78%, transparent);
     --barre-panneau: var(--color-canvas);
     --barre-pied: var(--color-surface);
     --barre-filet: var(--color-line);
-    --barre-survol: var(--color-nuit-lavee);
-    --barre-nappe: color-mix(in srgb, var(--color-nuit) 34%, transparent);
+    --barre-survol: var(--color-bleu-pale);
+    --barre-nappe: color-mix(in srgb, var(--color-ink) 34%, transparent);
     --barre-texte: var(--color-ink);
     --barre-texte-eteint: var(--color-ink-soft);
     --barre-actif: var(--color-wine-deep);
@@ -870,7 +969,7 @@
     --barre-texte: var(--color-canvas);
     --barre-texte-eteint: color-mix(in srgb, var(--color-canvas) 62%, transparent);
     --barre-actif: var(--color-lueur);
-    --barre-ombre: 0 18px 40px -26px rgb(0 0 0 / 0.9);
+    --barre-ombre: var(--shadow-nuit);
   }
 
   /* Les deux mouvements de décor, repris de l'anneau et du carré de nubi.

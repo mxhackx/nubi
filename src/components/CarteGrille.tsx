@@ -74,7 +74,7 @@ export default function CarteGrille({
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(0deg, var(--color-nuit) 10%, var(--veil-4) 42%, transparent 72%)",
+                  "linear-gradient(0deg, var(--color-ink) 10%, var(--veil-4) 42%, transparent 72%)",
               }}
             />
 

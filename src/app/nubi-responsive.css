@@ -1,0 +1,486 @@
+/* =====================================================================
+   NUBI — design responsive
+   Blanc dominant, encre douce, bordeaux en accent, sérif éditoriale.
+   Importé uniquement par la page d'accueil : aucune autre route n'est touchée.
+===================================================================== */
+
+.nubi-home {
+  --nubi-white: #fff;
+  --nubi-paper: #fcfbfa;
+  --nubi-ink: #272226;
+  --nubi-muted: #746d70;
+  --nubi-wine: #632d49;
+  --nubi-line: rgba(39, 34, 38, .13);
+  --nubi-gutter: clamp(1.15rem, 4.2vw, 4.5rem);
+  color: var(--nubi-ink);
+  background: var(--nubi-white);
+  overflow-x: clip;
+  font-family: var(--font-poppins, "Inter", Arial, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.nubi-home *,
+.nubi-home *::before,
+.nubi-home *::after { box-sizing: border-box; }
+
+.nubi-home main {
+  min-width: 0;
+  background: var(--nubi-white);
+}
+
+.nubi-home .shell {
+  width: min(calc(100% - 2 * var(--nubi-gutter)), 1440px);
+  margin-inline: auto;
+}
+
+/* Pas de Revolve : une sérif système élégante, fiable et sans téléchargement. */
+.nubi-home .face-display,
+.nubi-home h1,
+.nubi-home h2,
+.nubi-home h3,
+.nubi-home .nubi-wordmark {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.nubi-home .nubi-wordmark {
+  letter-spacing: .04em !important;
+  font-weight: 600;
+}
+
+.nubi-home .eyebrow,
+.nubi-home .eyebrow-nuit {
+  font-family: var(--font-poppins, "Inter", Arial, sans-serif);
+  font-size: .67rem;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.nubi-home h1,
+.nubi-home h2,
+.nubi-home h3,
+.nubi-home p { overflow-wrap: anywhere; }
+.nubi-home img { max-width: 100%; }
+.nubi-home section { min-width: 0; }
+
+/* Le fond général reste blanc ; le rythme est produit par l'espace et les filets. */
+.nubi-home main > section:not(.nubi-hero) {
+  position: relative;
+  border-top-color: var(--nubi-line);
+}
+
+.nubi-home main > section:not(.nubi-hero) > .shell {
+  padding-block: clamp(3.75rem, 7.2vw, 7.25rem);
+}
+
+.nubi-home main > section:not(.nubi-hero) h2 {
+  max-width: 15ch;
+  line-height: 1.02;
+}
+
+.nubi-home main > section:not(.nubi-hero) .eyebrow {
+  color: var(--nubi-wine);
+}
+
+.nubi-home .plaque {
+  min-height: 3rem;
+  border-radius: 999px;
+  padding-inline: 1.35rem;
+  letter-spacing: .045em;
+  text-decoration: none;
+  transition: transform .22s ease, background-color .22s ease,
+              color .22s ease, box-shadow .22s ease;
+}
+
+.nubi-home .plaque:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(39, 34, 38, .10);
+}
+
+.nubi-home a,
+.nubi-home button { -webkit-tap-highlight-color: transparent; }
+
+.nubi-home a:focus-visible,
+.nubi-home button:focus-visible {
+  outline: 2px solid var(--nubi-wine);
+  outline-offset: 4px;
+}
+
+.nubi-home main img { backface-visibility: hidden; }
+
+/* Ligne d'événement et cartes : le mouvement reste léger. */
+.nubi-home #evenements li article,
+.nubi-home #lieu li > a,
+.nubi-home #table li > a,
+.nubi-home #galerie li {
+  transition: transform .28s ease, box-shadow .28s ease, background-color .28s ease;
+}
+
+.nubi-home #evenements li a:hover article {
+  background: var(--nubi-paper);
+}
+
+.nubi-home #lieu li > a,
+.nubi-home #table li > a { min-width: 0; }
+
+.nubi-home #lieu li > a:hover,
+.nubi-home #table li > a:hover,
+.nubi-home #galerie li:hover {
+  box-shadow: 0 16px 38px rgba(39, 34, 38, .09);
+}
+
+.nubi-home #galerie ul {
+  gap: clamp(.55rem, 1.6vw, 1.35rem);
+}
+
+.nubi-home #galerie li {
+  min-width: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 5px 22px rgba(39, 34, 38, .045);
+}
+
+.nubi-home #avis .deck-card,
+.nubi-home #avis form {
+  border-color: var(--nubi-line);
+  box-shadow: 0 14px 42px rgba(39, 34, 38, .055);
+}
+
+.nubi-home #avis .deck-card p {
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+}
+
+.nubi-home footer {
+  background: var(--nubi-paper);
+  border-top: 1px solid var(--nubi-line);
+}
+
+/* ================================================================
+   HERO — ordinateur : texte + photo côte à côte sur fond blanc.
+   La photo portrait est déplacée sous le texte sur écrans tactiles.
+================================================================ */
+.nubi-home .nubi-hero {
+  min-height: 0;
+  padding-block: clamp(7rem, 10vw, 9rem) clamp(3rem, 5vw, 5rem);
+  background: var(--nubi-white);
+}
+
+.nubi-home .nubi-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.nubi-home .nubi-hero-copy {
+  min-width: 0;
+  text-align: left;
+}
+
+.nubi-home .nubi-hero-copy .eyebrow,
+.nubi-home .nubi-hero-copy h1,
+.nubi-home .nubi-hero-copy p,
+.nubi-home .nubi-hero-copy dt,
+.nubi-home .nubi-hero-copy dd {
+  color: var(--nubi-ink);
+}
+
+.nubi-home .nubi-hero-copy h1 {
+  max-width: 11ch;
+  margin-inline: 0;
+  font-size: clamp(3.25rem, 5.2vw, 5.75rem);
+  line-height: .99;
+  letter-spacing: -.055em;
+}
+
+.nubi-home .nubi-hero-copy p:not(.eyebrow) {
+  max-width: 35rem;
+  margin-inline: 0;
+  color: var(--nubi-muted);
+  font-size: clamp(.96rem, 1.1vw, 1.08rem);
+  line-height: 1.8;
+}
+
+.nubi-home .nubi-hero-copy .mt-9 {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.nubi-home .nubi-hero-copy dl {
+  justify-content: flex-start;
+  gap: clamp(1rem, 2vw, 2rem);
+  border-color: var(--nubi-line);
+  color: var(--nubi-ink);
+}
+
+.nubi-home .nubi-hero-copy dl dt { color: var(--nubi-wine); }
+.nubi-home .nubi-hero-copy dl a { color: var(--nubi-muted); }
+.nubi-home .nubi-hero-copy .text-canvas\/85 { color: var(--nubi-muted); }
+.nubi-home .nubi-hero-copy .text-canvas\/60 { color: var(--nubi-wine); }
+.nubi-home .nubi-hero-copy .text-canvas\/82 { color: var(--nubi-muted); }
+.nubi-home .nubi-hero-gallery { min-width: 0; }
+.nubi-home .nubi-hero-gallery > div,
+.nubi-home .nubi-hero-gallery [class*="accordion"] {
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.nubi-home .nubi-hero-mobile-image { display: none !important; }
+
+/* CTA final : image forte, texte lisible, largeur contenue. */
+.nubi-home main > section:last-child .shell { max-width: 1600px; }
+.nubi-home main > section:last-child .argent { border-radius: 5px; }
+.nubi-home main > section:last-child h2 {
+  max-width: 10ch;
+  margin-inline: 0;
+  font-size: clamp(2.8rem, 5.7vw, 5.5rem);
+  line-height: .98;
+}
+
+/* ================================================================
+   TABLETTE — une lecture équilibrée, pas un desktop simplement rétréci.
+================================================================ */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .nubi-home { --nubi-gutter: clamp(1.5rem, 4vw, 2.6rem); }
+
+  .nubi-home .nubi-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 7rem 3rem;
+  }
+
+  .nubi-home .nubi-hero-grid {
+    order: 1;
+    display: block;
+  }
+
+  .nubi-home .nubi-hero-copy {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .nubi-home .nubi-hero-copy h1 {
+    max-width: 13ch;
+    font-size: clamp(3rem, 7vw, 4.6rem);
+  }
+
+  .nubi-home .nubi-hero-copy .mt-9 { gap: .75rem; }
+
+  .nubi-home .nubi-hero-copy .hidden.lg\:inline-flex { display: none !important; }
+  .nubi-home .nubi-hero-copy .lg\:hidden { display: inline-flex !important; }
+
+  .nubi-home .nubi-hero-mobile-image {
+    position: relative !important;
+    inset: auto !important;
+    order: 2;
+    display: block !important;
+    width: calc(100% - 2 * var(--nubi-gutter));
+    height: clamp(18rem, 48vw, 28rem);
+    margin: 2.5rem auto 0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .nubi-home .nubi-hero-mobile-image > div.absolute.inset-0 { display: none; }
+
+  .nubi-home main > section:not(.nubi-hero) > .shell {
+    padding-block: 4.5rem;
+  }
+
+  .nubi-home #lieu ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nubi-home #lieu li > a { aspect-ratio: 3 / 4; }
+  .nubi-home #table ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ================================================================
+   TÉLÉPHONE — une colonne là où le texte doit respirer, deux cartes pour
+   la nourriture et la galerie, boutons accessibles au toucher.
+================================================================ */
+@media (max-width: 639.98px) {
+  .nubi-home { --nubi-gutter: 1.15rem; }
+  .nubi-home .shell { width: calc(100% - 2 * var(--nubi-gutter)); }
+
+  .nubi-home .nubi-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 6.5rem 2.75rem;
+  }
+
+  .nubi-home .nubi-hero-grid {
+    order: 1;
+    display: block;
+    width: calc(100% - 2 * var(--nubi-gutter));
+  }
+
+  .nubi-home .nubi-hero-copy { text-align: left; }
+
+  .nubi-home .nubi-hero-copy h1 {
+    max-width: 12ch;
+    font-size: clamp(2.55rem, 11.2vw, 3.65rem);
+    line-height: 1.02;
+  }
+
+  .nubi-home .nubi-hero-copy p:not(.eyebrow) {
+    font-size: .95rem;
+    line-height: 1.75;
+  }
+
+  .nubi-home .nubi-hero-copy .mt-9 {
+    display: flex;
+    justify-content: flex-start;
+    gap: .65rem;
+  }
+
+  .nubi-home .nubi-hero-copy .plaque {
+    min-height: 2.9rem;
+    padding-inline: .95rem;
+    font-size: .7rem;
+  }
+
+  .nubi-home .nubi-hero-copy .hidden.lg\:inline-flex { display: none !important; }
+  .nubi-home .nubi-hero-copy .lg\:hidden { display: inline-flex !important; }
+
+  .nubi-home .nubi-hero-copy dl {
+    gap: 1rem 1.35rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+  }
+
+  .nubi-home .nubi-hero-copy dl > div { min-width: 0; }
+  .nubi-home .nubi-hero-copy dl dd { font-size: .75rem; line-height: 1.5; }
+
+  .nubi-home .nubi-hero-mobile-image {
+    position: relative !important;
+    inset: auto !important;
+    order: 2;
+    display: block !important;
+    width: calc(100% - 2 * var(--nubi-gutter));
+    height: clamp(13rem, 63vw, 22rem);
+    margin: 2rem auto 0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .nubi-home .nubi-hero-mobile-image > div.absolute.inset-0 { display: none; }
+
+  .nubi-home main > section:not(.nubi-hero) > .shell {
+    padding-block: 3.5rem;
+  }
+
+  .nubi-home main > section:not(.nubi-hero) h2 {
+    font-size: clamp(2.15rem, 9vw, 3rem);
+    line-height: 1.04;
+  }
+
+  .nubi-home #evenements .shell > div:first-child {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .nubi-home #evenements .shell > div:first-child > div,
+  .nubi-home #evenements .shell > div:first-child > div:last-child {
+    width: 100%;
+    max-width: none;
+  }
+  .nubi-home #evenements li article {
+    align-items: stretch;
+    padding-block: 1.5rem;
+    text-align: left;
+  }
+  .nubi-home #evenements li article > div:first-child {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+  }
+  .nubi-home #evenements li article > div:last-child {
+    align-self: flex-end;
+  }
+
+  .nubi-home #lieu .shell > div:first-child,
+  .nubi-home #table .shell > div:first-child,
+  .nubi-home #galerie .shell > div:first-child {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .nubi-home #lieu .shell > div:first-child > div,
+  .nubi-home #table .shell > div:first-child > div,
+  .nubi-home #galerie .shell > div:first-child > div {
+    width: 100%;
+    max-width: none;
+  }
+
+  .nubi-home #lieu ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .8rem;
+    border-left: 0;
+    border-top: 0;
+  }
+  .nubi-home #lieu li > a {
+    aspect-ratio: 16 / 10;
+    min-height: 13.5rem;
+  }
+
+  .nubi-home #table ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    border-left: 0;
+    border-top: 0;
+  }
+  .nubi-home #table li { min-width: 0; }
+  .nubi-home #table li > a > span:last-child { padding: .85rem; }
+  .nubi-home #table li > a > span:last-child > span:nth-child(2) {
+    font-size: .93rem;
+  }
+  .nubi-home #table li > a > span:last-child > span:nth-child(3) {
+    min-height: 0;
+    font-size: .78rem;
+    line-height: 1.5;
+  }
+
+  .nubi-home #galerie ul { gap: .55rem; }
+  .nubi-home #galerie li { aspect-ratio: 4 / 5; }
+
+  .nubi-home #avis .shell > div:first-child { gap: 2rem; }
+  .nubi-home #avis .deck { max-width: 100%; }
+  .nubi-home #avis .deck-card { min-height: 300px; }
+  .nubi-home #avis .deck-card .p-6 { padding: 1.15rem; }
+  .nubi-home #avis .deck-card p { font-size: 1rem; line-height: 1.55; }
+  .nubi-home #avis .shell > div:first-child > div:last-child > div:last-child {
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+  }
+
+  .nubi-home main > section:last-child > .shell { padding-block: 2.75rem; }
+  .nubi-home main > section:last-child .argent { min-height: 0; border-radius: 4px; }
+  .nubi-home main > section:last-child .relative.w-full { padding: 2.15rem 1.15rem; }
+  .nubi-home main > section:last-child h2 {
+    font-size: clamp(2.55rem, 11vw, 3.6rem);
+  }
+  .nubi-home main > section:last-child .flex.flex-wrap {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .nubi-home main > section:last-child .plaque {
+    width: 100%;
+    justify-content: center;
+  }
+  .nubi-home footer { overflow-wrap: anywhere; }
+  .nubi-home footer .shell { padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nubi-home *,
+  .nubi-home *::before,
+  .nubi-home *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
