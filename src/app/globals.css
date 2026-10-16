@@ -21,24 +21,26 @@
    la saturation et on descend la valeur : `brand` #6d4b96 tient
    6,8:1 sur le blanc et reste la couleur du lieu, pas un avertissement.
 
-   TROIS COULEURS, UNE RÈGLE PAR COULEUR. Le violet du lieu est la couleur de
-   l'action et de l'endroit — c'est lui qui tient les plaques pleines et la page
-   courante. Le bleu `bleu` est une couleur de survol, pas un second fond : il
-   répond sous la main sur les liens du bandeau, sur les boutons nus, et il
-   tient la date et la flèche des rendez-vous. L'or `or` est une couleur
-   d'étiquette : les surtitres de section et les étoiles d'une note, rien
-   d'autre. Aucune des deux nouvelles ne se pose sur une photo — un voile
-   bleuté ou doré changerait la couleur d'une image, et ce n'est pas leur rôle.
+   TROIS COULEURS, UNE RÈGLE PAR COULEUR. Le violet du lieu est la couleur du
+   premier appel : il remplit la plaque pleine dès le repos, et tient la page
+   courante. L'or `or` est la couleur du second appel et de l'étiquette — filet
+   et écriture d'une plaque nue, nom de section, étoiles d'une note ; sa sœur
+   `or-clair` fait le même travail sur l'encre et sur une photo. Le gris `gris`
+   n'est pas une couleur de bouton : c'est une réponse sous la main sur les
+   liens du bandeau, et il tient la date et la flèche des rendez-vous. Aucun
+   gris ni aucun or ne se pose sur une photo — un voile teinté changerait la
+   couleur d'une image, et ce n'est pas leur rôle.
    Le marron-violet `wine` est tombé à la valeur du violet, et le crème `nacre`
    à sa teinte la plus claire ; les noms restent dans le markup — cent trois
    usages entre les composants et les verres WebGL — et ne portent plus
    qu'une alias. Ce qui était 7,6:1 (le vin sur blanc) devient 6,8:1 :
    au-dessus du AA, et c'est le seul prix de l'unité.
 
-   UN SEUL VISAGE POUR LES TITRES, À TOUTES LES TAILLES. Open Sans tient les
-   titres du téléphone au poste fixe ; le seuil de 1400 px ne retourne plus
-   l'écriture, seulement la mise en page. Le lockup NUBI reste en Revolve, sa
-   police de marque. Tout est réglé par `--font-titres`, une fois.
+   UN SEUL VISAGE POUR LES TITRES, UNE SEULE SIGNATURE POUR LE NOM. Open Sans
+   tient les titres du téléphone au poste fixe ; le seuil de 1400 px ne retourne
+   plus l'écriture, seulement la mise en page. Le mot NUBI — le lockup du bandeau
+   comme le mot monumental du hero — prend la police de la marque, Revolve, par
+   `--font-logo`. Tout se règle à deux variables : `--font-titres`, `--font-logo`.
 
    LES GRISES NE SONT PLUS NEUTRES. `ink` reste le noir de l'écriture, et les
    voiles posés sur les photos mélangent ce même noir — jamais une couleur.
@@ -94,26 +96,33 @@
   --color-brand-soft: #e9e5f1;
   --color-brand-clair: #d8cbe8; /* le filet clair des verres de la boîte */
 
-  /* --- Le bleu : une couleur de survol, pas un second fond ---
-       `bleu` est un bleu clair à peine foncé — 211°, 65 % de saturation,
-       65 % de valeur. Il ne remplace le noir d'écriture nulle part et ne se
-       pose sur aucune photo : il tient la date et la flèche des rendez-vous,
-       il répond sous la main sur les liens du bandeau et sur les boutons nus.
-       5,3:1 sur blanc, et le crème tient 5,3:1 posé dessus — assez pour un
-       libellé de 13 px. `bleu-fonce` est son état appuyé et la teinte des
-       ombres (7,8:1 dans les deux sens), `bleu-pale` la bande qu'il laisse
-       derrière lui. */
-  --color-bleu: #3a6ea5;
-  --color-bleu-fonce: #2b5480;
-  --color-bleu-pale: #e9eef6;
+  /* --- Le gris : une couleur de survol, pas un second fond ---
+       `gris` est un gris moyen, totalement neutre — 0 % de saturation, 36 %
+       de valeur. Il ne remplace le noir d'écriture nulle part et ne se pose
+       sur aucune photo : il tient la date et la flèche des rendez-vous, il
+       répond sous la main sur les liens du bandeau et sur les boutons nus.
+       6,7:1 sur blanc, et le crème tient 6,2:1 posé dessus — assez pour un
+       libellé de 13 px. `gris-fonce` est son état appuyé et la teinte des
+       ombres (9,6:1), `gris-pale` la bande qu'il laisse derrière lui.
 
-  /* --- L'or : la couleur de l'étiquette, et d'elle seule ---
-       Un laiton éteint, pas un jaune : 5,02:1 sur le blanc, ce qui laisse
-       lire les surtitres de 11 px en capitales espacées. Il ne remplit rien
-       — ni fond, ni photo, ni plaque. Il marque deux choses dans toute la
-       maison : le nom de la section, et les étoiles d'une note. Tout le
-       reste de la page reste noir, blanc et violet. */
+       La maison a eu un bleu à cette place. Il est parti le 16 octobre 2026
+       sur une demande explicite — « retire la couleur bleu aussi » —, et il
+       n'en reste que le nom des fichiers de photo, où il décrit la lumière
+       du lieu et non l'encre du site. */
+  --color-gris: #5c5c5c;
+  --color-gris-fonce: #454545;
+  --color-gris-pale: #ededed;
+
+  /* --- L'or : l'étiquette, et la seconde action ---
+       Un laiton éteint, pas un jaune : 5,02:1 sur le blanc, ce qui laisse lire
+       les surtitres de 11 px en capitales espacées et tenir le filet d'une
+       plaque nue. Il remplit la seconde action d'une rangée — « Voir la carte »
+       — et rien d'autre : ni fond, ni photo. Il marque aussi le nom de la
+       section et les étoiles d'une note. `or-clair` est sa sœur de nuit : le
+       même laiton remonté à 79 % de valeur, pour qu'un filet doré se lise sur
+       l'encre et une photo, où `#8a6a2f` tombe à 2:1. */
   --color-or: #8a6a2f;
+  --color-or-clair: #c9a349;
   /* La grille de la boîte : un filet crème à 80 %, jamais une ligne pleine. */
   --color-nuit-grille: color-mix(in srgb, var(--color-argent-clair) 80%, transparent);
 
@@ -150,12 +159,12 @@
   /* Deux élévations, teintées du bleu du survol. Sur du blanc, une ombre
      noire franche salit la page : elle reste froide et très basse. */
   --shadow-card: 0 12px 32px -26px
-    color-mix(in srgb, var(--color-bleu-fonce) 42%, transparent);
+    color-mix(in srgb, var(--color-gris-fonce) 42%, transparent);
   --shadow-photo: 0 18px 40px -28px
-    color-mix(in srgb, var(--color-bleu-fonce) 38%, transparent);
+    color-mix(in srgb, var(--color-gris-fonce) 38%, transparent);
   /* Le tiroir de la barre, à droite : la même teinte, posée de l'autre côté. */
   --shadow-tiroir: -24px 0 48px -32px
-    color-mix(in srgb, var(--color-bleu-fonce) 50%, transparent);
+    color-mix(in srgb, var(--color-gris-fonce) 50%, transparent);
   /* Les deux halos de la page de nuit : la lueur projetée autour d'un point
      et autour d'un disque. Aucun des deux n'est écrit dans un composant. */
   --shadow-lueur: 0 0 25px var(--color-lueur);
@@ -174,7 +183,7 @@
 
      Les trois noms d'avant restent en service — ils sont écrits dans une
      soixantaine de composants — et ne sont plus que des marches de
-     l'échelle : `photo` la marche 2, `chip` la 4, `plate` la 5.
+     l'échelle : `photo` la marche 2, `chip` la 4, `plate` la 1.
 
      Une règle pour toute la maison : aucune valeur de couleur n'est
      écrite dans un composant. Un littéral hexadécimal, un `rgb()` ou un
@@ -189,7 +198,22 @@
 
   --veil-photo: var(--veil-2);
   --veil-chip: var(--veil-4);
-  --veil-plate: var(--veil-5);
+
+  /* La plaque du verre dépoli : la marche 1, et non plus la 5.
+     La nappe de `GlassSurface` couvre toute la photo, du premier au dernier
+     pixel, alors que le texte ne tient que dans le bas du cadre. À 64 %
+     d'encre, elle montait le haut des bandeaux à 74 % d'obscurité — l'image
+     s'éteignait exactement là où aucune lettre ne passe — et le bas à 91 %.
+     À 12 %, le haut du cadre rend 63 % de la photo contre 26 %, et le bas en
+     garde 79 % sous le dégradé : le blanc y tient 8,0:1 même sur la terrasse
+     de jour, la plus claire des photos du site (0,354 de luminance
+     linéaire). C'est le dégradé qui porte le texte, la plaque ne fait plus
+     que le givre.
+     Ce qui a besoin d'une plaque pour lui-même — la légende de la galerie
+     accordéon, posée sur n'importe quelle photo, n'importe où dans le cadre —
+     est passé sur `--veil-chip` : à 56 %, elle rend ses 5,0:1 sur cette même
+     terrasse de jour. */
+  --veil-plate: var(--veil-1);
 
   /* --- Laque : la teinte des surfaces de verre ---
        Le verre de la maison ne peint rien : il ne fait que poser une marche du
@@ -228,7 +252,8 @@
   --nappe-lueur: color-mix(in srgb, var(--color-lueur) 40%, transparent);
 
   /* Les deux portées des plaques du bouton de la maison : le fil intérieur de
-     la nue, l'ombre portée de la pleine. */
+     la nue, l'ombre portée de la pleine. Portées pour l'instant — la plaque de
+     la maison se passe d'ombre, et son filet suffit. */
   --shadow-plaque-nue: inset 0 0 0 1px
     color-mix(in srgb, var(--color-brand) 26%, transparent);
   --shadow-plaque-pleine: 0 6px 16px -8px
@@ -356,7 +381,7 @@
   text-transform: uppercase;
   /* Le nom de la section s'écrit en laiton, pas en violet : c'est une
      étiquette, pas une action. Le violet reste aux plaques et à la page
-     courante ; le bleu reste sous la main. */
+     courante ; le gris reste sous la main. */
   color: var(--color-or);
 }
 
@@ -402,6 +427,36 @@
 @keyframes argent-courir {
   to {
     background-position: -120% 0;
+  }
+}
+
+/* Le voile d'un bandeau photo bord à bord — hero de page secondaire, bande
+   de galerie : le dégradé qui porte le texte, et lui seul.
+   Depuis que la plaque de verre ne fait plus l'obscurité (voir
+   `--veil-plate`), c'est la pente du dégradé qui tient la lecture, et elle
+   doit suivre l'endroit où le texte tombe. Sur un grand écran le bloc se
+   colle au bas de l'image ; sur téléphone le cadre est court (64 vh) et
+   l'écriture tient quatre lignes, donc le bloc occupe le milieu du cadre,
+   pile sur le ciel. La pente descend par conséquent plus haut en dessous de
+   768 px : à 40 % de la hauteur le voile est à la marche 6 au lieu de la 3,
+   soit 79 % d'encre avec la plaque et 5,5:1 de blanc sur la terrasse de
+   jour, la plus claire des photos du site. Le premier quart du cadre reste
+   à la marche 2 partout : c'est lui que l'on voulait rendre. */
+@utility voile-bandeau {
+  background-image: linear-gradient(
+    180deg,
+    var(--veil-2) 0%,
+    var(--veil-3) 45%,
+    var(--veil-6) 100%
+  );
+
+  @media (max-width: 767px) {
+    background-image: linear-gradient(
+      180deg,
+      var(--veil-2) 0%,
+      var(--veil-6) 40%,
+      var(--veil-7) 100%
+    );
   }
 }
 
@@ -622,9 +677,9 @@
    NAVIGATION
 ========================================================= */
 
-/* Lien de navigation : le filet se déploie, la couleur glisse vers le bleu.
-   C'est un des trois usages du bleu — le survol. Le repos reste `ink-soft`,
-   l'attention `bleu`, la page courante `wine-deep` : le bleu dit « sous la
+/* Lien de navigation : le filet se déploie, la couleur glisse vers le gris.
+   C'est un des trois usages du gris — le survol. Le repos reste `ink-soft`,
+   l'attention `gris`, la page courante `wine-deep` : le gris dit « sous la
    main », le violet dit « ici ». */
 .navlink {
   position: relative;
@@ -639,14 +694,14 @@
   right: 0;
   bottom: -6px;
   height: 1px;
-  background-color: var(--color-bleu);
+  background-color: var(--color-gris);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s var(--ease-nubi);
 }
 
 .navlink:hover {
-  color: var(--color-bleu);
+  color: var(--color-gris);
 }
 
 .navlink:hover::after {
@@ -745,9 +800,9 @@
          porcelaine se retire et la couleur du lieu revient entière ;
        · `.plaque-nue` — le second style, pour la seconde action d'une portée
          (voir la carte, nous écrire, appeler) : le filet seul, aucun fond, et
-         c'est le bleu du lieu qui vient le remplir sous la main. Les deux
-         couleurs se partagent donc les boutons : la pleine répond en violet,
-         la nue en bleu.
+         c'est le laiton qui vient la remplir sous la main. Les deux couleurs
+         se partagent donc les boutons : la pleine répond en violet, la nue
+         en or — et en argent sur la page de nuit, voir `.nuit`.
 
      Le lavis de la pleine est une matière de jour : posé sur une photo ou
      sur l'encre, il ferait une assiette blanche. `.plaque-nuit` retourne les
@@ -809,11 +864,15 @@
     translate: none;
   }
 
-  /* — Style 1 : la pleine — */
+  /* — Style 1 : la pleine, en violet —
+       L'appel principal se charge de la couleur du lieu dès le repos : une
+       assiette de porcelaine lavée ne se voyait pas d'abord, et le premier
+       bouton d'une rangée doit se voir. Le glacis reste — c'est la matière de
+       la maison — mais il se pose sur le violet et non plus sur le blanc. */
   .plaque-pleine {
-    border: 1px solid color-mix(in srgb, var(--color-brand) 30%, transparent);
-    background-color: transparent;
-    color: var(--color-ink);
+    border: 1px solid var(--color-brand-deep);
+    background-color: var(--color-brand);
+    color: var(--color-canvas);
   }
 
   .plaque-pleine::before {
@@ -824,17 +883,17 @@
     pointer-events: none;
     background-image: linear-gradient(
       168deg,
-      color-mix(in srgb, var(--color-nacre) 92%, var(--color-canvas)),
-      color-mix(in srgb, var(--color-argent-clair) 88%, var(--color-canvas)) 52%,
-      color-mix(in srgb, var(--color-brand-soft) 80%, var(--color-canvas))
+      color-mix(in srgb, var(--color-brand) 82%, var(--color-canvas)),
+      var(--color-brand) 52%,
+      color-mix(in srgb, var(--color-brand-deep) 92%, var(--color-ink))
     );
     transition: opacity 0.5s var(--ease-nubi);
   }
 
   .plaque-pleine:hover,
   .plaque-pleine:focus-visible {
-    background-color: var(--color-brand);
-    border-color: var(--color-brand);
+    background-color: var(--color-brand-deep);
+    border-color: var(--color-brand-deep);
     color: var(--color-canvas);
     translate: 0 -2px;
   }
@@ -856,17 +915,21 @@
     opacity: 0;
   }
 
-  /* — Style 2 : la nue — */
+  /* — Style 2 : la nue, en laiton —
+       La seconde action d'une rangée se reconnaît à ce qu'elle n'est pas
+       remplie : un filet d'or, une écriture d'or, le blanc de la page dedans.
+       Sous la main elle prend ce que la pleine a au repos — l'or devient
+       assiette, l'écriture devient crème. */
   .plaque-nue {
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-or);
     background-color: transparent;
-    color: var(--color-ink);
+    color: var(--color-or);
   }
 
   .plaque-nue:hover,
   .plaque-nue:focus-visible {
-    border-color: var(--color-bleu);
-    background-color: var(--color-bleu);
+    border-color: var(--color-or);
+    background-color: var(--color-or);
     color: var(--color-canvas);
     translate: 0 -2px;
   }
@@ -893,16 +956,16 @@
   }
 
   .plaque-nuit.plaque-nue {
-    border-color: color-mix(in srgb, var(--color-canvas) 34%, transparent);
+    border-color: var(--color-or-clair);
     background-color: transparent;
-    color: var(--color-canvas);
+    color: var(--color-or-clair);
   }
 
   .plaque-nuit.plaque-nue:hover,
   .plaque-nuit.plaque-nue:focus-visible {
-    border-color: var(--color-canvas);
-    background-color: color-mix(in srgb, var(--color-canvas) 12%, transparent);
-    color: var(--color-canvas);
+    border-color: var(--color-or-clair);
+    background-color: var(--color-or-clair);
+    color: var(--color-ink);
   }
 
   /* =========================================================
@@ -916,6 +979,14 @@
   .nuit {
     background-color: var(--color-encre);
     color: var(--color-canvas);
+
+    /* La nuit ne prend pas l'or. Son métal est l'argent — celui des barres,
+       des filets et des contours du titre — et la page de la boîte s'en tient
+       là : violet au premier appel, argent au second, aucune étiquette
+       laiton. Les deux marches `or` sont rendues grises dans ce seul
+       périmètre, et nulle part ailleurs. */
+    --color-or: var(--color-argent);
+    --color-or-clair: var(--color-argent-clair);
   }
 
   /* Le surtitre de la nuit, même fontes que l'`eyebrow` de jour : seule la
@@ -947,12 +1018,16 @@
      roule derrière elle reste devinable sous le flou.
      ========================================================= */
   .barre {
-    --barre-fond: color-mix(in srgb, var(--color-bleu-pale) 78%, transparent);
+    --barre-fond: color-mix(in srgb, var(--color-gris-pale) 78%, transparent);
     --barre-panneau: var(--color-canvas);
     --barre-pied: var(--color-surface);
     --barre-filet: var(--color-line);
-    --barre-survol: var(--color-bleu-pale);
+    --barre-survol: var(--color-gris-pale);
     --barre-nappe: color-mix(in srgb, var(--color-ink) 34%, transparent);
+    /* L'assiette du tiroir ouvert : la même glace que la nappe derrière lui,
+       72 % de page et le reste en flou. Le fond de la page roule dessous, on
+       le devine — c'est le verre d'un panneau d'atelier, pas une plaque. */
+    --barre-tiroir: color-mix(in srgb, var(--color-canvas) 72%, transparent);
     --barre-texte: var(--color-ink);
     --barre-texte-eteint: var(--color-ink-soft);
     --barre-actif: var(--color-wine-deep);
@@ -966,6 +1041,7 @@
     --barre-filet: color-mix(in srgb, var(--color-canvas) 12%, transparent);
     --barre-survol: color-mix(in srgb, var(--color-canvas) 6%, transparent);
     --barre-nappe: color-mix(in srgb, var(--color-encre) 72%, transparent);
+    --barre-tiroir: color-mix(in srgb, var(--color-encre) 78%, transparent);
     --barre-texte: var(--color-canvas);
     --barre-texte-eteint: color-mix(in srgb, var(--color-canvas) 62%, transparent);
     --barre-actif: var(--color-lueur);

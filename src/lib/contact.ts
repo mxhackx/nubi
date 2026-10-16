@@ -71,7 +71,7 @@ export const CONTACT_PAGE = {
   },
   bandeau: {
     title: "À bientôt chez NUBI.",
-    lede: "La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Cotonou.",
+    lede: "La terrasse, le bar et la nuit — et bientôt le restaurant gastronomique — votre prochaine soirée commence ici, à Cotonou.",
     primary: { label: "Réserver une table", href: "/book" },
     secondary: { label: "Voir la carte", href: "/carte" },
   },

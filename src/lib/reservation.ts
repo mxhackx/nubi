@@ -173,7 +173,7 @@ export const PRIVATISATION = {
         alt: "Les terrasses du NUBI",
       },
       {
-        name: "La table",
+        name: "Restaurant gastronomique",
         line: "Le service du restaurant, la salle et le comptoir. Un menu construit avec la cuisine.",
         image: "/images/evenement-grande-table.webp",
         alt: "Grande table dressée",

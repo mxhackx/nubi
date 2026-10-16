@@ -18,6 +18,7 @@
 ========================================================= */
 
 import { SPACES, type Space } from "./content";
+import { CARTE_COMPLETE } from "./carte";
 
 export type Photo = {
   image: string;
@@ -38,6 +39,12 @@ export type Univers = {
   /** Le nom court : fil d'Ariane, navigation, pied de page.
       La route de la page, elle, vit sur l'espace dans content.ts. */
   navLabel: string;
+  /** Page tenue courte : le lieu se montre plus qu'il ne se raconte. Le
+      gabarit garde alors le chapeau et les trois moments — pas les
+      paragraphes du récit — et il ne rend pas le bloc « la suite », qui
+      tendait vers l'univers voisin. L'accent de la galerie passe au laiton
+      clair, la couleur de l'étiquette. */
+  sobre?: boolean;
   meta: { title: string; description: string };
   hero: Block &
     Photo & {
@@ -73,6 +80,7 @@ const img = (slug: string) => `/images/${slug}.webp`;
 export const UNIVERS: Record<Space["slug"], Univers> = {
   terrasses: {
     navLabel: "La terrasse",
+    sobre: true,
     meta: {
       title: "La terrasse du NUBI — Route des Pêches, Cotonou",
       description:
@@ -114,7 +122,7 @@ export const UNIVERS: Record<Space["slug"], Univers> = {
         "la-table/calamars-ail-persil",
         "la-table/brochettes-sauces",
       ],
-      more: { label: "Voir toute la carte", href: "/carte" },
+      more: { label: "Voir toute la carte", href: CARTE_COMPLETE },
     },
     galerie: {
       eyebrow: "04 / La galerie",
@@ -191,7 +199,7 @@ export const UNIVERS: Record<Space["slug"], Univers> = {
         "cocktails/passion-royale",
         "cocktails/long-island-ice-tea",
       ],
-      more: { label: "Voir toute la carte", href: "/carte" },
+      more: { label: "Voir toute la carte", href: CARTE_COMPLETE },
     },
     galerie: {
       eyebrow: "04 / La galerie",
@@ -268,7 +276,7 @@ export const UNIVERS: Record<Space["slug"], Univers> = {
         "la-table/brochettes-sauces",
         "la-table/bowl-riz-poke",
       ],
-      more: { label: "Voir toute la carte", href: "/carte" },
+      more: { label: "Voir toute la carte", href: CARTE_COMPLETE },
     },
     galerie: {
       eyebrow: "04 / La galerie",

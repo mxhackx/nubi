@@ -69,8 +69,8 @@ export const SERIES: Serie[] = [
   },
   {
     slug: "la-table",
-    title: "La table",
-    lede: "Ce qui arrive au milieu de la table : assiettes à partager, braises et pizzas.",
+    title: "Restaurant gastronomique · bientôt",
+    lede: "Ce qui sort de la cuisine : assiettes à partager, braises et pizzas.",
     photos: [
       photo("plat-poisson-braise", "Poisson braisé au feu de bois"),
       photo("plat-calamars-ail-persil", "Calamars à l'ail et au persil"),

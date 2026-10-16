@@ -409,17 +409,17 @@ export const CARTE: CarteSection[] = [
     title: "Cocktails",
     subtitle: "Signatures, spritz & mojitos",
     intro:
-      "Dix-sept recettes préparées à la commande par notre bar, de l’apéritif sur la terrasse jusqu’à la fermeture de la nuit.",
+      "Des recettes préparées à la commande par notre bar, de l’apéritif sur la terrasse jusqu’à la fermeture de la nuit.",
     image: img("bar-cocktails-neon"),
     alt: "Cocktails alignés au comptoir",
     families: parFamille(cocktails),
   },
   {
     slug: "la-table",
-    title: "La table",
+    title: "Restaurant gastronomique · bientôt",
     subtitle: "Braisés, grillades & à partager",
     intro:
-      "Une cuisine généreuse qui se commande au milieu de la table : braisés au feu de bois, grillades, pizzas et fruits de mer.",
+      "Une cuisine généreuse qui se commande à partager : braisés au feu de bois, grillades, pizzas et fruits de mer.",
     image: img("evenement-grande-table"),
     alt: "Grande table dressée au NUBI",
     families: parFamille(plats),
@@ -480,3 +480,8 @@ export function cheminFiche(slug: string) {
 export function familleFiche(slug: string) {
   return FICHE[slug]?.famille ?? "La carte";
 }
+
+/* La carte complète ne vit pas sur ce site : elle est sur celui du bar. Une
+   seule adresse dans le dépôt, pour ne pas avoir à la reprendre à chaque
+   endroit où elle se montre. */
+export const CARTE_COMPLETE = "https://nubibar.com";

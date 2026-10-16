@@ -25,6 +25,11 @@ export const CONTACT = {
   whatsapp: "https://wa.me/2290167210332",
   email: "bonjour@nubi.bj",
   instagram: "https://www.instagram.com/nubi.cotonou",
+  /* La nuit se voit sur le compte, pas sur le site. Le bouton « Play » du
+     hero de nuit y mène, onglet Réels : le compte n'a pas encore de lien
+     propre pour une vidéo unique, et cette adresse est le seul endroit du
+     dépôt où la changer le jour venu. */
+  reels: "https://www.instagram.com/nubi.cotonou/reels/",
   maps: "https://www.google.com/maps/search/?api=1&query=NUBI+Togbin+Route+des+Peches+Cotonou+Benin",
 } as const;
 

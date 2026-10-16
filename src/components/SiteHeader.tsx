@@ -394,13 +394,18 @@ export default function SiteHeader({
 
       {/* Le tiroir : il entre par la droite, comme partout ailleurs sur la
           maison. La liste reste la même — les entrées de `ROUTES`, sans
-          « Réserver », qui est déjà collée au bas du panneau. */}
+          « Réserver », qui est déjà collée au bas du panneau —, mais elle
+          s'est dépouillée de ses icônes : à 390 px, un pictogramme de 16 px
+          devant un libellé de 17 px ne disait rien que le libellé ne dise
+          déjà, et il décalait la colonne de texte.
+          Le fond est une glace, pas une plaque : 72 % de page et un flou
+          derrière, comme un panneau d'atelier posé sur la vitre. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
         inert={!mobileOuvert}
-        className={`fixed inset-y-0 right-0 z-50 flex w-[min(88vw,380px)] flex-col border-l border-[var(--barre-filet)] bg-[var(--barre-panneau)] text-[var(--barre-texte)] shadow-[var(--shadow-tiroir)] transition-transform duration-500 ease-[var(--ease-nubi)] min-[1120px]:hidden ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-[min(88vw,380px)] flex-col border-l border-[var(--barre-filet)] bg-[var(--barre-tiroir)] text-[var(--barre-texte)] shadow-[var(--shadow-tiroir)] backdrop-blur-2xl backdrop-saturate-[1.6] transition-transform duration-500 ease-[var(--ease-nubi)] min-[1120px]:hidden ${
           mobileOuvert ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -419,7 +424,6 @@ export default function SiteHeader({
         <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-label="Sections">
           <ul className="divide-y divide-[var(--barre-filet)] border-b border-[var(--barre-filet)]">
             {ROUTES.filter((route) => route.href !== "/book").map((route) => {
-              const Icone = ICONES_NAV[route.href] ?? MapPin;
               const actif = surRoute(pathname, route.href);
 
               return (
@@ -434,11 +438,6 @@ export default function SiteHeader({
                     }`}
                     aria-current={actif ? "page" : undefined}
                   >
-                    <Icone
-                      className={`h-4 w-4 shrink-0 ${
-                        actif ? "text-[var(--barre-actif)]" : "text-[var(--barre-texte-eteint)]"
-                      }`}
-                    />
                     <span className="min-w-0 flex-1 text-[1.0625rem] leading-tight">
                       {route.name}
                     </span>

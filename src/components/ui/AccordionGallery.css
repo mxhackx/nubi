@@ -126,8 +126,11 @@
 /* --- Ouvert : titre, badge et phrase, en cascade --- */
 
 /* La légende se tient sur une plaque, comme sur les cartes d'événements :
-   posée à 12 px du bord, rayon 6, teinte --veil-plate. Sans elle, un mot
-   clair sur une photo claire (les bacs du NUBI, à midi) devenait illisible. */
+   posée à 12 px du bord, rayon 6, teinte --veil-chip. Sans elle, un mot
+   clair sur une photo claire (les bacs du NUBI, à midi) devenait illisible :
+   à 56 % d'encre, elle rend 5,0:1 sur la plus claire des photos du site.
+   Elle n'est pas descendue avec --veil-plate, qui n'assombrit plus les
+   bandeaux que partout et pour rien — elle, elle porte un texte. */
 .acc__body {
   position: absolute;
   inset: auto 12px 12px;
@@ -137,7 +140,7 @@
   gap: 8px;
   padding: 16px 18px 18px;
   border-radius: 6px;
-  background-color: var(--veil-plate);
+  background-color: var(--veil-chip);
 }
 
 .acc__head {

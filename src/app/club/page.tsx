@@ -129,7 +129,17 @@ const CADRE =
 
 /* Le mot superposé de nubi : deux fantômes contourés derrière la lettre
    pleine, l'un dans la couleur de la nuit, l'autre en crème éteint. Sur
-   l'encre, la lettre pleine reste crème ; seul le contour porte la couleur. */
+   l'encre, la lettre pleine reste crème ; seul le contour porte la couleur.
+
+   Le visage est celui du nom — `--font-logo`, Revolve — et non celui des
+   titres : « NUBI AFTER DARK » est la signature de la page, pas une phrase.
+   Le crantage reste porté par chaque appel, comme avant.
+
+   Les retraits et les contours des fantômes sont en `em`, calés sur la
+   mesure du poste fixe (259,2 px de corps) : à 7 px fixes, le décalage
+   d'un fantôme valait 2,7 % du corps sur PC et 8,8 % à 390 px, où le mot
+   ne dépasse pas 80 px. En `em`, la composition de 1440 px est inchangée
+   au pixel près et celle du téléphone se dégage. */
 function Mot({
   children,
   lueur = "var(--color-lueur)",
@@ -142,26 +152,31 @@ function Mot({
   className?: string;
 }) {
   return (
-    <span className={`face-display relative block w-fit select-none ${className}`}>
+    <span className={`font-[family-name:var(--font-logo)] relative block w-fit select-none ${className}`}>
       <span
         aria-hidden="true"
-        className="absolute left-[7px] top-[5px] text-transparent opacity-70"
-        style={{ WebkitTextStroke: `2px ${lueur}`, filter: `drop-shadow(0 0 18px ${lueur})` }}
+        className="absolute left-[0.027em] top-[0.0193em] text-transparent opacity-70"
+        style={{
+          WebkitTextStroke: `0.0077em ${lueur}`,
+          filter: `drop-shadow(0 0 0.07em ${lueur})`,
+        }}
       >
         {children}
       </span>
 
       <span
         aria-hidden="true"
-        className="absolute left-[-6px] top-[-3px] opacity-60"
-        style={{ WebkitTextStroke: "1px color-mix(in srgb, var(--color-canvas) 35%, transparent)" }}
+        className="absolute left-[-0.0232em] top-[-0.0116em] opacity-60"
+        style={{
+          WebkitTextStroke: "0.0039em color-mix(in srgb, var(--color-canvas) 35%, transparent)",
+        }}
       >
         {children}
       </span>
 
       <span
         className={`relative block ${contour ? "text-transparent" : "text-canvas"}`}
-        style={{ WebkitTextStroke: contour ? "2px var(--color-canvas)" : "0px transparent" }}
+        style={{ WebkitTextStroke: contour ? "0.0077em var(--color-canvas)" : "0px transparent" }}
       >
         {children}
       </span>
@@ -215,19 +230,24 @@ export default function NuitPage() {
               className="object-cover"
             />
 
-            <div className="absolute inset-0 bg-[var(--veil-5)]" />
+            {/* La photo se voit : c'est une nuit, pas un mur d'encre. Le plat
+                de voile descend de 64 % à 28 %, et la nappe de gauche — celle
+                que lit le titre — de l'encre pleine à 76 %. Le blanc du titre
+                tient 16:1 sur une façade déjà sombre (0,03 de luminance),
+                l'allègement ne coûte donc rien à la lecture. */}
+            <div className="absolute inset-0 bg-[var(--veil-2)]" />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(90deg, var(--color-ink) 0%, var(--veil-3) 45%, var(--veil-1) 100%)",
+                  "linear-gradient(90deg, var(--veil-6) 0%, var(--veil-2) 45%, transparent 100%)",
               }}
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, var(--veil-3) 0%, transparent 45%, var(--color-encre) 96%)",
+                  "linear-gradient(180deg, var(--veil-2) 0%, transparent 45%, var(--color-encre) 96%)",
               }}
             />
           </div>
@@ -246,12 +266,9 @@ export default function NuitPage() {
                 NUBI — la boîte de nuit à Cotonou, bar, cocktails et soirées
               </h1>
 
-              <Reveal>
-                <div className="mb-10">
-                  <span className="eyebrow-nuit">Cotonou · Bénin · Chaque nuit</span>
-                </div>
-              </Reveal>
-
+              {/* La ligne « Cotonou · Bénin · Chaque nuit » a été retirée : le
+                  titre dit déjà la nuit, et la ville se lit dans le bandeau et
+                  au pied de page. Les trois mots montent donc d'un cran. */}
               <div className="relative">
                 <Reveal>
                   <div className="relative z-30">
@@ -414,12 +431,13 @@ export default function NuitPage() {
 
             <div className="grid gap-6 md:grid-cols-3">
               {VERRES.map((item, index) => (
-                /* Sur téléphone, la liste s'arrête à quatre verres : la page
-                   est déjà longue et les deux derniers ne font que défiler. */
+                /* Trois verres sur téléphone — la page est déjà longue et le
+                   rang ne tient pas — , les six dès qu'un rang de trois tient
+                   la largeur, c'est-à-dire sur tablette et à l'atelier. */
                 <Reveal
                   key={item.slug}
                   delay={(index % 3) * 90}
-                  className={index >= 4 ? "max-md:hidden" : undefined}
+                  className={index >= 6 ? "hidden" : index >= 3 ? "max-md:hidden" : undefined}
                 >
                   <article
                     className={`group relative h-full overflow-hidden rounded-[var(--radius-card)] border border-canvas/10 transition-all duration-500 hover:border-lueur ${
@@ -503,9 +521,14 @@ export default function NuitPage() {
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center">
+            {/* Le disque ne mène plus à la galerie du site : la nuit se regarde
+                en vidéo, et la vidéo est sur le compte. Un onglet neuf, pour
+                ne pas quitter la maison. */}
             <Link
-              href="/galerie"
-              aria-label="Voir les nuits du NUBI en galerie"
+              href={CONTACT.reels}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Voir les vidéos du NUBI sur Instagram"
               className="group flex size-36 items-center justify-center rounded-full bg-lueur shadow-[0_0_80px_rgba(180,149,214,0.45)] transition duration-500 hover:scale-[1.08] hover:rotate-6 md:size-48"
             >
               <Play

@@ -62,14 +62,9 @@ export default function SubpageHero({
             className="object-cover"
           />
 
-          <div
-            className="absolute inset-0"
-            aria-hidden="true"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--veil-2) 0%, var(--veil-3) 45%, var(--veil-6) 100%)",
-            }}
-          />
+          {/* Le dégradé qui porte le texte — et lui seul, la plaque de verre
+              ne faisant plus l'obscurité. Voir `voile-bandeau`. */}
+          <div className="voile-bandeau absolute inset-0" aria-hidden="true" />
 
           <GlassSurface
             className="absolute inset-0"

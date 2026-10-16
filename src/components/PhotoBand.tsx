@@ -48,14 +48,9 @@ export default function PhotoBand({
             className="object-cover"
           />
 
-          <div
-            className="absolute inset-0"
-            aria-hidden="true"
-            style={{
-              background:
-                "linear-gradient(180deg, var(--veil-2) 0%, var(--veil-3) 48%, var(--veil-6) 100%)",
-            }}
-          />
+          {/* Le dégradé qui porte le texte, le même que les heroes de page :
+              la pente se redresse sur téléphone, voir `voile-bandeau`. */}
+          <div className="voile-bandeau absolute inset-0" aria-hidden="true" />
 
           <GlassSurface
             className="absolute inset-0"

@@ -158,8 +158,8 @@ export const AGENDA = {
     eyebrow: "02 / Les rendez-vous",
     /* Le surtitre de la bande d'encre, en bout de parcours. */
     eyebrowBande: "NUBI · Filtres",
-    title: "Trouver sa soirée.",
-    lede: "Par genre de soirée, par mois ou par jour de la semaine. Les rendez-vous passés restent visibles.",
+    title: "Trouver son événement.",
+    lede: "Par genre d'événement, par mois ou par jour de la semaine. Les rendez-vous passés restent visibles.",
     recherche: "Rechercher un événement",
     categorie: "Catégorie",
     categorieToutes: "Toutes les catégories",
@@ -172,7 +172,7 @@ export const AGENDA = {
     un: "{n} événement",
     autre: "{n} événements",
   },
-  mois: { un: "{n} soirée", autre: "{n} soirées" },
+  mois: { un: "{n} événement", autre: "{n} événements" },
   vide: {
     eyebrow: "Aucun résultat",
     title: "Aucun événement trouvé.",
@@ -183,7 +183,7 @@ export const AGENDA = {
   types: {
     eyebrow: "04 / Univers",
     title: "Types d’événements.",
-    lede: "Des expériences pensées autour de la table, de la musique, du mouvement et de la nuit.",
+    lede: "Des expériences pensées autour du bar, de la cuisine, de la musique et de la nuit.",
     action: "Filtrer sur ce type",
   },
   fiche: {
@@ -199,7 +199,7 @@ export const AGENDA = {
     next: "Suivant",
     reserve: "Réserver une table",
     backToAgenda: "Revenir à l’agenda",
-    passe: "Cette soirée est passée.",
+    passe: "Cet événement est passé.",
     acces: "Accès libre, tables conseillées",
   },
   bandeau: {

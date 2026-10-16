@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import Subpage from "./Subpage";
 import SubpageHero from "./SubpageHero";
 import Section from "./ui/Section";
@@ -22,6 +23,11 @@ import { UNIVERS } from "@/lib/univers";
    bande photo, extrait de carte, galerie, suite, bandeau. Ce qui change
    tient dans src/lib/univers.ts et src/lib/maison.ts, pas dans le JSX —
    c'est ce qui garde les trois pages au même rythme.
+
+   Le drapeau `sobre` d'un univers retire deux choses et rien d'autre : les
+   paragraphes du récit, qui doublent le chapeau, et le bloc « la suite ».
+   La page tenue reste donc hero, une phrase, trois moments, une bande
+   photo, quatre fiches à commander, la galerie, le bandeau.
 
    Le récit de l'espace (ses paragraphes et ses trois moments) vient de
    maison.ts : la page le reprend en entier, là où /about n'en montre
@@ -82,13 +88,15 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
           <Reveal>
             <p className="text-[1.0625rem] leading-relaxed">{univers.kicker}</p>
           </Reveal>
-          <div className="space-y-4 leading-relaxed text-ink-soft">
-            {paragraphes.map((paragraphe, index) => (
-              <Reveal key={paragraphe} delay={80 + index * 70}>
-                <p className="text-[0.9375rem]">{paragraphe}</p>
-              </Reveal>
-            ))}
-          </div>
+          {!univers.sobre && (
+            <div className="space-y-4 leading-relaxed text-ink-soft">
+              {paragraphes.map((paragraphe, index) => (
+                <Reveal key={paragraphe} delay={80 + index * 70}>
+                  <p className="text-[0.9375rem]">{paragraphe}</p>
+                </Reveal>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mt-14 border-t border-[var(--color-line)] pt-12">
@@ -128,8 +136,25 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
           />
         }
         aside={
-          <Link href={univers.carte.more.href} className="navlink font-medium text-ink">
-            {univers.carte.more.label}
+          /* « Voir toute la carte » mène dehors, à la carte complète.
+             L'étiquette est en or sur la page tenue — c'est sa couleur —
+             et le gris reste sous la main : la maison ne fait pas exception. */
+          <Link
+            href={univers.carte.more.href}
+            target={univers.carte.more.href.startsWith("http") ? "_blank" : undefined}
+            rel={
+              univers.carte.more.href.startsWith("http") ? "noopener noreferrer" : undefined
+            }
+            className="group inline-flex items-center gap-3 text-[0.6875rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300"
+          >
+            <span
+              className={`border-b border-transparent pb-0.5 transition-colors duration-300 group-hover:border-gris group-hover:text-gris ${
+                univers.sobre ? "text-or" : "text-ink"
+              }`}
+            >
+              {univers.carte.more.label}
+            </span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         }
       >
@@ -156,25 +181,35 @@ export default function UniversPage({ slug }: { slug: Space["slug"] }) {
           expandRatio={0.46}
           gap={8}
           overlayColor="var(--veil-photo)"
+          /* Sur la page tenue, le numéro de panneau prend le laiton clair —
+             la couleur de l'étiquette — et non la brume violette : l'or tient
+             la page, le violet reste au premier appel. `or-clair` et non
+             `or` : posé sur le voile d'une photo, le laiton mesuré tombe à
+             2:1, sa sœur de nuit à 7,94:1. */
+          accentColor={univers.sobre ? "var(--color-or-clair)" : "var(--color-brand-soft)"}
           parallax={26}
           duration={0.6}
           sizes="(max-width: 767px) 87vw, 40vw"
         />
       </Section>
 
-      {/* 05 — la suite, vers l'univers voisin ou vers l'accueil */}
-      <Section id="suite">
-        <PhotoSplit
-          eyebrow={univers.suite.eyebrow}
-          title={univers.suite.title}
-          lede={univers.suite.lede}
-          image={univers.suite.image}
-          alt={univers.suite.alt}
-          position={univers.suite.position}
-          link={univers.suite.link}
-          display={univers.suite.display}
-        />
-      </Section>
+      {/* 05 — la suite, vers l'univers voisin ou vers l'accueil. La page
+          tenue s'arrête à sa galerie : elle n'a rien à ajouter avant le
+          bandeau, et le bandeau est déjà la porte de sortie. */}
+      {!univers.sobre && (
+        <Section id="suite">
+          <PhotoSplit
+            eyebrow={univers.suite.eyebrow}
+            title={univers.suite.title}
+            lede={univers.suite.lede}
+            image={univers.suite.image}
+            alt={univers.suite.alt}
+            position={univers.suite.position}
+            link={univers.suite.link}
+            display={univers.suite.display}
+          />
+        </Section>
+      )}
 
       <ReserveBand
         title={univers.bandeau.title}

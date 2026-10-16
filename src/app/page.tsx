@@ -716,20 +716,46 @@ function Hero() {
             s'étirer. */}
         <div className="flex flex-col text-center grand:justify-center grand:text-left">
           <div>
+            {/* ESSAI — la nature de nubi sur notre structure. Le marqueur de
+                section devient un filet de 3 rem suivi d'une micro-capitale
+                numérotée, espacée à 0.35em : c'est ainsi que la page de
+                référence annonce chacun de ses mouvements. Rien n'est posé
+                sur le token partagé `eyebrow`, qui garde sa couleur de
+                laiton partout ailleurs — le balayage ne viendra qu'après
+                feu vert. */}
             <Reveal>
-              <p className="eyebrow text-canvas/85 grand:text-or">
-                {CONTACT.district} · {CONTACT.city} — Bar, table et nuit
-              </p>
+              <div className="flex items-center justify-center gap-4 grand:justify-start">
+                <span
+                  aria-hidden="true"
+                  className="h-px w-12 bg-canvas/45 grand:bg-[var(--color-line-strong)]"
+                />
+                <span className="text-[0.625rem] uppercase tracking-[0.35em] text-canvas/75 grand:text-ink-soft">
+                  01 — {CONTACT.district} · {CONTACT.city}
+                </span>
+              </div>
             </Reveal>
 
+            {/* Le mot, à l'échelle du lieu. La page de référence écrit NUBI à
+                26vw, conduite 0.68, resserée à -0.045em : le nom tient
+                l'écran, et la phrase passe au rang de dessous de titre. Le
+                corps est borné par la colonne, pas par le viewport — à 13vw
+                sur un poste fixe, le mot déborderait sur la photo.
+                Et le mot prend la police du lockup, non celle des titres : à
+                quatre capitales, Revolve ne se casse pas, elle signe. */}
             <Reveal delay={90}>
-              <h1 className="face-display mt-6 text-[clamp(1.9rem,3.6vw,2.6rem)] leading-[1.12] text-canvas grand:text-ink">
-                On vient pour un verre, on reste pour la nuit.
+              <h1 className="mt-5 font-[family-name:var(--font-logo)] text-[clamp(4.5rem,19vw,9rem)] leading-[0.72] tracking-[-0.045em] text-canvas grand:text-ink">
+                NUBI
               </h1>
             </Reveal>
 
             <Reveal delay={170}>
-              <p className="mx-auto mt-6 max-w-xl text-[0.9375rem] grand:mx-0 leading-relaxed text-canvas/82 grand:text-ink-soft">
+              <p className="mx-auto mt-7 max-w-xl text-[1.0625rem] leading-snug text-canvas/90 grand:mx-0 grand:text-ink">
+                On vient pour un verre, on reste pour la nuit.
+              </p>
+            </Reveal>
+
+            <Reveal delay={210}>
+              <p className="mx-auto mt-3 max-w-xl text-[0.9375rem] grand:mx-0 leading-relaxed text-canvas/72 grand:text-ink-soft">
                 Des terrasses face à la Route des Pêches, un comptoir de cocktails signatures,
                 une piste qui se remplit après minuit — et, bientôt, un restaurant gastronomique.
               </p>
@@ -939,9 +965,9 @@ function Events() {
 
                     {/* ÉCRITURE — la date, l'heure et le lieu se lisent dans la
                         même étiquette, au-dessus du titre : plus rien n'est
-                        colonne à part. La date se lit en bleu — c'est le rendez-vous qui répond sous la main, pas le lieu. */}
+                        colonne à part. La date se lit en gris — c'est le rendez-vous qui répond sous la main, pas le lieu. */}
                     <div className="w-full md:w-auto">
-                      <p className="text-[0.625rem] font-medium uppercase tracking-[0.22em] text-bleu">
+                      <p className="text-[0.625rem] font-medium uppercase tracking-[0.22em] text-gris">
                         {dayNumber(event.startsAt)} {monthShort(event.startsAt)} ·{" "}
                         {timeRange(event.startsAt, event.endsAt)}
                       </p>
@@ -956,8 +982,8 @@ function Events() {
                       </p>
                     </div>
 
-                    {/* FLECHE — le carré se remplit de bleu : la ligne entière répond sous la main. */}
-                    <div className="flex h-11 w-11 items-center justify-center border border-[var(--color-line-strong)] text-ink-soft transition-all duration-500 group-hover:border-bleu group-hover:bg-bleu group-hover:text-canvas">
+                    {/* FLECHE — le carré se remplit de gris : la ligne entière répond sous la main. */}
+                    <div className="flex h-11 w-11 items-center justify-center border border-[var(--color-line-strong)] text-ink-soft transition-all duration-500 group-hover:border-gris group-hover:bg-gris group-hover:text-canvas">
                       <ArrowUpRight
                         className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -1122,7 +1148,7 @@ function LaTable() {
         <div className="flex flex-col items-center gap-y-6 text-center md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4 md:text-left">
           <div>
             <Reveal>
-              <p className="eyebrow">La table</p>
+              <p className="eyebrow">Restaurant gastronomique · bientôt</p>
             </Reveal>
             <Reveal delay={80}>
               <h2 className="face-display mt-5 text-[clamp(2.1rem,4.8vw,3.2rem)]">
