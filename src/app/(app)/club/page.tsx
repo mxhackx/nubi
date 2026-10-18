@@ -10,7 +10,6 @@ import {
   CalendarDays,
   MapPin,
   Play,
-  Sparkles,
 } from "lucide-react";
 import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
 import { COLORS, CONTACT } from "@/lib/nubi/brand";
@@ -72,19 +71,6 @@ const pills = [
   { number: "01", label: "FOOD", color: COLORS.or },
   { number: "02", label: "MUSIC", color: COLORS.lumiere },
   { number: "03", label: "PEOPLE", color: COLORS.ivoireEteint },
-];
-
-const marqueeWords = [
-  "NUBI",
-  "FOOD",
-  "MUSIC",
-  "NIGHT",
-  "COTONOU",
-  "ENERGY",
-  "NUBI",
-  "FOOD",
-  "MUSIC",
-  "NIGHT",
 ];
 
 /* Six photos, douze colonnes et huit rangées : la mosaïque se pose par
@@ -263,9 +249,11 @@ export default function NubiNightPage() {
             className="h-full w-full object-cover"
           />
 
-          <div className="absolute inset-0 bg-noir/60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
+          {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
+              tout le cadre. La boîte reste sombre, mais la façade du fond se
+              voit — deux nappes directionnelles seulement. */}
+          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
         </div>
 
         <Glow color={COLORS.vert} opacity="45" size={400} className="left-[-15%] top-[15%]" />
@@ -442,36 +430,10 @@ export default function NubiNightPage() {
         </motion.div>
       </section>
 
-      <section className="relative z-10 overflow-hidden border-y border-noir/20 bg-argent py-5 text-noir">
-        <motion.div
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          className="flex w-max items-center"
-        >
-          {[...Array(2)].map((_, index) => (
-            <div key={index} className="flex items-center">
-              {marqueeWords.map((item, i) => (
-                <div key={`${index}-${i}`} className="flex items-center">
-                  <span
-                    className={`mx-8 text-2xl tracking-[-0.02em] md:text-4xl ${
-                      item === "NUBI" ? "font-revolve" : ""
-                    }`}
-                  >
-                    {item}
-                  </span>
-
-                  <Sparkles size={24} />
-                </div>
-              ))}
-            </div>
-          ))}
-        </motion.div>
-      </section>
-
+      {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
+          un bandeau blanc plein travers la nuit de la page, avec ses mots en
+          boucle, cassait le contre-jour du hero et de « NOT JUST A NIGHT. ».
+          Rien ne la remplace — la page descend du noir au noir. */}
       <section className="relative overflow-hidden py-28 md:py-40">
         <Glow color={COLORS.vert} opacity="40" size={450} className="right-[-20%] top-[10%]" />
         <Glow color={COLORS.argent} opacity="14" size={400} className="bottom-[-20%] left-[-15%]" />
@@ -646,9 +608,17 @@ export default function NubiNightPage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-noir/45" />
+        {/* Le voile plat `bg-noir/45` est retiré : la soirée néon se voit.
+            Seule la bande du bas reste pleine, pour les libellés.
 
-        <div className="absolute inset-0 bg-gradient-to-r from-vert/60 via-transparent to-or/40 mix-blend-screen" />
+            La nappe `from-vert/60 via-transparent to-or/40` posée en
+            `mix-blend-screen` sur tout le cadre saute à son tour : mesurée sur
+            la photo elle portait la chroma à 1,11 fois celle de l'image — une
+            couleur ajoutée, pas reprise — et voilait 90 % du cadre. Un screen
+            n'enlève pas de lumière, il en repose une qui n'est pas dans la
+            scène. Le vert et l'or restent là où ils sont nommés : le bouton,
+            les libellés. */}
+        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-noir/85 to-transparent" />
 
         <div className="absolute inset-0 flex items-center justify-center">
           <motion.div
@@ -762,16 +732,19 @@ export default function NubiNightPage() {
 
             <div>
               <p className="mb-8 max-w-[450px] text-sm leading-7 text-ivoire/70">
-                Une table, un groupe, une soirée. Réservez votre espace et
-                venez vivre <span className="font-revolve">NUBI</span>.
+                Une table, un groupe, une soirée. Les nuits s&apos;annoncent à
+                l&apos;agenda : choisissez la vôtre et venez vivre{" "}
+                <span className="font-revolve">NUBI</span>.
               </p>
 
+              {/* La page garde sa porte de nuit — l'agenda des soirées.
+                  La réservation est déjà dans le header et dans le pied. */}
               <Link
-                href="/book"
+                href="/blog"
                 className="nubi-bouton group inline-flex items-center gap-4 px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em]"
               >
                 <CalendarDays size={20} />
-                Réserver une table
+                Voir l&apos;agenda des soirées
 
                 <ArrowRight
                   size={20}
@@ -839,11 +812,15 @@ export default function NubiNightPage() {
         </div>
       </section>
 
+      {/* La boîte ne referme pas sur une réservation, déjà dans le header et
+          dans le pied : elle propose sa porte à elle, la salle entière. */}
       <ReserveBanner
         eyebrow="NUBI · Cotonou · La nuit"
         title="La nuit"
         accent="commence."
-        lead="Une table, une musique, une énergie. Cotonou after dark, quand la lumière baisse et que NUBI s'allume."
+        lead="Une table, une musique, une énergie. La salle, la scène et les sons s'ouvrent aussi en exclusivité, pour vos nuits privées."
+        cta="Privatiser la boîte"
+        ctaHref="/privatisation"
       />
     </main>
   );

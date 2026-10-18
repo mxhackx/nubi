@@ -42,8 +42,8 @@ export default function AboutPage() {
         title="Un lieu."
         accent="Une culture."
         lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
-        cta="Réserver"
-        ctaHref="/book"
+        cta="Nous trouver"
+        ctaHref="/contact"
         tone="or"
         footer={
           <>
@@ -109,13 +109,25 @@ export default function AboutPage() {
                 index !== principles.length - 1 ? "md:border-r" : ""
               }`}
             >
+              {/* Pleine lumière, pleine couleur : la bande du bas porte
+                  seule l'écriture (loi du 2026-10-17, « on va aussi eviter
+                  d'assombrir certaines images »). BANDE = BLOC DE TEXTE : à
+                  `h-[48%]` les titres de 38 px tombaient à 1,96-2,88:1 au min ;
+                  à 54 % et `via` 85 ils tiennent 3,65 à 6,62 et le corps 5,52 à
+                  7,43, 0 % sous les seuils. Le liseré du haut suit la même loi,
+                  relevé à 18 % depuis un noir opaque passé à 85 % à mi-course :
+                  le numéro de 10 px, à 34 px du bord, ne tenait que 3,77-3,81
+                  sur le plateau de fruits de mer et le décor fleuri ; il lit
+                  désormais 13,1 à 15,8. */}
               <img
                 src={item.image}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[0.9] transition duration-1000 group-hover:scale-105 group-hover:opacity-100 group-hover:saturate-100"
+                className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/45 to-noir/10" />
+              <div className="absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-noir via-noir/85 to-transparent" />
+
+              <div className="absolute inset-x-0 top-0 h-[18%] bg-gradient-to-b from-noir via-noir/85 to-transparent" />
 
               <div className="relative flex min-h-[560px] flex-col justify-between p-7 md:p-9">
                 <span className="text-[10px] tracking-[0.25em] text-metal">
@@ -147,10 +159,10 @@ export default function AboutPage() {
               <img
                 src={NUBI_IMAGES.comptoirService}
                 alt="La cuisine de NUBI"
-                className="h-full w-full object-cover saturate-[0.85] transition duration-1000 hover:scale-105"
+                className="h-full w-full object-cover transition duration-1000 hover:scale-105"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/75 to-transparent" />
 
               <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 {CONTACT.address.district} · {CONTACT.address.city}
@@ -192,11 +204,14 @@ export default function AboutPage() {
           src={NUBI_IMAGES.terrasseFacadeJour}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover saturate-[0.8] brightness-[0.65]"
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-noir/55" />
-        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/50 to-transparent" />
+        {/* Le voile plat `bg-noir/55` et le `brightness-[0.65]` cumules
+            eteignaient la facade sur toute la surface : l'unique appui du
+            texte est desormais la nappe de gauche, qui ne couvre que la
+            moitie ou le texte tombe. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/60 to-transparent" />
 
         <div className="nubi-shell relative z-10 flex min-h-[85vh] flex-col justify-end py-28">
           <div className="grid gap-14 lg:grid-cols-12">
@@ -266,11 +281,12 @@ export default function AboutPage() {
 
       {/* Cette bande de lien était une bande d'encre : sur la page de jour,
           le titre sans classe de couleur héritait de l'encre et disparaissait
-          sur le noir. Elle prend l'argent, le reflet froid qui sert déjà de
-          nuance sur la carte. Le survol garde une écriture claire, parce que
-          `--nubi-or` vaut le violet profond sur le jour et que l'encre ne s'y
-          lit pas (2,9). */}
-      <section className="border-t border-ivoire/10 bg-argent">
+          sur le noir. Elle avait pris l'argent, l'argent est retiré du site :
+          elle reprend le blanc de la page et le filet du haut suffit à la
+          séparer. Le titre dit sa couleur lui-même (`text-noir`) et le survol
+          garde une écriture claire, parce que `--nubi-or` vaut le violet
+          profond sur le jour et que l'encre ne s'y lit pas (2,9). */}
+      <section className="border-t border-ivoire/10">
         <div className="nubi-shell">
           <Link
             href="/events"
@@ -296,12 +312,16 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* La page se ferme sur les images du lieu : la réservation occupe déjà
+          le header et le pied, et l'histoire se voit mieux qu'elle ne se promet. */}
       <ReserveBanner
         eyebrow="NUBI · À propos"
         title="Venez vivre"
         accent="l'expérience."
         lead="Une table, un verre, une soirée ou simplement l'envie de découvrir NUBI."
         tone="or"
+        cta="Le lieu en images"
+        ctaHref="/galerie"
       />
     </main>
   );

@@ -292,14 +292,29 @@ export function PageHero({
         className="absolute inset-0 h-full w-full object-cover"
       />
 
-      <div className="absolute inset-0 bg-noir/60" />
-      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/45 to-noir/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/40" />
-      {/* L'halo du hero n'est plus une hexagonale par ton : c'est
-          `--nubi-halo`, la nappe du lieu (argent sur le site, ciel sur
-          l'agenda et le dehors, braise sur les tables, néon dans la boîte).
-          Le `tone`, lui, ne sert plus qu'aux écritures pleines. */}
-      <Glow opacity="22" className="-left-32 top-1/3" />
+      {/* LOI DU 2026-10-17 (« on va aussi eviter d'assombrir certaines
+          images ») : le voile PLAT `bg-noir/60` est retiré. Étalé sur tout le
+          cadre, il grisait aussi la moitié droite où ne tombe aucun texte —
+          cumulé aux deux nappes, le hero ne rendait plus qu'une photo à
+          10-20 % de sa lumière. Il reste DEUX nappes directionnelles, calées
+          sur le texte : la colonne de gauche (le titre est en bas à gauche,
+          sous `max-w-5xl`) et le pied du cadre. La nappe horizontale est
+          montée de 45 % à 55 % pour que la colonne d'écriture n'y perde rien
+          pendant que le reste du cadre respire. */}
+      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
+      {/* Le halo du hero est retiré, et c'est à lire comme une loi : posé
+          APRÈS l'image, ce cercle de 500 px en `var(--nubi-halo)` à 22 %
+          (argent-profond-clair rgb(223,231,238) sur le site, ciel
+          rgb(70,188,228) sur la terrasse) se peignait PAR-DESSUS la photo.
+          Vérifié dans l'ordre de rendu réel (`elementsFromPoint`, calques
+          `pointer-events:none` rendus atteignables le temps de la mesure) :
+          il couvrait le cadre entier des dix heroes de la maison. Un flou de
+          150 px à 22 % d'un argent quasi blanc relève les noirs de la scène
+          vers L 0,23 là où ils étaient à 0,05 — soit exactement l'« effet de
+          blur blanc » signalé le 2026-10-17. Le halo reste du décor là où le
+          décor est un fond : `ReserveBanner`, les sections pleines. Sur une
+          photo, il n'a plus d'emploi — la photo EST le décor. */}
 
       <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
         <div className="max-w-5xl">
@@ -394,7 +409,11 @@ export function SectionHeading({
 
       {lead && (
         <p
-          className={`mt-7 text-sm leading-7 text-ivoire/50 ${
+          /* `/60` et non `/50` : sur le jour l'ivoire est l'encre, et à 50 %
+             elle ne tenait que 3,63:1 sur le blanc de la marque — sous le
+             plancher de la maison. À 60 % elle y monte à 5,18:1, et sur la
+             nuit elle reste dans sa marge (6,4:1 au lieu de 4,9). */
+          className={`mt-7 text-sm leading-7 text-ivoire/60 ${
             align === "center" ? "mx-auto max-w-lg" : "max-w-md"
           }`}
         >
@@ -405,7 +424,15 @@ export function SectionHeading({
   );
 }
 
-/* --- Bandeau final de réservation, identique sur toutes les pages --- */
+/* --- Bandeau final : la sortie de page ---
+
+   Il s'appelait « bandeau de réservation » et disait `Réserver` sur les
+   treize pages — le mot revenait six fois par page (deux dans le chrome du
+   haut, deux dans le pied, un dans le hero, ici). La réservation EST déjà
+   dans le header et dans le pied, sur toute l'application : la sortie d'une
+   page n'a donc plus à la répéter, elle ouvre la porte qui tient au sujet de
+   la page. D'où `cta` et `ctaHref`, laissés à leur valeur d'origine par
+   défaut pour que les pages non encore remaniées ne bougent pas. */
 
 export function ReserveBanner({
   eyebrow = "NUBI · Cotonou",
@@ -413,12 +440,16 @@ export function ReserveBanner({
   accent = "place.",
   lead,
   tone = "or",
+  cta = "Réserver",
+  ctaHref = "/book",
 }: {
   eyebrow?: string;
   title?: ReactNode;
   accent?: ReactNode;
   lead?: ReactNode;
   tone?: "or" | "rouge";
+  cta?: ReactNode;
+  ctaHref?: string;
 }) {
   const accents = { or: "text-or", rouge: "text-rouge" };
 
@@ -452,8 +483,8 @@ export function ReserveBanner({
           </p>
         )}
 
-        <Cta href="/book" className="mt-10">
-          Réserver
+        <Cta href={ctaHref} className="mt-10">
+          {cta}
         </Cta>
       </div>
     </section>

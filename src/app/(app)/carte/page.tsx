@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Cta, Eyebrow, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import { Cta, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
@@ -17,7 +17,13 @@ import { findSectionIn, useCarte } from "./use-carte";
 const SELECTION_LIMIT = 4;
 
 /* L'ordre de visite du lieu : les terrasses d'abord, puis la salle, puis la
-   piste — le même que sur l'accueil, dans le header et le pied de page. */
+   piste — le même que sur l'accueil, dans le header et le pied de page.
+
+   Reliquat du 2026-10-18 : la bande « Trois façons de vivre NUBI » a été
+   retirée de cette page sur instruction (« retire les 3 univers de toutes les
+   pages a part la page d'acceuil »). La donnée reste là, non affichée, parce
+   qu'aucun contenu ne se supprime sans le mot de l'utilisateur : l'accueil et
+   le pied de page la servent encore. */
 const univers = [
   {
     number: "01",
@@ -107,8 +113,8 @@ export default function CartePage() {
         title="Ce que nous"
         accent="servons."
         lead="Dix-sept cocktails signatures, une cuisine de produits et de partage. La carte complète est remise sur place."
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Le lieu en images"
+        ctaHref="/galerie"
         footer={
           <>
             <span>Togbin · Route des Pêches · Cotonou</span>
@@ -149,14 +155,15 @@ export default function CartePage() {
       ========================================================= */}
 
       {/* La page se lit sur le blanc de la marque (`--nubi-blanc`, #eef3f7 —
-          une lumière du jour, jamais un blanc pur) et cette bande prend
-          l'argent (`--nubi-argent`, #cdd8e2) : le reflet froid du lieu. Les
-          blancs de NUBI sont voilés et froids, jamais crème — le nacré, trop
-          jaune, est écarté. Deux blancs côte à côte, pas une page de
-          clinique. `nubi-jour` retourne l'ivoire en encre, donc les filets
-          `border-ivoire/10` et les écritures atténuées suivent tout seuls ;
-          les cartes photos restent des cartes photos. */}
-      <section className="border-t border-ivoire/10 bg-argent px-6 py-28 md:px-10 md:py-40">
+          une lumière du jour, jamais un blanc pur) et cette bande garde CE
+          même blanc : l'argent (#cdd8e2) est retiré du site, il ne reste
+          plus que deux surfaces — le blanc de la marque et le noir des
+          heroes. La séparation d'une portée à l'autre se fait donc par le
+          filet, `border-t border-ivoire/10`, et par le blanc qu'il dessine,
+          plus par une teinte de fond. `nubi-jour` retourne l'ivoire en encre,
+          donc les écritures atténuées suivent tout seuls ; les cartes photos
+          restent des cartes photos. */}
+      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -185,67 +192,15 @@ export default function CartePage() {
         </div>
       </section>
 
-      {/* =========================================================
-          LES TROIS UNIVERS
-      ========================================================= */}
-
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell">
-          <Eyebrow className="mb-8">Trois façons de vivre NUBI</Eyebrow>
-
-          <div className="grid grid-cols-1 gap-px bg-ivoire/10 md:grid-cols-3">
-            {univers.map((item) => (
-              <Link
-                key={item.number}
-                href={item.href}
-                className="group relative min-h-[420px] overflow-hidden bg-noir"
-              >
-                {/* Sur une page d'encre, ces trois cadres étaient des photos
-                    à demi éteintes : elles se confondaient avec le fond. Sur
-                    le blanc, une photo à 35 % lit « image cassée ». Elles
-                    reprennent donc leur lumière (0,8 au repos, pleine sous la
-                    main) et c'est le voile du bas, opaque, qui tient
-                    l'écriture : blanc sur noir = 18,2 pour le titre, 4,8 pour
-                    l'atténué. */}
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-80 grayscale-[0.2] transition duration-1000 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/55 to-noir/10" />
-
-                <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
-                  <span className="text-[10px] tracking-[0.25em] text-metal">
-                    [{item.number}]
-                  </span>
-
-                  <div>
-                    {/* Le nom complet des univers est long : l'echelle suit le
-                        viseur au lieu de deux crans fixes, sinon « Le
-                        restaurant gastronomique » deborderait la colonne a la
-                        largeur md. */}
-                    <h3 className="font-revolve text-[clamp(1.5rem,2.1vw,2.1rem)] leading-[0.98] tracking-[-0.02em] text-ivoire">
-                      {item.name}
-                    </h3>
-
-                    <p className="mt-4 max-w-xs text-sm leading-7 text-ivoire/60">
-                      {item.text}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* La carte se vérifie sur place : la sortie de page donne l'adresse,
+          pas la réservation, déjà dans le header et dans le pied. */}
       <ReserveBanner
         eyebrow="NUBI · Cotonou"
-        title="Table"
-        accent="réservée."
-        lead="Choisissez votre univers, nous nous occupons du reste."
+        title="Le menu"
+        accent="se goûte ici."
+        lead="Adresse, horaires et service : tout est réuni pour venir le vérifier en personne."
+        cta="Nous trouver"
+        ctaHref="/contact"
       />
     </main>
   );

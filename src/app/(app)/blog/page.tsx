@@ -157,10 +157,13 @@ function EventCard({ event }: { event: EventItem }) {
           <img
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover saturate-[0.8] brightness-[0.8] transition-all duration-700 group-hover:scale-105 group-hover:saturate-100 group-hover:brightness-100"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-transparent" />
+          {/* La date se suffit de la bande du bas : le `brightness-[0.8]` +
+              `saturate-[0.8]` et le voile plein cadre éteignaient l'affiche
+              d'une soirée sur une page de jour. */}
+          <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-noir via-noir/70 to-transparent" />
 
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
             <div className="flex items-end gap-2">
@@ -191,7 +194,7 @@ function EventCard({ event }: { event: EventItem }) {
             {event.title}
           </Display>
 
-          <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/50">
+          <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/60">
             {event.description}
           </p>
         </div>
@@ -207,21 +210,23 @@ function EventCard({ event }: { event: EventItem }) {
 function FeaturedEvent({ event }: { event: EventItem }) {
   return (
     <Link href={`/events/${event.slug}`} className="group block">
-      <article className="grid overflow-hidden border border-ivoire/10 bg-noir-profond lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative min-h-[420px] overflow-hidden lg:aspect-auto">
+      <article className="grid overflow-hidden border border-ivoire/10 bg-blanc lg:grid-cols-[1.5fr_1fr]">
+        <div className="relative min-h-[420px] overflow-hidden bg-noir-profond lg:aspect-auto">
           <img
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover saturate-[0.85] brightness-[0.8] transition-all duration-1000 group-hover:scale-[1.03] group-hover:saturate-100 group-hover:brightness-100"
+            className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/20 to-transparent" />
+          {/* La pastille du bas porte son propre fond opaque : le voile
+              n'avait plus rien à tenir sur les trois quarts de l'image. */}
+          <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/70 to-transparent" />
 
           <div className="absolute bottom-5 left-5 flex items-center gap-3 border border-ivoire/20 bg-noir/80 px-4 py-3 backdrop-blur-sm">
             <CalendarDays size={16} strokeWidth={1.4} className="text-metal" />
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/50">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 {event.weekday}
               </p>
 
@@ -244,7 +249,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               {event.title}
             </Display>
 
-            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/50">
+            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
               {event.description}
             </p>
           </div>
@@ -259,7 +264,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               <p className="mt-2 text-sm text-ivoire">{event.time}</p>
             </div>
 
-            <span className="flex h-11 w-11 items-center justify-center border border-ivoire/10 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-noir">
+            <span className="flex h-11 w-11 items-center justify-center border border-ivoire/10 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-blanc">
               <ArrowRight
                 size={16}
                 strokeWidth={1.5}
@@ -294,7 +299,7 @@ function SelectField({
         className="nubi-saisie h-12 w-full appearance-none px-4 pr-10 text-sm lg:min-w-[190px]"
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-noir text-ivoire">
+          <option key={option.value} value={option.value} className="bg-white text-encre">
             {option.label}
           </option>
         ))}
@@ -321,7 +326,7 @@ function EventsSkeleton() {
         <div className="mt-6 h-10 w-56 bg-ivoire/10" />
       </div>
 
-      <div className="border border-ivoire/10 bg-noir-profond">
+      <div className="border border-ivoire/10 bg-blanc">
         <div className="min-h-[240px] w-full lg:min-h-[420px]" />
 
         <div className="space-y-4 p-8 sm:p-10 lg:p-12">
@@ -467,15 +472,15 @@ export default function EventsPage() {
   };
 
   return (
-    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={heroImage}
         eyebrow="NUBI · Événements"
         title="Les rendez-vous"
         accent="NUBI."
         lead="Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI."
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Le lieu en images"
+        ctaHref="/galerie"
         footer={
           <>
             <span>Septembre — Octobre 2026</span>
@@ -515,7 +520,7 @@ export default function EventsPage() {
                   <span className="text-or">trouvé.</span>
                 </Display>
 
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/50">
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/60">
                   Essayez de modifier vos filtres ou votre recherche
                   pour découvrir d&apos;autres événements.
                 </p>
@@ -664,7 +669,7 @@ export default function EventsPage() {
           soirée se fait après avoir vu la programmation.
       ========================================================= */}
 
-      <section id="filtrer" className="scroll-mt-32 border-t border-ivoire/10 bg-noir-profond">
+      <section id="filtrer" className="scroll-mt-32 border-t border-ivoire/10 bg-white">
         <div className="nubi-shell py-14 md:py-16">
           <div className="mb-9 flex flex-col gap-4 border-b border-ivoire/10 pb-7 md:flex-row md:items-end md:justify-between">
             <div>
@@ -706,7 +711,7 @@ export default function EventsPage() {
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Effacer la recherche"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/50 transition-colors hover:text-lumiere"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/60 transition-colors hover:text-lumiere"
                 >
                   <X size={15} strokeWidth={1.4} />
                 </button>
@@ -759,11 +764,16 @@ export default function EventsPage() {
         </div>
       </section>
 
+      {/* Sa sortie n'est pas « Réserver » — le header et le pied le disent
+          déjà. Sur la page des rendez-vous, la porte qui tient au sujet,
+          c'est la salle entière : la privatisation. */}
       <ReserveBanner
         eyebrow="NUBI · Événements"
         title="Votre prochaine"
         accent="expérience."
-        lead="Réservez votre table et profitez pleinement de votre prochaine soirée au NUBI."
+        lead="Passé la table, il y a la soirée à organiser : la salle, une terrasse ou la boîte s'ouvrent en exclusivité."
+        cta="Privatiser une soirée"
+        ctaHref="/privatisation"
       />
     </main>
   );

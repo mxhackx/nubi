@@ -521,12 +521,23 @@ export function Header() {
             MOBILE MENU
         ========================================================= */}
 
+        {/* Le panneau s'ouvre du cote droit : il est ancre sous le bouton
+            qui l'appelle, et non plus etale d'un bord a l'autre de l'ecran.
+            Son bord droit se range sur celui du bouton, donc sur le
+            `px` du header a chaque portee (`right-5 md:right-8
+            lg:right-10`) ; a 777 px, le panneau part a 390 et la page
+            reste visible et cliquable a gauche. A 390 px il fait toujours
+            340 px de large, avec 30 px de page a sa gauche. */}
         {open && (
           <div
             className="
               absolute
-              left-3 right-3
+              right-5
+              md:right-8
+              lg:right-10
+              left-auto
               top-[calc(100%+0.5rem)]
+              w-[min(340px,calc(100vw-2.5rem))]
               overflow-hidden
               border
               border-ivoire/10
@@ -894,6 +905,11 @@ export function Footer() {
               L'expérience
             </h2>
 
+            {/* Les trois colonnes de liens du pied sont à `/65` : la valeur
+                de repos `/55` se lisait à 4,33:1 sur la nuit propre à la
+                terrasse (#0d2530), le pied prenant l'encre du lieu qu'il
+                encadre. À 65 % elle y tient 5,49:1 et reste à 5,9:1 sur le
+                noir ordinaire. */}
             <div
               className="
                 mt-6
@@ -903,7 +919,7 @@ export function Footer() {
                 text-[11px]
                 uppercase
                 tracking-[0.12em]
-                text-ivoire-eteint/55
+                text-ivoire-eteint/65
               "
             >
 
@@ -977,7 +993,7 @@ export function Footer() {
                 text-[11px]
                 leading-6
                 tracking-[0.05em]
-                text-ivoire-eteint/55
+                text-ivoire-eteint/65
               "
             >
 
@@ -1016,7 +1032,7 @@ export function Footer() {
                 flex flex-col gap-4
                 text-[11px]
                 tracking-[0.05em]
-                text-ivoire-eteint/55
+                text-ivoire-eteint/65
               "
             >
 
@@ -1163,7 +1179,11 @@ export function Footer() {
         </div>
 
         {/* =====================================================
-            BOTTOM
+            BOTTOM — la ligne de pied est à `ivoire/60` et non plus à
+            l'ivoire éteint à 30 % : mesurée sur l'encre du pied, l'ancienne
+            valeur retombait à 2,16:1 pour des lettres de 9 px, loin sous le
+            plancher de la maison (4,5). À 60 % de l'ivoire elle y tient
+            6,43:1.
         ===================================================== */}
 
         <div
@@ -1173,7 +1193,7 @@ export function Footer() {
             text-[9px]
             uppercase
             tracking-[0.15em]
-            text-ivoire-eteint/30
+            text-ivoire/60
             sm:flex-row
             sm:items-center
             sm:justify-between

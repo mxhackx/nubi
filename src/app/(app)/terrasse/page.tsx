@@ -133,8 +133,8 @@ export default function TerrassePage() {
         title="Dehors."
         accent="Au soleil."
         lead="Une terrasse ouverte sur la lumière et l'air marin."
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Voir la carte"
+        ctaHref="/carte"
         tone="lumiere"
         footer={
           <>
@@ -415,11 +415,16 @@ export default function TerrassePage() {
         </div>
       </section>
 
+      {/* La terrasse n'envoie pas à la réservation, déjà ouverte dans le
+          header et le pied : elle passe le flambeau au lieu d'à côté, celui
+          où l'on mange quand le soleil baisse. */}
       <ReserveBanner
         eyebrow="NUBI · Cotonou · Terrasse"
         title="Le soleil"
         accent="vous attend."
         lead="Du petit déjeuner au golden hour, la terrasse NUBI vous garde une place dehors."
+        cta="Le restaurant, ensuite"
+        ctaHref="/restaurant"
       />
     </main>
   );

@@ -149,11 +149,15 @@ export default function CarteCategoryView({ category }: { category: string }) {
         </div>
       </section>
 
+      {/* « Commander sur place » mène à l'adresse, pas au formulaire de
+          réservation, déjà dans le header et dans le pied. */}
       <ReserveBanner
         eyebrow={`NUBI · ${section.title}`}
         title="Commander"
         accent="sur place."
         lead="Sélectionnez vos verres et vos plats, nous les retrouvons à votre table."
+        cta="Nous trouver"
+        ctaHref="/contact"
       />
     </main>
   );

@@ -335,6 +335,21 @@ export async function sendContactMessage(input: {
   return apiPost("/api/contact", input);
 }
 
+/* --- Avis --- */
+
+/* La route publique écrit toujours un avis en `PENDING` : ce qui se lit sur
+   l'accueil reste donc ce que l'équipe a relâché, jamais ce que le visiteur
+   vient d'envoyer. Le front n'a rien à injecter dans la liste. */
+export async function sendReviewMessage(input: {
+  name: string;
+  rating: number;
+  content: string;
+  title?: string | null;
+  spaceId?: string | null;
+}): Promise<{ message: string; review: { id: string } }> {
+  return apiPost("/api/reviews", input);
+}
+
 /* --- Format d'affichage --- */
 
 /* Les pages affichent des dates en « long » français ; on fige la clé

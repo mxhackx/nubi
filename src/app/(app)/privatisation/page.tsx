@@ -120,7 +120,7 @@ export default function PrivatisationPage() {
                     src={cadre.image}
                     alt={cadre.name}
                     loading="lazy"
-                    className="h-full w-full object-cover opacity-80 transition duration-1000 group-hover:scale-[1.045] group-hover:opacity-100"
+                    className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
                   />
                 </div>
 
@@ -147,12 +147,11 @@ export default function PrivatisationPage() {
           LE DÉROULÉ
       ========================================================= */}
 
-      {/* La page se lit tout en blanc, dans les deux températures de la
-          marque : le fond prend `blanc` (#eef3f7, la lumière du jour, jamais
-          un blanc pur) et cette bande prend l'argent (#cdd8e2), le reflet
-          froid. Les blancs de NUBI sont voilés et froids, jamais crème — pas
-          de nacré ici. */}
-      <section className="border-t border-ivoire/10 bg-argent px-6 py-28 md:px-10 md:py-40">
+      {/* La page se lit tout en blanc : le fond prend `blanc` (#eef3f7, la
+          lumière du jour, jamais un blanc pur) et cette bande garde le même
+          blanc — l'argent (#cdd8e2) est retiré du site. La portée ne se
+          découpe plus par une teinte mais par le filet du haut. */}
+      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <Eyebrow>02 / Comment ça se passe</Eyebrow>

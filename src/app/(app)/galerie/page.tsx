@@ -66,7 +66,11 @@ type Bandeau = {
   scope: string;
   surface: string;
   /* Le liseré du grille et le cadre d'une cellule, dans l'encre ou le blanc
-     de la bande. */
+     de la bande. Le cadre porte aussi SON SOL (`bg-noir-profond`, la teinte
+     haute du lieu sous sa portée) : une photo qui n'est pas encore arrivée —
+     chargement paresseux, optimiseur froid, media absent — ne doit jamais
+     ouvrir un trou dans la mosaïque, mais une plaque. Une fois l'image posée,
+     elle est opaque et couvre la plaque : rien n'est assombri. */
   joint: string;
   cellule: string;
   fallback: readonly string[];
@@ -93,7 +97,7 @@ const BANDEAUX: Bandeau[] = [
     scope: "nubi-jour nubi-terrasse",
     surface: "bg-blanc text-encre",
     joint: "border-noir/10",
-    cellule: "border-noir/10 hover:border-metal",
+    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
     fallback: TERRACE_GALLERY,
     cells: [
       "col-span-2 aspect-[1.4] md:col-span-12 md:aspect-[2.15]",
@@ -117,7 +121,7 @@ const BANDEAUX: Bandeau[] = [
     scope: "nubi-jour nubi-table",
     surface: "bg-blanc text-encre",
     joint: "border-noir/10",
-    cellule: "border-noir/10 hover:border-metal",
+    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
     fallback: TABLE_GALLERY,
     cells: [
       "col-span-1 aspect-[0.82] md:col-span-4",
@@ -141,7 +145,7 @@ const BANDEAUX: Bandeau[] = [
     scope: "nubi-club",
     surface: "bg-noir text-ivoire",
     joint: "border-ivoire/10",
-    cellule: "border-ivoire/10 hover:border-metal",
+    cellule: "bg-noir-profond border-ivoire/10 hover:border-metal",
     fallback: NIGHT_GALLERY,
     cells: [
       "col-span-1 aspect-[0.8] md:col-span-4 md:aspect-[0.78]",
@@ -354,8 +358,8 @@ export default function GaleriePage() {
         title="Le lieu,"
         accent="en images."
         lead="Trois albums pris ici, dans l'ordre de la visite : le dehors, la table, puis la piste."
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Les trois albums"
+        ctaHref="#dehors"
         tone="lumiere"
         footer={
           <>
@@ -479,11 +483,16 @@ export default function GaleriePage() {
           LA FIN DE LA DESCENTE
       ========================================================= */}
 
+      {/* La sortie de la galerie n'est pas une réservation — elle est déjà
+          dans le header et dans le pied : c'est le lieu même qu'elle propose,
+          puisque toute la page dit « pris ici ». */}
       <ReserveBanner
         eyebrow="NUBI · Cotonou"
         title="Les images"
         accent="attendent sur place."
         lead="Le jour ne tient pas sur un écran, la nuit non plus. Venez voir la terrasse à l'heure pleine, la salle en service et la piste à son heure."
+        cta="Nous trouver"
+        ctaHref="/contact"
       />
 
       {/* =========================================================

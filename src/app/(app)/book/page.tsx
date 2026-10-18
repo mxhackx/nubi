@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,7 +28,7 @@ import {
   UnderlineLink,
 } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { CONTACT, HOURS, NAV } from "@/lib/nubi/brand";
+import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import {
   createReservation,
   type SpaceType as ReservationSpace,
@@ -448,16 +447,31 @@ export default function BookPage() {
           `nubi-jour` retourne l'ivoire en encre : toute l'écriture atténuée de
           la page suit seule, les panneaux n'ont plus qu'à changer de fond.
           Le titre du fronton declare son ivoire, sinon il hériterait de
-          l'encre de la page et s'éteindrait sur la photo. */}
+          l'encre de la page et s'éteindrait sur la photo.
+
+          LOI DE LA MAISON (2026-10-17) : on n'assombrit pas une photo. L'`
+          opacity-60 saturate-[0.8]` de l'image et le voile plat
+          `from-noir via-noir/70 to-noir` qui la couvrait rendaient 6 % de sa
+          lumière (alpha moyen 1,00 sur tout le cadre : la photo n'existait
+          plus). Le fronton prend maintenant la même matière que `PageHero` —
+          deux nappes directionnelles, rien de plat — et l'image est rendue
+          telle que prise. Mesuré sur ce cadre (762×538, titre en bas à
+          gauche) : lumière rendue 0,06 → 0,15, chroma 0,10 → 0,28, contraste
+          du titre 8,59 → 5,19 en `min`, 11 → 8,08 au p10, corps 15,36. La
+          marge sous le seuil des 3:1 (grande typo) reste de 2,2 : c'est le
+          prix d'un titre posé sur une photo, et il est le même sur les onze
+          autres heroes. */}
       <section className="relative overflow-hidden border-b border-ivoire/10 bg-noir">
         <img
           src={NUBI_IMAGES.soireeTerrasseBar}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-60 saturate-[0.8]"
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/70 to-noir" />
+        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
 
         <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
           <Eyebrow rule>NUBI · Réservation</Eyebrow>
@@ -475,12 +489,11 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* PROGRESS — la rangée des six chapitres prend l'argent (`--nubi-argent`,
-          #cdd8e2) : le reflet froid de la marque, jamais le nacré (les blancs
-          de NUBI sont voilés et froids, jamais crème) ni un blanc pur. Les
-          panneaux du parcours restent sur le fond de la page et se lisent par
-          leur liseré. */}
-      <section className="border-b border-ivoire/10 bg-argent">
+      {/* PROGRESS — la rangée des six chapitres garde le fond de la page :
+          l'argent (`--nubi-argent`, #cdd8e2) est retiré du site, la rangée
+          reste séparée du parcours par son liseré du bas. Les panneaux du
+          parcours, eux, se lisent déjà par leur liseré. */}
+      <section className="border-b border-ivoire/10">
         <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
             {STEP_LABELS.map((item, index) => {
@@ -1215,10 +1228,12 @@ export default function BookPage() {
           {/* SUMMARY */}
           {step < 6 && (
             <aside>
-              {/* Le récapitulatif latéral est une plaque d'argent posée sur la
-                  page : c'est le seul panneau couleur du parcours, le
+              {/* Le récapitulatif latéral est la seule plaque du parcours :
+                  l'argent (#cdd8e2) est retiré du site, elle prend donc le
+                  blanc pur (#ffffff) posé sur le blanc de la marque
+                  (`bg-blanc`, #eef3f7) — la plaque se lit en relief, le
                   formulaire reste sur le papier. */}
-              <div className="sticky top-8 border border-ivoire/15 bg-argent">
+              <div className="sticky top-8 border border-ivoire/15 bg-white">
                 <div className="border-b border-ivoire/10 px-6 py-5">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                     Votre réservation
@@ -1313,8 +1328,10 @@ export default function BookPage() {
         </div>
       </div>
 
-      {/* CONTACT — horaires et coordonnées, la plaque froide de fin de page. */}
-      <section className="border-t border-ivoire/10 bg-argent">
+      {/* CONTACT — horaires et coordonnées : la fin de page garde le blanc de
+          la page, l'argent (#cdd8e2) est retiré du site ; seul le filet du
+          haut la sépare du parcours. */}
+      <section className="border-t border-ivoire/10">
         <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <Eyebrow rule>NUBI · Cotonou</Eyebrow>
@@ -1395,22 +1412,6 @@ export default function BookPage() {
               >
                 Instagram
               </a>
-            </div>
-
-            <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-              Nos univers
-            </p>
-
-            <div className="mt-4 flex flex-col gap-2">
-              {NAV.experiences.map((experience) => (
-                <Link
-                  key={experience.href}
-                  href={experience.href}
-                  className="w-fit text-sm text-ivoire/60 transition-colors hover:text-or"
-                >
-                  {experience.name}
-                </Link>
-              ))}
             </div>
           </div>
         </div>

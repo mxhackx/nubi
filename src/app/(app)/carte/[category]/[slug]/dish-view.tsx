@@ -198,17 +198,36 @@ export default function DishView({
                 href={itemHref(neighbour)}
                 className="group relative min-h-[300px] overflow-hidden bg-noir"
               >
+                {/* « Eviter d'assombrir les images » (2026-10-17) : à 40 %
+                    d'opacité et entièrement désaturées, ces deux vignettes
+                    n'étaient plus des photos. Elles reprennent leur pleine
+                    valeur et ce sont les deux bandes qui portent l'écriture,
+                    réglées sur le bloc de texte qu'elles abritent :
+                    — le bas, à 54 %, laissait la description de 11 px à 2,85:1
+                      sur 20 % de ses pixels ; à 72 % et `via` 95, le nom du plat
+                      lit 9,98 et la description ne demande que 6,04 une fois
+                      relevée de /50 à /60 (à /50 elle reste à 4,40-4,49, sous
+                      le seuil sur 3-4 % de ses pixels) ;
+                    — le haut reprend le liseré de 18 % des tuiles de carte et
+                      d'ici, à 85 % à mi-course. Ce qui a rendu ce voile possible,
+                      c'est l'étiquette : en `text-or`, à 9 px, elle ne tenait
+                      que 4,5 à 5,1 même posée sur un noir opaque — l'accent
+                      était la limite, pas le voile. En ivoire, la même écriture
+                      passe à 18,4 et 6,96 sur ce liseré court, et le tiers
+                      supérieur de la photo n'est plus voilé. */}
                 <img
                   src={neighbour.image}
                   alt={neighbour.name}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-40 grayscale transition duration-1000 group-hover:scale-105 group-hover:opacity-60 group-hover:grayscale-0"
+                  className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-noir via-noir/95 to-transparent" />
+
+                <div className="absolute inset-x-0 top-0 h-[18%] bg-gradient-to-b from-noir via-noir/85 to-transparent" />
 
                 <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
-                  <span className="text-[9px] uppercase tracking-[0.25em] text-or">
+                  <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire">
                     {dir}
                   </span>
 
@@ -217,7 +236,7 @@ export default function DishView({
                       {neighbour.name}
                     </h3>
 
-                    <p className="mt-3 max-w-sm text-[11px] leading-5 text-ivoire/50">
+                    <p className="mt-3 max-w-sm text-[11px] leading-5 text-ivoire/60">
                       {neighbour.description}
                     </p>
                   </div>
@@ -228,11 +247,15 @@ export default function DishView({
         </div>
       </section>
 
+      {/* La fiche d'un plat renvoie à la carte entière : la réservation est
+          déjà dans le header et dans le pied. */}
       <ReserveBanner
         eyebrow={`NUBI · ${item.categoryLabel}`}
         title="À table"
         accent="maintenant."
         lead={item.description}
+        cta="Voir toute la carte"
+        ctaHref="/carte"
       />
     </main>
   );

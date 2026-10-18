@@ -258,8 +258,8 @@ export default function EventPage({
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Nous trouver"
+        ctaHref="/contact"
         footer={
           <>
             <Link
@@ -289,9 +289,8 @@ export default function EventPage({
             <img
               src={event.sideImageLeft}
               alt=""
-              className="h-full w-full object-cover saturate-[0.85] brightness-[0.85]"
+              className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
           </div>
 
           <div className="max-w-2xl">
@@ -332,9 +331,8 @@ export default function EventPage({
             <img
               src={event.sideImageRight}
               alt=""
-              className="h-full w-full object-cover saturate-[0.85] brightness-[0.85]"
+              className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-transparent" />
           </div>
         </div>
 
@@ -439,11 +437,15 @@ export default function EventPage({
         </section>
       )}
 
+      {/* La sortie d'une soirée mène aux suivantes : la réservation est
+          déjà dans le header et dans le pied. */}
       <ReserveBanner
         eyebrow={`NUBI · ${event.date}`}
         title="On se retrouve"
         accent="chez NUBI."
         lead={event.subtitle}
+        cta="Les autres soirées"
+        ctaHref="/blog"
       />
     </main>
   );

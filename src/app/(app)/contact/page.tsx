@@ -114,8 +114,8 @@ export default function ContactPage() {
         title="Parlons"
         accent="ensemble."
         lead="Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue."
-        cta="Réserver une table"
-        ctaHref="/book"
+        cta="Voir la carte"
+        ctaHref="/carte"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
@@ -145,15 +145,18 @@ export default function ContactPage() {
 
         {/* Les trois fiches étaient des panneaux d'encre posés en travers
             d'une page blanche : la page se lisait alors par trois trous noirs.
-            Elles prennent le fond de la page et l'argent au survol. Le survol
-            de la pastille garde une écriture claire — loi du 2026-10-06 : sur
-            le jour, `lumiere` vaut l'argent profond (#4A5661) et le blanc s'y
-            lit à 7,5:1, alors que l'encre sur ce même bleu ne montait qu'à 2,1. */}
+            Elles prennent le fond de la page et le blanc pur au survol —
+            l'argent (#cdd8e2) est retiré du site, la nuance d'une fiche à
+            l'autre se fait par la lumière, pas par une teinte métallique. Le
+            survol de la pastille garde une écriture claire — loi du
+            2026-10-06 : sur le jour, `lumiere` vaut l'argent profond
+            (#4A5661) et le blanc s'y lit à 7,5:1, alors que l'encre sur ce
+            même bleu ne montait qu'à 2,1. */}
         <div className="grid gap-px overflow-hidden border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
           {details.map(({ icon: Icon, label, title, description }, index) => (
             <div
               key={label}
-              className="group bg-blanc p-8 transition-colors duration-500 hover:bg-argent md:p-10"
+              className="group bg-blanc p-8 transition-colors duration-500 hover:bg-white md:p-10"
             >
               <div className="flex items-center justify-between">
                 <div className="flex h-10 w-10 items-center justify-center border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-blanc">
@@ -239,9 +242,17 @@ export default function ContactPage() {
               referrerPolicy="no-referrer-when-downgrade"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-noir/60 via-transparent to-noir/20" />
+            {/* Le voile plein cadre est retiré : la plaque d'adresse a son
+                propre fond opaque (`bg-noir-profond/95`), il n'y avait plus
+                rien à tenir sur la carte — seulement 60 % d'encre en plus
+                sur les trois quarts de la surface. */}
 
-            <div className="absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
+            {/* La plaque d'adresse se dit `nubi-nuit` : son fond est un
+                `bg-noir-profond/95`, et la variante d'opacité n'est pas le
+                jeton exact `bg-noir-profond` — sans la marque de nuit, ses
+                rôles métalliques restaient ceux du jour et le surtitre
+                `text-metal` tombait à 2,52:1 sur l'encre. */}
+            <div className="nubi-nuit absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <Eyebrow>
@@ -257,7 +268,7 @@ export default function ContactPage() {
                   </p>
                 </div>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-argent text-noir">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-blanc text-noir">
                   <MapPin className="h-4 w-4" />
                 </div>
               </div>
@@ -266,11 +277,13 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* MESSAGE — la grande plaque du formulaire prend l'argent (#cdd8e2),
-          le reflet froid de la marque : la page reste blanche de bout en
-          bout, mais le formulaire ne se lit pas collé à la carte. Les
-          blancs de NUBI sont voilés et froids, jamais crème — pas de nacré. */}
-      <section className="border-t border-ivoire/10 bg-argent">
+      {/* MESSAGE — la grande plaque du formulaire était une bande d'argent
+          (#cdd8e2) posée en travers de la page : l'argent est retiré du site,
+          il ne reste que le blanc de la marque (`bg-blanc`, #eef3f7) pour tout
+          le jour et le noir pour les héros. La bande garde donc le fond de la
+          page et ne doit sa séparation qu'au filet du haut ; le formulaire a
+          déjà ses propres cloisons. */}
+      <section className="border-t border-ivoire/10">
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
             <Eyebrow rule>Message</Eyebrow>
@@ -425,10 +438,15 @@ export default function ContactPage() {
         </div>
       </section>
 
+      {/* Après le message, la porte est la programmation : réserver se fait
+          déjà dans le header et dans le pied, et il reste deux liens de
+          réservation contextuels plus haut dans la page. */}
       <ReserveBanner
         title="À bientôt"
         accent="chez NUBI."
         lead="La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Togbin."
+        cta="L'agenda des soirées"
+        ctaHref="/blog"
       />
     </main>
   );

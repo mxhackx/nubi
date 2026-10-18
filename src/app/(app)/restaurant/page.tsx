@@ -138,12 +138,11 @@ export default function GastronomicPage() {
             className="h-full w-full object-cover"
           />
 
-          {/* Dark atmosphere */}
-          <div className="absolute inset-0 bg-black/55" />
+          {/* Nappe de gauche : la loi du 2026-10-17 retire le voile plat
+              `bg-black/55` qui éteignait la salle entière. */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/55 to-black/20" />
 
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/30 to-black/10" />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-noir via-black/15 to-black/25" />
 
           {/* Red atmospheric glow */}
           <div className="absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full bg-rouge-profond/20 blur-[140px]" />
@@ -172,11 +171,13 @@ export default function GastronomicPage() {
                 détails.
               </p>
 
+              {/* Le restaurant ouvre sa carte, pas sa réservation : la
+                  réservation est déjà dans le header et dans le pied. */}
               <Link
-                href="/book"
+                href="/carte"
                 className="nubi-bouton nubi-bouton-table flex h-14 w-fit items-center justify-center px-8 text-[9px] uppercase tracking-[0.22em]"
               >
-                Réserver une table
+                Voir la carte
               </Link>
             </div>
           </div>
@@ -258,13 +259,31 @@ export default function GastronomicPage() {
                 index !== dishes.length - 1 ? "md:border-r" : ""
               }`}
             >
+              {/* La photo ne se paie plus l'extinction : à `opacity-60` +
+                  `grayscale-[0.6]` sous un voile plein cadre, elle ne rendait
+                  plus que 9 à 11 % de sa lumière et 10 à 12 % de sa couleur
+                  (mesuré source vs rendu, canvas). Elle reprend sa pleine
+                  valeur et c'est la BANDE DU BAS, opaque sous le titre, qui
+                  tient l'écriture ; le haut ne garde qu'un liseré court pour
+                  le numéro.
+
+                  BANDE = BLOC DE TEXTE (mesuré le 2026-10-17) : à `h-[46%]`
+                  le pied de bande tombait sous les trois titres, 1,53 à
+                  2,83:1 au min. À 58 % et `via` 85, le titre le plus haut
+                  (48 px) tient 4,48 contre 2,82, le corps atténué 9,34, et
+                  0 % des pixels passent sous le seuil. Le numéro du haut, à
+                  9 px, se lit déjà à 5,6 sur le voile de 16 % : les photos de
+                  grill sont sombres en tête de cadre, le liseré n'a pas eu à
+                  monter. */}
               <img
                 src={item.image}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-60 grayscale-[0.6] transition duration-1000 group-hover:scale-105 group-hover:opacity-85 group-hover:grayscale-0"
+                className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-noir/65" />
+              <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir via-noir/85 to-transparent" />
+
+              <div className="absolute inset-x-0 top-0 h-[16%] bg-gradient-to-b from-noir/70 to-transparent" />
 
               <div className="relative flex min-h-[620px] flex-col justify-between p-7 md:p-9">
                 <span className="text-[9px] tracking-[0.25em] text-rouge-clair">
@@ -300,7 +319,9 @@ export default function GastronomicPage() {
                 className="h-full w-full object-cover"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+              {/* L'étiquette de 8 px se suffit du quart du bas : le voile
+                  plein cadre à 50 % d'encre grisait l'assiette. */}
+              <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-noir/75 to-transparent" />
 
               <span className="absolute bottom-6 left-6 text-[8px] uppercase tracking-[0.25em] text-white/75">
                 Une création <span className="font-revolve">NUBI</span>
@@ -342,7 +363,11 @@ export default function GastronomicPage() {
           MENU
       ========================================================= */}
 
-      <section className="relative overflow-hidden bg-perle px-5 py-32 text-noir md:px-10 md:py-40">
+      {/* La bande de la carte était posée sur la perle (#d2d9dc), une des
+          nuances d'argent retirées du site : elle reprend le blanc de la page
+          et se sépare de la bande sombre par le trait que celle-ci porte déjà
+          à son pied. */}
+      <section className="relative overflow-hidden px-5 py-32 text-noir md:px-10 md:py-40">
         <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-rouge/10 blur-[120px]" />
 
         <div className="relative mx-auto max-w-[1100px]">
@@ -431,8 +456,11 @@ export default function GastronomicPage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
+        {/* Le texte est en bas à gauche : c'est là que la nappe tient, plus
+            sur les 60 % du cadre que le voile plat assombrissait (loi du
+            2026-10-17). */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-black/10" />
+        <div className="absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-black/80 to-transparent" />
 
         <div className="nubi-nuit relative z-10 mx-auto flex min-h-[800px] max-w-[1500px] items-end px-5 pb-16 md:px-10 md:pb-20">
           <div className="max-w-3xl">
@@ -521,7 +549,7 @@ export default function GastronomicPage() {
       </section>
 
       {/* =========================================================
-          RESERVATION
+          SORTIE DE PAGE — LA NUIT, PAS LA RÉSERVATION
       ========================================================= */}
 
       <section className="relative overflow-hidden border-t border-white/10 bg-noir-profond px-5 py-32 md:px-10 md:py-44">
@@ -533,21 +561,23 @@ export default function GastronomicPage() {
           </p>
 
           <h2 className="mt-7 font-revolve text-[62px] leading-[0.88] md:text-[105px] text-ivoire">
-            Prenez
+            Le dîner
             <br />
-            <span className="text-rouge">place.</span>
+            <span className="text-rouge">continue.</span>
           </h2>
 
           <p className="mx-auto mt-9 max-w-md text-sm leading-7 text-ivoire/80">
-            Pour un dîner à deux, une célébration ou simplement l'envie de
-            découvrir <span className="font-revolve">NUBI</span> autrement.
+            Passé le dernier plat, la boîte s&apos;ouvre à l&apos;étage.
+            Prolongez la soirée jusqu&apos;au bout de la nuit.
           </p>
 
+          {/* La réservation est déjà dans le header et dans le pied : la
+              sortie du restaurant ouvre la porte d'au-dessus. */}
           <Link
-            href="/book"
+            href="/club"
             className="nubi-bouton nubi-bouton-table mt-10 inline-flex h-14 items-center justify-center px-10 text-[9px] uppercase tracking-[0.22em]"
           >
-            Réserver une table
+            La boîte, après dîner
           </Link>
         </div>
       </section>
