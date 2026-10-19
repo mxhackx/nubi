@@ -18,7 +18,7 @@ import {
   UtensilsCrossed,
   MoonStar,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import {
@@ -31,8 +31,12 @@ import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import {
   createReservation,
+  fetchSpaces,
+  launchDepositPayment,
+  type ApiReservation,
   type SpaceType as ReservationSpace,
 } from "@/lib/nubi/api";
+import { formatAmount } from "@/lib/nubi/money";
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -51,9 +55,6 @@ interface GuestInfo {
   occasion: string;
   notes: string;
 }
-
-const RESERVATION_AMOUNT = 10000;
-const CURRENCY = "XOF";
 
 /* La réservation en ligne s'arrête à dix couverts. Au-delà, la table ne se
    prend pas sur le site : elle se négocie avec l'équipe. C'est la
@@ -157,6 +158,16 @@ function toDateKey(date: Date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/* Le titre de section est un `h2` : le `Display` l'est déjà par défaut, et le
+   fronton de la page porte le seul `h1` du document. Écrire `as="h1"` ici
+   donnait deux titres de premier rang à la page — le premier de la
+   hiérarchie se perd quand il est répété.
+
+   Le commentaire est HORS du JSX : posé entre deux enfants d'un `<div>`, un
+   bloc de commentaire n'est pas un commentaire mais du texte. Mesuré sur
+   `/book` en HTML rendu, il sortait littéralement après chaque surtitre
+   d'étape (« Étape 01/* Le titre de section est un… »), à l'écran, pour le
+   visiteur. */
 function StepHeading({
   number,
   title,
@@ -170,7 +181,7 @@ function StepHeading({
     <div className="mb-10">
       <Eyebrow>{number}</Eyebrow>
 
-      <Display as="h1" className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">
+      <Display className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">
         {title}
       </Display>
 
@@ -209,7 +220,52 @@ export default function BookPage() {
   const [isSubmittingReservation, setIsSubmittingReservation] =
     useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [bookingReference, setBookingReference] = useState("");
+
+  /* La ligne écrite par le serveur. Elle porte la référence, mais surtout
+     le montant que LA BASE a retenu pour cette table : c'est lui qui
+     s'affiche et qui se paie, pas une supposition du front. */
+  const [booking, setBooking] = useState<ApiReservation | null>(
+    null
+  );
+
+  const [isLaunchingPayment, setIsLaunchingPayment] = useState(false);
+
+  /* Les prix des trois espaces, lus dans la base (loi du 2026-10-19 : le
+     montant d'un acompte se règle dans la console, sur l'espace). Tant que
+     la lecture n'est pas faite, le récapitulatif montre un tiret — jamais
+     un chiffre recopié ici. */
+  const [spaceDeposits, setSpaceDeposits] = useState<
+    Partial<Record<ReservationSpace, number>>
+  >({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchSpaces()
+      .then((spaces) => {
+        if (cancelled) return;
+
+        setSpaceDeposits(
+          Object.fromEntries(
+            spaces.map((space) => [space.type, space.depositAmount])
+          ) as Partial<Record<ReservationSpace, number>>
+        );
+      })
+      .catch((error) => {
+        console.error("Lecture des acomptes par espace :", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const selectedDeposit = selectedSpace
+    ? spaceDeposits[SPACE_API_VALUES[selectedSpace]]
+    : undefined;
+
+  /* Après la réservation, c'est le montant enregistré qui fait foi. */
+  const shownDeposit = booking?.depositAmount ?? selectedDeposit ?? null;
 
   const calendarDays = useMemo(() => {
     const year = calendarDate.getFullYear();
@@ -387,7 +443,7 @@ export default function BookPage() {
       return;
     }
 
-    if (isSubmittingReservation || bookingReference) return;
+    if (isSubmittingReservation || booking) return;
 
     if (!validateGuestInformation()) return;
 
@@ -406,7 +462,7 @@ export default function BookPage() {
         notes: guestInfo.notes.trim() || null,
       });
 
-      setBookingReference(reservation.reference);
+      setBooking(reservation);
     } catch (error) {
       console.error("Erreur enregistrement réservation :", error);
 
@@ -417,6 +473,35 @@ export default function BookPage() {
       );
 
       setIsSubmittingReservation(false);
+    }
+  }
+
+  /* L'acompte se paie chez FedaPay, jamais dans cette page. Le front
+     n'envoie que l'identifiant de la réservation : le montant, le nom et le
+     téléphone se relisent en base côté serveur, et la caisse renvoie une URL
+     toute faite. Le visiteur part donc avec `window.location`, ce qui garde
+     le parcours dans le même onglet — une fenêtre ouverte par script se
+     fermerait sur beaucoup de téléphones. */
+  async function payDeposit() {
+    if (!booking || isLaunchingPayment) return;
+
+    setErrorMessage("");
+    setIsLaunchingPayment(true);
+
+    try {
+      const launch = await launchDepositPayment(booking.id);
+
+      window.location.assign(launch.url);
+    } catch (error) {
+      console.error("Ouverture de la caisse FedaPay :", error);
+
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Impossible d'ouvrir le paiement. Appelez l'équipe, votre table reste notée."
+      );
+
+      setIsLaunchingPayment(false);
     }
   }
 
@@ -435,9 +520,10 @@ export default function BookPage() {
       notes: "",
     });
 
-    setBookingReference("");
+    setBooking(null);
     setErrorMessage("");
     setIsSubmittingReservation(false);
+    setIsLaunchingPayment(false);
   }
 
   return (
@@ -464,8 +550,7 @@ export default function BookPage() {
       <section className="relative overflow-hidden border-b border-ivoire/10 bg-noir">
         <img
           src={NUBI_IMAGES.soireeTerrasseBar}
-          alt=""
-          aria-hidden="true"
+          alt="Une soirée au bar des terrasses du NUBI, tables occupées sous les lumières"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
@@ -1077,7 +1162,7 @@ export default function BookPage() {
                   number="Étape 06"
                   title="Confirmez votre réservation"
                   sub={
-                    bookingReference
+                    booking
                       ? "Votre réservation est enregistrée."
                       : "Vérifiez les informations ci-dessous avant de confirmer votre réservation."
                   }
@@ -1135,38 +1220,79 @@ export default function BookPage() {
                         Acompte
                       </span>
 
-                      <span className="text-sm text-or">
-                        {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
-                        {CURRENCY}
+                      {/* Le montant vient de la base : celui de l'espace
+                          choisi avant la réservation, puis celui que la
+                          ligne a enregistré. Un tiret le temps que la
+                          lecture se fasse vaut mieux qu'un chiffre recopié
+                          dans le markup. */}
+                      <span className="text-sm text-bleu">
+                        {formatAmount(shownDeposit)}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-6">
-                    {bookingReference ? (
-                      <div className="border border-or/40 bg-or/[0.06] px-6 py-8 text-center">
+                    {booking ? (
+                      <div className="border border-bleu/30 bg-bleu/[0.06] px-6 py-8 text-center">
                         <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                           Référence de votre réservation
                         </p>
 
-                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-or">
-                          {bookingReference}
+                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-bleu">
+                          {booking.reference}
                         </p>
 
                         <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/60">
-                          Notez cette référence ou gardez cette page ouverte :
-                          l&apos;équipe NUBI vous la demandera au téléphone.
+                          Notez cette référence : l&apos;équipe NUBI vous la
+                          demandera au téléphone, et elle sert à retrouver
+                          votre paiement après la caisse.
+                        </p>
+
+                        {/* L'acompte est la porte de cette étape : la table
+                            se paie, et le parcours repart chez le
+                            prestataire avec la référence en main. */}
+                        <button
+                          type="button"
+                          onClick={payDeposit}
+                          disabled={isLaunchingPayment}
+                          className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isLaunchingPayment ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Ouverture du paiement...
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="h-4 w-4" />
+                              Payer l&apos;acompte de{" "}
+                              {formatAmount(
+                                booking.depositAmount,
+                                booking.currency
+                              )}
+                              <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+                            </>
+                          )}
+                        </button>
+
+                        <p className="mx-auto mt-4 max-w-sm text-[10px] leading-5 text-ivoire/60">
+                          L&apos;acompte retient votre table. Le paiement se
+                          fait chez notre prestataire, par mobile money ou
+                          carte, puis vous revenez ici avec le statut.
                         </p>
 
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
-                          <Cta href={`tel:${CONTACT.phoneDial}`}>
+                          <a
+                            href={`tel:${CONTACT.phoneDial}`}
+                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
+                          >
                             Appeler l&apos;équipe
-                          </Cta>
+                          </a>
 
                           <button
                             type="button"
                             onClick={resetBooking}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-or"
+                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
                           >
                             Nouvelle réservation
                           </button>
@@ -1195,8 +1321,8 @@ export default function BookPage() {
 
                         <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/60">
                           Votre réservation est enregistrée dès confirmation.
-                          La référence NUBI s&apos;affiche ici et dans votre
-                          espace personnel.
+                          La référence NUBI s&apos;affiche ici : notez-la,
+                          l&apos;équipe vous la demandera.
                         </p>
                       </>
                     )}
@@ -1315,9 +1441,11 @@ export default function BookPage() {
                         Acompte
                       </span>
 
-                      <span className="text-sm text-or">
-                        {RESERVATION_AMOUNT.toLocaleString("fr-FR")}{" "}
-                        {CURRENCY}
+                      {/* Même montant que le panneau de confirmation : lu
+                          sur l'espace choisi dans la base, jamais écrit
+                          dans la page. */}
+                      <span className="text-sm text-bleu">
+                        {formatAmount(shownDeposit)}
                       </span>
                     </div>
                   </div>

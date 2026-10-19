@@ -106,23 +106,50 @@ export async function GET(request: Request) {
           time: "asc",
         },
 
+        /* LOI DU 2026-10-18 : cette route répond une occupation, pas un
+           client. Elle était publique et renvoyait `id`, `reference`,
+           `guests`, `time` et `status` de toutes les réservations du jour —
+           une liste nominative implicite de la clientèle, livrée à quiconque
+           devinait l'URL. Il ne reste que l'heure et le nombre de couverts
+           agrégés par créneau : assez pour dire « 20:30 est pris », pas
+           assez pour appeler qui que ce soit.
+
+           La donnée complète reste accessible côté back-office par
+           `GET /api/reservations`, qui est gardé par une session admin. */
         select: {
-          id: true,
-          reference: true,
-          date: true,
           time: true,
-          space: true,
           guests: true,
-          status: true,
         },
       });
+
+    // Les lignes sont triées par heure : le regroupement suit ce ordre.
+    const creneaux = new Map<
+      string,
+      { time: string; reservations: number; couverts: number }
+    >();
+
+    for (const reservation of reservations) {
+      const existing = creneaux.get(reservation.time);
+
+      if (existing) {
+        existing.reservations += 1;
+        existing.couverts += reservation.guests;
+        continue;
+      }
+
+      creneaux.set(reservation.time, {
+        time: reservation.time,
+        reservations: 1,
+        couverts: reservation.guests,
+      });
+    }
 
     return NextResponse.json(
       {
         date: dateParam,
         space,
         time: timeParam ?? null,
-        reservations,
+        creneaux: [...creneaux.values()],
         count: reservations.length,
       },
       { status: 200 }

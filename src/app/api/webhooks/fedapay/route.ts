@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FedaPay, Transaction } from "fedapay";
+import { FedaPay, Transaction, Webhook } from "fedapay";
 import { prisma } from "@/lib/prisma";
 
 const environment =
@@ -29,31 +29,123 @@ export async function POST(
 
     /*
      * ---------------------------------------------------------
-     * RÉCUPÉRATION DU PAYLOAD
+     * SIGNATURE
      * ---------------------------------------------------------
+     *
+     * Cette route écrit `PAID` dans la base. Sans preuve que l'appel
+     * vient bien de FedaPay, n'importe qui peut deviner un identifiant
+     * de transaction (ils sont entiers) et confirmer une table que son
+     * client n'a pas réglée.
+     *
+     * `X-FEDAPAY-SIGNATURE` porte `t=<horodatage>,s=<hmac-sha256>` sur
+     * le corps brut, avec le jeton du tableau de bord FedaPay comme
+     * clé. Le corps doit donc être lu en texte et non parsé d'abord :
+     * la moindre réécriture du JSON ferait sauter la signature.
+     *
+     * Faute de secret configuré, la route refuse : un webhook qui
+     * n'authentifie pas est une porte ouverte, et FedaPay rejoue ses
+     * notifications de toute façon.
      */
 
-    const payload =
-      await req.json();
+    const webhookSecret =
+      process.env.FEDAPAY_WEBHOOK_SECRET;
 
-    console.log(
-      "FedaPay webhook reçu :",
-      payload
+    if (!webhookSecret) {
+      console.error(
+        "Webhook FedaPay : FEDAPAY_WEBHOOK_SECRET absent, notification refusée"
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "FEDAPAY_WEBHOOK_SECRET is not configured",
+        },
+        {
+          status: 503,
+        }
+      );
+    }
+
+    const signature = req.headers.get(
+      "x-fedapay-signature"
     );
+
+    if (!signature) {
+      return NextResponse.json(
+        {
+          error: "Signature manquante",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const rawPayload = await req.text();
+
+    /* `constructEvent` lève une erreur si la signature ne colle pas ou
+       si l'horodatage est hors tolérance. */
+    let payload: unknown;
+
+    try {
+      payload = Webhook.constructEvent(
+        rawPayload,
+        signature,
+        webhookSecret
+      );
+    } catch {
+      console.error(
+        "Webhook FedaPay : signature rejetée"
+      );
+
+      return NextResponse.json(
+        {
+          error: "Signature invalide",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * RÉCUPÉRATION DU PAYLOAD
+     * ---------------------------------------------------------
+     *
+     * Le journal ne garde que des identifiants : un payload FedaPay
+     * porte le nom et le téléphone du client, et ces données n'ont
+     * rien à faire dans les logs.
+     */
+
+    const event =
+      typeof (payload as { event?: unknown })?.event === "string"
+        ? (payload as { event: string }).event
+        : "inconnu";
+
+    console.log("Webhook FedaPay :", event);
 
     /*
      * ---------------------------------------------------------
      * RÉCUPÉRATION DE L'ID DE TRANSACTION
      * ---------------------------------------------------------
      *
-     * On accepte plusieurs formes possibles du payload.
+     * On accepte plusieurs formes possibles du payload, sans lui
+     * prêter plus de champs que le strict identifiant.
      */
 
+    const envelope = payload as {
+      entity?: { id?: unknown };
+      transaction?: { id?: unknown };
+      object?: { id?: unknown };
+      object_id?: unknown;
+    };
+
     const transactionId =
-      payload?.entity?.id ??
-      payload?.transaction?.id ??
-      payload?.object?.id ??
-      payload?.object_id;
+      envelope?.entity?.id ??
+      envelope?.transaction?.id ??
+      envelope?.object?.id ??
+      envelope?.object_id;
 
     if (!transactionId) {
       console.error(

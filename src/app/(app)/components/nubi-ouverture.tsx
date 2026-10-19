@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NAV } from "@/lib/nubi/brand";
+import { Monogramme } from "./nubi-ui";
 
 /* --- Les trois gestes de seuil ---
 
@@ -38,6 +39,12 @@ export function NubiOuverture() {
           du mot d'accueil — rien n'est centré. */}
       <div className="nubi-ouverture-signes nubi-shell">
         <div className="nubi-ouverture-enseigne">
+          {/* Le sceau se grave avant le nom : l'anneau se tire depuis le
+              haut, le « N » monte derrière lui, puis le signe s'efface
+              pendant que NUBI prend feu. C'est l'ordre de la charte — la
+              marque réduite annonce le nom, elle ne le double pas. */}
+          <Monogramme className="nubi-ouverture-sceau" />
+
           <span className="nubi-ouverture-nom font-revolve text-[clamp(3rem,8vw,6.8rem)] leading-[0.86]">
             NUBI
           </span>

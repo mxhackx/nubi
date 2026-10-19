@@ -1,109 +1,44 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { useEffect, useState } from "react";
+/* -------------------------------------------------------------------------- */
+/*                              /loading n'existe pas                         */
+/* -------------------------------------------------------------------------- */
+/*
+ * Ce fichier était une VRAIE page publique sur `/loading` : le doublon mort
+ * de `src/app/loading.tsx`, l'ancienne attente au logo pulsant et à son
+ * `<style jsx>` de masques, pendant que l'attente réelle du site est la
+ * version sans script validée le 2026-10-18 (Monogramme + `Grain`, lumière
+ * tenue par `globals.css`).
+ *
+ * Deux écritures du même moment d'attente, dont une servie à une URL que
+ * personne n'a demandée : la route est fermée ici plutôt que le fichier
+ * supprimé. `notFound()` envoie le visiteur sur la 404 de la marque, et
+ * `loading.tsx` reste la seule interface d'attente du site.
+ *
+ * Le fichier est conservé — aucune suppression — et son ancien balisage tient
+ * dans l'historique git (`git show HEAD:src/app/loading/page.tsx`).
+ *
+ * Un `robots: noindex` est posé ici en plus de la 404, et il porte seul. Mesuré
+ * le 2026-10-18 sur deux modes de rendu : `notFound()` rend la maquette
+ * introuvable avec un statut 200, aussi bien en développement que sur un
+ * `next build` + `next start` servi le build (une URL inexistante y répond
+ * bien 404, mais `/loading` non). Le passage en `force-dynamic` n'a rien
+ * changé — le statut reste 200, l'export a donc été retiré plutôt que laissé
+ * comme une fausse garantie. La consigne d'indexation est la seule chose qui
+ * ne dépend pas du mode de rendu.
+ */
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Page introuvable · NUBI",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function LoadingPage() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const timer = requestAnimationFrame(() => setVisible(true));
-
-    return () => cancelAnimationFrame(timer);
-  }, []);
-
-  return (
-    <main
-      className={`flex min-h-screen w-full flex-col items-center justify-center gap-10 overflow-hidden bg-noir transition-opacity duration-700 ${
-        visible ? "opacity-100" : "opacity-0"
-      }`}
-    >
-      <div className="relative flex items-center justify-center">
-        <div
-          aria-hidden="true"
-          className="absolute h-40 w-40 animate-pulse rounded-full bg-halo/15 blur-[60px]"
-        />
-
-        <img
-          src="/logo.png"
-          alt="NUBI"
-          className="relative h-16 w-16 animate-pulse object-contain md:h-20 md:w-20"
-        />
-      </div>
-
-      <div className="relative">
-        <span className="font-revolve block select-none text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em] text-ivoire/15">
-          NUBI
-        </span>
-
-        <span
-          className="font-revolve nubi-light-text pointer-events-none absolute inset-0 block select-none text-[clamp(4rem,12vw,9rem)] leading-[0.86] tracking-[-0.02em]"
-          aria-hidden="true"
-        >
-          NUBI
-        </span>
-      </div>
-
-      <p className="animate-pulse text-[10px] uppercase tracking-[0.35em] text-metal">
-        Chargement
-      </p>
-
-      <style jsx>{`
-        .nubi-light-text {
-          color: var(--nubi-argent-clair);
-
-          text-shadow: 0 0 18px rgba(205, 216, 226, 0.55);
-
-          -webkit-mask-image: linear-gradient(
-            90deg,
-            transparent 0%,
-            transparent 44%,
-            #EEF3F7 49%,
-            #EEF3F7 51%,
-            transparent 56%,
-            transparent 100%
-          );
-
-          mask-image: linear-gradient(
-            90deg,
-            transparent 0%,
-            transparent 44%,
-            #EEF3F7 49%,
-            #EEF3F7 51%,
-            transparent 56%,
-            transparent 100%
-          );
-
-          -webkit-mask-size: 240% 100%;
-          mask-size: 240% 100%;
-
-          -webkit-mask-position: -120% 0;
-          mask-position: -120% 0;
-
-          animation: nubi-trace 4s cubic-bezier(0.65, 0, 0.35, 1)
-            infinite;
-        }
-
-        @keyframes nubi-trace {
-          from {
-            -webkit-mask-position: -120% 0;
-            mask-position: -120% 0;
-          }
-
-          to {
-            -webkit-mask-position: 220% 0;
-            mask-position: 220% 0;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .nubi-light-text {
-            animation: none;
-            -webkit-mask-position: 0 0;
-            mask-position: 0 0;
-            opacity: 0.9;
-          }
-        }
-      `}</style>
-    </main>
-  );
+  notFound();
 }

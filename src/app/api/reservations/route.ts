@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getOrCreateUser } from "@/lib/users/get-or-create-user";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 const RESERVATION_SPACES = [
   "TERRASSE",
@@ -58,6 +59,32 @@ function isPaymentStatus(
   );
 }
 
+/* Le carnet complet ne se descend pas ligne par ligne : la liste est coupée
+   côté serveur, avec un plafond haut pour que la console puisse charger
+   trimestre par trimestre sans pagination visible. */
+const DEFAULT_LIMIT = 200;
+const MAX_LIMIT = 500;
+
+function readLimit(value: string | null) {
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return DEFAULT_LIMIT;
+  }
+
+  return Math.min(parsed, MAX_LIMIT);
+}
+
+function readPage(value: string | null) {
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return 1;
+  }
+
+  return parsed;
+}
+
 function generateReference() {
   const timestamp = Date.now()
     .toString(36)
@@ -93,6 +120,9 @@ function accountEmailFromPhone(phone: string) {
 // ?date=2026-09-25
 // ?from=2026-09-25
 // ?to=2026-09-30
+// ?q=gboyami            (référence, nom, téléphone, e-mail, occasion)
+// ?sort=date-asc|date-desc|created-desc
+// ?limit=200&page=1     (plafond : 500 lignes par appel)
 //
 // Exemple :
 // /api/reservations?status=CONFIRMED&space=RESTAURANT
@@ -123,6 +153,23 @@ export async function GET(request: Request) {
 
     const toParam =
       searchParams.get("to");
+
+    /* Recherche libre : la console cherche un client par son nom, son
+       numéro ou sa référence, sans savoir dans quel champ il se trouve. */
+    const searchParam =
+      searchParams.get("q");
+
+    /* Ordre de lecture : la liste du jour se lit matin → soir, le
+       carnet des passé se lit du plus récent au plus ancien, et la
+       file d'attente se lit dans l'ordre d'arrivée. */
+    const sortParam =
+      searchParams.get("sort");
+
+    const limitParam =
+      searchParams.get("limit");
+
+    const pageParam =
+      searchParams.get("page");
 
     let status: ReservationStatus | undefined;
     let space: ReservationSpace | undefined;
@@ -278,27 +325,82 @@ export async function GET(request: Request) {
       }
     }
 
-    const reservations =
-      await prisma.reservation.findMany({
-        where,
+    // --------------------------------------------------------
+    // RECHERCHE LIBRE
+    // --------------------------------------------------------
+    //
+    // Un serveur appelle une réservation de trois façons : la référence
+    // imprimée sur le SMS, le nom annoncé au téléphone, ou le numéro
+    // tapé sur l'écran. Les trois mènent à la même ligne.
+    //
+    // Le numéro est cherché tel quel puis débarrassé de ses espaces :
+    // un client noté « 01 70 12 34 56 » se retrouve aussi par « 0170 ».
+    // --------------------------------------------------------
 
-        orderBy: [
-          {
-            date: "asc",
-          },
-          {
-            time: "asc",
-          },
+    const query = searchParam?.trim() ?? "";
+
+    if (query) {
+      const digits = query.replace(/\D/g, "");
+
+      const search: Prisma.ReservationWhereInput = {
+        OR: [
+          { reference: { contains: query, mode: "insensitive" } },
+          { name: { contains: query, mode: "insensitive" } },
+          { telephone: { contains: query, mode: "insensitive" } },
+          { email: { contains: query, mode: "insensitive" } },
+          { occasion: { contains: query, mode: "insensitive" } },
         ],
+      };
 
-        include: {
-          spaceRelation: true,
-        },
-      });
+      if (digits && digits !== query) {
+        (search.OR as Prisma.ReservationWhereInput[]).push({
+          telephone: { contains: digits },
+        });
+      }
+
+      where.AND = [search];
+    }
+
+    // --------------------------------------------------------
+    // ORDRE
+    // --------------------------------------------------------
+
+    const orderBy: Prisma.ReservationOrderByWithRelationInput[] =
+      sortParam === "created-desc"
+        ? [{ createdAt: "desc" }]
+        : sortParam === "date-desc"
+          ? [{ date: "desc" }, { time: "desc" }]
+          : [{ date: "asc" }, { time: "asc" }];
+
+    const limit = readLimit(limitParam);
+    const page = readPage(pageParam);
+
+    const [total, reservations] =
+      await Promise.all([
+        prisma.reservation.count({
+          where,
+        }),
+
+        prisma.reservation.findMany({
+          where,
+
+          orderBy,
+
+          include: {
+            spaceRelation: true,
+          },
+
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+      ]);
 
     return NextResponse.json(
       {
         reservations,
+        total,
+        page,
+        limit,
       },
       { status: 200 }
     );
@@ -321,6 +423,19 @@ export async function GET(request: Request) {
 // POST /api/reservations
 export async function POST(request: Request) {
   try {
+    /* La porte d'entrée d'une réservation est publique et elle écrit une
+       ligne par visiteur. Cinq demandes par dix minutes et par adresse :
+       assez large pour quelqu'un qui se reprend, assez étroite pour un
+       script. */
+    const limited = rateLimit(`reservation:${clientIp(request)}`, {
+      limit: 5,
+      windowMs: 10 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const dateValue =
@@ -512,15 +627,19 @@ export async function POST(request: Request) {
     // DEPOSIT
     // --------------------------------------------------------
     //
-    // Le montant ne doit pas être fourni par le frontend.
+    // Le montant ne vient pas du frontend, et il ne vient plus d'un
+    // chiffre en dur : il est lu sur l'espace réservé, dans la base,
+    // là où la console le règle (loi du 2026-10-19).
     //
-    // TODO : remplacer cette valeur par la vraie logique
-    // de calcul du dépôt NUBI.
-    //
-    // Le frontend ne contrôle donc plus le montant.
+    // `spaceRelation` est la ligne Space déjà contrôlée plus haut —
+    // son `depositAmount` porte le défaut du schéma (10 000 F CFA)
+    // tant que l'équipe ne l'a pas changé. C'est aussi ce nombre, et
+    // seulement lui, que `/api/payments/create` autorise FedaPay à
+    // encaisser : un acompte affiché et un acompte dû ne peuvent donc
+    // plus être deux montants différents.
     // --------------------------------------------------------
 
-    const depositAmount = 0;
+    const depositAmount = spaceRelation.depositAmount;
 
     // --------------------------------------------------------
     // REFERENCE

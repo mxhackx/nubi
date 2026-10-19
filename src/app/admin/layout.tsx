@@ -1,462 +1,74 @@
-"use client";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
-import {
-  Activity,
-  BarChart3,
-  CalendarDays,
-  ChevronDown,
-  ClipboardList,
-  FileText,
-  GalleryHorizontal,
-  LayoutDashboard,
-  Menu,
-  MessageSquare,
-  Settings,
-  Star,
-  Utensils,
-  X,
-} from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  ReactNode,
-  useEffect,
-  useState,
-} from "react";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import AdminShell from "./admin-shell";
+import ConnexionAdmin from "./connexion";
 
-interface AdminLayoutProps {
-  children: ReactNode;
-}
+/* -------------------------------------------------------------------------- */
+/*                              GARDE DU SEGMENT                              */
+/* -------------------------------------------------------------------------- */
+/*
+ * LOI DU 2026-10-18 : `/admin` ne se livre plus qu'à une session.
+ *
+ * Avant cette date, le layout était un composant client : il rendait la
+ * maquette complète du back-office — libellés, navigation, structure du
+ * tableau de bord — sans jamais lire le cookie de session. N'importe quel
+ * visiteur obtenant un 200 sur `/admin` recevait donc la coquille interne de
+ * la maison. Un layout qui veut décider de l'accès doit être un serveur :
+ * `cookies()` et la base ne s'appellent pas depuis le navigateur.
+ *
+ * Trois lectures, dans cet ordre :
+ *   1. pas de cookie de session valide → la porte de connexion ;
+ *   2. cookie valide mais administrateur absent, désactivé, ou base
+ *      injoignable → la porte de connexion aussi. Échec = accès refusé,
+ *      jamais accès accordé par pitié ;
+ *   3. administrateur actif → la coquille, avec son email et son bouton de
+ *      déconnexion réels.
+ *
+ * Le segment est `noindex` en plus du `Disallow: /admin` déjà posé dans
+ * `src/app/robots.ts` : la page ne doit pas seulement être exclue de
+ * l'exploration, elle doit être exclue de l'index de ce que d'autres
+ * crawleraient malgré tout.
+ */
 
-const mainNavigation = [
-  {
-    label: "Vue d'ensemble",
-    href: "/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Actualités",
-    href: "/admin/news",
-    icon: FileText,
-  },
-  {
-    label: "Menus",
-    href: "/admin/menus",
-    icon: Utensils,
-  },
-  {
-    label: "Galeries",
-    href: "/admin/galleries",
-    icon: GalleryHorizontal,
-  },
-  {
-    label: "Réservations",
-    href: "/admin/reservations",
-    icon: ClipboardList,
-  },
-  {
-    label: "Contacts",
-    href: "/admin/contacts",
-    icon: MessageSquare,
-  },
-  {
-    label: "Avis",
-    href: "/admin/reviews",
-    icon: Star,
-  },
-];
+export const dynamic = "force-dynamic";
 
-const managementNavigation = [
-  {
-    label: "Activité",
-    href: "/admin/activity",
-    icon: Activity,
+export const metadata: Metadata = {
+  title: {
+    absolute: "Administration · NUBI",
   },
-  {
-    label: "Paramètres",
-    href: "/admin/settings",
-    icon: Settings,
+  robots: {
+    index: false,
+    follow: false,
   },
-];
+};
 
-function isActiveRoute(
-  pathname: string,
-  href: string
-) {
-  if (href === "/admin") {
-    return pathname === "/admin";
-  }
-
-  return (
-    pathname === href ||
-    pathname.startsWith(`${href}/`)
-  );
-}
-
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
-}: AdminLayoutProps) {
-  const pathname = usePathname();
+}: {
+  children: ReactNode;
+}) {
+  let admin: Awaited<ReturnType<typeof requireAdmin>>["admin"] = null;
 
-  const [mobileOpen, setMobileOpen] =
-    useState(false);
+  try {
+    const gate = await requireAdmin();
+    admin = gate.admin;
+  } catch {
+    // `AUTH_SECRET` manquant ou base injoignable : rien n'est ouvert.
+    admin = null;
+  }
 
-  /*
-   * Ferme le menu mobile lorsqu'on change de page.
-   */
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  /*
-   * Empêche le scroll du body lorsque le menu
-   * mobile est ouvert.
-   */
-  useEffect(() => {
-    if (!mobileOpen) {
-      document.body.style.overflow = "";
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
+  if (!admin) {
+    return <ConnexionAdmin />;
+  }
 
   return (
-    <div className="nubi-jour min-h-screen bg-ivoire text-noir">
-      {/* =====================================================
-          MOBILE OVERLAY
-      ===================================================== */}
-
-      <div
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
-          mobileOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
-        }`}
-        onClick={() => setMobileOpen(false)}
-      />
-
-      {/* =====================================================
-          SIDEBAR
-      ===================================================== */}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-white/10 bg-noir text-white transition-transform duration-300 ease-out lg:translate-x-0 ${
-          mobileOpen
-            ? "translate-x-0"
-            : "-translate-x-full"
-        }`}
-      >
-        {/* ---------------------------------------------------
-            BRAND
-        --------------------------------------------------- */}
-
-        <div className="flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.08] px-7">
-          <Link
-            href="/admin"
-            className="group flex items-center"
-          >
-            <span className="font-revolve text-[30px] leading-none tracking-[0.06em] text-white transition-opacity group-hover:opacity-75">
-              NUBI
-            </span>
-
-            <span className="ml-3 h-[5px] w-[5px] rounded-full bg-or" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() =>
-              setMobileOpen(false)
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition hover:bg-white/[0.06] hover:text-white lg:hidden"
-            aria-label="Fermer le menu"
-          >
-            <X size={19} strokeWidth={1.6} />
-          </button>
-        </div>
-
-        {/* ---------------------------------------------------
-            NAVIGATION
-        --------------------------------------------------- */}
-
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-7">
-          <NavigationGroup
-            label="Gestion"
-            items={mainNavigation}
-            pathname={pathname}
-          />
-
-          <div className="my-7 h-px bg-white/[0.07]" />
-
-          <NavigationGroup
-            label="Administration"
-            items={managementNavigation}
-            pathname={pathname}
-          />
-        </div>
-
-        {/* ---------------------------------------------------
-            FOOTER SIDEBAR
-        --------------------------------------------------- */}
-
-        <div className="shrink-0 border-t border-white/[0.08] p-4">
-          <div className="rounded-[14px] bg-white/[0.045] p-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-or text-[13px] font-medium text-noir">
-                N
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-white">
-                  Administration
-                </p>
-
-                <p className="mt-0.5 truncate text-[11px] text-white/40">
-                  NUBI
-                </p>
-              </div>
-
-              <ChevronDown
-                size={15}
-                className="text-white/30"
-              />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* =====================================================
-          APPLICATION
-      ===================================================== */}
-
-      <div className="lg:pl-[280px]">
-        {/* ---------------------------------------------------
-            TOPBAR
-        --------------------------------------------------- */}
-
-        <header className="sticky top-0 z-30 flex h-[76px] items-center border-b border-black/[0.07] bg-ivoire/95 px-5 backdrop-blur-xl sm:px-7 lg:px-10">
-          <div className="flex w-full items-center justify-between">
-            {/* Mobile menu */}
-
-            <button
-              type="button"
-              onClick={() =>
-                setMobileOpen(true)
-              }
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-noir transition hover:bg-ivoire lg:hidden"
-              aria-label="Ouvrir le menu"
-            >
-              <Menu
-                size={19}
-                strokeWidth={1.7}
-              />
-            </button>
-
-            {/* Desktop breadcrumb */}
-
-            <div className="hidden items-center gap-2 lg:flex">
-              <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-black/35">
-                NUBI
-              </span>
-
-              <span className="text-black/20">
-                /
-              </span>
-
-              <span className="text-[12px] text-black/55">
-                {getPageLabel(pathname)}
-              </span>
-            </div>
-
-            {/* Right side */}
-
-            <div className="ml-auto flex items-center gap-3">
-              {/* Site */}
-
-              <Link
-                href="/"
-                target="_blank"
-                className="nubi-bouton nubi-bouton-fruste hidden h-9 items-center gap-2 rounded-full px-4 text-[11px] font-medium sm:flex"
-              >
-                Voir le site
-              </Link>
-
-              {/* User */}
-
-              <button
-                type="button"
-                className="flex h-9 items-center gap-2 rounded-full border border-black/[0.08] bg-white pl-1 pr-3 transition hover:border-black/15"
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-noir text-[10px] font-medium text-white">
-                  N
-                </span>
-
-                <span className="hidden text-[11px] font-medium text-black/65 md:block">
-                  Administration
-                </span>
-
-                <ChevronDown
-                  size={13}
-                  className="hidden text-black/35 md:block"
-                />
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* ---------------------------------------------------
-            PAGE CONTENT
-        --------------------------------------------------- */}
-
-        <main className="min-h-[calc(100vh-76px)]">
-          {children}
-        </main>
-      </div>
-    </div>
+    <AdminShell
+      adminEmail={admin.email}
+      adminName={admin.name ?? ""}
+    >
+      {children}
+    </AdminShell>
   );
-}
-
-/* ============================================================
-   NAVIGATION GROUP
-============================================================ */
-
-interface NavigationGroupProps {
-  label: string;
-  pathname: string;
-  items: {
-    label: string;
-    href: string;
-    icon: typeof LayoutDashboard;
-  }[];
-}
-
-function NavigationGroup({
-  label,
-  pathname,
-  items,
-}: NavigationGroupProps) {
-  return (
-    <div>
-      <p className="mb-3 px-3 text-[9px] font-medium uppercase tracking-[0.22em] text-white/25">
-        {label}
-      </p>
-
-      <nav className="space-y-1">
-        {items.map((item) => {
-          const Icon = item.icon;
-
-          const active = isActiveRoute(
-            pathname,
-            item.href
-          );
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`group relative flex h-[43px] items-center gap-3 rounded-[10px] px-3 transition-all duration-200 ${
-                active
-                  ? "bg-white/[0.09] text-white"
-                  : "text-white/45 hover:bg-white/[0.045] hover:text-white/80"
-              }`}
-            >
-              {active && (
-                <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-or" />
-              )}
-
-              <Icon
-                size={17}
-                strokeWidth={
-                  active ? 1.7 : 1.5
-                }
-                className={
-                  active
-                    ? "text-or"
-                    : "text-white/35 transition-colors group-hover:text-white/60"
-                }
-              />
-
-              <span className="text-[12px] font-medium">
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
-  );
-}
-
-/* ============================================================
-   PAGE LABEL
-============================================================ */
-
-function getPageLabel(
-  pathname: string
-) {
-  if (pathname === "/admin") {
-    return "Vue d'ensemble";
-  }
-
-  if (pathname.startsWith("/admin/news")) {
-    return "Actualités";
-  }
-
-  if (pathname.startsWith("/admin/menus")) {
-    return "Menus";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/galleries"
-    )
-  ) {
-    return "Galeries";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/reservations"
-    )
-  ) {
-    return "Réservations";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/contacts"
-    )
-  ) {
-    return "Contacts";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/reviews"
-    )
-  ) {
-    return "Avis";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/activity"
-    )
-  ) {
-    return "Activité";
-  }
-
-  if (
-    pathname.startsWith(
-      "/admin/settings"
-    )
-  ) {
-    return "Paramètres";
-  }
-
-  return "Administration";
 }

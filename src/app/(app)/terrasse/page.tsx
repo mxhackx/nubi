@@ -129,6 +129,7 @@ export default function TerrassePage() {
 
       <PageHero
         image={NUBI_IMAGES.terrasseVueJour}
+        alt="Les terrasses du NUBI vues de jour, tables à l'ombre et ciel ouvert"
         eyebrow="NUBI · Cotonou · Terrasse"
         title="Dehors."
         accent="Au soleil."

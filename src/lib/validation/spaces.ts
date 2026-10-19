@@ -49,6 +49,15 @@ export const createSpaceSchema = z.object({
     .min(1)
     .max(1000),
 
+  /* L'acompte de l'espace, en francs CFA. Zéro = « aucune avance »,
+     valeur légale ; le plafond est la règle de `validation/deposit`. */
+  depositAmount: z
+    .number()
+    .int()
+    .min(0)
+    .max(10_000_000)
+    .default(10_000),
+
   position: z
     .number()
     .int()

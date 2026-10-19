@@ -1,15 +1,58 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Anton, Poppins } from "next/font/google";
+import { NUBI, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/lib/nubi/site";
 import "./globals.css";
 
+/* Le gabarit racine ne porte que ce qui est vrai du site entier : l'origine
+   absolue, le nom, le partage par défaut et la couleur d'interface. Tout ce
+   qui distingue une page d'une autre — titre, description, canonical, visuel
+   de la carte — vient de `src/lib/nubi/site.ts` et s'écrit dans le segment.
+
+   `metadataBase` est la pièce qui manquait : sans elle, Next ne peut pas
+   rendre une URL absolue, donc `og:image` et `og:url` ne sortent pas du
+   HTML, et un lien partagé dans WhatsApp ou Instagram n'affiche aucune
+   carte. */
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: "NUBI — Bar · Restaurant · Nightlife à Cotonou",
-    template: "%s · NUBI",
+    default: `${NUBI.name} — ${NUBI.baseline} à Cotonou`,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "NUBI est une expérience nocturne premium à Cotonou : gastronomie, cocktails signatures et vie nocturne dans un univers élégant et immersif.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_ORIGIN }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_ORIGIN,
+    siteName: SITE_NAME,
+    locale: "fr_FR",
+    title: `${NUBI.name} — ${NUBI.baseline} à Cotonou`,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@nubi.cotonou",
+  },
+  /* Le index/follow par défaut, et le noindex posé segment par segment sur
+     ce qui ne regarde personne (`/admin`). */
+  robots: {
+    index: true,
+    follow: true,
+  },
+  category: "nightlife",
+};
+
+/* La barre du navigateur prend la couleur du lieu : l'encre des fonds
+   sombres, qui est aussi celle de l'ouverture. */
+export const viewport: Viewport = {
+  themeColor: "#0A0A0B",
+  colorScheme: "dark light",
 };
 
 const revolve = localFont({

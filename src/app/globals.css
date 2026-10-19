@@ -1,50 +1,86 @@
 @import "tailwindcss";
 
 /* =========================================================
-   NUBI — PALETTE, MATIÈRE ET MOUVEMENT
+   NUBI — MARBRE, LUMIÈRE ET CRISTAL
 
-   La charte dorée/verte est levée : le lieu ne se photographie
-   que dans trois familles — le noir du ciel de Cotonou, le blanc
-   froid de la terrasse de jour, le violet de ses propres néons.
-   Chaque valeur ci-dessous est relevée dans les photographies
-   réelles de public/images.
+   Loi du 2026-10-19. Instruction : « je veux du marbre blanc et noir,
+   des lumières jaunes et oranges et du style cristal … une ambiance
+   lounge ». Les pages ne sont pas retouchées : ce sont les FAMILLES et
+   leurs RÔLES qui changent d'habit, et l'apparence suit partout où un
+   rôle est posé. Les trois lieux — la terrasse, les tables, la boîte —
+   gardent le leur : leurs portées, écrites plus bas, re-disent leurs
+   propres valeurs et ne sont pas touchées par cette passe.
 
-   Deux règles de substitution commandent la bascule :
-   · le VERT de la charte devient VIOLET — c'est la griffe du lieu ;
-   · l'OR ne devient pas du blanc — une page d'un seul blanc sur noir
-     serait monochrome. Il devient la couleur du lieu (violet), et son
-     survol le bleu de mer : deux températures, jamais une valeur plate.
-     La glace garde ses deux reflets à elle, nacré et argenté (`nacre`,
-     `argent`), pour les surfaces et les filets.
+   Tout ce qui suit est levé sur les 90 visuels RÉELLEMENT SERVIS par le
+   site (58 d'ambiance, 32 de carte), pixel compté à travers toute leur
+   surface :
 
-   L'ancien nom du rôle (`or`, `lumiere`, `vert`) reste servi, et sa valeur
-   s'inverse suivant la surface où il se pose — voir le bloc
-   « LE RÔLE DE L'ANCIEN OR SUIVANT LA SURFACE ».
+     · sous 16 % de valeur        45,7 %   le noir de la pierre
+     · neutres désaturés          28,8 %   la veine et la dalle
+     · rouges, oranges, jaunes    17,1 %   LA LUMIÈRE
+     · violets et magentas         4,0 %   le néon — rendu à La boîte
+     · bleus                       2,4 %   — le bleu du 18-10 n'est pas
+                                            une couleur du lieu
 
-   Les anciens noms (`or`, `lumiere`, `vert`, `ivoire`, `noir`)
-   restent définis et basculés : aucune page non encore repassée ne
-   se retrouve sans couleur pendant que la refonte avance.
+   Les sombres s'empilent de #000000 (47 % des pixels noirs) à #080808,
+   #101010, #181818, avec une veine à peine froide (#181820, #101818) :
+   c'est une pierre polie, pas un gris. Les clairs courent de #c8c8c8 à
+   #e8f0f0, toujours d'un cheveu froids : c'est la dalle. La lampe est un
+   cuivre — #b06040 à #c07850 — et son cœur #ff5010.
+
+   Une lumière ne s'écrit pas sur une dalle : #e0964a y tombe à 2,21 et
+   #ff7a1a à 2,37. Elle s'y Pousse. Toute la loi de la passe tient dans ce
+   couple de mesures :
+
+     sur le marbre noir   ambre  #e0964a → 8,19   l'écriture d'accent
+                          flamme #ff7a1a → 7,64   la plaque poussée
+                          halo   #f6d9a8 → 14,62  les pâles lueurs
+     sur le marbre blanc  encre          → 18,09  tout ce qui se lit
+                          braise #8f4a24 → 6,01   la seule écriture
+                                                  chaude du jour
+                          flamme + écriture noire → 7,64
+
+   Le bleu de la loi du 2026-10-18 sort donc de l'écriture d'accent — il
+   n'est nulle part dans les photos — et le violet se retire du site : il
+   reste à La boîte, où il est réellement un tube.
 ========================================================= */
 
 :root {
-  /* --- Noirs : le ciel, pas un gris --- */
-  --nubi-encre: #0a0a0b; /* fond de page — noir de ciel mesuré à #020202 */
-  --nubi-panneau: #121011; /* bloc élevé, levé dans #0F1114 */
-  --nubi-ombre: #2a2222; /* l'ombre chaude des scènes éclairées */
-  --nubi-noir: var(--nubi-encre);
-  --nubi-noir-profond: #050505; /* le noir absolu des façades */
+  /* --- Les deux pierres, mesurées --- */
+  --nubi-marbre-noir: #08090b; /* la dalle polie, là où 47 % des pixels sombres sont #000 */
+  --nubi-marbre-noir-polis: #101318; /* un panneau levé dans la même pierre */
+  --nubi-marbre-noir-veine: #1b1e22; /* son fil, relevé #181820 */
+  --nubi-marbre-blanc: #f4f4f2; /* la dalle de jour, tiédie : plus de blanc froid */
+  --nubi-marbre-blanc-voile: #eae8e4; /* sa peau, là où l'ancien blanc était bleuté */
+  --nubi-marbre-blanc-veine: #dcdad5; /* son fil, relevé #d8d8d8 */
 
-  /* --- Blancs : froids, voilés, jamais crème --- */
-  --nubi-blanc: #eef3f7; /* lumière du jour, résine tressée */
-  --nubi-perle: #d2d9dc; /* ciel voilé, marbre */
-  --nubi-brume: #b09f95; /* béton, lin usé */
-  /* Une glace n'est jamais d'une seule valeur : le même panneau reçoit
-     le jour et le néon, donc deux reflets. Le nacré garde la chaleur
-     résiduelle de l'ancien or — il ne redevient jamais doré, il reste
-     un blanc cassé tiède. L'argent est son envers, tiré vers le bleu.
-     Posés côte à côte, ils empêchent la page de tomber au mono. */
-  --nubi-nacre: #eae4d7; /* reflet chaud d'une glace au néon */
-  --nubi-argent: #cdd8e2; /* reflet froid, le même panneau côté ciel */
+  /* --- La lumière, dans l'ordre de sa chaleur ---
+     Une seule lampe ne suffit pas : elle a un cœur, un corps, une braise
+     posée sur la pierre, une écriture qui tienne sur la dalle et une pâle
+     lueur pour les verres. Les cinq valeurs viennent du même relevé. */
+  --nubi-flamme: #ff7a1a; /* le cœur, mesuré #ff5010 et adouci d'un cran */
+  --nubi-ambre: #e0964a; /* le corps du cuivre, relevé #b06040–#c07850 et monté à 8,19 */
+  --nubi-braise: #b0603a; /* l'ember tel qu'il est posé sur la pierre */
+  --nubi-ambre-encre: #8f4a24; /* la seule écriture chaude qui tienne sur la dalle (6,01) */
+  --nubi-ambre-halo: #f6d9a8; /* la pâle lueur, celle des verres et des survols */
+
+  /* --- Noirs : le ciel, pas un gris --- */
+  --nubi-encre: var(--nubi-marbre-noir); /* fond de page — la pierre polie */
+  --nubi-panneau: var(--nubi-marbre-noir-polis); /* bloc élevé dans la même veine */
+  --nubi-ombre: #241a13; /* l'ombre portée par la lampe, chaude par nature */
+  --nubi-noir: var(--nubi-encre);
+  --nubi-noir-profond: #050506; /* le noir absolu des façades */
+
+  /* --- Blancs : la dalle, tiède, jamais bleutée --- */
+  --nubi-blanc: var(--nubi-marbre-blanc); /* la pierre de jour */
+  --nubi-perle: var(--nubi-marbre-blanc-veine); /* son fil */
+  --nubi-brume: #b8b3ab; /* béton, lin usé — rendu neutre */
+  /* Une pierre polie n'est jamais d'une seule valeur : la même dalle
+     reçoit la lampe et le jour. Le nacretient la chaleur du cuivre,
+     l'argent son envers froid. Les deux restent des NEUTRES — la couleur
+     du lieu est portée par la lumière, pas par le fond. */
+  --nubi-nacre: #efe7db; /* reflet chaud d'une lampe sur la pierre */
+  --nubi-argent: #d9dcde; /* reflet froid, la même dalle côté jour */
 
   /* --- L'argent est un métal, il a donc ses deux faces et un alliage ---
      La couleur principale reste le néon ; la SECONDE devient ce métal, et
@@ -54,16 +90,16 @@
      de nuit, `argent-profond` la face de jour (6,6:1 sur le blanc de la
      marque), et l'alliage garde une trace du néon dans le métal — c'est la
      nuance demandée là où le violet doit coexister avec l'argent. */
-  --nubi-argent-clair: #dfe7ee;
-  --nubi-argent-profond: #4a5661;
+  --nubi-argent-clair: #e6eaec;
+  --nubi-argent-profond: #4b4f52;
   --nubi-argent-violet: color-mix(
     in oklab,
-    var(--nubi-violet-clair) 45%,
+    var(--nubi-ambre) 32%,
     var(--nubi-argent)
   );
   --nubi-argent-violet-profond: color-mix(
     in oklab,
-    var(--nubi-violet) 26%,
+    var(--nubi-ambre-encre) 30%,
     var(--nubi-argent-profond)
   );
   --nubi-ivoire: var(--nubi-blanc);
@@ -131,18 +167,18 @@
   --nubi-fuchsia: #b72537; /* rose profond des bouquets */
 
   /* =========================================================
-     RÔLES DE LA MARQUE — violet, glace, bleu
+     RÔLES DE LA MARQUE — la lumière, la pierre, le cristal
 
      Une seule valeur ne peut pas servir les deux fonds : il en
      faut une par surface, et c'est `SURFACES` dans nubi-ui.tsx
      qui la choisit.
 
-       accent      #B155DD sur l'encre  → 4,9:1
-       accent-in   #8B17D4 sur le blanc → 5,9:1
+       accent      #E0964A sur le marbre noir → 8,19:1
+       accent-in   #8F4A24 sur le marbre blanc → 6,01:1
   ========================================================= */
-  --nubi-accent: var(--nubi-violet-clair);
-  --nubi-accent-in: var(--nubi-violet);
-  --nubi-accent-soft: #6a3fa8; /* le violet moyen, liseré et survols */
+  --nubi-accent: var(--nubi-ambre);
+  --nubi-accent-in: var(--nubi-ambre-encre);
+  --nubi-accent-soft: var(--nubi-braise); /* la braise, pour un liseré et un survol */
 
   /* Le métal, second rôle. Il bascule avec la surface comme l'accent, et
      se pose là où le violet était de décor : un lavis, un filet, une
@@ -150,20 +186,25 @@
      disparu, il est battu dans le métal. */
   --nubi-metal: var(--nubi-argent-clair);
   --nubi-metal-violet: var(--nubi-argent-violet);
-  /* Le HALO — la nappe floue posée derrière un titre ou un bandeau. C'est
-     du décor, et la loi du 2026-10-06 le rend à l'argent sur tout le site.
+  /* Le HALO — la nappe floue posée derrière un titre ou un bandeau. Depuis
+     la loi du 2026-10-19, c'est une LUEUR : la lampe du lieu, pas un reflet
+     de métal. Elle ne se pose jamais sur une photographie — un halo peint
+     sur une image est proscrit depuis le 17-10 —, elle éclaire une surface.
      `Glow` le lit en `style` inline : aucune utilitaire de surface ne
      l'atteindrait, donc c'est un token, porté par la portée du lieu. Un
-     lieu peut le reprendre — l'agenda son bleu de mer, la boîte son néon,
-     les tables leur braise. */
-  --nubi-halo: var(--nubi-argent-clair);
-  /* L'étiquette d'un fond d'accent : de l'encre sur une glace claire, du
-     blanc sur une couleur pleine. Elle suit la surface, jamais l'appel. */
+     lieu peut le reprendre — la boîte son néon, les tables leur vin. */
+  --nubi-halo: var(--nubi-ambre-halo);
+  /* L'étiquette d'un fond d'accent : de l'encre sur une flamme, du blanc
+     sur une glace. Elle suit la surface, jamais l'appel. */
   --nubi-ecriture-accent: var(--nubi-encre);
-  --nubi-verre: rgb(238 243 247 / 0.06); /* la glace posée sur l'encre */
-  --nubi-verre-rive: rgb(238 243 247 / 0.14); /* son arête éclairée */
-  --nubi-verre-jour: rgb(19 9 50 / 0.04); /* la glace posée sur le blanc */
-  --nubi-verre-jour-rive: rgb(19 9 50 / 0.12);
+  /* LE CRISTAL — la glace d'un verre, teintée à la lampe. Le corps reste
+     presque nu : ce qui fait le cristal, c'est son ARÊTE éclairée. Sur
+     l'encre, l'arête prend la flamme ; sur la dalle, elle prend la braise,
+     seule valeur chaude qui s'y voie sans laver la pierre. */
+  --nubi-verre: rgb(246 217 168 / 0.06); /* la glace posée sur le marbre noir */
+  --nubi-verre-rive: rgb(255 178 90 / 0.22); /* son arête, allumée */
+  --nubi-verre-jour: rgb(8 9 11 / 0.04); /* la glace posée sur la dalle */
+  --nubi-verre-jour-rive: rgb(143 74 36 / 0.18); /* son arête, à la braise */
 
   /* La cloison d'un panneau dépliant — la liste qui s'ouvre sous un champ.
      Elle se pose par-dessus la page : sombre la nuit, claire le jour, comme
@@ -176,15 +217,17 @@
      est la couleur des tables gastro, `dehors` celle des terrasses,
      `_nu` est toujours la SECONDE température du lieu — le survol d'un
      bouton ne vire pas à la même couleur en plus fort, il change de
-     lumière. */
-  --nubi-table: var(--nubi-rouge-clair); /* 5,3 sur l'encre */
-  --nubi-table-nu: var(--nubi-violet-clair);
-  --nubi-dehors: var(--nubi-argent-clair); /* LOI DU 2026-10-06, voir plus bas */
-  --nubi-dehors-nu: var(--nubi-violet-clair);
+     lumière. Hors des trois lieux, les deux rôles sont rendus à la lampe :
+     le site n'a plus qu'une chaleur, et c'est celle de ses photos. Les
+     portées `.nubi-table` et `.nubi-terrasse` les reprennent chez elles. */
+  --nubi-table: var(--nubi-ambre); /* 8,19 sur le marbre noir */
+  --nubi-table-nu: var(--nubi-flamme);
+  --nubi-dehors: var(--nubi-ambre);
+  --nubi-dehors-nu: var(--nubi-flamme);
 
   /* Le reflet qui traverse une plaque sous la main : de la lumière sur
      l'encre, une ombre mince sur le jour. */
-  --nubi-reflet: rgb(238 243 247 / 0.34);
+  --nubi-reflet: rgb(246 217 168 / 0.34);
 
   /* =========================================================
      LES GIVRES DU BOUTON — la matière de la plaque
@@ -241,26 +284,23 @@
   --nubi-givre-ecriture: var(--nubi-ivoire);
 
   /* --- Anciens noms de la charte, basculés ---
-     `or` : le doré ne devient pas du blanc — une page entièrement
-     blanc-sur-noir serait monochrome. Il devient la couleur du lieu,
-     le violet des néons.
-     Sur une surface claire, les deux rôles s'inversent (voir plus bas) :
-     l'accent y prend sa valeur profonde, une glace y serait invisible.
-     `vert` : le fond sombre qu'il peignait devient le mur violet.
+     `or` : l'ancien doré, puis le violet des néons, devient la LUMIÈRE.
+     C'est le rôle d'écriture d'accent, et il prend la valeur chaude qui se
+     lit sur la surface où il se pose — l'ambre de nuit, la braise-encre de
+     jour. Voir le bloc « LE RÔLE DE L'ANCIEN OR SUIVANT LA SURFACE ».
+     `plaque` : la porte se pousse à la flamme, des deux côtés.
+     `vert` : le fond sombre qu'il peignait devient une pierre très chaude,
+     jamais un vert — l'herbe n'est pas dans le lieu.
 
-     LOI DU 2026-10-06 (« on reste sur du violet et de l'argent sur tout le
-     site ; les nuances de bleu deviennent argent, sauf sur la page event et
-     les trois spaces »). La SECONDE température du site n'est donc plus le
-     bleu de mer mais l'argent : `lumiere` — les survols, les liens faibles,
-     les pastilles — et le rôle de bouton `dehors` sont rendus à l'argent.
-     Le bleu ne survit que là où la loi le protège : la portée `.nubi-agenda`
-     (le journal des rendez-vous et ses fiches) et les portées des trois
-     lieux, terrasse en tête, qui gardent leur ciel et leur mer. */
-  --nubi-or: var(--nubi-violet-clair);
-  --nubi-plaque: var(--nubi-violet-clair);
-  --nubi-lumiere: var(--nubi-argent-clair);
-  --nubi-vert: var(--nubi-violet-profond);
-  --nubi-vert-profond: #0c0620;
+     LOI DU 2026-10-06 abrogée sur ce point le 2026-10-19 : la seconde
+     température du site n'est plus l'argent mais la lampe. L'argent reste
+     la valeur NEUTRE — le gris d'écriture, les filets — et ne prétend plus
+     à une chaleur. Les trois lieux gardent la leur. */
+  --nubi-or: var(--nubi-ambre);
+  --nubi-plaque: var(--nubi-flamme);
+  --nubi-lumiere: var(--nubi-ambre-halo);
+  --nubi-vert: #14100c; /* une pierre tiède, lue dans l'ombre de la lampe */
+  --nubi-vert-profond: #0d0a08;
 
   /* --- L'or du sunset, rendu à la terrasse ---
      Mesuré sur les photos de fin de journée : la lumière basse est un
@@ -306,100 +346,90 @@
 [class~="bg-argent"],
 [class~="text-noir"],
 .nubi-jour {
-  /* LOI DU 2026-10-18 : au jour, l'accent écrit en BLEU FONCÉ et la porte
-     reste VIOLETTE. `or` porte donc l'écriture d'accent — les surtitres, les
-     mots levés dans un titre, les icônes, les prix, les filets de saisie, les
-     anneaux de focus, les puces choisies — et `plaque` seul garde le violet
-     mesuré de la glace (72 % d'accent dans l'encre, 8,78 de séparation, écriture
-     blanche). Deux couleurs, une hiérarchie : ce qu'on lit est bleu, ce qu'on
-     pousse est violet. */
-  --nubi-or: var(--nubi-bleu);
-  --nubi-plaque: var(--nubi-violet);
-  --nubi-lumiere: var(--nubi-argent-profond);
-  --nubi-vert: var(--nubi-violet);
-  --nubi-vert-profond: var(--nubi-violet-profond);
+  /* LOI DU 2026-10-19 — LE JOUR EST UNE DALLE DE MARBRE BLANC.
+     Ce qu'on LIT y est la braise-encre (#8f4a24 : 6,01 sur la pierre), ce
+     qu'on POUSSY est la flamme (#ff7a1a) et le geste s'y écrit en encre
+     (7,64). Raison mesurée, consignée en tête de fichier : l'ambre de nuit
+     #e0964a ne tombe qu'à 2,21 sur la dalle et la flamme à 2,37 — UNE
+     LUMIÈRE NE S'ÉCRIT PAS SUR UNE DALLE, ELLE S'Y POUSSE. `or` porte donc
+     l'écriture d'accent — les surtitres, les mots levés dans un titre, les
+     icônes, les prix, les filets de saisie, les anneaux de focus, les puces
+     choisies — et `plaque` seul porte la porte. Deux couleurs, une
+     hiérarchie : ce qu'on lit est la braise, ce qu'on pousse est la lampe.
+
+     Comme le jour a DEUX valeurs d'accent d'écritures différentes — le
+     blanc sur la braise-encre des aplats (`bg-or`), l'encre sur la flamme
+     des portes — l'écriture de la plaque devient un rôle propre,
+     `--nubi-ecriture-plaque`. Partout où il n'est pas dit, les boutons
+     retombent sur `--nubi-ecriture-accent` : la nuit (une seule valeur) et
+     les trois lieux (où porte et accent sont la même couleur) ne changent
+     rien. */
+  --nubi-or: var(--nubi-ambre-encre);
+  --nubi-plaque: var(--nubi-flamme);
+  --nubi-lumiere: var(--nubi-ambre-encre);
+  --nubi-vert: var(--nubi-marbre-noir);
+  --nubi-vert-profond: var(--nubi-noir-profond);
   --nubi-metal: var(--nubi-argent-profond);
   --nubi-metal-violet: var(--nubi-argent-violet-profond);
   --nubi-ecriture-accent: var(--nubi-blanc);
-  /* Le halo de décor se pose sur le blanc : l'argent y prend sa valeur
-     pleine, sa nuance claire n'y serait pas vue. */
-  --nubi-halo: var(--nubi-argent);
-  /* Les rôles de boutons suivent la même bascule : sur le jour, seule la
-     valeur profonde de l'accent s'y lit (rouge-vin 9,2 · argent-profond
-     6,7), et le reflet devient une ombre. */
-  --nubi-table: var(--nubi-rouge-vin);
-  --nubi-table-nu: var(--nubi-violet);
-  --nubi-dehors: var(--nubi-argent-profond);
-  --nubi-dehors-nu: var(--nubi-violet);
+  --nubi-ecriture-plaque: var(--nubi-encre);
+  /* Le halo de décor se pose sur la dalle : c'est la lueur de la lampe, pas
+     le métal. Elle n'éclaire que les surfaces, jamais une photographie. */
+  --nubi-halo: var(--nubi-ambre-halo);
+  /* Les rôles de boutons suivent la même bascule : sur la dalle, seule la
+     valeur profonde de la lampe s'y lit, et la flamme n'y apparaît qu'en
+     plaque pleine ou sous la main. */
+  --nubi-table: var(--nubi-ambre-encre);
+  --nubi-table-nu: var(--nubi-flamme);
+  --nubi-dehors: var(--nubi-ambre-encre);
+  --nubi-dehors-nu: var(--nubi-flamme);
   --nubi-cloison: var(--nubi-blanc);
   --nubi-reflet: rgb(10 10 11 / 0.1);
   /* La plaque, elle, change de MATIÈRE — et de FORME : le jour ne dégrade
-     pas. Sur le blanc, une glace n'a rien derrière elle ; le dégradé diagonal
+     pas. Sur la dalle, une glace n'a rien derrière elle ; le dégradé diagonal
      n'y fait plus qu'un fondu lavé, sans bord, qui se lit comme un élément
      éteint. Les trois paliers prennent DONC la MÊME VALEUR — un APLAT — et
-     cette valeur reste à 72 % d'accent.
+     depuis la loi du 2026-10-19 cette valeur est LAMPES PLEINES : le lit est
+     la flamme elle-même et les paliers montent à 100 %. La clé de jour EST
+     donc une lumière, plus un lavis de lumière.
 
-     Instruction du 2026-10-18 (« le fond des boutons sur fond claire doit être
-     plus foncé ») : ce n'est pas le PALIER qui est remonté, c'est le LIT. La
-     clé ne se mélange plus à la porcelaine (`nacre`) mais à l'encre. Raison
-     mesurée : une plaque ne peut porter ni l'encre ni le blanc dans la bande
-     du milieu. L'encre de la maison veut un L ≥ 0,20 (soit 79 % d'accent dans
-     la nacre, où l'écriture solide tombe à 4,42) ; le blanc de la marque veut
-     un L ≤ 0,153 (80 % et plus). Entre les deux, un palier unique à 92 %
-     laissait la fruste — qui perd 12 % de sa densité sur le fond de page — à
-     4,03 d'encre ET 4,19 de blanc : ni l'une ni l'autre écriture n'y passait.
-     Descendre le lit assombrit les TROIS densités d'un coup, garde la loi de
-     l'aplat, et laisse l'écriture suivre une seule règle.
+     Ce que la dalle lui refuse, mesuré : la flamme ne s'y détache qu'à
+     **2,37**. Une plaque ne peut pas être sa propre bordure. Le contour prend
+     donc la braisede la lampe (#b0603a : **4,16** sur la pierre), seule
+     valeur chaude qui cerclerait assez fort pour que l'œil trouve la porte
+     sans que le fond ait besoin de se foncer — la séparation d'un contrôle
+     (WCAG 1.4.11) est alors tenue, et l'écriture reste à **7,64** d'encre.
 
-     Mesures. Les `or` sont LEVÉS AUX PIXELS (capture à 777, moyenne du pavé
-     hors glyphes) ; les autres teintes sont calculées par le même mélange,
-     `color-mix` résolu par Chrome, WCAG sur le blanc de la marque #eef3f7 —
-     qui est aussi le fond de page, donc séparation et écriture portent le
-     même chiffre.
+       · porte pleine  flamme sur dalle · écriture **7,64** · cerne braise **4,16**
+       · porte fruste  flamme à 0,88 · écriture **6,70** · cerne braise à 78 %
+       · survol / choisi : la flamme entière, le cerne se pose dessus à 100 %
+       · `or` (braise-encre) sur la dalle · **6,01** — l'écriture d'accent
+       · `table` / `dehors` de jour : la braise-encre, la flamme sous la main
 
-       · `or` solide   (164,101,218) → (100,31,150) · séparation 3,45 → **8,63**
-         /contact, « Envoyer le message »
-       · `or` fruste   (173,118,221) → (116,56,162) · 2,93 → **6,64**
-         /carte, « Toute la section »
-       · `table` fruste (—) → (114,49,54) · **8,51** — la clé bordeaux de
-         /restaurant, « Découvrir toute la carte », levée elle aussi aux pixels
-       · `table` solide calculé (95,20,25) · écriture 3,74 d'encre (hors
-         AA depuis le départ) → **11,74** de blanc
-       · `dehors`      (116,123,129) → (55,63,71) · 4,61 d'encre → **9,57**
-         — aucun appel de jour, vérifié
-       · `neutre`      (63,61,59) → (10,10,11) · l'⚠️ de la note précédente
-         (« 2,39 d'encre sur sa clé solide ») se résout seul : **17,72**
-
-     La hiérarchie des matières tient toujours, mais elle se lit en REMONTANT :
-     le survol et l'état choisi restent l'accent pur (#8b17d4, 5,93 de blanc),
-     c'est-à-dire la couleur du tube — la même loi qu'à la nuit, où le survol
-     rend `violet-clair`. Le filet d'accent à 100 % cerclait une clé lavée ; il
-     cerclé désormais une clé plus sombre que lui, et c'est ce qui la détache
-     du blanc au lieu de la fondre dedans. Contrepartie assumée et mesurée :
-     sous la main, une clé de jour s'ÉCLAIRCISSAIT (8,63 → 5,93) là où elle
-     fonçait du temps de la porcelaine. Ce que le geste dit n'a pas changé — il
-     rend la couleur entière, et un élément déjà choisi ne bouge pas — mais il
-     le dit en lumière plutôt qu'en poids. Un bouton ÉTEINT (`disabled:
-     opacity-50`, les deux seules apparitions publiques sont l'envoi de
-     /contact et de /book, toutes deux transientes) tombe à 1,69 ; il était à
-     1,36. L'un et l'autre hors AA, et WCAG 1.4.3 exempte un contrôle inactif. */
-  --nubi-givre-lit: var(--nubi-encre);
-  --nubi-givre-tete: 72%;
-  --nubi-givre-corps: 72%;
-  --nubi-givre-pied: 72%;
+     Contrepartie assumée : sous la main, une clé de jour ne FONSE plus, elle
+     s'ALLUME — elle rend la flamme entière et son cerne disparaît dedans. Ce
+     que le geste dit n'a pas changé (il rend la couleur entière, un élément
+     déjà choisi ne bouge pas), mais il le dit en lumière plutôt qu'en poids,
+     et c'est exactement le langage du lieu : une lampe qu'on approche. */
+  --nubi-givre-lit: var(--nubi-flamme);
+  --nubi-givre-tete: 100%;
+  --nubi-givre-corps: 100%;
+  --nubi-givre-pied: 100%;
   --nubi-givre-rive: 100%;
+  --nubi-givre-rive-couleur: var(--nubi-braise);
   --nubi-givre-rive-fruste: 78%;
   --nubi-givre-rive-nue: 30%;
   --nubi-givre-fruste: 0.88;
-  /* Le trait de la saisie se remonte à la densité du bleu (voir la note de
-     `--nubi-filet-saisie` à la racine) : 30 % au repos, 58 % sous la main. */
+  /* Le trait de la saisie garde la densité que la braise-encre supporte sur la
+     dalle (voir la note de `--nubi-filet-saisie` à la racine) : 30 % au repos,
+     58 % sous la main. */
   --nubi-filet-saisie: 30%;
   --nubi-filet-survol: 58%;
-  /* L'écriture suit la plaque : la clé d'encre se lit en blanc de la marque.
-     Le bouton nu n'est pas une plaque — son écriture reste l'encre, tenue par
-     `--nubi-nue-ecriture`. */
-  --nubi-givre-ecriture: var(--nubi-blanc);
-  /* Le bouton nu n'a pas de plaque : sur le blanc, ce qui doit foncer chez
+  /* L'écriture suit la plaque : la porte de flamme se lit dans la pierre
+     noire, jamais en blanc. Le bouton nu n'est pas une plaque — son écriture
+     reste l'encre, tenue par `--nubi-nue-ecriture`. */
+  --nubi-givre-ecriture: var(--nubi-encre);
+  /* Le bouton nu n'a pas de plaque : sur la dalle, ce qui doit foncer chez
      lui, c'est son écriture. Un token dédié — `--nubi-metal` sert à tout le
      texte gris du site, le re-pointer assombrirait les pages entières. */
   --nubi-nue-ecriture: var(--nubi-encre);
@@ -418,26 +448,28 @@
 [class~="text-ivoire"],
 [class~="text-blanc"],
 .nubi-nuit {
-  --nubi-or: var(--nubi-violet-clair);
-  /* Le bleu ne descend pas sur une surface sombre (3,06 sur l'encre) : dans ce
-     bandeau posé en pleine page de jour, l'écriture d'accent redevient le néon
-     et la plaque sa valeur de nuit — le rôle suivi, jamais l'appel. */
-  --nubi-plaque: var(--nubi-violet-clair);
-  --nubi-lumiere: var(--nubi-argent-clair);
-  --nubi-vert: var(--nubi-violet-profond);
-  --nubi-vert-profond: #0c0620;
+  /* LOI DU 2026-10-19 : la nuit est une pierre noire sous une lampe.
+     `or` prend l'ambre mesuré des sources (#e0964a, 8,19 sur le marbre noir,
+     7,65 sur son poli) et la plaque prend la flamme entière (#ff7a1a, 7,64
+     d'encre dessus). Le néon et le violet ne mènent plus le site ; ils
+     restent chez eux, dans la portée `.nubi-club`. */
+  --nubi-or: var(--nubi-ambre);
+  --nubi-plaque: var(--nubi-flamme);
+  --nubi-lumiere: var(--nubi-ambre-halo);
+  --nubi-vert: var(--nubi-vert-profond);
+  --nubi-vert-profond: #0d0a08;
   --nubi-metal: var(--nubi-argent-clair);
   --nubi-metal-violet: var(--nubi-argent-violet);
-  --nubi-halo: var(--nubi-argent-clair);
+  --nubi-halo: var(--nubi-ambre-halo);
   --nubi-ecriture-accent: var(--nubi-encre);
   /* Une nuit posée dans une page de jour reprend les valeurs lisibles sur
-     l'encre, boutons compris. */
-  --nubi-table: var(--nubi-rouge-clair);
-  --nubi-table-nu: var(--nubi-violet-clair);
-  --nubi-dehors: var(--nubi-argent-clair);
-  --nubi-dehors-nu: var(--nubi-violet-clair);
+     la pierre, boutons compris : la lampe y descend entière. */
+  --nubi-table: var(--nubi-ambre);
+  --nubi-table-nu: var(--nubi-flamme);
+  --nubi-dehors: var(--nubi-ambre);
+  --nubi-dehors-nu: var(--nubi-flamme);
   --nubi-cloison: var(--nubi-panneau);
-  --nubi-reflet: rgb(238 243 247 / 0.34);
+  --nubi-reflet: rgb(246 217 168 / 0.34);
   /* Et la plaque redevient GLACE : un bandeau sombre posé dans une page de
      jour a du noir derrière son voile, donc il a de l'épaisseur. Les neuf
      givres reprennent leurs valeurs de nuit — sinon la porcelaine de la
@@ -1353,6 +1385,48 @@ body:has(main.nubi-table)::selection {
   --font-impact: var(--font-anton), var(--font-poppins), sans-serif;
 }
 
+/* =========================================================
+   CONSOLE D'ADMINISTRATION
+   =========================================================
+   Loi du 2026-10-19 : le back-office n'est plus un lieu, c'est un
+   poste de travail. Il prend donc une langue à part, déclarée ici et
+   nulle part ailleurs : fond blanc, un seul bleu, des gris, et les
+   trois couleurs sémantiques d'un tableau de bord (vert = accepté,
+   rouge = refusé, orange = en souffrance) employées UNIQUEMENT sur
+   un texte ou une pastille d'état, jamais comme fond de surface ni
+   comme décor. Aucune de ces valeurs ne fuite sur le site public :
+   les utilitaires `console-*` ne sont écrits que sous `/admin`.
+
+   Le `@theme` ordinaire et non `inline` : ces couleurs sont des
+   VALEURS, pas des rôles. Elles ne basculent avec aucune surface,
+   contrairement à `or` ou `argent` de la charte du lieu.
+   ---------------------------------------------------------- */
+@theme {
+  --color-console-fond: #ffffff;
+  --color-console-nuage: #f8f9fa;
+  --color-console-line: #dadce0;
+  --color-console-line-pale: #edf0f2;
+  --color-console-encre: #202124;
+  --color-console-note: #5f6368;
+  --color-console-note-claire: #80868b;
+
+  --color-console-accent: #1a73e8;
+  --color-console-accent-fonce: #174ea6;
+  --color-console-accent-pale: #e8f0fe;
+
+  --color-console-vert: #188038;
+  --color-console-vert-pale: #e6f4ea;
+  --color-console-rouge: #d93025;
+  --color-console-rouge-pale: #fce8e6;
+  --color-console-orange: #a04a00;
+  --color-console-orange-pale: #fdf3e7;
+
+  /* L'écriture d'un poste de travail : la police du système, celle que
+     tout le monde lit dans Gmail ou HubSpot. Ni Revolve, ni Poppins. */
+  --font-console: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1959,38 +2033,22 @@ body {
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
 }
 
-/* Le passage du jour à la nuit, en trois parts à peu près égales : le blanc
-   de la bande du dessus, LE MÉTAL, le noir de la bande du dessous. Un seul
-   dégradé linéaire, rien d'autre — pas de radiale, pas de tache. Les deux
-   `blanc` et les deux `encre` tiennent la couleur exacte des bandes voisines
-   sur les six premiers et six derniers pour cent : la couture reste invisible
-   en haut comme en bas, et tout le passage se joue entre les deux.
+/* LE VOILE DE DESCENTE EST RETIRÉ — et sa règle avec lui, pour qu'aucune
+   bande d'accueil ne le retrouve par réflexe.
 
-   LOI DU 2026-10-06 (« pour la page d'accueil le dégradé bleu remplacé par un
-   dégradé argent ») : le plein bleu (`ciel`, #2d7f9d) qui tenait le milieu du
-   trajet cède la place à une descente d'argent — `argent-clair` à 24 % (le
-   reflet commence), `argent` à 42 % (la plaque), une nuance d'argent battue de
-   néon à 64 % (#525470, l'oklab de 14 % de violet dans l'argent profond : le
-   métal garde la trace de la lumière qui vient de-dessous), `argent-profond` à
-   78 %. Cinq paliers, toujours descendants en luminance (0,89 → 0,79 → 0,67 →
-   0,10 → 0,09 → 0,003) : le trajet ne remonte jamais, donc aucune couture ne
-   claque au milieu de la page.
-   Le bleu reste roi PARTOUT AILLURS (terrasse, encre de mer, réponses de
-   survol) : cette bande est le seul bleu que la charte cède à l'argent, et
-   elle le cède sur instruction écrite. */
-.nubi-voile-descente {
-  background: linear-gradient(
-    180deg,
-    var(--nubi-blanc) 0%,
-    var(--nubi-blanc) 6%,
-    var(--nubi-argent-clair) 24%,
-    var(--nubi-argent) 42%,
-    #525470 64%,
-    var(--nubi-argent-profond) 78%,
-    var(--nubi-encre) 94%,
-    var(--nubi-encre) 100%
-  );
-}
+   Il portait la loi du 2026-10-06 (« pour la page d'accueil le dégradé bleu
+   remplacé par un dégradé argent ») : six paliers descendants, blanc →
+   argent-clair → argent → #525470 → argent-profond → encre, pour mener le
+   jour du haut de la page à sa nuit du bas.
+
+   L'accueil a basculé sur le jour (18 octobre) et la bande qui suit
+   immédiatement les trois univers est `bg-blanc` : la descente s'achevait en
+   encre pour remonter aussitôt au blanc. Mesurée à 777 px de large, la bande
+   « 03 / Les univers » traversait rgb(244,244,245) → rgb(205,216,226) →
+   rgb(82,84,112) → rgb(10,10,11) sur sa seule hauteur, puis recoupait sec sur
+   le blanc de la galerie. Retiré sur instruction écrite : « retire le degrade
+   bizarre au niveau des 3 espaces ». Une bande se pose sur le fond de la page;
+   la couture reste tenue par `.nubi-couture`. */
 
 /* Les tables gastro : l'encre qui descend vers la braise du rouge. */
 .nubi-voile-rouge {
@@ -2836,12 +2894,17 @@ select:focus-visible {
    gardé. Tout est en CSS : aucune ligne de script n'est nécessaire pour
    que le store s'efface.
 
-   La séquence dure `--ouverture` et compte six battements, lus dans le
+   La séquence dure `--ouverture` et compte sept battements, lus dans le
    même ordre à chaque venue :
 
+     0 → 16 %   le sceau se grave : l'anneau du monogramme se tire depuis
+                le haut, à la façon d'un trait de lumière ;
+    10 → 20 %   le « N» monte derrière l'anneau, de flou à net ;
      0 → 22 %   le trait d'horizon se tire depuis son centre ;
      8 → 38 %   l'enseigne frappe deux fois avant de tenir — un néon
                 qui s'allume n'est pas progressif, il tousse ;
+    26 → 38 %   le sceau s'efface pendant que le nom s'allume : la marque
+                réduite annonce le nom, elle ne le double pas ;
     34 → 60 %   une LED court sous le nom, de gauche à droite ;
     46 → 68 %   les trois espaces s'écrivent au pied, l'un après l'autre,
                 leurs lettres se resserrant ;
@@ -2985,6 +3048,90 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
 .nubi-ouverture-nom {
   color: var(--nubi-ivoire);
   animation: nubi-allumage var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- Le sceau gravé avant le nom ---
+
+   Le monogramme est la « version icône » de la charte : elle annonce le
+   nom, elle ne l'accompagne pas. Il occupe donc le tout premier battement
+   et rend la place au moment où NUBI tient.
+
+   Deux gestes, deux propriétés qu'aucune autre règle du site ne touche :
+   `stroke-dashoffset` pour l'anneau, l'opacité et le flou pour le N. La
+   longueur de l'anneau est écrite en DURÉE de tracé, pas en position :
+   2πr avec r = 46, soit 289,03 unités du `viewBox`.
+
+   L'étintement initial n'est PAS posé dans la règle de base — il n'existe
+   que dans le `0 %` des images-clés, portée par `both`. Sous
+   `prefers-reduced-motion`, où la cérémonie entière est retirée, un
+   `animation: none` laisserait donc le sceau entièrement gravé et visible
+   plutôt qu'à moitié effacé : c'est le mouvement qui disparaît, pas la
+   marque.
+
+   `rotate: -90deg` fait partir le trait de douze heures (un cercle SVG
+   commence à trois heures, en tournant). `transform-box` laisse sa valeur
+   par défaut, `view-box`, donc `transform-origin: 50% 50%` tombe exactement
+   au centre de l'anneau. La propriété individuelle `rotate` est utilisée,
+   jamais `transform` : la règle de survol du site l'aurait écrasée. */
+
+.nubi-ouverture-sceau {
+  width: clamp(2.75rem, 6vw, 4.25rem);
+  height: auto;
+  color: var(--nubi-ivoire);
+}
+
+.nubi-ouverture-sceau .nubi-sceau-anneau {
+  stroke-dasharray: 289.03;
+  rotate: -90deg;
+  transform-origin: 50% 50%;
+  animation: nubi-gravure var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nubi-ouverture-sceau .nubi-sceau-n {
+  animation: nubi-leve var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nubi-gravure {
+  0% {
+    stroke-dashoffset: 289.03;
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  16%,
+  26% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  38%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes nubi-leve {
+  0%,
+  10% {
+    opacity: 0;
+    filter: blur(5px);
+  }
+
+  20%,
+  26% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  38%,
+  100% {
+    opacity: 0;
+    filter: blur(0);
+  }
 }
 
 @keyframes nubi-trace {
@@ -3476,6 +3623,8 @@ html[data-nubi-ouverture="1"] .nubi-ouverture {
   .nubi-onde,
   .nubi-etoile,
   .nubi-tige,
+  .nubi-ouverture-sceau .nubi-sceau-anneau,
+  .nubi-ouverture-sceau .nubi-sceau-n,
   .nubi-contour::after,
   .nubi-contour-jour::after {
     animation: none;

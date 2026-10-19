@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 import {
   handleMediaError,
   mediaProjection,
@@ -33,6 +35,15 @@ function isSpaceType(value: string): value is SpaceType {
 // GET /api/reviews?status=PUBLISHED
 // GET /api/reviews?space=restaurant
 // GET /api/reviews?status=PUBLISHED&space=restaurant
+//
+// LOI DU 2026-10-18 : l'URL nue sert les avis publiés, rien d'autre.
+//
+// Le filtre `status` n'était appliqué QUE si le paramètre était présent :
+// `/api/reviews` sans rien d'autre renvoyait donc les `PENDING` dès qu'un
+// visiteur en déposait un — un avis non modéré, avec son texte et son image,
+// accessible par une URL publique. Depuis, l'absence de paramètre vaut
+// « PUBLISHED » et un autre statut est une demande d'admin : elle est payée
+// par une session valide, sinon la route répond 401.
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -40,7 +51,7 @@ export async function GET(request: Request) {
     const statusParam = searchParams.get("status");
     const spaceParam = searchParams.get("space");
 
-    let status: ReviewStatus | undefined;
+    let status: ReviewStatus = "PUBLISHED";
     let spaceType: SpaceType | undefined;
 
     // --------------------------------------------------------
@@ -58,6 +69,14 @@ export async function GET(request: Request) {
           },
           { status: 400 }
         );
+      }
+
+      if (normalizedStatus !== "PUBLISHED") {
+        const { admin, response } = await requireAdmin();
+
+        if (!admin) {
+          return response;
+        }
       }
 
       status = normalizedStatus;
@@ -89,9 +108,9 @@ export async function GET(request: Request) {
 
     const reviews = await prisma.review.findMany({
       where: {
-        ...(status && {
-          status,
-        }),
+        /* Le filtre ne se négocie plus : il est toujours là, et son défaut
+           est le seul statut qu'un visiteur a le droit de lire. */
+        status,
 
         ...(spaceType && {
           space: {
@@ -140,6 +159,18 @@ export async function GET(request: Request) {
 // POST /api/reviews
 export async function POST(request: Request) {
   try {
+    /* Un avis passe par la modération, mais il écrit quand même dans la base
+       et son image dans le stockage. La porte est publique : elle est donc
+       comptée, à trois dépôts par quart d'heure et par adresse. */
+    const limited = rateLimit(`review:${clientIp(request)}`, {
+      limit: 3,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const name =

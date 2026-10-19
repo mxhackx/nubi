@@ -84,6 +84,17 @@ export async function GET(request: Request) {
 // POST /api/contact
 export async function POST(request: Request) {
   try {
+    /* L'import était posé, l'appel manquait : le formulaire public écrivait
+       sans compteur. Cinq messages par quart d'heure et par adresse. */
+    const limited = rateLimit(`contact:${clientIp(request)}`, {
+      limit: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!limited.ok) {
+      return tooManyRequests(limited.retryAfter);
+    }
+
     const body = await request.json();
 
     const name =

@@ -475,6 +475,11 @@ export default function EventsPage() {
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={heroImage}
+        alt={
+          heroEvent?.title
+            ? `L'image de la soirée « ${heroEvent.title} »`
+            : "La salle du NUBI en soirée, néons allumés sur les tables"
+        }
         eyebrow="NUBI · Événements"
         title="Les rendez-vous"
         accent="NUBI."

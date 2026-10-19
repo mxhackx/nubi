@@ -65,6 +65,7 @@ export default function PrivatisationPage() {
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.evenementTableFleurs}
+        alt="Une grande table dressée pour un événement privé, centre de fleurs en son milieu"
         eyebrow="NUBI · Privatisation"
         title="Le lieu,"
         accent="rien que pour vous."

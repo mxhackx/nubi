@@ -245,7 +245,7 @@ export default function NubiNightPage() {
         <div className="absolute inset-0">
           <img
             src={NUBI_IMAGES.entreeFileDeNuit}
-            alt=""
+            alt="La file d'attente devant l'entrée du NUBI, la nuit"
             className="h-full w-full object-cover"
           />
 
@@ -690,7 +690,7 @@ export default function NubiNightPage() {
                   >
                     <img
                       src={photo(index)}
-                      alt=""
+                      alt={`La boîte du NUBI en soirée, image ${index + 1} sur ${galleryCells.length}`}
                       className="h-full w-full object-cover transition duration-700 hover:scale-105"
                     />
                   </div>

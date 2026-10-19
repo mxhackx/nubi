@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Space" ADD COLUMN     "depositAmount" INTEGER NOT NULL DEFAULT 10000;

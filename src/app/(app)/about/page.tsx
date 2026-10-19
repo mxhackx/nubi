@@ -38,6 +38,7 @@ export default function AboutPage() {
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
+        alt="La façade du NUBI illuminée, vue large depuis la rue de nuit"
         eyebrow="NUBI · À propos"
         title="Un lieu."
         accent="Une culture."

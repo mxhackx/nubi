@@ -255,6 +255,7 @@ export default function EventPage({
     <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
       <PageHero
         image={event.heroImage}
+        alt={`L'image de l'événement « ${event.title} » au NUBI`}
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}

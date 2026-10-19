@@ -354,6 +354,7 @@ export default function GaleriePage() {
     <main className="bg-noir text-ivoire">
       <PageHero
         image={NUBI_IMAGES.exterieurSoiree}
+        alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
         eyebrow="NUBI · Cotonou · Galerie"
         title="Le lieu,"
         accent="en images."

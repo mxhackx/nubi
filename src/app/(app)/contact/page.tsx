@@ -110,6 +110,7 @@ export default function ContactPage() {
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
+        alt="La façade du NUBI la nuit, enseigne allumée sur la rue"
         eyebrow="Contact · NUBI"
         title="Parlons"
         accent="ensemble."

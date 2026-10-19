@@ -6,6 +6,7 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { DEPOSIT_MESSAGE, parseDeposit } from "@/lib/validation/deposit";
 
 const SPACE_TYPES = ["TERRASSE", "RESTAURANT", "BOITE"] as const;
 
@@ -159,6 +160,7 @@ export async function PATCH(
       mediaId,
       location,
       capacity,
+      depositAmount,
       position,
       isActive,
     } = body;
@@ -283,6 +285,32 @@ export async function PATCH(
     }
 
     // --------------------------------------------------------
+    // ACOMPTE
+    // --------------------------------------------------------
+    //
+    // Un montant ne se négocie pas avec le navigateur : s'il est fourni,
+    // il doit être entier, positif et plafonné, sinon la requête est
+    // refusée avant d'atteindre la base.
+
+    let parsedDeposit: number | undefined;
+
+    if (depositAmount !== undefined) {
+      /* `parseDeposit` porte déjà le plafond : un seul endroit dit la règle. */
+      const parsed = parseDeposit(depositAmount);
+
+      if (parsed === null) {
+        return NextResponse.json(
+          {
+            message: DEPOSIT_MESSAGE,
+          },
+          { status: 400 }
+        );
+      }
+
+      parsedDeposit = parsed;
+    }
+
+    // --------------------------------------------------------
     // POSITION
     // --------------------------------------------------------
 
@@ -361,6 +389,10 @@ export async function PATCH(
 
         ...(capacity !== undefined && {
           capacity: parsedCapacity ?? null,
+        }),
+
+        ...(parsedDeposit !== undefined && {
+          depositAmount: parsedDeposit,
         }),
 
         ...(position !== undefined && {

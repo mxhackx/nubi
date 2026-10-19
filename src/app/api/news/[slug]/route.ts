@@ -11,6 +11,11 @@ const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
 type Status = (typeof STATUSES)[number];
 
+/* La même borne que `POST /api/news` : une rubrique est un surtitre. La
+   fiche de détail et le filtre de `/blog` la rendent telle qu'elle est
+   écrite, donc la route qui la change doit la borner comme l'autre. */
+const CATEGORY_CEILING = 60;
+
 function parseDate(value: unknown): Date | null {
   if (!value) return null;
 
@@ -116,6 +121,8 @@ export async function PATCH(
       status,
       newSlug,
       spaceId,
+      category,
+      featured,
     } = body;
 
     // --------------------------------------------------------
@@ -170,6 +177,52 @@ export async function PATCH(
       return NextResponse.json(
         {
           message: "Le contenu est invalide",
+        },
+        { status: 400 }
+      );
+    }
+
+    // --------------------------------------------------------
+    // CATEGORY / FEATURED
+    // --------------------------------------------------------
+
+    if (
+      category !== undefined &&
+      category !== null &&
+      typeof category !== "string"
+    ) {
+      return NextResponse.json(
+        {
+          message: "La rubrique est invalide",
+        },
+        { status: 400 }
+      );
+    }
+
+    const nextCategory =
+      typeof category === "string" && category.trim()
+        ? category.trim()
+        : null;
+
+    if (
+      nextCategory &&
+      nextCategory.length > CATEGORY_CEILING
+    ) {
+      return NextResponse.json(
+        {
+          message: `La rubrique ne dépasse pas ${CATEGORY_CEILING} caractères`,
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      featured !== undefined &&
+      typeof featured !== "boolean"
+    ) {
+      return NextResponse.json(
+        {
+          message: "featured doit être un booléen",
         },
         { status: 400 }
       );
@@ -399,6 +452,16 @@ export async function PATCH(
             excerpt.trim()
               ? excerpt.trim()
               : null,
+        }),
+
+        /* `category: null` retire la rubrique — le site retombe alors sur un
+           surtitre vide, ce que la fiche sait afficher. */
+        ...(category !== undefined && {
+          category: nextCategory,
+        }),
+
+        ...(featured !== undefined && {
+          featured,
         }),
 
         ...(eventStartAt !== undefined && {

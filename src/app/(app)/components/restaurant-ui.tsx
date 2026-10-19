@@ -23,6 +23,7 @@ import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import { Instagram } from "./marques";
+import { Monogramme } from "./nubi-ui";
 
 interface NavLink {
   name: string;
@@ -171,6 +172,14 @@ export function Header() {
             aria-label="NUBI — accueil"
             className="group flex shrink-0 items-center"
           >
+            {/* Sous 640 px, la place est au marquage réduit. La charte (p. 9)
+                donne la « version icône » pour « les profils sociaux, favicons
+                et marquages réduits » : à 56 px de boîte, le mot de quatre
+                lettres tombait à 24 px de haut et le trait de Revolve avec.
+                Le sceau, lui, est un SVG — il prend `currentColor`, donc
+                l'ivoire du bandeau, et reste net à toute densité. */}
+            <Monogramme className="h-11 w-11 transition-opacity duration-500 group-hover:opacity-70 sm:hidden" />
+
             <Image
               src="/logo.png"
               alt="NUBI"
@@ -178,11 +187,12 @@ export function Header() {
               height={70}
               priority
               className="
-                h-14 w-14
+                hidden h-14 w-14
                 object-contain
                 brightness-0 invert
                 transition-all duration-500
                 group-hover:opacity-70
+                sm:block
               "
             />
           </Link>
@@ -1200,9 +1210,17 @@ export function Footer() {
           "
         >
 
-          <span>
-            © 2026 <span className="font-revolve">NUBI</span> Bar & Restaurant. Tous droits réservés.
-          </span>
+          <div className="flex items-center gap-3.5">
+            {/* Le sceau ferme le pied à la taille d'un favicon. À 18 px,
+                l'anneau ne se tracerait plus (0,4 px) : le « N » se pose
+                seul, ce que la charte autorise explicitement. Il hérite de
+                la couleur de la ligne — il ne se teint pas lui-même. */}
+            <Monogramme anneau={false} className="h-[18px] w-[18px] shrink-0" />
+
+            <span>
+              © 2026 <span className="font-revolve">NUBI</span> Bar & Restaurant. Tous droits réservés.
+            </span>
+          </div>
 
           <div className="flex items-center gap-7">
 

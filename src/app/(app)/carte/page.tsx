@@ -109,6 +109,7 @@ export default function CartePage() {
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.lectureMenuNeon}
+        alt="La carte du bar lue au comptoir, néon violet sur les verres alignés"
         eyebrow="NUBI · La carte"
         title="Ce que nous"
         accent="servons."

@@ -30,6 +30,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
     <main className="bg-noir text-ivoire">
       <PageHero
         image={section.image}
+        alt={`L'ambiance ${section.title.toLowerCase()} du NUBI`}
         eyebrow={`NUBI · ${section.number}`}
         title={section.title}
         accent="."

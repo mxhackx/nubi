@@ -170,6 +170,9 @@ export async function GET() {
           type: true,
           image: mediaProjection,
           capacity: true,
+          /* L'acompte réglé pour l'espace : le nombre que le visiteur doit
+             réellement payer aujourd'hui, et celui que la console aligne. */
+          depositAmount: true,
           isActive: true,
 
           _count: {
@@ -558,6 +561,7 @@ export async function GET() {
             type: space.type,
             image: space.image,
             capacity: space.capacity,
+            depositAmount: space.depositAmount,
             isActive:
               space.isActive,
 

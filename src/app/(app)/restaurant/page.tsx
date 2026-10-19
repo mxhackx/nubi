@@ -134,7 +134,7 @@ export default function GastronomicPage() {
         <div className="absolute inset-0">
           <img
             src={NUBI_IMAGES.evenementGrandeTable}
-            alt=""
+            alt="La grande table du NUBI dressée pour le service du soir"
             className="h-full w-full object-cover"
           />
 
@@ -526,17 +526,17 @@ export default function GastronomicPage() {
                     <div className="h-[560px] overflow-hidden md:col-span-7">
                       <img
                         src={row[0]}
-                        alt=""
+                        alt={`Le restaurant du NUBI à table, image ${rowIndex * GALLERY_CHUNK + 1}`}
                         className="h-full w-full object-cover transition duration-1000 hover:scale-105"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 md:col-span-5 md:grid-cols-1">
-                      {row.slice(1).map((image) => (
+                      {row.slice(1).map((image, offset) => (
                         <div key={image} className="h-[270px] overflow-hidden">
                           <img
                             src={image}
-                            alt=""
+                            alt={`Le restaurant du NUBI à table, image ${rowIndex * GALLERY_CHUNK + offset + 2}`}
                             className="h-full w-full object-cover transition duration-1000 hover:scale-105"
                           />
                         </div>

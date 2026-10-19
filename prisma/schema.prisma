@@ -155,6 +155,15 @@ model Space {
   location String?
   capacity Int?
 
+  // Acompte demandé à la réservation, en francs CFA.
+  //
+  // Loi du 2026-10-19 : le prix d'une table se règle dans la console, sur
+  // l'espace, et jamais dans le markup d'une page. `POST /api/reservations`
+  // lit cette valeur pour écrire `Reservation.depositAmount`, le site
+  // l'affiche telle quelle, et FedaPay ne peut encaisser que ce nombre.
+  // C'est aussi pour ça que le frontend n'a jamais la main sur le montant.
+  depositAmount Int @default(10000)
+
   position Int @default(0)
   isActive Boolean @default(true)
 

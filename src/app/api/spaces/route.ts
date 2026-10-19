@@ -6,6 +6,7 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { DEPOSIT_MESSAGE, parseDeposit } from "@/lib/validation/deposit";
 
 const SPACE_TYPES = ["TERRASSE", "RESTAURANT", "BOITE"] as const;
 
@@ -122,6 +123,7 @@ export async function POST(req: Request) {
       mediaId,
       location,
       capacity,
+      depositAmount,
       position,
       isActive,
     } = body;
@@ -174,6 +176,22 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           message: "La capacité doit être un entier positif",
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsedDeposit = parseDeposit(depositAmount);
+
+    if (
+      depositAmount !== undefined &&
+      depositAmount !== null &&
+      depositAmount !== "" &&
+      parsedDeposit === null
+    ) {
+      return NextResponse.json(
+        {
+          message: DEPOSIT_MESSAGE,
         },
         { status: 400 }
       );
@@ -235,6 +253,11 @@ export async function POST(req: Request) {
 
         capacity: parsedCapacity,
         position: parsePosition(position),
+
+        /* Rien de saisi, c'est le défaut de la base qui parle (10 000). */
+        ...(parsedDeposit !== null && {
+          depositAmount: parsedDeposit,
+        }),
 
         isActive:
           typeof isActive === "boolean"

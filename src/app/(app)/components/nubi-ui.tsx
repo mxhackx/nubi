@@ -23,6 +23,63 @@ export function Grain() {
   );
 }
 
+/* --- Le sceau : la « version icône » de la charte (p. 9-10) ---
+
+   L'anneau et les deux tracés du « N » sont relevés AU VECTORIEL dans le
+   PDF (pages 9 et 10), puis rebasés dans un `viewBox 0 0 100 100` : le
+   cercle y fait 46 de rayon, exactement les 51,94 pt / 103,89 pt de la
+   page. Rien n'est redessiné à main levée, et le signe garde sa proportion
+   à toute taille.
+
+   Il n'a pas de couleur : `currentColor`. Le sceau prend donc la teinte de
+   ce qui l'entoure — l'ivoire du header, l'encre d'un pied de page, le
+   blanc d'une plaque — sans qu'une portée de plus soit écrite dans
+   `globals.css`.
+
+   Le filet de l'anneau fait 2 unités pour 92 de diamètre, soit 2,2 %. La
+   charte pose un cheveu à 0,96 % (1 pt sur 104) : à 44 px, la taille du
+   sceau mobile, ce cheveu tombe à 0,42 px et ne se trace plus. C'est la
+   seule liberté prise sur le dessin, et elle ne change que l'épaisseur.
+   Sous ~32 px, c'est l'anneau qu'on retire (`anneau={false}`) et le « N »
+   se lit seul — la charte le prévoit : « peut être utilisé seul ».
+
+   Les deux classes `nubi-sceau-*` sont là pour la cérémonie d'ouverture,
+   qui les anime sous `.nubi-ouverture-sceau` ; ailleurs elles sont inertes. */
+
+export function Monogramme({
+  className = "",
+  anneau = true,
+}: {
+  className?: string;
+  anneau?: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      {anneau && (
+        <circle
+          className="nubi-sceau-anneau"
+          cx="50"
+          cy="50"
+          r="46"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+      )}
+
+      <g className="nubi-sceau-n" fill="currentColor">
+        <path d="M66.93 78.96C66.93 78.96 63.62 79.3 63.46 79.31C58.64 79.6 54.02 76.94 51.54 72.85C50.24 70.71 49.2 68.4 48.43 65.91C47.09 61.45 46.39 56.89 46.33 52.23C46.25 49.54 46.09 46.63 45.86 43.5C45.63 40.37 45.23 37.51 44.66 34.91C44.09 32.22 43.18 29.85 41.94 27.79C40.69 25.73 38.87 23.95 36.47 22.43C36.41 22.37 36.33 22.32 36.21 22.26C36.21 22.23 36.2 22.22 36.17 22.22L36.17 72.38C36.17 74.3 35.48 75.94 34.11 77.31C32.74 78.69 31.1 79.37 29.18 79.37L29.18 28.61C29.18 26.35 29.97 24.44 31.56 22.9C33.15 21.36 35.1 20.6 37.41 20.63C37.96 20.63 38.31 20.64 38.48 20.67C39.91 20.84 41.27 21.27 42.56 21.96C44.87 23.22 46.66 24.94 47.92 27.12C49.18 29.31 50.16 31.66 50.88 34.18C51.59 36.69 52.04 39.27 52.23 41.92C52.41 44.56 52.5 47.23 52.5 49.91C52.5 52.35 52.58 54.75 52.72 57.12C52.86 59.49 53.21 61.82 53.75 64.11C54.41 66.85 55.53 69.43 57.12 71.85C57.83 72.93 58.63 73.93 59.51 74.84C61.23 76.61 62.61 77.49 63.18 77.83C63.49 78.01 63.69 78.11 63.74 78.13C65.48 78.97 66.93 78.96 66.93 78.96Z" />
+        <path d="M68.76 22.69C67.39 21.31 65.75 20.63 63.83 20.63L63.83 72.38C63.83 76.24 66.96 79.37 70.82 79.37L70.82 27.61C70.82 25.7 70.13 24.06 68.76 22.69Z" />
+      </g>
+    </svg>
+  );
+}
+
 /* --- Halo de lumière tamisée --- */
 
 /* La nappe floue est du DÉCOR, et le décor du lieu se rend à l'argent (loi
@@ -262,6 +319,7 @@ export function UnderlineLink({
 
 export function PageHero({
   image,
+  alt,
   eyebrow,
   title,
   accent,
@@ -272,6 +330,12 @@ export function PageHero({
   footer,
 }: {
   image: string;
+  /* LOI DU 2026-10-18 : le hero d'une page NUBI n'est pas du décor. C'est la
+     seule image qui dit de quel lieu on parle — la façade, les terrasses, la
+     salle, un plat. Il était écrit `alt="" aria-hidden="true"`, donc un
+     lecteur d'écran traversait dix pages sans jamais rencontrer leur photo.
+     La prop est OBLIGATOIRE : `tsc` refuse désormais un hero sans phrase. */
+  alt: string;
   eyebrow: string;
   title: ReactNode;
   accent?: ReactNode;
@@ -287,8 +351,7 @@ export function PageHero({
     <section className="relative min-h-[92vh] overflow-hidden bg-noir">
       <img
         src={image}
-        alt=""
-        aria-hidden="true"
+        alt={alt}
         className="absolute inset-0 h-full w-full object-cover"
       />
 

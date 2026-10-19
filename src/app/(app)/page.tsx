@@ -1963,14 +1963,23 @@ export default function NubiHome() {
           LES UNIVERS — trois carreaux egaux, composition de `nubi-blanc`
       ========================================================= */}
 
-      {/* La bande des espaces n'est plus un bloc de nuit pose entre deux
-          jours : elle est le passage lui-meme. `.nubi-voile-descente` s'ouvre
-          sur le blanc exact de la page du dessus -- la couture devient
-          invisible --, traverse l'argent par des paliers descendants, puis
-          arrive a l'encre sans palier avant la bande du dessous. Le surtitrage
-          est ecrit sur ce jour : `nubi-jour` rend l'ivoire a l'encre et
-          `text-noir` donne a l'accent sa valeur profonde. Plus bas, sur la
-          nuit, les carreaux reprennent d'elles-memes les valeurs de l'encre.
+      {/* La bande des espaces est UNE BANDE DE JOUR, comme ses deux voisines.
+
+          Elle a porte longtemps `.nubi-voile-descente`, un degrade blanc ->
+          argent -> encre : a l'epoque la page descendait vraiment vers la nuit
+          et la bande etait le passage. Depuis le basculement de l'accueil sur
+          le jour, la galerie du dessous est `bg-blanc` : la descente
+          s'achevait donc en encre pour remonter aussitot au blanc, et la bande
+          se lisait comme une nappe grise qui salissait le jour autour des
+          trois cadres. Retiree sur instruction du 2026-10-18 (« retire le
+          degrade bizarre au niveau des 3 espaces ») -- la regle de la maison
+          veut qu'une bande se pose sur le fond de la page, pas qu'elle le
+          peigne.
+
+          Ce qui tient la couture n'a pas change : `nubi-couture`, le filet
+          dissous aux deux bords, le meme que la bande `#nubi` au-dessus. Le
+          surtitrage est ecrit sur ce jour : `nubi-jour` rend l'ivoire a
+          l'encre et `text-noir` donne a l'accent sa valeur profonde.
 
           Instruction du 2026-10-16 (« la facon dont les 3 univers sont
           presentes sur nubi-blanc, on va la faire de la meme maniere mais
@@ -1985,7 +1994,6 @@ export default function NubiHome() {
           relative
           overflow-clip
           nubi-couture
-          nubi-voile-descente
           px-6 py-14
           md:px-12 md:py-20
           lg:px-20
@@ -2101,6 +2109,13 @@ export default function NubiHome() {
             se touchent sans se toucher — le pixel de ligne est la seule
             gouttiere.
 
+            Le filet s'ecrit desormais en `encre/12` et non plus `ivoire/12`.
+            La bande est posee sur le blanc de la page, et `nubi-jour` ne
+            proxy que l'ecriture (`text-ivoire`, `text-blanc`) : une gouttiere
+            d'ivoire sur fond blanc ne se voyait plus, les trois cadres
+            collaient. A 12 % d'encre sur le blanc de la marque la ligne rend
+            #e1e1e1 — un filet, pas un cadre.
+
             L'ecriture se cale sur la meme ligne de base d'un carreau a l'autre
             par la reserve de deux lignes sous le propos : sans elle, la
             legende la plus courte ferait monter ou descendre le nom du
@@ -2128,7 +2143,7 @@ export default function NubiHome() {
           <ul
             className="
               nubi-cascade
-              grid gap-px border border-ivoire/12 bg-ivoire/12
+              grid gap-px border border-encre/12 bg-encre/12
               md:grid-cols-3
             "
           >

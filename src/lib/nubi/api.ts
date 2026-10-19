@@ -28,6 +28,11 @@ export type ApiSpace = {
   shortDescription: string | null;
   location: string | null;
   capacity: number | null;
+  /* Loi du 2026-10-19 : le prix d'une table se lit dans la base, il ne se
+     devine plus dans le markup d'une page. `/book` affiche cette valeur et
+     `POST /api/reservations` l'enregistre — le frontend ne fournit jamais
+     le montant. */
+  depositAmount: number;
   position: number;
   image: ApiMedia;
 };
@@ -65,9 +70,18 @@ export type ApiMenuSection = {
 export class ApiError extends Error {}
 
 function errorMessage(payload: unknown, path: string, status: number) {
-  const message = (payload as { message?: string } | null)?.message;
+  const message = (payload as { message?: string; error?: string } | null)
+    ?.message;
 
-  return message ?? `Réponse ${status} sur ${path}`;
+  /* `/api/payments/create` écrit sa raison dans `error` et non dans
+     `message` : sans cette seconde lecture, le visiteur verrait un
+     « Réponse 409 » muet là où le serveur explique que sa table est
+     déjà annulée ou déjà payée. */
+  const detail =
+    message ??
+    (payload as { error?: string } | null)?.error;
+
+  return detail ?? `Réponse ${status} sur ${path}`;
 }
 
 /* Appel générique : la requête est same-origin, donc le cookie de
@@ -319,6 +333,55 @@ export async function createReservation(
     message: string;
     reservation: ApiReservation;
   }>("/api/reservations", input);
+
+  return payload.reservation;
+}
+
+/* --- Paiement de l'acompte --- */
+
+export type PaymentLaunch = {
+  reservationId: string;
+  transactionId: string;
+  token: string;
+  /* L'URL de la caisse FedaPay. Le front n'affiche pas un faux formulaire :
+     il pousse le visiteur chez le prestataire, puis revient sur
+     `/reservation/payment`. */
+  url: string;
+};
+
+/* Le visiteur n'envoie que la référence de sa réservation. Ni le montant, ni
+   le nom, ni le téléphone : `POST /api/payments/create` relit tout dans la
+   base, ce qui ferme la porte au client qui changerait le prix en éditant la
+   requête. */
+export async function launchDepositPayment(
+  reservationId: string
+): Promise<PaymentLaunch> {
+  return apiPost<PaymentLaunch>("/api/payments/create", { reservationId });
+}
+
+/* --- Statut d'une réservation, par sa référence publique --- */
+
+export type ReservationReceipt = {
+  reference: string;
+  date: string;
+  time: string;
+  space: SpaceType;
+  guests: number;
+  depositAmount: number;
+  currency: string;
+  paymentStatus: PaymentStatusValue;
+  status: ReservationStatusValue;
+};
+
+/* La page de retour de la caisse n'a pas à croire ce que l'URL lui raconte :
+   elle relit la ligne en base via cette route, qui ne renvoie que ce que le
+   client peut voir de sa propre table. */
+export async function fetchReservationReceipt(
+  reference: string
+): Promise<ReservationReceipt> {
+  const payload = await apiGet<{ reservation: ReservationReceipt }>(
+    `/api/reservations/reference/${encodeURIComponent(reference)}`
+  );
 
   return payload.reservation;
 }

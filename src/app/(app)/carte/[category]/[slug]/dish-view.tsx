@@ -35,6 +35,7 @@ export default function DishView({
     <main className="bg-noir text-ivoire">
       <PageHero
         image={item.image}
+        alt={`${item.name} tel qu'il est servi au NUBI`}
         eyebrow={`${item.category} · ${item.categoryLabel}`}
         title={item.name}
         lead={item.description}

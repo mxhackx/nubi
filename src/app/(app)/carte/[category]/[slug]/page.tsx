@@ -1,4 +1,5 @@
 import { findItem, menuSections } from "@/lib/nubi/menu";
+import { documentMeta } from "@/lib/nubi/site";
 import DishView from "./dish-view";
 
 export function generateStaticParams() {
@@ -18,10 +19,13 @@ export function generateMetadata({
   return params.then(({ category, slug }) => {
     const item = findItem(category, slug);
 
-    return {
-      title: item ? `${item.name} · La carte NUBI` : "La carte NUBI",
+    return documentMeta({
+      title: item ? item.name : "La carte",
       description: item?.description,
-    };
+      path: `/carte/${category}/${slug}`,
+      image: item?.image,
+      imageAlt: item ? `${item.name} — la carte NUBI` : undefined,
+    });
   });
 }
 
