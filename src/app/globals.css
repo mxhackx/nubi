@@ -2168,6 +2168,78 @@ body {
   object-position: center 82%;
 }
 
+/* --- Le diaporama de fond — loi du 2026-10-21 (2e ordre) ---
+   « Pour la vidéo du hero, je veux qu'on voie des photos qui défilent avec
+   une transition. » Quatre images posées au même endroit, chacune allumée
+   pendant un quart du cycle et éteinte dessus : le fondu se fait de deux
+   volets qui se croisent à 25 %, jamais par un noir entre les deux. Le zoom
+   lent (1,04 → 1,14 sur les douze secondes de présence) est ce qui empêche
+   le fond de se lire comme un carrousel à boutons : on ne clique rien, la
+   scène respire.
+
+   48 s pour quatre volets, donc 12 s de présence et 3 s de croisement — le
+   temps de lire une accroche de deux lignes. `transform-origin: center` :
+   le mot est centré, c'est le centre qu'il faut laisser stable.
+
+   `prefers-reduced-motion: reduce` et l'absence de `animation-timeline` ne
+   sont pas ici des conditions de tenue : la première image reste allumée
+   (l'animation ne part pas de 0), donc le fond se montre sans bouger. */
+@keyframes nubi-diaporama {
+  0% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+
+  6%,
+  25% {
+    opacity: 1;
+  }
+
+  31%,
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+.nubi-diaporama {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.nubi-diaporama > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  animation: nubi-diaporama 48s ease-in-out infinite both;
+  will-change: opacity, transform;
+}
+
+/* Le premier volet part déjà à moitié levé (`-1,5s` sur une montée de
+   2,88 s) : à l'arrivée, le fronton n'est pas blanc, il est en photo. Les
+   trois autres viennent à leur tour, et leur extinction croise l'allumage du
+   suivant — jamais de noir ni de vide entre deux volets. */
+.nubi-diaporama > :nth-child(1) { animation-delay: -1.5s; }
+.nubi-diaporama > :nth-child(2) { animation-delay: 12s; }
+.nubi-diaporama > :nth-child(3) { animation-delay: 24s; }
+.nubi-diaporama > :nth-child(4) { animation-delay: 36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nubi-diaporama > :nth-child(n + 2) {
+    display: none;
+  }
+
+  .nubi-diaporama > :nth-child(1) {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Une planche qui prend toute la largeur de l'écran, même posée dans
    une colonne : elle déborde de la gouttière de part et d'autre. */
 .nubi-bleed {
@@ -2639,6 +2711,22 @@ select:focus-visible {
   text-shadow:
     0 1px 2px rgb(8 9 11 / 0.8),
     0 3px 10px rgb(8 9 11 / 0.45);
+}
+
+/* Le même geste au jour : une écriture d'ENCRE posée sur une photographie
+   claire lève un halo de LUMIÈRE, jamais une ombre. Loi du 2026-10-21 : le
+   fronton de l'accueil est passé du côté du jour et ses photos ne se
+   colorent plus d'aucun voile — la ligne d'accroche, elle, traverse au
+   portable le garde-corps de la terrasse (390 × 844, un fichier portrait
+   couvre toute la hauteur, aucune position verticale ne le déplace) et ses
+   traits retombaient sous 2:1 dans les trous sombres de la rambarde. Le halo
+   ne se pose QUE sur cette ligne de 18 px : le mot de 208 px et les portes
+   sont sur le ciel ou sur leur propre plaque, et un halo sur une écriture
+   qui n'en a pas besoin n'est plus une correction, c'est du décor. */
+.nubi-inscription-jour {
+  text-shadow:
+    0 0 8px rgb(255 255 255 / 0.9),
+    0 1px 3px rgb(255 255 255 / 0.75);
 }
 
 @keyframes nubi-disc-spin {
@@ -3675,9 +3763,27 @@ html[data-nubi-porche="1"] body {
   }
 }
 
+/* LOI DU 2026-10-21 (2e ordre) — LE QUAI EST ABROGÉ SUR L'ACCUEIL.
+   « L'effet de défilement sur la page d'accueil, on va retirer. » Le système
+   des gardes épinglées (une section = un écran, collé à 88 px du bandeau, qui
+   en couvre la suivante) est rendu INERTE par un changement de nom : chaque
+   sélecteur du bloc ci-dessous porte désormais `.nubi-quai-abroge`, que
+   personne ne porte dans le balisage. Les `<div className="nubi-quai …">` de
+   `page.tsx` restent en place — elles ne dessinent plus rien — et le système
+   est donc rejouable en retirant le suffixe, sans reécrire la page.
+
+   Ce que l'abrogation rend : les sections reprennent leur hauteur de contenu
+   (plus de `height: 100dvh - 88px`, donc plus de coupe sans recours en
+   `overflow: clip`), et surtout les entrées d'écriture `.nubi-vue`,
+   `.nubi-rideau`, `.nubi-essuyage` et `.nubi-cascade > *` ne sont plus
+   neutralisées par le quai — elles rejouent chacune sur leur propre `view()`,
+   rang par rang, comme sur les autres pages. Les règles `.nubi-quai-*` ci-des-
+   sous sont renommées avec lui : sans quoi leurs volets `::after`
+   (`background: inherit`, `inset: 0`) continueraient de se peindre sur des
+   sections qui ne montent plus, c'est-à-dire de les masquer. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-    .nubi-quai {
+    .nubi-quai-abroge {
       --quai-course: 50vh;
       min-height: calc(100dvh - 88px + var(--quai-course));
       animation: nubi-quai linear both;
@@ -3686,14 +3792,14 @@ html[data-nubi-porche="1"] body {
     }
 
     /* La dernière garde n'a personne à couvrir : elle ne court pas. */
-    .nubi-quai-fin {
+    .nubi-quai-abroge-fin {
       --quai-course: 0vh;
     }
 
     /* L'ÉCRAN est le seul enfant de la garde : nul besoin de le nommer dans
        le balisage, et le cablage d'une bande se réduit donc à l'envelopper.
        L'effet, lui, se choisit sur la garde. */
-    .nubi-quai > * {
+    .nubi-quai-abroge > * {
       position: sticky;
       top: 88px;
       height: calc(100dvh - 88px);
@@ -3717,12 +3823,12 @@ html[data-nubi-porche="1"] body {
        l'on retire. Rien n'est peint sur une photo, et le fond de la page ne
        transparaît à aucun instant. */
 
-    .nubi-quai-poussee > * {
+    .nubi-quai-abroge-poussee > * {
       box-shadow: 0 -26px 44px -24px rgb(8 9 11 / 0.45);
     }
 
-    .nubi-quai-rideau > *::after,
-    .nubi-quai-essuyage > *::after {
+    .nubi-quai-abroge-rideau > *::after,
+    .nubi-quai-abroge-essuyage > *::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -3734,13 +3840,13 @@ html[data-nubi-porche="1"] body {
     /* Le store : le volet monte et découvre la section par en bas. Son bord
        bas se lit : une ombre, jamais une teinte — sur une bande blanche, un
        voile blanc ne se voit pas, et l'effet passerait pour un retard. */
-    .nubi-quai-rideau > *::after {
+    .nubi-quai-abroge-rideau > *::after {
       box-shadow: inset 0 -28px 26px -26px rgb(8 9 11 / 0.4);
       transform: translateY(calc(var(--quai-entree) * -100.5%));
     }
 
     /* L'essuyage : le même volet, mais il s'efface de bas en haut. */
-    .nubi-quai-essuyage > *::after {
+    .nubi-quai-abroge-essuyage > *::after {
       -webkit-mask-image: linear-gradient(to top, transparent calc(var(--quai-entree) * 120% - 20%), #000 calc(var(--quai-entree) * 120%));
       mask-image: linear-gradient(to top, transparent calc(var(--quai-entree) * 120% - 20%), #000 calc(var(--quai-entree) * 120%));
     }
@@ -3749,7 +3855,7 @@ html[data-nubi-porche="1"] body {
        quoi ses bords laisseraient voir ce qu'il y a derrière. Comme elle ne
        pose pas de volet, sa venue se dit par la lumière de son contenu, rang
        par rang. */
-    .nubi-quai.nubi-quai-profondeur > * {
+    .nubi-quai-abroge.nubi-quai-abroge-profondeur > * {
       transform: scale(calc(1 + (1 - var(--quai-entree)) * 0.06));
       --quai-lumiere: 0.22;
     }
@@ -3761,29 +3867,29 @@ html[data-nubi-porche="1"] body {
        rang par rang. `--quai-lumiere` est le plancher d'opacité du premier
        rang : 1 pour les volets, qui ont leur propre venue ; 0,22 pour la
        profondeur, qui n'en a pas. */
-    .nubi-quai > * {
+    .nubi-quai-abroge > * {
       --quai-lumiere: 1;
     }
 
-    .nubi-quai :is(.nubi-vue, .nubi-rideau, .nubi-essuyage),
-    .nubi-quai .nubi-cascade > * {
+    .nubi-quai-abroge :is(.nubi-vue, .nubi-rideau, .nubi-essuyage),
+    .nubi-quai-abroge .nubi-cascade > * {
       animation: none;
     }
 
-    .nubi-quai .nubi-cascade > * {
+    .nubi-quai-abroge .nubi-cascade > * {
       --rang: 0;
       --venue: clamp(0, (var(--quai-entree) - var(--rang) * 0.09) * 3, 1);
       translate: 0 calc((1 - var(--venue)) * 26px);
       opacity: calc(var(--quai-lumiere) + (1 - var(--quai-lumiere)) * var(--venue));
     }
 
-    .nubi-quai .nubi-cascade > :nth-child(2) { --rang: 1; }
-    .nubi-quai .nubi-cascade > :nth-child(3) { --rang: 2; }
-    .nubi-quai .nubi-cascade > :nth-child(4) { --rang: 3; }
-    .nubi-quai .nubi-cascade > :nth-child(5) { --rang: 4; }
-    .nubi-quai .nubi-cascade > :nth-child(6) { --rang: 5; }
-    .nubi-quai .nubi-cascade > :nth-child(7) { --rang: 6; }
-    .nubi-quai .nubi-cascade > :nth-child(8) { --rang: 7; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(2) { --rang: 1; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(3) { --rang: 2; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(4) { --rang: 3; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(5) { --rang: 4; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(6) { --rang: 5; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(7) { --rang: 6; }
+    .nubi-quai-abroge .nubi-cascade > :nth-child(8) { --rang: 7; }
 
     /* LOI DU 2026-10-21 — douze cadres sous le quai, deux rangées de six.
        Un cran de neuf centièmes par carreau ne tient pas la course quand la
@@ -3798,11 +3904,11 @@ html[data-nubi-porche="1"] body {
        numéro de RANGÉE, plus celui de la colonne. Les deux règles portent
        `.nubi-rangees` — la classe n'est posée que sur la bande de douze, les
        autres cascades gardent l'ancien rythme. */
-    .nubi-quai .nubi-cascade.nubi-rangees > * {
+    .nubi-quai-abroge .nubi-cascade.nubi-rangees > * {
       --rang: 0;
     }
 
-    .nubi-quai .nubi-cascade.nubi-rangees > :nth-child(n + 7) {
+    .nubi-quai-abroge .nubi-cascade.nubi-rangees > :nth-child(n + 7) {
       --rang: 1;
     }
 
@@ -3812,7 +3918,7 @@ html[data-nubi-porche="1"] body {
        demandé, et il ne coûte aucune ligne de JS. `--rang` est hérité du
        carreau, donc les trois légendes restent décalées l'une derrière
        l'autre comme les cadres qui les portent. */
-    .nubi-quai .nubi-inscription {
+    .nubi-quai-abroge .nubi-inscription {
       --venue-nom: clamp(
         0,
         (var(--quai-entree) - var(--rang) * 0.09 - 0.14) * 3,

@@ -34,34 +34,35 @@
 /** Le jour de la marque : pierre blanche, écriture d'encre. */
 const JOUR = "nubi-jour bg-blanc text-encre";
 
-/** La nuit du site, sans portée de lieu. */
-const NUIT = "bg-noir text-ivoire";
+/** La nuit du site, sans portée de lieu. Aucune page secondaire ne la porte
+    depuis la loi du 2026-10-21 (« tout en blanc, à part les pages des
+    espaces ») ; elle reste la valeur d'un bandeau de photo ou d'un lecteur
+    plein cadre, jamais celle d'une page. */
+export const NUIT = "bg-noir text-ivoire";
 
 /** Une ligne par page qui dit autre chose que le jour ordinaire. */
 const PORTEES: Record<string, string> = {
   /* Les terrasses : le jour, et l'accent du dehors (l'or #8a6a1e, jamais le
      violet — loi du 2026-10-06 sur cette portée). */
   "/terrasse": "nubi-jour nubi-terrasse bg-blanc text-encre",
-  /* La salle : le jour, et l'accent de la braise (#840d1d). */
-  "/restaurant": "nubi-jour nubi-table bg-blanc text-encre",
+  /* La salle : le jour. Son bandeau et son pied ne portent PAS l'accent de la
+     braise. Loi du 2026-10-21 : « la page resto gastro, je préfère que son
+     header et son footer soit comme on le faisait avant » — le corps de la
+     page garde `nubi-table` et son rouge, le chrome revient au jour de la
+     marque. Le `nubi-table` n'est donc plus repris ici. */
+  "/restaurant": JOUR,
   /* La boîte : la nuit du site, poussée vers le bleu de la piste, et le
      néon pour seule écriture d'accent. */
   "/club": "nubi-club bg-noir text-ivoire",
-  /* La galerie traverse les trois albums : elle reste la nuit du site. */
-  "/galerie": NUIT,
   /* L'agenda — le journal des rendez-vous — est le seul lieu de jour où le
      ciel reste la seconde température (`lumiere`, `dehors`, halo). La portée
      se lit ici parce que le bandeau survole des liens : il survole en bleu
      de mer, comme la page. */
   "/blog": "nubi-agenda nubi-jour bg-blanc text-encre",
-  /* La fiche d'un rendez-vous est écrite SUR la nuit, et dans la nuit de
-     l'agenda : `--nubi-noir` y vaut `nuit-mer`, pas la marbre. Le bandeau
-     prend la même valeur — sinon il serait noir alors que la page est bleue. */
-  "/events": "nubi-agenda bg-noir text-ivoire",
-  /* La carte s'ouvre sur le jour, mais ses rubriques et ses fiches descendent
-    dans la nuit. La clé se termine donc par une barre : `/carte` ne peut pas
-     la précéder, `/carte/entrees` le peut. */
-  "/carte/": NUIT,
+  /* La fiche d'un rendez-vous est passée au jour avec le reste des pages
+     secondaires (loi du 2026-10-21 : « tout en blanc, à part les pages des
+     espaces ») — elle garde la température de l'agenda, mais sur la pierre. */
+  "/events": "nubi-agenda nubi-jour bg-blanc text-encre",
 };
 
 /**

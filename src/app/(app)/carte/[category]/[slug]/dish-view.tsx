@@ -32,7 +32,7 @@ export default function DishView({
   const { section, item, index, total, previous, next } = entry;
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={item.image}
         alt={`${item.name} tel qu'il est servi au NUBI`}
@@ -74,7 +74,7 @@ export default function DishView({
           LE DÉTAIL
       ========================================================= */}
 
-      <section className="relative bg-noir-profond px-6 py-24 md:px-10 md:py-32">
+      <section className="relative px-6 py-24 md:px-10 md:py-32">
         {/* La nappe lit le rôle `halo` du site : l'argent monte plus clair
             que l'indigo qu'il remplace, elle se pose donc à douze plutôt que
             vingt-six pour garder le même poids sur l'encre. */}
@@ -87,7 +87,7 @@ export default function DishView({
             <h2 className="mt-6 font-revolve text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[0.9] text-ivoire">
               Dans
               <br />
-              l'assiette.
+              l&#39;assiette.
             </h2>
           </div>
 
@@ -144,7 +144,7 @@ export default function DishView({
       ========================================================= */}
 
       <section className="border-t border-ivoire/10 px-6 py-20 md:px-10">
-        <div className="nubi-shell flex flex-col gap-8 border border-ivoire/15 bg-noir p-8 sm:flex-row sm:items-center sm:justify-between md:p-10">
+        <div className="nubi-shell flex flex-col gap-8 border border-noir/15 px-8 py-8 sm:flex-row sm:items-center sm:justify-between md:p-10">
           <div>
             <Eyebrow>Votre sélection</Eyebrow>
 
@@ -197,7 +197,7 @@ export default function DishView({
               <Link
                 key={dir}
                 href={itemHref(neighbour)}
-                className="group relative min-h-[300px] overflow-hidden bg-noir"
+                className="nubi-nuit group relative min-h-[300px] overflow-hidden bg-noir-profond text-ivoire"
               >
                 {/* « Eviter d'assombrir les images » (2026-10-17) : à 40 %
                     d'opacité et entièrement désaturées, ces deux vignettes

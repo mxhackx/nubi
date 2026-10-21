@@ -12,7 +12,7 @@ export function CarteIntrovable({
   lead: string;
 }) {
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <section className="px-6 py-40 md:px-10 md:py-56">
         <div className="nubi-shell">
           <Eyebrow className="mb-8">NUBI · La carte</Eyebrow>

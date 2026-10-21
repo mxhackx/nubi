@@ -1,6 +1,6 @@
 "use client";
 
-import { Cta, Display, Eyebrow, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import { Cta, Display, Eyebrow, PageHero, ReserveBanner, UnderlineLink } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT } from "@/lib/nubi/brand";
 
@@ -20,26 +20,13 @@ const whatsappHref = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponen
 
 const callHref = `tel:${CONTACT.phoneDial}`;
 
-const cadres = [
-  {
-    number: "01",
-    name: "Les terrasses",
-    line: "Le large en face, les cabanes et les salons. Lumière du soir, cocktails, musique basse.",
-    image: NUBI_IMAGES.terrasseLounge,
-  },
-  {
-    number: "02",
-    name: "Le restaurant gastronomique",
-    line: "Le service du restaurant, la salle et le comptoir. Un menu construit avec la cuisine.",
-    image: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    number: "03",
-    name: "La boîte de nuit",
-    line: "La piste, les néons et le son. Une nuit qui vous appartient, de l'ouverture à la fermeture.",
-    image: NUBI_IMAGES.neonComptoir,
-  },
-];
+/* LOI DU 2026-10-21 — LA PAGE NE REPRÉSENTE PLUS LES TROIS ESPACES. « Au
+   niveau de privatisation, retire la section sur les 3 espaces » : la loi du
+   2026-10-18 ne les laissait se présenter que sur `/`, et cette bande « Trois
+   cadres » était la dernière entorse. La fiche de chaque espace se lit sur sa
+   propre page (`/terrasse`, `/restaurant`, `/club`) ; la privatisation, elle,
+   dit le déroulé et l'acompte, et n'ouvre aucune porte de lieu. Le tableau
+   `cadres` part avec la section. */
 
 const etapes = [
   {
@@ -81,70 +68,6 @@ export default function PrivatisationPage() {
       />
 
       {/* =========================================================
-          LES TROIS CADRES
-      ========================================================= */}
-
-      <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell">
-          <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-7">
-              <SectionHeading
-                eyebrow="01 / Trois cadres"
-                title="Vous prenez"
-                accent="tout."
-              />
-            </div>
-
-            <div className="md:col-span-4 md:col-start-9">
-              <p className="text-sm leading-7 text-ivoire/60">
-                Un anniversaire sur la terrasse, une grande table au restaurant,
-                une fête privée dans la boîte : le lieu se loue entier, pas à
-                moitié.
-              </p>
-
-              <Cta href="/book" variant="outline" className="mt-8">
-                Réserver en ligne
-              </Cta>
-            </div>
-          </div>
-
-          {/* Les trois cadres sont des PHOTOS suivies de leur fiche, posées
-              sur le blanc de la page : la cellule était d'encre, ce qui
-              faisait trois bandeaux noirs au milieu d'une page blanche. Le
-              corps de fiche reprend le fond de la page et le liseré de la
-              grille fait la séparation. */}
-          <div className="grid grid-cols-1 gap-px bg-ivoire/10 md:grid-cols-3">
-            {cadres.map((cadre) => (
-              <article key={cadre.number} className="group bg-blanc">
-                <div className="aspect-[4/5] overflow-hidden bg-noir">
-                  <img
-                    src={cadre.image}
-                    alt={cadre.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
-                  />
-                </div>
-
-                <div className="p-7 md:p-8">
-                  <p className="text-[10px] tracking-[0.25em] text-metal">
-                    {cadre.number}
-                  </p>
-
-                  <h3 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.94] tracking-[-0.02em]">
-                    {cadre.name}
-                  </h3>
-
-                  <p className="mt-4 text-sm leading-7 text-ivoire/60">
-                    {cadre.line}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
           LE DÉROULÉ
       ========================================================= */}
 
@@ -155,7 +78,7 @@ export default function PrivatisationPage() {
       <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <Eyebrow>02 / Comment ça se passe</Eyebrow>
+            <Eyebrow>01 / Comment ça se passe</Eyebrow>
 
             <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
               Quatre étapes,
@@ -200,7 +123,7 @@ export default function PrivatisationPage() {
       <section className="px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <Eyebrow>03 / Parlons-en</Eyebrow>
+            <Eyebrow>02 / Parlons-en</Eyebrow>
 
             <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
               Contactez-nous directement

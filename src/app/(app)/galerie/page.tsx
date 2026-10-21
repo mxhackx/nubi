@@ -143,9 +143,9 @@ const BANDEAUX: Bandeau[] = [
     linkLabel: "Voir la boîte de nuit",
     href: "/club",
     scope: "nubi-club",
-    surface: "bg-noir text-ivoire",
-    joint: "border-ivoire/10",
-    cellule: "bg-noir-profond border-ivoire/10 hover:border-metal",
+    surface: "bg-blanc text-encre",
+    joint: "border-noir/10",
+    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
     fallback: NIGHT_GALLERY,
     cells: [
       "col-span-1 aspect-[0.8] md:col-span-4 md:aspect-[0.78]",
@@ -351,7 +351,7 @@ export default function GaleriePage() {
   const totalImages = bandes.reduce((somme, bande) => somme + bande.photos.length, 0);
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.exterieurSoiree}
         alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
@@ -405,7 +405,7 @@ export default function GaleriePage() {
               <a
                 key={bande.id}
                 href={`#${bande.id}`}
-                className="group relative bg-noir px-6 py-8 transition-colors duration-500 hover:bg-panneau md:px-8"
+                className="group relative bg-blanc px-6 py-8 transition-colors duration-500 hover:bg-noir/5 md:px-8"
               >
                 <span className="flex items-baseline justify-between gap-4 text-[9px] uppercase tracking-[0.28em] text-metal">
                   {bande.number}
@@ -506,7 +506,11 @@ export default function GaleriePage() {
           role="dialog"
           aria-modal="true"
           aria-label={`${bandeOuverte.title} — image ${ouverture.index + 1} sur ${bandeOuverte.photos.length}`}
-          className="fixed inset-0 z-[90] flex flex-col bg-noir/97 backdrop-blur-xl"
+          className="
+            fixed inset-0 z-[90] flex flex-col
+            nubi-nuit bg-noir/97 text-ivoire
+            backdrop-blur-xl
+          "
         >
           {/* Bandeau du haut : l'album, le compteur, la sortie. */}
           <div className="flex shrink-0 items-center justify-between gap-6 border-b border-ivoire/10 px-6 py-5 md:px-10">

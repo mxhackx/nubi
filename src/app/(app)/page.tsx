@@ -10,8 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
+import { HERO_FONDS, NUBI_IMAGES } from "@/lib/nubi/images";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -1646,98 +1645,47 @@ export default function NubiHome() {
           HERO
       ========================================================= */}
 
-      {/* Le deck commence ici : chaque bande est une garde d'un écran et
-          demi dont l'enfant unique tient l'écran. La première n'a pas
-          d'effet, elle n'arrive sur rien. */}
+      {/* LOI DU 2026-10-21 (2e ordre) — LE FRONTON EST EN JOUR. « Retire les
+          assombrissements … et privilégie des photos claires pour le hero de
+          l'accueil » : le clip de nuit cède à un fondu de quatre photographies
+          de terrasse, et le fond n'est plus `bg-noir` mais la page elle-même
+          (`nubi-jour` du `<main>`). Tout ce qui s'écrit ici se ré-encre donc
+          seul, par le proxy : l'ivoire devient encre, le métal devient
+          argent-profond. Ce que le proxy NE fait PAS — les trois pièges
+          habituels — et qu'il faut écrire à la main : le PNG de la marque, son
+          propre filtre, et l'`ivoire-eteint`, qui rendait un mauve à 3,4 sur
+          une photo claire.
+
+          Le mot se pose sur le ciel, pas sur le mobilier : `.nubi-crop-haut`
+          (`center 16 %`) cadre les lignes 167-926 des 1350 × 1800, où la bande
+          de lecture rend 191 à 201/255. L'encre y tient 10:1 et plus ; les
+          seuls pixels sombres de la bande sont les montants de garde-corps,
+          fins de quelques pixels, qui ne croisent qu'un trait de lettre.
+
+          Au portable, ces mêmes fichiers sont portrait et tiennent sans coupe
+          verticale : la photographie entière se montre derrière l'écriture, ce
+          que la consigne du 2026-10-21 demandait (« sur mobile je préfère
+          qu'on mette l'image en fond du hero »). Le clip, lui, ne revient pas
+          dans ce cadre — 1 280 × 720, c'est la largeur du quai. */}
       <div className="nubi-quai">
-      <section className="relative min-h-[calc(100dvh-88px)] overflow-hidden bg-noir">
+      <section className="relative min-h-[calc(100dvh-88px)] overflow-hidden">
 
-        {/* BACKGROUND IMAGE */}
+        {/* BACKGROUND — le fondu, et rien par-dessus : ni `opacity-60`, ni
+            nappe `from-noir/90`. Les deux ne tenaient que l'écriture blanche,
+            et c'est l'écriture qui est descendue du côté de l'encre. */}
 
-        <div className="absolute inset-0">
+        <div className="nubi-diaporama">
+          {HERO_FONDS.map((fond) => (
+            <img
+              key={fond.src}
+              src={fond.src}
+              alt={fond.alt}
+              className="nubi-photo nubi-crop-haut"
+            />
+          ))}
+        </div>
 
-          {/* La photo du fronton est la façade vue de plain-pied, la nuit :
-              le ciel reste noir sur les 62 premiers pourcents de l'image, la
-              toiture à LED et l'enseigne « NUBI BAR » tombent plus bas. Le nom
-              écrit en blanc se pose donc sur le vide noir, et le vrai néon lui
-              répond en bas à droite — c'est le seul lieu du site où le violet
-              de l'enseigne a sa place.
-              Elle remplace `facadeNuitLarge` : toute la famille `facade-nuit-*`
-              est à L moyen 10-13 avec une bande haute à 0-1, donc fondue à
-              `opacity-40` sur `bg-noir` elle composite autour de L 11 — un écran
-              vide. `nubi-facade-plein-pied` est à L 26 et n'était utilisée par
-              aucune page.
-              Le cadrage est calculé, pas goûté : sur 1440×810 la coupe
-              `object-cover` montre les lignes 811-1571, la toiture à LED à
-              42 % de la hauteur, le néon à ~61 %. La zone de lecture (58 % de
-              largeur à gauche, 12-60 % de hauteur) est à L moyen 12, p50 7-8,
-              p99 102, max 118 à cette opacité. D'où ivoire à 5.1:1 sur p99 et
-              4.1:1 sur le pixel le plus lumineux — le mot passe même posé sur
-              une LED. À 0.75 il retomberait à 3.9:1, c'est le plafond. Sur
-              mobile (390×844) l'image tient sans coupe verticale, la façade
-              entière se montre et le texte reste sur le ciel noir.
-              Le `saturate-[0.75]` est retiré avec lui : la matrice `saturate`
-              conserve la luminance Y de chaque pixel, donc aucune des mesures
-              ci-dessus ne bouge — il ne tenait que le néon à 75 % de sa chroma,
-              soit une enseigne délavée. L'`opacity-60`, elle, reste : c'est
-              elle qui pose le mot sur le ciel. */}
-          {NUBI_VIDEO_HERO ? (
-            /* LE CLIP — la même matière que la photographie, en mouvement, et
-               rien de redessiné : mêmes `object-cover`, même coupe
-               `object-[50%_78%]`, même `scale-[1.08]`, même `opacity-60`. Le
-               voile du dessous, lui, tient l'écriture quelle que soit l'image
-               qui passe — c'est lui la garantie, pas un cadrage.
-
-               `muted` + `playsInline` + `loop` sont les trois conditions
-               qu'un navigateur exige pour le laisser démarrer seul ; `poster`
-               rend la photographie de la façade comme première image, et
-               comme rattrapage si le fichier ne descend pas.
-
-               `hidden md:block` : la loi du portable (consigne du 2026-10-21,
-               « sur mobile je préfère qu'on mette l'image en fond du hero »)
-               garde la photographie sous 768 px. Le clip est cadré en 1280×720,
-               c'est-à-dire à la largeur du quai — sur un cadre 390×844, un
-               `object-cover` sur cette source ne laisserait passer qu'une
-               tranche verticale de 34 % de l'image, soit le travelling d'un
-               plan recadré trois fois. */
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster={NUBI_IMAGES.facadePleinPied}
-              className="
-                hidden h-full w-full object-cover object-[50%_78%]
-                scale-[1.08]
-                opacity-60
-                md:block
-              "
-            >
-              <source src={NUBI_VIDEO_HERO} type="video/mp4" />
-            </video>
-          ) : null}
-
-          <img
-            src={NUBI_IMAGES.facadePleinPied}
-            alt=""
-            className={`
-              h-full w-full object-cover object-[50%_78%]
-              scale-[1.08]
-              opacity-60
-              ${NUBI_VIDEO_HERO ? "md:hidden" : ""}
-            `}
-          />
-
-          {/* CINEMATIC GRADIENT
-
-              Le voile du milieu est allégé (`/25` et non plus `/35`) : la
-              colonne de lecture est pleine à gauche, elle n'a plus besoin
-              d'un noir porté au centre pour rester lisible. */}
-
-          <div className="absolute inset-0 bg-gradient-to-b from-noir/90 via-noir/25 to-noir" />
-
-          {/* LES TROIS BOUQUETS FLUS SONT RETIRÉS — c'est eux que le regard
+        {/* LES TROIS BOUQUETS FLUS SONT RETIRÉS — c'est eux que le regard
               nommait « un blur blanc bizarre ». Les trois divs ci-dessous
               venaient APRÈS l'image dans le même `absolute inset-0` : elles se
               peignaient donc par-dessus la façade, et l'ordre de rendu l'a
@@ -1755,8 +1703,6 @@ export default function NubiHome() {
               (ivoire à 18,05:1 sur le titre, 7,03:1 sur la ligne de 18 px). Un
               bouquet clair ne peut pas aider cette écriture : il la voile. Le
               décor flou reste là où le décor est un fond, pas une photo. */}
-
-        </div>
 
         {/* THIN VERTICAL LINE — le fil de descente est dans la gouttière, il
             prolonge la colonne de lecture ; au centre il couperait l'écran en
@@ -1842,7 +1788,7 @@ export default function NubiHome() {
 
             <div>
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-metal/70">
+              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/70">
                 Cotonou · Route des Pêches · Bénin
               </span>
 
@@ -1857,12 +1803,13 @@ export default function NubiHome() {
                 2,25 ; à `26vw` le mot écrasait la colonne, à `18vw` plafonné à
                 208 px l'enseigne fait 184 px d'encre pour 417 de large, dans
                 les mesures de l'ancien mot (196 × 487) ;
-                — `brightness-0 invert` : le fichier est bronze. Sur la nuit
-                du hero il serait une quatrième température — et la maison a
-                banni l'or. Le filtre est celui que la charte emploie déjà
-                pour le chrome (`--nubi-marque`), en sens inverse : ici la
-                marque se lit en blanc sur la scène, comme le reste de
-                l'écriture de la bande ;
+                — LE FILTRE VIENT DE LA PORTÉE, pas d'une classe : `--nubi-marque`
+                est écrit à `brightness(0)` par `.nubi-jour` et à `none` par la
+                nuit, exactement pour ce PNG. Le fronton étant passé du côté du
+                jour, le mot se virer à l'encre — et il se re-virerait au blanc
+                si la bande remontait sur une nuit, sans qu'on retouche l'image.
+                L'ancien `brightness-0 invert` était écrit pour la façade noire :
+                sur un ciel de jour il efface le mot.
                 — `sr-only` sous l'image : le `h1` reste un titre, et un titre
                 qui se lit reste un titre pour ceux qui ne le voient pas. Les
                 marges ne sont plus en `em` : elles se mesuraient à une fonte
@@ -1879,14 +1826,14 @@ export default function NubiHome() {
                 aria-hidden="true"
                 className="
                   h-[clamp(96px,18vw,208px)] w-auto shrink-0
-                  brightness-0 invert
+                  [filter:var(--nubi-marque,none)]
                 "
               />
             </h1>
 
             <div className="max-w-xl">
 
-              <p className="text-base leading-8 text-ivoire-eteint/70 md:text-lg">
+              <p className="nubi-inscription-jour text-base leading-8 text-ivoire/70 md:text-lg">
                 Une table singulière, une mixologie créative et l&apos;art des
                 soirées suspendues.
               </p>
@@ -1934,7 +1881,7 @@ export default function NubiHome() {
                 group flex items-center gap-4
                 text-[10px] uppercase
                 tracking-[0.28em]
-                text-ivoire-eteint
+                text-ivoire
               "
             >
               Explorer
@@ -2006,11 +1953,11 @@ export default function NubiHome() {
           nubi-couture
           px-6 py-14
           md:px-12 md:py-20
-          lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:px-20 lg:pt-8 lg:pb-8
+          lg:px-20
         "
       >
 
-        <div className="relative mx-auto flex w-full max-w-[1500px] flex-col lg:min-h-0 lg:flex-1">
+        <div className="relative mx-auto flex w-full max-w-[1500px] flex-col">
 
           {/* TETE — surtitre, phrase du lieu a gauche, note et appel a droite :
             la tete de la section `Place` de `nubi-blanc`, dans l'ecriture des
@@ -2045,7 +1992,6 @@ export default function NubiHome() {
               nubi-jour text-noir
               mb-14 grid gap-8 text-center
               md:mb-16 md:grid-cols-12 md:items-end md:text-left
-              lg:mb-7
             "
           >
 
@@ -2132,95 +2078,86 @@ export default function NubiHome() {
             legende la plus courte ferait monter ou descendre le nom du
             voisin, et la rangee ne se lirait plus d'un bloc.
 
+            L'écriture se cale sur la même ligne de base d'un carreau à l'autre
+            par la réserve de deux lignes sous le propos : sans elle, la légende
+            la plus courte ferait monter ou descendre le nom du voisin, et la
+            rangée ne se lirait plus d'un bloc.
+
             La loi de la maison sur les photos s'applique ici comme sur les
-            rendez-vous : aucune `brightness` au repos, et plus aucune
-            saturation retenue non plus. Le `saturate-[0.82]` saute : il rendait
-            82 % de la chroma de la scène, et `saturate` laisse la luminance Y
-            intacte — le tapis à 42 % tient l'écriture seul, ce n'est pas la
-            couleur qui la portait. Le grain vient du tapis, pas d'un filtre.
-            Le tapis se ferme plus haut
-            (`from-42%`, encore `via-noir/70` a 66 %) parce qu'il n'a plus le
-            `brightness-[0.8]` de l'ancienne version pour l'aider : c'est lui
-            seul qui tient les cinq rangs d'ecriture, et le nom le plus long
-            (« LE RESTAURANT GASTRONOMIQUE ») monte maintenant dans la zone
-            pleine.
+            rendez-vous : aucune `brightness`, aucune saturation retenue, aucun
+            tapis. La légende étant redescendue SOUS le cadre (loi du 2026-10-21,
+            troisième ordre), il n'y a plus rien à tenir sur l'image : la photo
+            se montre à sa valeur, pixel pour pixel.
 
             La bande se rogne en `overflow-clip` et non plus `overflow-hidden` :
             un rognage identique, mais sans scrollport intermédiaire — sinon
-            `view()` s'y attachait, et le troisieme carreau restait à mi-montee
-            a cote de ses deux voisins pleins, ce que le blanc de la page
+            `view()` s'y attachait, et le troisième carreau restait à mi-montée
+            à côté de ses deux voisins pleins, ce que le blanc de la page
             traversait comme un voile. Voir la note du `<main>`.
 
-            LOI DU 2026-10-21 — la légende est descendue sous le cadre, et la
-            bande a dû se regler sur son ECRAN : une garde collée mesure 812 px
-            sous 900, et ce qui depasse est coupe sans recours (`overflow:
-            clip`). Mesure d'avant : contenu 1038 px, soit 226 px rognés — les
-            trois « Decouvrir » etaient hors champ. La bande se tient desormais
-            par la construction, pas par l'arithmetique : `lg:h-full` en
-            colonne, legende `shrink-0` a sa hauteur naturelle, et c'est LA
-            PHOTO qui prend le reste (`lg:flex-1`). Le nom des univers reserve
-            deux lignes (`lg:min-h-[1.96em]`) pour que les trois cadres gardent
-            la meme hauteur d'image : sans cette reserve, « LE RESTAURANT
-            GASTRONOMIQUE » volait 37 px de scene a ses deux voisins. Contenu
-            rendu : 805 px sur 812. */}
+            LOI DU 2026-10-21 (2e ordre, le même jour) — la bande ne se règle
+            plus sur un ÉCRAN : le quai est abrogé (voir `globals.css`), les
+            sections reprennent leur hauteur de contenu. La photo se donne donc
+            une hauteur (300 / 360 / 420 px selon le pas) et la légende prend le
+            reste de la carte.
+
+            LE FILET DE LA GRILLE, DIT À L'IVOIRE — un piège relevé le
+            2026-10-21 sur cette page : la liste qui rend l'ivoire à sa lumière
+            sous une surface sombre (`globals.css`, `[class*="bg-encre"]`)
+            matche en SOUS-CHAÎNE, variantes d'opacité comprises. Le filet de la
+            grille, écrit `bg-encre/12`, se déclarait donc lui-même à la nuit,
+            et l'ivoire revenait en blanc dans les trois carreaux : les légendes
+            `text-ivoire` s'écrivaient en blanc sur le blanc de la carte,
+            invisibles, et la bande se vidait sous les photos. Le filet d'une
+            grille de jour se dit à l'ivoire — la portée `nubi-jour` du `<main>`
+            le rend à l'encre, même trait mesuré (encre à 12 % sur le blanc de
+            la marque), et la nuit ne se déclare plus là où il n'y a que du jour. */}
 
           <ul
             className="
               nubi-cascade
-              grid gap-px border border-encre/12 bg-encre/12
+              grid gap-px border border-encre/12 bg-ivoire/12
               md:grid-cols-3
-              lg:min-h-0 lg:flex-1 lg:grid-rows-1
+              lg:grid-rows-1
             "
           >
 
             {worldCards.map((world) => (
-              <li key={world.title} className="min-h-0 bg-noir-profond">
+              <li key={world.title} className="bg-blanc">
                 <Link
                   href={world.href}
                   className="
-                    @container nubi-nuit
-                    group relative flex h-full min-h-[420px] flex-col
-                    justify-end overflow-hidden
-                    bg-noir-profond text-ivoire
-                    lg:min-h-0
+                    @container group flex h-full flex-col overflow-hidden
                   "
                 >
-                  {/* LE CADRE : la photo, seule. LOI DU 2026-10-21 (second
-                      ordre) : l'écriture remonte SUR la photo, et l'ordre
-                      d'avant — la légende sous le cadre — descend avec elle.
-                      Ce qui ne remonte pas, c'est le tapis d'encre qui
-                      montait à 100 % depuis 42 % de la hauteur : « aucun
-                      voile ». La photo reste donc à sa valeur, pixel pour
-                      pixel, et le carreau tout entier est sa scène.
+                  {/* LE CADRE : la photo, seule, et l'écriture EN DESSOUS. LOI
+                      DU 2026-10-21 (troisième ordre) : « finalement je préfère
+                      que tu mettes les textes des espaces en bas, comme tu
+                      l'avais fait avant ». L'ordre d'avant-hier — l'écriture
+                      remontée sur la scène, sans nappe — tenait sur la piste à
+                      68/255 mais pas sur les terrasses de jour à 164 : du blanc
+                      posé sur une photo claire, même ourlé d'une ombre, se lit
+                      mal. Descendue sous le cadre, la légende se pose sur le
+                      blanc de la page et n'a plus rien à négocier avec l'image.
 
-                      Le carreau se dit `nubi-nuit` : posé sur une photo, il
-                      porte une surface sombre, et la portée de jour ne lui
-                      rendrait que l'ivoire — `text-metal` y serait resté
-                      l'argent profond #4A5661, invisible sur la scène. La
-                      classe est dans la liste des surfaces de nuit de
-                      `globals.css` ; elle rend les rôles, pas une couleur de
-                      plus. */}
-                  <img
-                    src={world.image}
-                    alt={world.title}
-                    className="nubi-photo nubi-crop-centre absolute inset-0"
-                  />
+                      La photo garde donc sa valeur, pixel pour pixel : aucun
+                      voile, aucune nappe, aucun `brightness`. Elle se donne une
+                      hauteur et la légende prend le reste de la carte
+                      (`shrink-0`), ce qui aligne les trois pieds de ligne. */}
+                  <div className="relative h-[300px] shrink-0 overflow-hidden md:h-[360px] lg:h-[420px]">
+                    <img
+                      src={world.image}
+                      alt={world.title}
+                      className="nubi-photo nubi-crop-centre absolute inset-0"
+                    />
+                  </div>
 
-                  {/* L'ÉCRITURE POSÉE SUR LA SCÈNE — pas de nappe derrière,
-                      une ombre sous les lettres. La mesure a tranché : sur
-                      les trois photos rendues, la zone de lecture est à 164
-                      /255 pour les terrasses de jour et 141 pour la grande
-                      table, contre 68 pour la piste. Du blanc plein sur 164
-                      ne tient pas ; du blanc porté d'une ombre serrée si, et
-                      l'ombre ne peint qu'un liseré de 2 px autour du glyph,
-                      jamais une scène lavée.
-
-                      `nubi-inscription` : la venue est celle de la page
-                      (`nubi-emerge`), mais sa plage est décalée de huit
-                      points après celle du carreau. Le cadre arrive, puis
-                      l'écriture monte et se pose — le « petit truc » demandé,
-                      en CSS, sans une ligne de JS de plus. */}
-                  <div className="nubi-inscription relative z-10 px-5 pb-5 pt-28 md:px-6">
+                  {/* L'ÉCRITURE SOUS LA SCÈNE — les rôles du jour, ceux de la
+                      tête de bande : `text-ivoire` y rend l'encre, `text-metal`
+                      vaut argent-profond #4A5661 (6,6:1 sur le blanc de la
+                      marque). Le carreau n'est plus marqué `nubi-nuit` : il
+                      n'a plus de surface sombre à déclarer. */}
+                  <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-6">
                     <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.28em] text-metal">
                       <span className="tabular-nums">{world.number}</span>
 
@@ -2234,26 +2171,24 @@ export default function NubiHome() {
 
                     {/* Le sous-titre ne se redit plus sous le nom : il tient sa
                         ligne à lui, en tête de légende, avec le numéro. Deux
-                        écritures de la même phrase dans un carreau de quatre
+                        écritures de la même phrase dans une légende de quatre
                         rangs, c'était une de trop. */}
 
-                    {/* Les noms des trois univers sont longs, et la carte ne
-                        fait pas la meme largeur partout : 431 px empilee sur un
-                        telephone, 226 px en trois colonnes a 768 px, 420 px sur
-                        un ecran de bureau. Regler le nom au `vw` le faisait
-                        donc deborder du filet droit des la premiere rangee de
-                        trois — « GASTRONOMIQUE » y pesait 215 px dans une boite
-                        de 170. L'echelle se regle a la CARREAU (`9cqw`, la carte
-                        est marquee `@container`), plus a la fenetre : le mot le
-                        plus long tient desormais dans sa boite a trois largeurs
-                        d'ecran differentes, et le nom grandit avec le carreau
-                        qu'il nomme. */}
+                    {/* Les noms des trois univers sont longs et la carte ne
+                        fait pas la même largeur partout : l'échelle se règle à
+                        la CARTE (`9cqw`, marquée `@container`) et non à la
+                        fenêtre, et le mot le plus long tient dans sa boîte. La
+                        réserve de deux lignes (`min-h-[1.96em]`) est retirée
+                        avec l'écriture sur image : ce n'est plus la photo qui
+                        doit garder la même hauteur d'un carreau à l'autre,
+                        c'est la légende — et elle la prend d'elle-même, les
+                        trois propos étant écrits sur deux lignes. */}
 
                     <h3 className="
                       mt-4 font-revolve
                       text-[clamp(1.05rem,9cqw,2.7rem)]
                       leading-[0.98] tracking-[-0.02em]
-                      lg:min-h-[1.96em]
+                      text-ivoire
                     ">
                       {world.title}
                     </h3>
@@ -2264,31 +2199,22 @@ export default function NubiHome() {
                         et c'est ce qui aligne le pied des trois carreaux. */}
 
                     {world.description && (
-                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-xs leading-6 text-ivoire/75">
+                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-xs leading-6 text-ivoire/70">
                         {world.description}
                       </p>
                     )}
 
-                    {/* « Decouvrir » prend la couleur du lieu survole :
-                        l'argent clair du dehors, le rouge de la table, le
-                        violet de la piste — les trois valeurs de NUIT que le
-                        carreau se donne, jamais une teinte de plus. Au repose,
-                        la ligne reste ivoire à 75 %.
-                        L'effet sous la main est double et tout en ligne : le
-                        filet qui precede le mot se tend de 24 a 48 px, et la
-                        fleche s'echappe en diagonale. Rien d'autre ne bouge —
-                        la photo a deja son zoom (`nubi-photo`), et un carreau
-                        qui remue de trois cotes a la fois ne se lit plus comme
-                        une porte mais comme une animation.
-
-                        `mt-auto` : la légende pousse son appel au pied du
-                        cadre, donc les trois « Découvrir » se touchent d'un
-                        carreau à l'autre même si un propos manquait. */}
+                    {/* « Découvrir » prend la couleur du lieu survolé — les
+                        trois valeurs que le site se donne, jamais une teinte de
+                        plus. Au repos, la ligne reste à l'encre voilée de 70 %
+                        (7,4:1 sur le blanc de la marque). L'effet sous la main
+                        est tout en ligne : le filet qui précède le mot se tend
+                        de 24 à 48 px et la flèche s'échappe en diagonale. */}
 
                     <div className={`
                       mt-auto flex items-center gap-3
                       pt-6 text-[9px] uppercase tracking-[0.25em]
-                      text-ivoire/75 transition-colors
+                      text-ivoire/70 transition-colors
                       ${world.tone}
                     `}>
                       <span
@@ -2416,39 +2342,34 @@ export default function NubiHome() {
               04 / Le lieu
             </span>
 
-            {/* Instruction du 2026-10-21 : « UNE TABLE, UN VERRE, UNE SCÈNE. »
-                est remise plus courte, « comme FEEL THE NIGHT mais autrement »,
-                pour qu'on voie le décor derrière l'écriture.
+            {/* Instruction du 2026-10-21 (second ordre) : « pour le texte qui
+                était sensé remplacer FEEL THE NIGHT, on va mettre le logo de
+                NUBI tout simplement ». Le titre de cinq mots sur deux lignes
+                cédait donc sa place à la marque dessinée — la bande se lit
+                comme une pause, et une pause qui montre le logo n'a pas besoin
+                d'être lue.
 
-                La mesure donne la raison : à `10 rem` sur trois lignes, le mot
-                le plus large couvrait 1 040 px sur les 1 340 du quai, et les
-                trois lignes en occupaient 246 sur les 500 de l'ellipse — le
-                décor était mangé par son propre titre. Une phrase de cinq mots
-                sur deux lignes, plafonnée à `5,4 rem`, rend une écriture de
-                ~810 × 150 px : l'ellipse de 280 × 500 la dépasse des deux
-                côtés, les deux lueurs restent vues, et le texte tient son rôle
-                de pause plutôt que de panneau.
+                Le logo est la marque elle-même, pas sa lettre : `LogoDeMarque`
+                compose `/logo.png` à l'échelle du titre qu'il remplace. Ici la
+                surface est la nuit du lieu, donc l'image est filtrée en blanc
+                (`brightness-0 invert`) comme dans le hero ; le `h1` de la page
+                reste le mot, écrit en clair pour la lecture.
 
-                Le fond de phrase change avec la taille : les trois temps
-                n'entraient plus en deux lignes. « Le lieu change de lumière »
-                dit le basculement du jour à la piste sans écrire « nuit », qui
-                excluait les deux tiers du lieu — la bande qui précède montre
-                douze cadres de jour. Le second vers garde l'argent voilé que
-                portait « UN VERRE, » : c'est la seule écriture d'accent de
-                l'écran, et `metal` y vaut `argent-clair` (la surface sombre
-                l'a repris), donc il se lit. */}
-            <h2
-              className="
-                mt-8 font-revolve
-                text-[clamp(2.1rem,7vw,5.4rem)] leading-[0.95]
-              "
-            >
-              LE LIEU
-              <br />
-              <span className="text-metal/55">
-                CHANGE DE LUMIÈRE.
-              </span>
-            </h2>
+                L'échelle se règle à la HAUTEUR : le fichier fait 336×146 et son
+                encre 290×129, soit un rapport de 2,25. À `7vw` plafonné à 116 px
+                de haut, le mot rend ~261 px de large sur les 1 340 du quai —
+                l'ellipse de 280 × 500 le dépasse des deux côtés et les deux
+                lueurs restent vues, ce que le titre de 1 040 px mangeait. */}
+            <div className="mt-8 flex items-center justify-center">
+              <img
+                src="/logo.png"
+                alt="NUBI"
+                className="
+                  h-[clamp(3.4rem,7vw,7.25rem)] w-auto shrink-0
+                  brightness-0 invert
+                "
+              />
+            </div>
 
           </div>
 
@@ -2632,24 +2553,40 @@ export default function NubiHome() {
       ========================================================= */}
 
       <div className="nubi-quai nubi-quai-fin nubi-quai-poussee">
+      {/* LOI DU 2026-10-21 (2e ordre) — LA DERNIÈRE BANDE SE POSE AU RAS DU
+          PIED : « l'espace entre le CTA final et le footer, on va le réduire
+          complètement ». Mesure d'avant, à 1440 : entre le bas du bouton
+          « Réserver » (y 5 470) et le filet d'ouverture du pied (y 5 843), la
+          page comptait 373 px de blanc pour rien — la garde du quai tenait son
+          écran et rendait le trop-plein. Le quai étant abrogé, la bande prend
+          sa hauteur de contenu ; le `pb` tombe à zéro et le pied n'a plus qu'à
+          ne rien redemander (voir sa propre loi de compacité).
+
+          Sur le mobile, la bande se compose désormais comme sur le poste de
+          travail : le même ordre — filet, étiquette, titre, propos, bouton —
+          et le même serrage, sans écran de réserve sous le pied. */}
       <section
         id="contact"
         className="
-          px-6 pt-14 pb-6
-          md:px-12 md:pt-20 md:pb-8
+          px-6 pt-10 pb-0
+          md:px-12 md:pt-14
           lg:px-20
         "
       >
 
         <div className="mx-auto max-w-[1400px]">
 
-          <div className="border-t border-ivoire/10 pt-12 md:pt-16">
+          <div className="border-t border-ivoire/10 pt-8 md:pt-12">
 
+            {/* L'étiquette était restée en anglais (« Your next experience »)
+                alors que le titre qu'elle annonce est « ENTER NUBI. » : la
+                maison écrit ses étiquettes dans la langue de la page, et
+                l'anglais ne se garde que pour le mot de la marque. */}
             <span className="nubi-etiquette">
-              Your next experience
+              Entrée
             </span>
 
-            <div className="mt-8 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <div className="mt-6 flex flex-col justify-between gap-6 md:mt-8 md:flex-row md:items-end md:gap-8">
 
               <h2
                 className="

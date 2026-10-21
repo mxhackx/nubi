@@ -1031,7 +1031,7 @@ export function Footer() {
         ${portee}
         relative
         overflow-hidden
-        px-6 py-12
+        px-6 py-5
         md:px-10
         transition-colors duration-500
       `}
@@ -1042,18 +1042,23 @@ export function Footer() {
           du club a déjà la sienne dans son hero. La séparation d'avec la
           dernière bande se lit au filet du haut, pas à une teinte.
 
-          LOI DU 2026-10-20 bis — le pied est DIMINUÉ, pas redessiné. Mesuré
-          avant : 905 px de haut à 1440 et 1 729 px à 390, dont 1 096 px de
-          grille à 390 — quatre colonnes empilées. La colonne « L'expérience »
-          est retirée : ses six portes (les trois univers, la carte, la
-          galerie, la une) sont déjà toutes dans le bandeau, en dur et dans le
-          déroulant, et la loi du 18-10 ne veut plus les trois univers que sur
-          `/`. Le reste n'est que mesure : 80 → 48 px de padding de pied,
-          56 → 40 entre les colonnes, 64 → 40 sous la grille, 128 → 80 autour
-          de l'appel, 48/72 → 36/48 px pour le titre de l'appel, 64 → 48 pour
-          sa clé. Aucune couleur, aucune écriture, aucune matière n'a bougé.
-          La marque passe à `max-w-[1500px]` sans exception : le pied garde la
-          gouttière du site, seule sa hauteur se réduit. */}
+          LOI DU 2026-10-20 bis — le pied est DIMINUÉ, pas redessiné : la
+          colonne « L'expérience » est retirée (ses six portes sont déjà dans
+          le bandeau) et la marque garde `max-w-[1500px]`.
+
+          LOI DU 2026-10-21 (2e ordre) — « les espacements du footer, tu vas
+          les réduire de ouf, je veux un footer compact ». Mesure d'avant :
+          905 px de haut à 1440 et 1 729 px à 390. Ce qui est rogné, et lui
+          seul — aucune couleur, aucune écriture, aucune matière, aucun lien
+          retirés :
+          · 48 → 20 px de padding de pied, 40 → 24 autour de la grille ;
+          · 40 → 24 entre les colonnes et sous la grille, 20 → 12 sous la
+            marque et sous un titre de colonne ;
+          · 12 → 6 entre deux lignes d'heure, et les heures passent de deux
+            lignes à UNE : « Mardi — Jeudi 18:00 – 01:00 » tenait 8 rangs, il
+            en tient 4, pour le même texte ;
+          · 80 → 40 autour de l'appel, 48/72 → 30/36 pour son titre ;
+          · 16 → 12 sous la ligne de pied, 28 → 16 entre ses deux groupes. */}
 
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -1063,10 +1068,10 @@ export function Footer() {
 
         <div
           className="
-            grid gap-10
+            grid gap-6
             border-b
             border-ivoire/[0.08]
-            pb-10
+            pb-6
             text-center
             sm:grid-cols-2 sm:text-left
             lg:grid-cols-[1.4fr_1fr_1fr]
@@ -1093,7 +1098,7 @@ export function Footer() {
                 width={65}
                 height={65}
                 className="
-                  object-contain
+                  h-9 w-auto object-contain
                   [filter:var(--nubi-marque,none)]
                 "
               />
@@ -1101,10 +1106,10 @@ export function Footer() {
 
             <p
               className="
-                mt-5
+                mt-3
                 max-w-md
                 text-sm
-                leading-7
+                leading-6
                 text-ivoire/70
               "
             >
@@ -1115,7 +1120,7 @@ export function Footer() {
 
             <div
               className="
-                mt-5
+                mt-3
                 flex items-center gap-3
                 text-[10px]
                 font-medium
@@ -1158,20 +1163,22 @@ export function Footer() {
 
             <div
               className="
-                mt-5
-                flex flex-col gap-3
+                mt-3
+                flex flex-col gap-1.5
                 text-[11px]
-                leading-6
+                leading-5
                 tracking-[0.05em]
                 text-ivoire/70
               "
             >
 
+              {/* Le jour et son heure tiennent une ligne, pas deux : c'est la
+                  moitié de la colonne, et rien ne se perd. */}
               {HOURS.map((slot) => (
-                <span key={slot.days}>
-                  {slot.days}
-                  <br />
-                  {slot.time}
+                <span key={slot.days} className="flex flex-wrap justify-center gap-x-2 sm:justify-start">
+                  <span>{slot.days}</span>
+                  <span className="text-ivoire/40">·</span>
+                  <span className="tabular-nums">{slot.time}</span>
                 </span>
               ))}
 
@@ -1198,9 +1205,10 @@ export function Footer() {
 
             <div
               className="
-                mt-5
-                flex flex-col gap-3
+                mt-3
+                flex flex-col gap-1.5
                 text-[11px]
+                leading-5
                 tracking-[0.05em]
                 text-ivoire/70
               "
@@ -1225,9 +1233,10 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  flex items-start gap-2
+                  flex items-start justify-center gap-2
                   transition-colors
                   hover:text-ivoire
+                  sm:justify-start
                 "
               >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-metal" />
@@ -1245,12 +1254,14 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label="Instagram NUBI"
                 className="
-                  mt-2
+                  mt-1
                   inline-flex
                   items-center
+                  justify-center
                   gap-2
                   transition-colors
                   hover:text-ivoire
+                  sm:justify-start
                 "
               >
                 <Instagram className="h-4 w-4 text-metal" />
@@ -1269,10 +1280,10 @@ export function Footer() {
 
         <div
           className="
-            flex flex-col items-center gap-6 text-center
+            flex flex-col items-center gap-4 text-center
             border-b
             border-ivoire/[0.08]
-            py-10
+            py-5
             md:flex-row
             md:items-center
             md:justify-between
@@ -1295,14 +1306,14 @@ export function Footer() {
 
             <h2
               className="
-                mt-3
+                mt-2
                 max-w-2xl
                 font-revolve
-                text-4xl
+                text-3xl
                 leading-[0.9]
                 tracking-[-0.02em]
                 text-ivoire
-                md:text-5xl
+                md:text-4xl
               "
             >
               Une table.
@@ -1328,7 +1339,7 @@ export function Footer() {
               w-fit
               items-center
               gap-4
-              px-6 py-4
+              px-6 py-3.5
               text-[9px]
               font-semibold
               uppercase
@@ -1360,8 +1371,8 @@ export function Footer() {
 
         <div
           className="
-            flex flex-col items-center gap-4 text-center
-            pt-6
+            flex flex-col items-center gap-3 text-center
+            pt-4
             text-[9px]
             uppercase
             tracking-[0.15em]
@@ -1384,7 +1395,7 @@ export function Footer() {
             </span>
           </div>
 
-          <div className="flex items-center gap-7">
+          <div className="flex flex-wrap items-center justify-center gap-4">
 
             <Link
               href="/contact"

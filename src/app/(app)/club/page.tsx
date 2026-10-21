@@ -256,10 +256,12 @@ export default function NubiNightPage() {
           />
 
           {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
-              tout le cadre. La boîte reste sombre, mais la façade du fond se
-              voit — deux nappes directionnelles seulement. */}
+              tout le cadre. La seconde nappe — verticale, plein cadre —
+              tombait le 2026-10-21 : posée APRÈS la première, elle ne
+              laissait passer que 75 % de ses 80 %, donc la photo était grise
+              jusque dans son ciel, où l'écriture ne descend jamais. Il n'en
+              reste qu'une, directionnelle, du côté où le titre se lit. */}
           <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
         </div>
 
         <Glow color={COLORS.vert} opacity="45" size={400} className="left-[-15%] top-[15%]" />

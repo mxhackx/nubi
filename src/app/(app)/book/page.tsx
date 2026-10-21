@@ -554,9 +554,13 @@ export default function BookPage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
-
-        <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
+        {/* LOI DU 2026-10-21 — UNE NAPPE, CELLE DU TEXTE. Les deux nappes
+            plein cadre se multipliaient comme sur les autres heroes : 80 % de
+            la lumière à droite, 75 % de ces 80 % sous la seconde, soit la
+            photo grise SUR TOUT le cadre — l'« assombrissement » retiré. Le
+            bloc d'écriture est cloué en bas (`justify-end`, 52 vh de haut) :
+            une seule bande tient ce bloc, à la mesure de PageHero. */}
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
 
         <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
           <Eyebrow rule>NUBI · Réservation</Eyebrow>

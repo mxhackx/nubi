@@ -1,0 +1,99 @@
+▲ Next.js 16.3.4 (Turbopack)
+- Environments: .env
+⚠ Warning: Next.js ignored package-lock.json in /home/ares because it is outside the current Git repository (/home/ares/nubi).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 36ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1212ms
+  Running TypeScript ...
+  Finished TypeScript in 4.4s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/75) ...
+  Generating static pages using 7 workers (18/75) 
+  Generating static pages using 7 workers (37/75) 
+  Generating static pages using 7 workers (56/75) 
+✓ Generating static pages using 7 workers (75/75) in 1607ms
+  Finalizing page optimization ...
+
+Route (app)                                  Revalidate  Expire
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ƒ /admin
+├ ƒ /admin/avis
+├ ƒ /admin/carte
+├ ƒ /admin/contacts
+├ ƒ /admin/espaces
+├ ƒ /admin/galerie
+├ ƒ /admin/news
+├ ƒ /admin/planning
+├ ƒ /admin/reservations
+├ ƒ /api/admin/dashboard
+├ ƒ /api/auth/admin/google
+├ ƒ /api/auth/admin/login
+├ ƒ /api/auth/admin/logout
+├ ƒ /api/auth/admin/me
+├ ƒ /api/auth/admin/passwordless/request
+├ ƒ /api/auth/admin/passwordless/verify
+├ ƒ /api/contact
+├ ƒ /api/contact/[id]
+├ ƒ /api/gallery/albums
+├ ƒ /api/gallery/albums/[id]
+├ ƒ /api/gallery/images
+├ ƒ /api/gallery/images/[id]
+├ ƒ /api/menu
+├ ƒ /api/menu/items
+├ ƒ /api/menu/items/[id]
+├ ƒ /api/menu/sections
+├ ƒ /api/menu/sections/[id]
+├ ƒ /api/news
+├ ƒ /api/news/[slug]
+├ ƒ /api/payments/create
+├ ƒ /api/reservations
+├ ƒ /api/reservations/[id]
+├ ƒ /api/reservations/[id]/cancel
+├ ƒ /api/reservations/[id]/complete
+├ ƒ /api/reservations/[id]/confirm
+├ ƒ /api/reservations/availability
+├ ƒ /api/reservations/reference/[reference]
+├ ƒ /api/reviews
+├ ƒ /api/reviews/[id]
+├ ƒ /api/spaces
+├ ƒ /api/spaces/[id]
+├ ƒ /api/uploads
+├ ƒ /api/uploads/[id]
+├ ƒ /api/webhooks/fedapay
+├ ○ /apple-icon.png
+├ ○ /blog
+├ ○ /book
+├ ○ /carte
+├   /carte/[category]
+│ ├ ● /carte/cocktails
+│ └ ● /carte/la-table
+├   /carte/[category]/[slug]
+│ ├ ● /carte/cocktails/dragon-kiss
+│ ├ ● /carte/cocktails/nubi-vibes
+│ ├ ● /carte/cocktails/tentation
+│ └ ● [+27 more paths]
+├ ○ /club
+├ ○ /contact
+├ ○ /events
+├ ƒ /events/[slug]
+├ ○ /galerie
+├ ○ /icon.svg
+├ ○ /loading
+├ ○ /manifest.webmanifest
+├ ○ /privatisation
+├ ○ /reservation/payment
+├ ○ /restaurant
+├ ○ /robots.txt
+├ ○ /sitemap.xml                                     1h      1y
+└ ○ /terrasse
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

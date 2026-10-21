@@ -146,3 +146,54 @@ export const TABLE_GALLERY = [
   NUBI_IMAGES.terrasseFacadeJour,
   NUBI_IMAGES.evenementDecorFleurs,
 ] as const;
+
+/* --- Les fonds du fronton de l'accueil ---
+
+   LOI DU 2026-10-21 (2e ordre) : « pour la vidéo sur la page d'accueil, je
+   veux qu'on voie soit des photos qui défilent avec une transition, soit une
+   vraie vidéo … et privilégie des photos claires ». Le diaporama prend la
+   main, et sa liste se trie à la MESURE, pas à l'œil : pour chaque fichier,
+   le rectangle central rendu (120 × 90 sur une rampe de 200 × 150, soit la
+   zone où se posent le mot et l'accroche) est lu en gris.
+
+   Le classement se fait sur la géométrie RÉELLE du rendu, et les fichiers sont
+   des 1350 × 1800 (portrait) : à 1440 × 810, un `object-cover` ne laisse
+   passer que 42 % de la hauteur, et la position verticale choisie pour le
+   fronton — `center 16 %`, `.nubi-crop-haut` — cadre les lignes 167-926. C'est
+   cette bande, et la colonne 831 × 1800 que le portable (390 × 844) garde en
+   entier, qui sont lues en gris après un flou de 3 px — le flou est ce qui
+   répond de « un poste d'éclairage noir de 6 px de large ne compte pas, une
+   nappe d'ombre de 40 px compte » :
+
+     · `terrasse-cabanes-alignees`  PC 201   MOB 182   la rangée de cabanes
+     · `terrasse-cabanes-blanches`  PC 196   MOB 200   le même salon, de face
+     · `terrasse-vue-jour`          PC 193   MOB 203   la terrasse ouverte
+     · `terrasse-mobilier-blanc`    PC 191   MOB 177   tables et chaises blanches
+
+   Écartées à la mesure : `terrasse-facade-jour` (167, le béton prend la
+   moitié haute), `terrasse-vue-mer` (177 / 169), `terrasse-lounge` (168),
+   `pre-ouverture-terrasse-2` (186 mais 161 au portable).
+
+   C'est le revers exact de l'ancienne règle : la façade de nuit était choisie
+   parce que son ciel tombait à L 12 et portait une écriture blanche sans
+   voile. Une écriture d'encre sur 190/255 tient 10,3:1 — le voile n'a plus
+   aucune raison d'être, et il est retiré avec l'`opacity-60` et la nappe
+   `from-noir/90`. */
+export const HERO_FONDS = [
+  {
+    src: NUBI_IMAGES.terrasseCabanesAlignees,
+    alt: "Les cabanes blanches de la terrasse, dans la lumière du jour",
+  },
+  {
+    src: NUBI_IMAGES.terrasseCabanesBlanches,
+    alt: "Le salon de la terrasse vu de face, tables blanches et cabanes",
+  },
+  {
+    src: NUBI_IMAGES.terrasseVueJour,
+    alt: "La terrasse du NUBI ouverte sur le ciel de Cotonou",
+  },
+  {
+    src: NUBI_IMAGES.terrasseMobilierBlanc,
+    alt: "Les tables et les chaises blanches de la terrasse",
+  },
+] as const;

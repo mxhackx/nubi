@@ -20,6 +20,7 @@ import {
 import {
   Display,
   Eyebrow,
+  LogoDeMarque,
   PageHero,
   ReserveBanner,
   SectionHeading,
@@ -127,7 +128,7 @@ function toEventDetail(news: ApiNews): EventDetail {
 
 function EventSkeleton() {
   return (
-    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-36 md:py-44">
         <div className="h-3 w-32 bg-ivoire/10" />
         <div className="mt-8 h-16 w-2/3 bg-ivoire/10" />
@@ -147,7 +148,7 @@ function EventSkeleton() {
 
 function EventError({ message }: { message: string }) {
   return (
-    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <section className="nubi-shell py-24">
         <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
           {message}
@@ -209,7 +210,7 @@ export default function EventPage({
 
   if (missing) {
     return (
-      <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
+      <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
         <section className="nubi-shell py-24">
           <Eyebrow className="mb-8">NUBI · À la une</Eyebrow>
 
@@ -252,7 +253,7 @@ export default function EventPage({
       : null;
 
   return (
-    <main className="nubi-agenda min-h-screen bg-noir text-ivoire">
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={event.heroImage}
         alt={`L'image de l'événement « ${event.title} » au NUBI`}
@@ -281,7 +282,7 @@ export default function EventPage({
           <SectionHeading
             eyebrow={`${event.day} ${event.month} · ${event.category}`}
             title="L'expérience"
-            accent="NUBI."
+            accent={<LogoDeMarque />}
           />
         </div>
 

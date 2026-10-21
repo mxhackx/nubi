@@ -27,7 +27,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
   const nextSection = sections[(index + 1) % sections.length];
 
   return (
-    <main className="bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={section.image}
         alt={`L'ambiance ${section.title.toLowerCase()} du NUBI`}
@@ -65,7 +65,10 @@ export default function CarteCategoryView({ category }: { category: string }) {
               const price = formatPrice(item);
 
               return (
-                <article key={item.slug} className="group relative bg-noir">
+                <article
+                  key={item.slug}
+                  className="nubi-nuit group relative bg-noir-profond text-ivoire"
+                >
                   <Link
                     href={itemHref(item)}
                     className="block overflow-hidden"
@@ -127,7 +130,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
           RETOUR / SECTION SUIVANTE
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 bg-noir-profond px-6 py-16 md:px-10">
+      <section className="border-t border-noir/10 px-6 py-16 md:px-10">
         <div className="nubi-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <Eyebrow className="mb-4">Continuer</Eyebrow>

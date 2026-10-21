@@ -355,17 +355,26 @@ export function PageHero({
         className="absolute inset-0 h-full w-full object-cover"
       />
 
-      {/* LOI DU 2026-10-17 (« on va aussi eviter d'assombrir certaines
-          images ») : le voile PLAT `bg-noir/60` est retiré. Étalé sur tout le
-          cadre, il grisait aussi la moitié droite où ne tombe aucun texte —
-          cumulé aux deux nappes, le hero ne rendait plus qu'une photo à
-          10-20 % de sa lumière. Il reste DEUX nappes directionnelles, calées
-          sur le texte : la colonne de gauche (le titre est en bas à gauche,
-          sous `max-w-5xl`) et le pied du cadre. La nappe horizontale est
-          montée de 45 % à 55 % pour que la colonne d'écriture n'y perde rien
-          pendant que le reste du cadre respire. */}
-      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/15 to-noir/25" />
+      {/* LOI DU 2026-10-17 : le voile PLAT `bg-noir/60` était déjà retiré.
+
+      LOI DU 2026-10-21 (« eviter l'assombrissement de l'image principal »,
+      redit pour la carte et pour le blog) : les DEUX nappes qui restaient
+      tombent à leur tour. Elles couvraient tout le cadre, chacune, et se
+      multipliaient : à droite `from-noir/… to-noir/20` rendait 80 % de la
+      lumière, mais posée dessus `from-noir via-noir/15 to-noir/25` n'en
+      laissait passer que 75 % — soit 60 % au total, et jusqu'à 15 % dans le
+      tiers du haut où l'écriture ne descend jamais. La photo était donc grise
+      PARTOUT, y compris là où rien ne se lit. Une nappe qui protège un texte
+      ne doit tenir QUE ce texte.
+
+      Il reste DONC UNE bande, calée en bas, à la hauteur du bloc d'écriture
+      (58 % du cadre mesuré sur le `max-w-5xl` + son pied de page), et les
+      écritures portent `.nubi-inscription` : l'ombre locale de 1 px + 10 px
+      à 45 % fait le reste du travail sans toucher aux 42 % du haut. Le cadre
+      du lieu se voit donc à sa valeur vraie sur plus de la moitié de sa
+      surface. */}
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
+
       {/* Le halo du hero est retiré, et c'est à lire comme une loi : posé
           APRÈS l'image, ce cercle de 500 px en `var(--nubi-halo)` à 22 %
           (argent-profond-clair rgb(223,231,238) sur le site, ciel
@@ -380,7 +389,7 @@ export function PageHero({
           photo, il n'a plus d'emploi — la photo EST le décor. */}
 
       <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
-        <div className="max-w-5xl">
+        <div className="nubi-inscription max-w-5xl">
           <Eyebrow tone={tone} className="mb-8">
             {eyebrow}
           </Eyebrow>
@@ -415,6 +424,35 @@ export function PageHero({
         )}
       </div>
     </section>
+  );
+}
+
+/* --- Le nom quand il est mis en lumière --- */
+
+/* LOI DU 2026-10-21 : « quand le NUBI est mis en lumière, je préfère que tu
+   utilises le logo ». Le nom de la maison ne s'écrit plus quand il tient l'
+   accent lumineux d'un titre : il se montre, dessiné, la même image que le
+   fronton de l'accueil.
+
+   Deux mesures rather que du goût :
+   — `h-[0.62em]` : l'échelle suit la FONTE du titre qu'elle couronne, et non
+     un `vw` — à 11 `vw` de titre le mot faisait 158 px de corps, l'encre du
+     logo à 0,62 `em` en fait 98, entre la capitale et l'ascendante ;
+   — `brightness-0 invert` : le fichier est bronze, et la maison a banni l'or.
+     Le filtre est celui de la charte (`--nubi-marque`), en sens inverse : sur
+     la photo du hero, la marque se lit blanche comme le reste de l'écriture. */
+export function LogoDeMarque({ className = "" }: { className?: string }) {
+  return (
+    <img
+      src="/logo.png"
+      alt="NUBI"
+      className={`
+        inline-block h-[0.62em] w-auto shrink-0
+        align-middle
+        brightness-0 invert
+        ${className}
+      `}
+    />
   );
 }
 
@@ -516,19 +554,20 @@ export function ReserveBanner({
 }) {
   const accents = { or: "text-or", rouge: "text-rouge" };
 
-  /* Une seule hexagonale posée en `style` inline ne se corrigait pas par la
-     surface : la terrasse devait le dire ici (`glow="#CDD8E2"`). Depuis la
-     loi du 2026-10-06, `Glow` lit `--nubi-halo` par défaut — le lieu répond
-     de sa nappe, et le bandeau ne garde que l'écriture de son appel. */
+  /* LOI DU 2026-10-21 — LE BANDEAU DU BAS EST EN JOUR. « Les sections du bas
+     sur presque toutes les pages sont noires, je les veux en blanches » : les
+     onze pages portent ce bandeau, il est donc corrigé une fois ici plutôt que
+     onze fois là-bas. La portée `nubi-jour` est posée sur la bande elle-même,
+     et non sur chaque écriture : l'ivoire y retombe à l'encre, le filet
+     `ivoire/10` à un filet d'encre, et l'accent `or` au bleu d'écriture — la
+     maison ne choisit pas la couleur du texte, elle choisit la surface.
+     Le `Glow` part avec le fond sombre : un bouquet flouté de 560 px n'a
+ jamais été qu'une teinte peinte sur une surface, et sur le blanc il ne dit
+     plus rien. Les mesures verticales sont réduites d'un cran (112 / 160 px
+     au lieu de 160 / 224) avec le pied de page compacte. */
 
   return (
-    <section className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond px-6 py-28 md:px-10 md:py-40">
-      <Glow
-        opacity="20"
-        className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        size={560}
-      />
-
+    <section className="nubi-jour relative overflow-hidden border-t border-ivoire/10 bg-blanc px-6 py-16 text-noir md:px-10 md:py-24">
       <div className="relative mx-auto max-w-[1000px] text-center">
         <Eyebrow tone={tone} className="justify-center">
           {eyebrow}

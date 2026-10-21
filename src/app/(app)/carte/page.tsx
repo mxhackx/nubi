@@ -108,8 +108,8 @@ export default function CartePage() {
   return (
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
-        image={NUBI_IMAGES.lectureMenuNeon}
-        alt="La carte du bar lue au comptoir, néon violet sur les verres alignés"
+        image={NUBI_IMAGES.plateauFruitsDeMer}
+        alt="Un plateau de fruits de mer posé au centre d'une table du NUBI, à partager"
         eyebrow="NUBI · La carte"
         title="Ce que nous"
         accent="servons."
@@ -119,7 +119,7 @@ export default function CartePage() {
         footer={
           <>
             <span>Togbin · Route des Pêches · Cotonou</span>
-            <span className="hidden md:block">Service jusqu'à 03:00</span>
+            <span className="hidden md:block">Service jusqu&#39;à 03:00</span>
           </>
         }
       />
@@ -182,7 +182,7 @@ export default function CartePage() {
               )}
 
               <Cta href="/restaurant" variant="ghost">
-                L'univers restaurant
+                L&#39;univers restaurant
               </Cta>
             </div>
           </div>
@@ -190,6 +190,73 @@ export default function CartePage() {
           {table && <CardList items={table.items.slice(0, SELECTION_LIMIT)} />}
 
           <FullMenuLink section={table} />
+        </div>
+      </section>
+
+      {/* =========================================================
+          TOUTES LES RUBRIQUES — la troisième bande
+      ========================================================= */}
+
+      {/* LOI DU 2026-10-21 : « j'aimerais aussi une troisieme section sur la
+          page carte ». Les deux bandes du haut ne montrent que quatre
+          références chacune : le visiteur lisait un extrait sans jamais
+          rencontrer la carte entière, ni savoir combien de familles elle
+          compte. La troisième bande est donc l'INDEX de la carte — une ligne
+          par rubrique, son compte, sa porte.
+
+          Aucun fait neuf n'y est écrit : le numéro, le titre, le sous-titre et
+          le compte viennent de la même donnée que le reste de la page
+          (`useCarte`, donc `/api/menu`, le fichier statique ne servant que de
+          premier rendu). Les prix n'y figurent pas : la carte ne se publie
+          pas, elle se remet en salle.
+
+          Le rythme reste celui des deux bandes — filet du haut, `py-28` /
+          `py-40`, grille de la maison — et pas de fond neuf : il reste deux
+          surfaces sur ce site, le blanc de la marque et le noir des cadres
+          photo. Une ligne de carte est une ligne de texte, pas un carreau. */}
+      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+        <div className="nubi-shell">
+          <div className="mb-14 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="La carte en entier"
+              title="Toutes"
+              accent="les rubriques."
+              lead={`Les ${sections.length} familles du lieu, telles qu'elles sont dressées en salle.`}
+            />
+
+            <Cta href={FULL_MENU_URL} variant="outline">
+              Voir toute la carte
+            </Cta>
+          </div>
+
+          <ul className="border-t border-ivoire/10">
+            {sections.map((section) => (
+              <li key={section.slug}>
+                <Link
+                  href={`/carte/${section.slug}`}
+                  className="group flex flex-col gap-3 border-b border-ivoire/10 py-7 sm:flex-row sm:items-baseline sm:gap-8"
+                >
+                  <span className="w-8 shrink-0 text-[10px] uppercase tracking-[0.25em] text-metal">
+                    {section.number}
+                  </span>
+
+                  <span className="shrink-0">
+                    <span className="block font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire transition-colors duration-500 group-hover:text-or md:text-3xl">
+                      {section.title}
+                    </span>
+
+                    <span className="mt-2 block text-[11px] uppercase tracking-[0.18em] text-ivoire/50">
+                      {section.subtitle}
+                    </span>
+                  </span>
+
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:ml-auto sm:shrink-0">
+                    {section.items.length} références
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

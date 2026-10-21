@@ -16,6 +16,7 @@ import { fetchNews, type ApiNews } from "@/lib/nubi/api";
 import {
   Display,
   Eyebrow,
+  LogoDeMarque,
   PageHero,
   ReserveBanner,
   SectionHeading,
@@ -210,8 +211,21 @@ function EventCard({ event }: { event: EventItem }) {
 function FeaturedEvent({ event }: { event: EventItem }) {
   return (
     <Link href={`/events/${event.slug}`} className="group block">
-      <article className="grid overflow-hidden border border-ivoire/10 bg-blanc lg:grid-cols-[1.5fr_1fr]">
-        <div className="relative min-h-[420px] overflow-hidden bg-noir-profond lg:aspect-auto">
+      <article className="grid overflow-hidden border border-ivoire/10 bg-blanc lg:grid-cols-[1.35fr_1fr]">
+        {/* LOI DU 2026-10-21 : « réduis un peu la taille de l'événement à la
+            une ». La carte commandait la page : 420 px de photo, un titre à
+            73 px (`6vw`), 48 px de respiration — elle pesait plus que deux
+            cartes ordinaires empilées, et le fil des rendez-vous ne
+            commençait qu'après un écran. Trois dimensions rendues, mesurées
+            sur la carte ordinaire (`EventCard`, 344 px de photo en
+            `aspect-[4/3]`, titre en `text-3xl`/`md:text-4xl`) :
+            — la photo à 300 px, entre la carte ordinaire et son excès ;
+            — le titre à `clamp(2.1rem,4.2vw,3.2rem)`, soit 39 px à 1440 là
+              où il en faisait 73 : l'écart avec une carte de `text-4xl`
+              (36 px) reste d'un cran, pas d'un facteur deux ;
+            — les respirations à 32/40 px au lieu de 40/48. La carte garde
+            donc sa place de une, sans occuper la page. */}
+        <div className="relative min-h-[300px] overflow-hidden bg-noir-profond lg:aspect-auto">
           <img
             src={event.image}
             alt={event.title}
@@ -235,9 +249,9 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between p-8 sm:p-10 lg:p-12">
+        <div className="flex flex-col justify-between p-8 sm:p-10 lg:p-10">
           <div>
-            <div className="mb-10 flex items-center justify-between">
+            <div className="mb-8 flex items-center justify-between">
               <Eyebrow>À la une</Eyebrow>
 
               <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
@@ -245,16 +259,16 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               </span>
             </div>
 
-            <Display className="text-[clamp(2.8rem,6vw,4.6rem)]">
+            <Display className="text-[clamp(2.1rem,4.2vw,3.2rem)]">
               {event.title}
             </Display>
 
-            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+            <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/60">
               {event.description}
             </p>
           </div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-ivoire/10 pt-6">
+          <div className="mt-10 flex items-center justify-between border-t border-ivoire/10 pt-6">
             <div>
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 <Clock3 size={13} className="text-metal" />
@@ -433,11 +447,18 @@ export default function EventsPage() {
     filteredEvents.find((event) => event.featured) ??
     filteredEvents[0];
 
-  const heroEvent =
-    (eventItems ?? []).find((event) => event.featured) ??
-    (eventItems ?? [])[0];
-
-  const heroImage = heroEvent?.image || NUBI_IMAGES.soireeNeon6;
+  /* LOI DU 2026-10-21 : « sur la page du blog, remplacer l'image principale ».
+     Elle était l'image du rendez-vous à la une — donc une affiche différente
+     à chaque publication, tantôt claire tantôt sombre, sur un fronton dont
+     l'écriture est la seule constante. Le fronton de l'agenda prend une photo
+     de soirée du lieu : `soiree-bar-neon-5`, la piste sous les néons. Mesure
+     du 2026-10-21 : la colonne de gauche de `evenement-grande-table` rend
+     110/255 et sa bande basse 146/255 — le titre blanc y perdait 2 points de
+     ratio sur les fleurs claires. La même colonne de cette piste rend 22 et
+     45 : l'écriture porte sans voile, et l'image reste à sa luminosité.
+     L'affiche de la soirée, elle, garde sa place dans la carte « À la une »,
+     juste en dessous. */
+  const heroImage = NUBI_IMAGES.soireeNeon5;
 
   const septemberEvents = filteredEvents
     .filter((event) => event.month === 9)
@@ -475,14 +496,10 @@ export default function EventsPage() {
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={heroImage}
-        alt={
-          heroEvent?.title
-            ? `L'image de la soirée « ${heroEvent.title} »`
-            : "La salle du NUBI en soirée, néons allumés sur les tables"
-        }
+        alt="Une soirée au NUBI, la piste baignée de néons"
         eyebrow="NUBI · Événements"
         title="Les rendez-vous"
-        accent="NUBI."
+        accent={<LogoDeMarque />}
         lead="Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI."
         cta="Le lieu en images"
         ctaHref="/galerie"
