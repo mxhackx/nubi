@@ -1,0 +1,12 @@
+(() => {
+  const g = [...document.querySelectorAll(".nubi-quai")].map((e, i) => {
+    const r = e.getBoundingClientRect();
+    return {
+      i,
+      top: Math.round(r.top + scrollY),
+      h: Math.round(r.height),
+      entree: getComputedStyle(e).getPropertyValue("--quai-entree").trim().slice(0, 5),
+    };
+  });
+  return JSON.stringify({ y: Math.round(scrollY), gardes: g, haut: Math.round(document.documentElement.scrollHeight) });
+})()

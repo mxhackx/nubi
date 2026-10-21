@@ -10,8 +10,10 @@ import {
   CalendarDays,
   MapPin,
   Play,
+  X,
 } from "lucide-react";
 import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
+import { NUBI_VIDEO_CLUB } from "@/lib/nubi/media";
 import { COLORS, CONTACT } from "@/lib/nubi/brand";
 import {
   itemHref,
@@ -181,6 +183,10 @@ export default function NubiNightPage() {
   const [gallery, setGallery] = useState<string[] | null>(null);
   const [isCarteLoading, setIsCarteLoading] = useState(true);
   const [isGalleryLoading, setIsGalleryLoading] = useState(true);
+
+  /* La piste lit-elle dans la section ? Le bouton central commande cette
+     bascule ; voir la loi du 2026-10-21 au-dessus de la bande. */
+  const [pisteEnLecture, setPisteEnLecture] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -602,11 +608,40 @@ export default function NubiNightPage() {
       </section>
 
       <section className="relative min-h-[80vh] overflow-hidden">
+        {/* LA PISTE SE LIT ICI (loi du 2026-10-21 : « entre lire dans la
+            section et lire sur insta, je préfère dans la section »).
+
+            Le bouton central n'était qu'un ornement : un `motion.div` sans
+            `onClick`, posé sur une photographie — une promesse de lecture qui
+            ne lisait rien. Il devient une commande : la photographie rend son
+            cadre au clip, les écritures du bas se retirent pour que les
+            contrôles natifs aient leur place, et un bouton de fermeture rend
+            la main. Rien n'ouvre d'onglet, rien n'appelle Instagram.
+
+            Le clip est monté depuis les photos de nuit du lieu (voir
+            `src/lib/nubi/media.ts`) ; le jour où le reel est téléchargé, il
+            se pose par-dessus le même chemin et cette page ne bouge plus. */}
         <img
           src={NUBI_IMAGES.soireeNeon6}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`
+            absolute inset-0 h-full w-full object-cover
+            transition-opacity duration-700
+            ${pisteEnLecture ? "opacity-0" : "opacity-100"}
+          `}
         />
+
+        {pisteEnLecture && NUBI_VIDEO_CLUB ? (
+          <video
+            src={NUBI_VIDEO_CLUB}
+            poster={NUBI_IMAGES.soireeNeon6}
+            className="absolute inset-0 h-full w-full bg-noir object-cover"
+            autoPlay
+            playsInline
+            loop
+            controls
+          />
+        ) : null}
 
         {/* Le voile plat `bg-noir/45` est retiré : la soirée néon se voit.
             Seule la bande du bas reste pleine, pour les libellés.
@@ -618,21 +653,55 @@ export default function NubiNightPage() {
             n'enlève pas de lumière, il en repose une qui n'est pas dans la
             scène. Le vert et l'or restent là où ils sont nommés : le bouton,
             les libellés. */}
-        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-noir/85 to-transparent" />
+        <div
+          className={`
+            absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t
+            from-noir/85 to-transparent
+            transition-opacity duration-500
+            ${pisteEnLecture ? "opacity-0" : "opacity-100"}
+          `}
+        />
 
-        <div className="absolute inset-0 flex items-center justify-center">
-          <motion.div
-            whileHover={{
-              scale: 1.08,
-              rotate: 8,
-            }}
-            className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(177,85,221,0.5)] md:h-48 md:w-48"
+        {pisteEnLecture ? (
+          <button
+            type="button"
+            onClick={() => setPisteEnLecture(false)}
+            aria-label="Fermer la lecture"
+            className="
+              absolute right-6 top-6 z-20
+              flex h-12 w-12 items-center justify-center
+              rounded-full border border-ivoire/25 bg-noir/60
+              text-ivoire
+              transition-colors duration-300 hover:border-or hover:text-or
+              md:right-10 md:top-10
+            "
           >
-            <Play fill="currentColor" className="ml-2 text-noir" size={45} />
-          </motion.div>
-        </div>
+            <X size={20} />
+          </button>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <motion.button
+              type="button"
+              onClick={() => setPisteEnLecture(true)}
+              aria-label="Lire la vidéo de la piste"
+              whileHover={{
+                scale: 1.08,
+                rotate: 8,
+              }}
+              className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(177,85,221,0.5)] md:h-48 md:w-48"
+            >
+              <Play fill="currentColor" className="ml-2 text-noir" size={45} />
+            </motion.button>
+          </div>
+        )}
 
-        <div className="absolute bottom-8 left-0 right-0 md:bottom-10">
+        <div
+          className={`
+            absolute bottom-8 left-0 right-0 md:bottom-10
+            transition-opacity duration-500
+            ${pisteEnLecture ? "pointer-events-none opacity-0" : "opacity-100"}
+          `}
+        >
           <div className="nubi-shell">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">

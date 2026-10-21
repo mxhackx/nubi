@@ -22,6 +22,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { porteeChrome } from "@/lib/nubi/chrome";
 import { Instagram } from "./marques";
 import { Monogramme } from "./nubi-ui";
 
@@ -51,7 +52,21 @@ const experienceLinks: NavLink[] = [
   },
 ];
 
-const mainNavLinks: NavLink[] = [
+/* LOI DU 2026-10-20 ter — le bandeau ne montre plus que la visite. Trois
+   groupes, une seule liste :
+
+   · `navBarre` : ce que la barre du haut porte elle-même, dans l'ordre du
+     passage — l'entrée, la carte, l'agenda, le regard ;
+   · `navPrivatisation` : privatiser, c'est réserver un lieu entier. La porte
+     se range donc avec celle de la table, dans le groupe d'action, et non
+     plus au milieu des pages qu'on lit ;
+   · `navFormalites` : écrire et savoir qui nous sommes. Les deux se replient
+     sous le déroulant, à leur pied, derrière un filet — elles sont lues une
+     fois, pas huit par visite, et le pied les porte déjà deux fois.
+
+   Huit écritures dans la barre, c'était cinq de trop pour une page qui s'lit
+   en trois secondes. Le tiroir mobile, lui, continue de tout montrer. */
+const navBarre: NavLink[] = [
   {
     name: "Accueil",
     href: "/",
@@ -75,11 +90,15 @@ const mainNavLinks: NavLink[] = [
     href: "/galerie",
     icon: Camera,
   },
-  {
-    name: "Privatisation",
-    href: "/privatisation",
-    icon: Sparkles,
-  },
+];
+
+const navPrivatisation: NavLink = {
+  name: "Privatisation",
+  href: "/privatisation",
+  icon: Sparkles,
+};
+
+const navFormalites: NavLink[] = [
   {
     name: "Contact",
     href: "/contact",
@@ -90,6 +109,14 @@ const mainNavLinks: NavLink[] = [
     href: "/about",
     icon: MapPin,
   },
+];
+
+/* La liste complète, dans l'ordre de visite : le tiroir mobile et toute
+   reprise future la parcourent entière. */
+const mainNavLinks: NavLink[] = [
+  ...navBarre,
+  navPrivatisation,
+  ...navFormalites,
 ];
 
 
@@ -107,6 +134,103 @@ const gold = "#B155DD";
 const yellow = "#46BCE4";
 
 /* =========================================================
+   LE CHROME EMPRUNTE LA NUIT D'UNE BANDE
+========================================================= */
+
+/* Instruction du 2026-10-21 : « sur la partie feel the night, le header et le
+   footer deviennent noirs temporairement, et quand on quitte ça redevient
+   blanc ».
+
+   La table de portée du 2026-10-20 ne suffit pas : elle répond à « quelle
+   page encadrons-nous ? », et ici la page entière est de jour — c'est UNE
+   bande, à mi-descente, qui est de nuit. Le lien ne peut donc plus être la
+   route ; il doit être la position. Plutôt que d'inventer une couleur au
+   chrome, on lui prête la portée de la bande elle-même : `nubi-nuit` remet
+   l'ivoire, le néon, la glace et le filtre de la marque à leurs valeurs de
+   nuit, exactement comme le fait un cadre photo sombre posé dans une page
+   blanche.
+
+   Le détecteur est une mesure, pas un goût : la bande commande le chrome
+   quand elle EST l'écran, c'est-à-dire quand elle occupe au moins 70 % de la
+   hauteur du viewport. Deux surfaces, un seul seuil, vérifiées au rendu :
+
+   · sur un quai (≥ 1 024 px), l'enfant épinglé à `top: 88px` mesure
+     `100dvh - 88px`, soit 812/900 = 90 % — la commande court tout le long du
+     blocage et se lâche 182 px après la sortie d'épinglage ;
+   · hors quai, la section de `90vh` (760 px sous 844) franchit le seuil dès
+     qu'elle entre et le tient 422 px de descente.
+
+   Un seuil lu sur la ZONE SOUS LE BANDEAU, lui, ne donnait que 19 px de
+   fenêtre en portrait : une bande de `90vh` ne remplit presque jamais
+   exactement `100dvh - 88px`, et le chrome n'aurait pas eu le temps de
+   porter la nuit. */
+
+/** La portée prêtée à la bande de nuit de l'accueil. */
+const PORTEE_EMPRUNTEE = "nubi-nuit bg-noir text-ivoire";
+
+/** La bande qui prête sa surface se dit elle-même dans le DOM de la page. */
+const BANDE_EMPRUNTEE = '[data-nubi-chrome="nuit"]';
+
+function useChromeEmpunteLaNuit(chemin: string) {
+  const [surLaBande, setSurLaBande] = useState(false);
+
+  useEffect(() => {
+    /* La bande n'existe qu'à l'accueil : hors d'elle, rien n'est observé, et
+       la valeur rendue est reprise par le `chemin` plus bas — pas par un
+       `setState` ici, qui relancerait un rendu pour rien. */
+    if (chemin !== "/") return;
+
+    let observeur: IntersectionObserver | null = null;
+    let guetteur: MutationObserver | null = null;
+
+    function brancher(bande: Element) {
+      observeur = new IntersectionObserver(
+        ([entree]) => {
+          if (!entree) return;
+          setSurLaBande(entree.intersectionRect.height >= innerHeight * 0.7);
+        },
+        {
+          /* Le seuil s'appuie sur les `threshold` ci-dessous : l'observateur
+             réveille le callback à 0,78 de la hauteur de la bande, ce qui
+             tombe à peu près sur les 0,7 de viewport retenus ici — la bande
+             mesure ~90 % de l'écran sur les deux surfaces. */
+          threshold: [0, 0.35, 0.5, 0.78, 0.9],
+        }
+      );
+      observeur.observe(bande);
+    }
+
+    const parue = document.querySelector(BANDE_EMPRUNTEE);
+    if (parue) {
+      brancher(parue);
+    } else {
+      /* Le gabarit monte son chrome avant que la page n'ait rendu ses bandes
+         (une route en cours de chargement, un `loading.tsx` devant) : on
+         guette la parution, et le guetteur se retire dès qu'il a trouvé. */
+      guetteur = new MutationObserver(() => {
+        const bande = document.querySelector(BANDE_EMPRUNTEE);
+        if (!bande) return;
+        guetteur?.disconnect();
+        guetteur = null;
+        brancher(bande);
+      });
+      guetteur.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observeur?.disconnect();
+      guetteur?.disconnect();
+    };
+  }, [chemin]);
+
+  /* Le chemin porte la valeur : revenir d'une autre page ne doit pas rendre
+     la nuit d'avant. Et un observateur qui se branche appelle toujours son
+     callback une fois, donc la valeur reprend d'elle-même la position du
+     visiteur dès l'accueil remonté. */
+  return surLaBande && chemin === "/";
+}
+
+/* =========================================================
    HEADER
 ========================================================= */
 
@@ -116,6 +240,10 @@ export function Header() {
   const [mobileExpOpen, setMobileExpOpen] = useState(false);
 
   const pathname = usePathname();
+  /* La surface et l'accent du lieu, tels que la page les dit elle-même —
+     sauf sur la bande de nuit de l'accueil, qui les dit mieux que la page. */
+  const surLaBandeDeNuit = useChromeEmpunteLaNuit(pathname);
+  const portee = surLaBandeDeNuit ? PORTEE_EMPRUNTEE : porteeChrome(pathname);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -135,7 +263,10 @@ export function Header() {
     };
   }, []);
 
-  const isExperienceActive = experienceLinks.some(
+  /* Le déclencheur s'allume pour tout ce que son panneau porte désormais :
+     les trois univers et l'étage « Le lieu ». Une porte pliée sous le
+     déroulant qui ne l'allume pas laisse la barre muette sur sa propre page. */
+  const isExperienceActive = [...experienceLinks, ...navFormalites].some(
     (link) => link.href === pathname
   );
 
@@ -151,15 +282,30 @@ export function Header() {
           HEADER
       ========================================================= */}
 
+      {/* Le bandeau prend la surface de la page qu'il encadre (loi du
+          2026-10-20) : `portee` porte mot pour mot les classes de portée du
+          `<main>` — la pierre blanche et l'encre sur une page de jour, la
+          nuit et l'ivoire sur `/club` ou `/galerie`, et par-dessus cela
+          l'accent du lieu (`nubi-terrasse` rend l'or du dehors, `nubi-table`
+          la braise de la salle, `nubi-club` le néon de la piste).
+
+          Opaque, sans glace : posé sur un hero sombre comme sur une page
+          blanche, il ne doit rien laisser traverser. Le filet du bas se lit
+          à 7 % d'ivoire, donc d'encre le jour et de blanc la nuit — un seul
+          rôle pour les deux faces.
+
+          Le `transition-colors` n'est pas un ornement : la portée peut changer
+          SANS que le visiteur change de page (la bande de nuit de l'accueil la
+          prête au chrome, ci-dessus). Un aplat qui passe du blanc à l'encre
+          d'un coup de classe se lit comme un clignotement. */}
       <header
-        className="
+        className={`
+          ${portee}
           fixed inset-x-0 top-0 z-50
           h-[88px]
           border-b border-ivoire/[0.07]
-          bg-noir/90
-          text-ivoire
-          backdrop-blur-xl
-        "
+          transition-colors duration-500
+        `}
       >
         <div className="mx-auto flex h-full max-w-[1500px] items-center px-5 md:px-8 lg:px-10">
 
@@ -180,6 +326,10 @@ export function Header() {
                 l'ivoire du bandeau, et reste net à toute densité. */}
             <Monogramme className="h-11 w-11 transition-opacity duration-500 group-hover:opacity-70 sm:hidden" />
 
+            {/* Le mot NUBI est un PNG blanc : c'est la surface du bandeau qui
+                dit s'il doit virer à l'encre (`brightness(0)`, le jour) ou
+                rester tel quel (la nuit). Le filtre se lit du rôle
+                `--nubi-marque`, jamais d'une classe posée ici. */}
             <Image
               src="/logo.png"
               alt="NUBI"
@@ -189,7 +339,7 @@ export function Header() {
               className="
                 hidden h-14 w-14
                 object-contain
-                brightness-0 invert
+                [filter:var(--nubi-marque,none)]
                 transition-all duration-500
                 group-hover:opacity-70
                 sm:block
@@ -199,11 +349,15 @@ export function Header() {
 
           {/* =====================================================
               DESKTOP
+
+              `gap-10 → gap-8` ici, `gap-8 → gap-6` sur la rangée : le
+              bandeau se resserre avec le nombre de portes, sinon le vide
+              absorbe ce que les retraits apportent.
           ===================================================== */}
 
-          <div className="ml-auto hidden items-center gap-10 min-[1200px]:flex">
+          <div className="ml-auto hidden items-center gap-8 min-[1200px]:flex">
 
-            <nav className="flex items-center gap-8">
+            <nav className="flex items-center gap-6">
 
               {/* ACCUEIL */}
 
@@ -220,7 +374,7 @@ export function Header() {
                   ${
                     pathname === "/"
                       ? "text-ivoire"
-                      : "text-ivoire-eteint/65 hover:text-ivoire"
+                      : "text-ivoire/70 hover:text-ivoire"
                   }
                 `}
               >
@@ -265,7 +419,7 @@ export function Header() {
                     ${
                       isExperienceActive
                         ? "text-ivoire"
-                        : "text-ivoire-eteint/65 hover:text-ivoire"
+                        : "text-ivoire/70 hover:text-ivoire"
                     }
                   `}
                 >
@@ -311,10 +465,9 @@ export function Header() {
                       overflow-hidden
                       border
                       border-ivoire/10
-                      bg-noir-profond/98
+                      bg-chrome
                       p-2
-                      shadow-[0_25px_80px_rgba(0,0,0,0.35)]
-                      backdrop-blur-2xl
+                      shadow-[0_25px_60px_-24px_rgb(10_10_11/0.28)]
                     "
                   >
 
@@ -350,8 +503,8 @@ export function Header() {
                               transition-all duration-300
                               ${
                                 active
-                                  ? "bg-vert text-ivoire"
-                                  : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
+                                  ? "text-or"
+                                  : "text-ivoire/70 hover:bg-ivoire/[0.04] hover:text-ivoire"
                               }
                             `}
                           >
@@ -362,7 +515,7 @@ export function Header() {
                                 ${
                                   active
                                     ? "text-or"
-                                    : "text-ivoire-eteint/45 group-hover/item:text-or"
+                                    : "text-ivoire/45 group-hover/item:text-or"
                                 }
                               `}
                             />
@@ -386,15 +539,79 @@ export function Header() {
                       }
                     )}
 
+                    {/* =================================================
+                        LE LIEU — second étage du déroulant
+
+                        Le panneau n'est plus seulement la liste des trois
+                        univers : il devient le pli des portes secondaires. Le
+                        filet et l'étiquette disent que l'on change d'étage, pas
+                        que l'on a fini de lire.
+                    ================================================= */}
+
+                    <div className="mt-2 h-px bg-ivoire/[0.07]" />
+
+                    <div className="px-4 pb-2 pt-3">
+
+                      <span className="text-[8px] uppercase tracking-[0.3em] text-metal">
+                        Le lieu
+                      </span>
+
+                    </div>
+
+                    {navFormalites.map(
+                      ({ name, href, icon: Icon }) => {
+                        const active = pathname === href;
+
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            onClick={() => setDropdownOpen(false)}
+                            className={`
+                              flex items-center gap-4
+                              px-4 py-3
+                              text-[10px]
+                              uppercase
+                              tracking-[0.12em]
+                              transition-colors duration-300
+                              ${
+                                active
+                                  ? "text-or"
+                                  : "text-ivoire/70 hover:text-ivoire"
+                              }
+                            `}
+                          >
+                            <Icon
+                              className={`
+                                h-4 w-4
+                                ${
+                                  active
+                                    ? "text-or"
+                                    : "text-ivoire/45"
+                                }
+                              `}
+                            />
+
+                            <span>{name}</span>
+                          </Link>
+                        );
+                      }
+                    )}
+
                   </div>
                 )}
               </div>
 
               {/* =================================================
-                  AUTRES LIENS
+                  AUTRES PORTES DE LA BARRE
+
+                  `navBarre.slice(1)` et non plus `mainNavLinks.slice(1)` :
+                  la barre ne rend plus que la visite. Privatisation est
+                  descendue au groupe d'action, Contact et À propos se
+                  replient sous le déroulant.
               ================================================= */}
 
-              {mainNavLinks.slice(1).map(({ name, href }) => {
+              {navBarre.slice(1).map(({ name, href }) => {
 
                 const active = pathname === href;
 
@@ -414,7 +631,7 @@ export function Header() {
                       ${
                         active
                           ? "text-ivoire"
-                          : "text-ivoire-eteint/65 hover:text-ivoire"
+                          : "text-ivoire/70 hover:text-ivoire"
                       }
                     `}
                   >
@@ -443,9 +660,55 @@ export function Header() {
 
             {/* =====================================================
                 ACTIONS
+
+                Deux portes, une seule idée : pousser. Privatisation arrive
+                dans ce groupe parce que privatiser, c'est réserver tout le
+                lieu — la même écriture que la barre, sans plaque, pour que
+                « Réserver » reste la main tendue et l'autre une simple adresse.
             ===================================================== */}
 
             <div className="ml-1 flex items-center gap-5">
+
+              {/* PRIVATISATION */}
+
+              <Link
+                href={navPrivatisation.href}
+                aria-current={
+                  pathname === navPrivatisation.href ? "page" : undefined
+                }
+                className={`
+                  group relative
+                  py-3
+                  text-[10px]
+                  font-medium
+                  uppercase
+                  tracking-[0.2em]
+                  transition-colors duration-300
+                  ${
+                    pathname === navPrivatisation.href
+                      ? "text-ivoire"
+                      : "text-ivoire/70 hover:text-ivoire"
+                  }
+                `}
+              >
+                {navPrivatisation.name}
+
+                <span
+                  className={`
+                    absolute
+                    bottom-1
+                    left-0
+                    h-px
+                    bg-or
+                    transition-all duration-300
+                    ${
+                      pathname === navPrivatisation.href
+                        ? "w-full"
+                        : "w-0 group-hover:w-full"
+                    }
+                  `}
+                />
+              </Link>
 
               {/* RESERVER */}
 
@@ -531,63 +794,41 @@ export function Header() {
             MOBILE MENU
         ========================================================= */}
 
-        {/* Le panneau s'ouvre du cote droit : il est ancre sous le bouton
-            qui l'appelle, et non plus etale d'un bord a l'autre de l'ecran.
-            Son bord droit se range sur celui du bouton, donc sur le
-            `px` du header a chaque portee (`right-5 md:right-8
-            lg:right-10`) ; a 777 px, le panneau part a 390 et la page
-            reste visible et cliquable a gauche. A 390 px il fait toujours
-            340 px de large, avec 30 px de page a sa gauche. */}
+        {/* LOI DU 2026-10-21 — le menu s'ouvre DEPUIS LA DROITE, comme un
+            tiroir : il glisse le long du bord droit de l'écran, de la
+            première à la dernière ligne, au lieu d'éclore en carte sous le
+            bouton. C'est le geste habituel, et il change deux choses : le
+            pouce n'a plus à rejoindre une carte flottante, et la page reste
+            visible à gauche pendant que le panneau arrive.
+
+            Le panneau est `fixed`, plein hauteur, et se décale de 88 px en
+            haut pour ne jamais manger le header ; sa largeur se borne à
+            `min(360px, 88vw)` pour qu'un bord de page reste touchable. Une
+            toile cliquable le précède : qui veut sortir du menu n'a plus à
+            viser la croix. Les deux portent `min-[1200px]:hidden`, seuil du
+            menu de barre. */}
+        {open && (
+          <button
+            type="button"
+            aria-label="Fermer le menu"
+            onClick={() => setOpen(false)}
+            className="nubi-tiroir-fond fixed inset-0 z-[60] min-[1200px]:hidden"
+          />
+        )}
+
         {open && (
           <div
             className="
-              absolute
-              right-5
-              md:right-8
-              lg:right-10
-              left-auto
-              top-[calc(100%+0.5rem)]
-              w-[min(340px,calc(100vw-2.5rem))]
-              overflow-hidden
-              border
-              border-ivoire/10
-              bg-noir/98
-              text-ivoire
-              shadow-[0_30px_100px_rgba(0,0,0,0.45)]
-              backdrop-blur-2xl
+              nubi-tiroir
+              fixed inset-y-0 right-0 z-[62]
+              flex w-[min(360px,88vw)] flex-col
+              overflow-y-auto overscroll-contain
+              border-l border-ivoire/10
+              bg-chrome pt-[88px] pb-10
+              shadow-[-30px_0_70px_-26px_rgb(10_10_11/0.42)]
               min-[1200px]:hidden
             "
           >
-
-            {/* ATMOSPHERE */}
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                right-[-150px]
-                top-[-100px]
-                h-[400px]
-                w-[400px]
-                rounded-full
-                bg-vert/40
-                blur-[130px]
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                left-[-180px]
-                bottom-[-150px]
-                h-[350px]
-                w-[350px]
-                rounded-full
-                bg-halo/[0.06]
-                blur-[120px]
-              "
-            />
 
             <div className="relative p-3">
 
@@ -615,8 +856,8 @@ export function Header() {
                   transition-all duration-300
                   ${
                     pathname === "/"
-                      ? "bg-vert text-ivoire"
-                      : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
+                      ? "text-or"
+                      : "text-ivoire/70 hover:bg-ivoire/[0.04] hover:text-ivoire"
                   }
                 `}
               >
@@ -639,7 +880,7 @@ export function Header() {
                     text-[11px]
                     uppercase
                     tracking-[0.15em]
-                    text-ivoire-eteint/65
+                    text-ivoire/70
                     transition-colors
                     hover:text-ivoire
                   "
@@ -663,7 +904,7 @@ export function Header() {
                 </button>
 
                 {mobileExpOpen && (
-                  <div className="bg-vert-profond px-2 py-2">
+                  <div className="bg-ivoire/[0.04] px-2 py-2">
 
                     {experienceLinks.map(
                       ({ name, href, icon: Icon }) => {
@@ -685,7 +926,7 @@ export function Header() {
                               ${
                                 active
                                   ? "text-or"
-                                  : "text-ivoire-eteint/55 hover:text-ivoire"
+                                  : "text-ivoire/70 hover:text-ivoire"
                               }
                             `}
                           >
@@ -723,8 +964,8 @@ export function Header() {
                         transition-all duration-300
                         ${
                           active
-                            ? "bg-vert text-ivoire"
-                            : "text-ivoire-eteint/65 hover:bg-ivoire/[0.04] hover:text-ivoire"
+                            ? "text-or"
+                            : "text-ivoire/70 hover:bg-ivoire/[0.04] hover:text-ivoire"
                         }
                       `}
                     >
@@ -777,49 +1018,42 @@ export function Header() {
 ========================================================= */
 
 export function Footer() {
+  const pathname = usePathname();
+  /* Le pied prend la même portée que le bandeau : une page de nuit se ferme
+     sur sa nuit, une page de jour sur sa pierre — et la bande de nuit de
+     l'accueil la prête aux deux, demande du 2026-10-21. */
+  const surLaBandeDeNuit = useChromeEmpunteLaNuit(pathname);
+  const portee = surLaBandeDeNuit ? PORTEE_EMPRUNTEE : porteeChrome(pathname);
+
   return (
     <footer
-      className="
+      className={`
+        ${portee}
         relative
         overflow-hidden
-        bg-noir
-        px-6 py-20
-        text-ivoire
+        px-6 py-12
         md:px-10
-      "
+        transition-colors duration-500
+      `}
     >
 
-      {/* =====================================================
-          ATMOSPHERE
-      ===================================================== */}
+      {/* Le pied n'a plus de halo d'atmosphère (loi du 2026-10-20) : une nappe
+          violette floutée ne se peint pas sur la pierre blanche, et la nuit
+          du club a déjà la sienne dans son hero. La séparation d'avec la
+          dernière bande se lit au filet du haut, pas à une teinte.
 
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -right-40
-          top-[-100px]
-          h-[550px]
-          w-[550px]
-          rounded-full
-          bg-vert/35
-          blur-[160px]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -left-40
-          bottom-[-150px]
-          h-[450px]
-          w-[450px]
-          rounded-full
-          bg-halo/[0.06]
-          blur-[140px]
-        "
-      />
+          LOI DU 2026-10-20 bis — le pied est DIMINUÉ, pas redessiné. Mesuré
+          avant : 905 px de haut à 1440 et 1 729 px à 390, dont 1 096 px de
+          grille à 390 — quatre colonnes empilées. La colonne « L'expérience »
+          est retirée : ses six portes (les trois univers, la carte, la
+          galerie, la une) sont déjà toutes dans le bandeau, en dur et dans le
+          déroulant, et la loi du 18-10 ne veut plus les trois univers que sur
+          `/`. Le reste n'est que mesure : 80 → 48 px de padding de pied,
+          56 → 40 entre les colonnes, 64 → 40 sous la grille, 128 → 80 autour
+          de l'appel, 48/72 → 36/48 px pour le titre de l'appel, 64 → 48 pour
+          sa clé. Aucune couleur, aucune écriture, aucune matière n'a bougé.
+          La marque passe à `max-w-[1500px]` sans exception : le pied garde la
+          gouttière du site, seule sa hauteur se réduit. */}
 
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -829,12 +1063,13 @@ export function Footer() {
 
         <div
           className="
-            grid gap-14
+            grid gap-10
             border-b
             border-ivoire/[0.08]
-            pb-16
-            sm:grid-cols-2
-            lg:grid-cols-[1.5fr_1fr_1fr_1fr]
+            pb-10
+            text-center
+            sm:grid-cols-2 sm:text-left
+            lg:grid-cols-[1.4fr_1fr_1fr]
           "
         >
 
@@ -842,7 +1077,7 @@ export function Footer() {
               BRAND
           =================================================== */}
 
-          <div className="lg:pr-16">
+          <div className="sm:col-span-2 lg:col-span-1 lg:pr-12">
 
             <Link
               href="/"
@@ -859,18 +1094,18 @@ export function Footer() {
                 height={65}
                 className="
                   object-contain
-                  brightness-0 invert
+                  [filter:var(--nubi-marque,none)]
                 "
               />
             </Link>
 
             <p
               className="
-                mt-7
+                mt-5
                 max-w-md
                 text-sm
                 leading-7
-                text-ivoire-eteint/60
+                text-ivoire/70
               "
             >
               <span className="font-revolve">NUBI</span> est un lieu où la gastronomie,
@@ -880,13 +1115,13 @@ export function Footer() {
 
             <div
               className="
-                mt-7
+                mt-5
                 flex items-center gap-3
                 text-[10px]
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                text-ivoire-eteint
+                text-ivoire/70
               "
             >
               <MapPin className="h-4 w-4 text-metal" />
@@ -898,88 +1133,13 @@ export function Footer() {
           </div>
 
           {/* ===================================================
-              EXPERIENCE
-          =================================================== */}
-
-          <div>
-
-            <h2
-              className="
-                text-[9px]
-                font-semibold
-                uppercase
-                tracking-[0.3em]
-                text-metal
-              "
-            >
-              L'expérience
-            </h2>
-
-            {/* Les trois colonnes de liens du pied sont à `/65` : la valeur
-                de repos `/55` se lisait à 4,33:1 sur la nuit propre à la
-                terrasse (#0d2530), le pied prenant l'encre du lieu qu'il
-                encadre. À 65 % elle y tient 5,49:1 et reste à 5,9:1 sur le
-                noir ordinaire. */}
-            <div
-              className="
-                mt-6
-                flex flex-col
-                items-start
-                gap-4
-                text-[11px]
-                uppercase
-                tracking-[0.12em]
-                text-ivoire-eteint/65
-              "
-            >
-
-              <Link
-                href="/terrasse"
-                className="transition-colors hover:text-ivoire"
-              >
-                Les terrasses
-              </Link>
-
-              <Link
-                href="/restaurant"
-                className="transition-colors hover:text-ivoire"
-              >
-                Restaurant gastronomique
-              </Link>
-
-              <Link
-                href="/club"
-                className="transition-colors hover:text-ivoire"
-              >
-                La boîte de nuit
-              </Link>
-
-              <Link
-                href="/carte"
-                className="transition-colors hover:text-ivoire"
-              >
-                La carte
-              </Link>
-
-              <Link
-                href="/galerie"
-                className="transition-colors hover:text-ivoire"
-              >
-                La galerie
-              </Link>
-
-              <Link
-                href="/blog"
-                className="transition-colors hover:text-ivoire"
-              >
-                À la une
-              </Link>
-
-            </div>
-          </div>
-
-          {/* ===================================================
               INFORMATIONS
+
+              Les écritures de repos du pied se disent en ivoire à 70 %, et
+              non en encre : le pied porte la surface de la page (loi du
+              2026-10-20), donc la même classe doit tenir les deux faces.
+              Rendu mesuré — encre à 70 % sur la pierre : 8,6 ; blanc à 70 %
+              sur la nuit : 11,3.
           =================================================== */}
 
           <div>
@@ -998,12 +1158,12 @@ export function Footer() {
 
             <div
               className="
-                mt-6
-                flex flex-col gap-4
+                mt-5
+                flex flex-col gap-3
                 text-[11px]
                 leading-6
                 tracking-[0.05em]
-                text-ivoire-eteint/65
+                text-ivoire/70
               "
             >
 
@@ -1038,11 +1198,11 @@ export function Footer() {
 
             <div
               className="
-                mt-6
-                flex flex-col gap-4
+                mt-5
+                flex flex-col gap-3
                 text-[11px]
                 tracking-[0.05em]
-                text-ivoire-eteint/65
+                text-ivoire/70
               "
             >
 
@@ -1109,10 +1269,10 @@ export function Footer() {
 
         <div
           className="
-            flex flex-col gap-8
+            flex flex-col items-center gap-6 text-center
             border-b
             border-ivoire/[0.08]
-            py-16
+            py-10
             md:flex-row
             md:items-center
             md:justify-between
@@ -1135,14 +1295,14 @@ export function Footer() {
 
             <h2
               className="
-                mt-4
+                mt-3
                 max-w-2xl
                 font-revolve
-                text-5xl
+                text-4xl
                 leading-[0.9]
                 tracking-[-0.02em]
                 text-ivoire
-                md:text-7xl
+                md:text-5xl
               "
             >
               Une table.
@@ -1167,8 +1327,8 @@ export function Footer() {
               inline-flex
               w-fit
               items-center
-              gap-5
-              px-7 py-5
+              gap-4
+              px-6 py-4
               text-[9px]
               font-semibold
               uppercase
@@ -1189,21 +1349,23 @@ export function Footer() {
         </div>
 
         {/* =====================================================
-            BOTTOM — la ligne de pied est à `ivoire/60` et non plus à
-            l'ivoire éteint à 30 % : mesurée sur l'encre du pied, l'ancienne
-            valeur retombait à 2,16:1 pour des lettres de 9 px, loin sous le
-            plancher de la maison (4,5). À 60 % de l'ivoire elle y tient
-            6,43:1.
+            BOTTOM — la ligne de pied est à `ivoire/70`, le rôle des
+            écritures de repos du chrome. À 30 % elle retombait à 2,16:1 pour
+            des lettres de 9 px, loin sous le plancher de la maison (4,5) ; à
+            60 % elle tenait sur la nuit (6,43) mais pas sur la terrasse, où
+            l'ivoire de la portée est la nuit de mer #0d2530 — 4,31 sur la
+            pierre. À 70 % elle rend 8,6 sur le jour ordinaire, 5,96 sur le
+            dehors, et reste haute sur les nuits.
         ===================================================== */}
 
         <div
           className="
-            flex flex-col gap-5
-            pt-8
+            flex flex-col items-center gap-4 text-center
+            pt-6
             text-[9px]
             uppercase
             tracking-[0.15em]
-            text-ivoire/60
+            text-ivoire/70
             sm:flex-row
             sm:items-center
             sm:justify-between
@@ -1237,7 +1399,7 @@ export function Footer() {
                 flex items-center gap-2
                 text-or
                 transition-colors
-                hover:text-lumiere
+                hover:text-ivoire
               "
             >
               Réserver

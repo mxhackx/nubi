@@ -2,80 +2,105 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { NAV } from "@/lib/nubi/brand";
-import { Monogramme } from "./nubi-ui";
 
-/* --- Les trois gestes de seuil ---
+/* --- Les trois gestes du porche ---
 
-   Ils vivent par-dessus le site, jamais dedans : un store d'encre qui
-   se lève à la première venue sur l'accueil, une lumière qui balaie
-   l'écran quand on change de page, un fil qui se tend au fur et à
-   mesure du défilement. Aucun ne reçoit un clic, aucun ne transforme
-   un ancêtre de `fixed` — le contenu d'une page en cours, l'étape d'un
-   `/book` comprise, ne perd ni état ni position.
+   Ils vivent par-dessus le site, jamais dedans : le nom du lieu qui se pose
+   à la première venue sur l'accueil, une lumière qui balaie l'écran quand on
+   change de page, un fil qui se tend au fur et à mesure du défilement. Aucun
+   ne reçoit un clic, aucun ne transforme un ancêtre de `fixed` — le contenu
+   d'une page en cours, l'étape d'un `/book` comprise, ne perd ni état ni
+   position.
 
-   Tout le mouvement est écrit dans `globals.css` : sans une ligne de
-   script jouée, le store monte quand même et le fil reste éteint. */
+   Tout le mouvement est écrit dans `globals.css` : le composant ne fait que
+   dire à quelle phase on en est.
 
-/* Le décalage d'écriture des trois lignes d'espaces : le pas de 90 ms déjà
-   posé par `nubi-retard-*`, rien d'inventé. La première ligne n'a rien à
-   attendre, elle part à zéro. */
-const pas = ["", "nubi-retard-1", "nubi-retard-2"] as const;
+   LOI DU 2026-10-20 ter — le store d'encre qui se levait sur la gouttière
+   gauche est retiré, remplacé par l'intro de `nubi-blanc` : `NUBI` arrive de
+   flou à net au centre, sa ligne « Bar & Restaurant » monte sous lui, puis la
+   scène entière s'efface en montant. Le geste d'avant est conservé en CSS
+   dans `.retired/ouverture-store.css`, avec ses sept battements commentés. */
+
+/* Les deux temps du porche, en millisecondes : la scène tient 1,9 s, elle
+   s'efface en 0,7 s. 2,6 s au total, la durée exacte de l'ancien store. */
+const TENIR = 1900;
+const EFFACER = 700;
 
 export function NubiOuverture() {
   const pathname = usePathname();
+  const racine = useRef<HTMLDivElement>(null);
 
-  /* Le lieu ne s'ouvre qu'une fois : la page d'accueil, au chargement
-     du document. Les retours en navigation interne laissent la porte
-     ouverte. */
+  /* Le pilotement est en attribut `data-phase`, pas en état React : les
+     keyframes CSS démarrent à l'apparition de l'élément et rien n'est
+     conditionné à une frame de rendu. Le porche ne peut donc pas rester
+     bloqué en arrière-plan si un remontage arrive pendant le geste. */
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    const root = racine.current;
+    if (!root) {
+      return;
+    }
+
+    /* La marque de la première venue est posée sur `<html>` par le script du
+       gabarit racine, avant le premier tracé : elle a déjà consommé le droit
+       de jouer pour la session, et écarte le retour arrière. Sans elle, pas
+       de porche — le composant ne relit pas le sessionStorage, il aurait déjà
+       été consommé par ce même script. */
+    const premiereVenue =
+      document.documentElement.dataset.nubiOuverture === "1";
+
+    let reduit = false;
+    try {
+      reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      reduit = false;
+    }
+
+    if (!premiereVenue || reduit) {
+      return;
+    }
+
+    root.dataset.phase = "in";
+    /* Tant que le porche tient l'écran, la page ne défile pas derrière lui. */
+    document.documentElement.dataset.nubiPorche = "1";
+
+    const minuteurs = [
+      window.setTimeout(() => {
+        root.dataset.phase = "leaving";
+      }, TENIR),
+      window.setTimeout(() => {
+        root.dataset.phase = "idle";
+        delete document.documentElement.dataset.nubiPorche;
+      }, TENIR + EFFACER),
+    ];
+
+    return () => {
+      minuteurs.forEach((minuteur) => window.clearTimeout(minuteur));
+      root.dataset.phase = "idle";
+      delete document.documentElement.dataset.nubiPorche;
+    };
+  }, [pathname]);
+
   if (pathname !== "/") {
     return null;
   }
 
   return (
-    <div aria-hidden="true" className="nubi-ouverture">
-      {/* Le store se lit comme la page qu'il découvre : par la gouttière de
-          gauche. `nubi-shell` pose l'enseigne exactement au plug du header et
-          du mot d'accueil — rien n'est centré. */}
-      <div className="nubi-ouverture-signes nubi-shell">
-        <div className="nubi-ouverture-enseigne">
-          {/* Le sceau se grave avant le nom : l'anneau se tire depuis le
-              haut, le « N » monte derrière lui, puis le signe s'efface
-              pendant que NUBI prend feu. C'est l'ordre de la charte — la
-              marque réduite annonce le nom, elle ne le double pas. */}
-          <Monogramme className="nubi-ouverture-sceau" />
+    <div ref={racine} className="nubi-porche" data-phase="idle" aria-hidden="true">
+      <div className="nubi-porche-scene">
+        {/* Le nom d'abord, en Revolve — le visage de la marque, pas celui
+            d'une phrase. Ses lettres partent espacées et floues, et se
+            resserrent en tenant : c'est le mot qui se met au point. */}
+        <span className="nubi-porche-nom font-revolve">NUBI</span>
 
-          <span className="nubi-ouverture-nom font-revolve text-[clamp(3rem,8vw,6.8rem)] leading-[0.86]">
-            NUBI
-          </span>
-
-          <span className="nubi-ouverture-trace" />
-
-          {/* Le second filet n'est pas un cadre : c'est le compte à rebours.
-              Il se tend sous le trait et s'arrête à pleine largeur quand le
-              store commence à monter. */}
-          <span className="nubi-ouverture-fil" />
-        </div>
-
-        {/* Les trois espaces ne sont plus une ligne collée au nom : trois
-            lignes numérotées, prises à la même source que la réservation et
-            le pied de page, donc dans l'ordre de visite — le dehors, la
-            salle, la piste. Elles s'écrivent l'une après l'autre (le pas de
-            90 ms du site) et partent les premières, la toile étant coupée
-            par le bas : le nom reste le dernier mot lu. */}
-        <div className="nubi-ouverture-espaces">
-          {NAV.experiences.map((espace, ordre) => (
-            <span
-              key={espace.href}
-              className={`nubi-ouverture-espace text-[10px] font-medium uppercase tracking-[0.32em] ${
-                pas[ordre] ?? ""
-              }`}
-            >
-              <span className="nubi-ouverture-chiffre">{espace.number}</span>
-              {espace.name}
-            </span>
-          ))}
-        </div>
+        <span className="nubi-porche-baseline">
+          <i />
+          Bar &amp; Restaurant
+          <i />
+        </span>
       </div>
     </div>
   );

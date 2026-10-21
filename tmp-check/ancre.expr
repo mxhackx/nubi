@@ -1,0 +1,20 @@
+(() => {
+  const cibles = ["events", "nubi", "worlds", "galerie", "contact"];
+  return JSON.stringify({
+    y: Math.round(scrollY),
+    r: Object.fromEntries(
+      cibles.map((id) => {
+        const e = document.getElementById(id);
+        if (!e) return [id, null];
+        const garde = e.closest(".nubi-quai");
+        return [
+          id,
+          {
+            top: Math.round(e.getBoundingClientRect().top),
+            entree: getComputedStyle(garde ?? e).getPropertyValue("--quai-entree").trim().slice(0, 4),
+          },
+        ];
+      }),
+    ),
+  });
+})()

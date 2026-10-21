@@ -1,0 +1,12 @@
+(() => {
+  const b = document.querySelector('[data-nubi-chrome="nuit"]');
+  const h = document.querySelector("header");
+  const r = b.getBoundingClientRect();
+  return JSON.stringify({
+    y: Math.round(scrollY),
+    doc: Math.round(r.top + scrollY),
+    top: Math.round(r.top),
+    h: Math.round(r.height),
+    cls: h.className.replace(/\s+/g, " ").slice(0, 34),
+  });
+})()

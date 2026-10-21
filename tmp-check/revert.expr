@@ -1,0 +1,11 @@
+(() => {
+  const h = document.querySelector("header");
+  const cs = getComputedStyle(h);
+  const b = document.querySelector('[data-nubi-chrome="nuit"]');
+  return JSON.stringify({
+    y: Math.round(scrollY),
+    bandeTop: Math.round(b.getBoundingClientRect().top),
+    cls: h.className.replace(/\s+/g, " ").slice(0, 46),
+    bg: cs.backgroundColor,
+  });
+})()

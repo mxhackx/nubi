@@ -1,0 +1,27 @@
+(() => {
+  /* Le fronton a-t-il un clip, et que fait-il ? Un `<video>` qui ne démarre
+     pas est une photographie qui ment sur son poids. */
+  const v = document.querySelector("section video");
+  const img = document.querySelector("section img");
+  const cs = v ? getComputedStyle(v) : null;
+  return JSON.stringify({
+    video: !!v,
+    img: !!img,
+    poster: v ? (v.getAttribute("poster") || "").split("/").pop() : null,
+    src: v ? (v.currentSrc || v.querySelector("source")?.src || "").split("/").pop() : null,
+    lu: v ? [v.videoWidth, v.videoHeight] : null,
+    box: v ? [Math.round(v.getBoundingClientRect().width), Math.round(v.getBoundingClientRect().height)] : null,
+    lu: v ? v.videoWidth + "x" + v.videoHeight : null,
+    objFit: cs && cs.objectFit,
+    objPos: cs && cs.objectPosition,
+    opacite: cs && cs.opacity,
+    filtre: cs && cs.filter,
+    transform: cs && cs.transform,
+    muet: v && v.muted,
+    boucle: v && v.loop,
+    inline: v && v.playsInline,
+    lu2: v && v.readyState,
+    etat: v ? (v.paused ? "figé" : "lit") : null,
+    temps: v ? Number(v.currentTime.toFixed(2)) : null,
+  });
+})()

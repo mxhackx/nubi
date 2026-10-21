@@ -11,9 +11,12 @@ import { NUBI, SITE_DESCRIPTION, SITE_NAME } from "@/lib/nubi/site";
    `src/app/icon.svg` (le monogramme de la charte) et
    `src/app/apple-icon.png`.
 
-   L'anneau du monogramme se pose sur l'encre du lieu : c'est la couleur
-   de l'ouverture, et celle que l'écran d'accueil retrouve avant la
-   première image.
+   L'icône n'a plus de disque : la loi du 2026-10-21 retire le fond violet,
+   qui écrasait la lettre et la faisait disparaître dans un onglet sombre.
+   Le N seul, dans le violet clair de la charte, se pose sur l'onglet —
+   clair ou sombre — et ressort sur l'un comme sur l'autre. L'écran
+   d'accueil, lui, garde un fond : la tuile est blanche, comme le porche
+   d'ouverture et comme la page qu'elle ouvre.
 ========================================================= */
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -26,8 +29,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#0A0A0B",
-    theme_color: "#0A0A0B",
+    background_color: "#FFFFFF",
+    theme_color: "#FFFFFF",
     lang: "fr",
     dir: "ltr",
     categories: ["lifestyle", "food", "entertainment"],

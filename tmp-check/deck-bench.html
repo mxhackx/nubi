@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>quai — banc d'essai</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body { background: #08090b; color: #fff; font-family: system-ui, sans-serif; }
+      header { position: fixed; inset: 0 0 auto 0; height: 88px; background: #111; z-index: 100; }
+      .screen { height: calc(100dvh - 88px); display: grid; place-content: center; gap: 18px; padding: 40px; }
+      .clair { background: #fff; color: #111; }
+      .sombre { background: #0f1216; color: #fff; }
+      .num { font-size: 120px; line-height: 1; margin: 0; }
+      .rangee { display: flex; gap: 14px; }
+      .carte { width: 130px; height: 90px; border: 1px solid currentColor; opacity: .55; }
+
+      /* --- l'engine du quai, copiée telle quelle --- */
+      @property --quai-entree { syntax: "<number>"; inherits: true; initial-value: 1; }
+      @keyframes nubi-quai { from { --quai-entree: 0; } to { --quai-entree: 1; } }
+
+      .quai {
+        --course: 50vh;
+        min-height: calc(100dvh - 88px + var(--course));
+        animation: nubi-quai linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 40%;
+      }
+      .quai > .ecran { position: sticky; top: 88px; height: calc(100dvh - 88px); overflow: clip; }
+
+      /* le voile : meme fond que son ecran, retire ou dissous */
+      .rideau > .ecran::after, .essuyage > .ecran::after { content: ""; position: absolute; inset: 0; background: inherit; pointer-events: none; z-index: 30; box-shadow: inset 0 0 0 8px #ff00ea; }
+      .poussee > .ecran { box-shadow: 0 -26px 44px -24px rgb(8 9 11 / .45); }
+      .rideau > .ecran::after { transform: translateY(calc(var(--quai-entree) * -100.5%)); }
+      .profondeur > .ecran { transform: scale(calc(1 + (1 - var(--quai-entree)) * .06)); }
+      .essuyage > .ecran::after { mask-image: linear-gradient(to top, transparent calc(var(--quai-entree) * 120% - 20%), #000 calc(var(--quai-entree) * 120%)); }
+      .ecran .carte { translate: 0 calc((1 - clamp(0, (var(--quai-entree) - var(--rang) * .09) * 3, 1)) * 26px); opacity: clamp(0, (var(--quai-entree) - var(--rang) * .09) * 3, 1); }
+      .ecran .carte:nth-child(2) { --rang: 1; } .ecran .carte:nth-child(3) { --rang: 2; }
+    </style>
+  </head>
+  <body>
+    <header>NUBI</header>
+    <main>
+      <div class="quai"><div class="ecran screen sombre" data-s><p class="num">1</p><div class="rangee"><i class="carte"></i><i class="carte"></i><i class="carte"></i></div></div></div>
+      <div class="quai poussee"><div class="ecran screen clair" data-s><p class="num">2</p><div class="rangee"><i class="carte"></i><i class="carte"></i><i class="carte"></i></div></div></div>
+      <div class="quai rideau"><div class="ecran screen sombre" data-s><p class="num">3</p><div class="rangee"><i class="carte"></i><i class="carte"></i><i class="carte"></i></div></div></div>
+      <div class="quai profondeur"><div class="ecran screen clair" data-s><p class="num">4</p><div class="rangee"><i class="carte"></i><i class="carte"></i><i class="carte"></i></div></div></div>
+      <div class="quai essuyage"><div class="ecran screen sombre" data-s><p class="num">5</p><div class="rangee"><i class="carte"></i><i class="carte"></i><i class="carte"></i></div></div></div>
+      <div class="quai"><div class="ecran screen clair" data-s><p class="num">6</p></div></div>
+    </main>
+    <script>
+      window.__mesure = () => {
+        const y = Math.round(scrollY);
+        const e = [...document.querySelectorAll("[data-s]")].map((el, i) => {
+          const r = el.getBoundingClientRect();
+          const q = el.parentElement.getBoundingClientRect();
+          const p = getComputedStyle(el.parentElement).getPropertyValue("--quai-entree");
+          return {
+            n: i + 1,
+            top: Math.round(r.top),
+            bottom: Math.round(r.bottom),
+            entree: Number(p).toFixed(2),
+            garde: `${Math.round(q.top)}→${Math.round(q.bottom)}`,
+          };
+        });
+        return JSON.stringify({ y, viewport: innerHeight, e });
+      };
+    </script>
+  </body>
+</html>

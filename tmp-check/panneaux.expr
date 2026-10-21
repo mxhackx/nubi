@@ -1,0 +1,58 @@
+(() => {
+  /* Le déroulant et le tiroir sont-ils peints de la pierre du chrome, ou de
+     verre ? `bg-inherit` héritait le `transparent` de la cellule de
+     navigation : le panneau laissait voir la photo derrière lui. Le contrôle
+     se fait en DEUX temps — la première passe ouvre, la seconde lit l'état
+     rendu. */
+  const lit = (el) =>
+    el
+      ? {
+          classe: (el.getAttribute("class") || "")
+            .replace(/\s+/g, " ")
+            .slice(0, 64),
+          fond: getComputedStyle(el).backgroundColor,
+          crome: getComputedStyle(el).getPropertyValue("--nubi-chrome").trim(),
+          ecriture: getComputedStyle(el).color,
+          bord: getComputedStyle(el).borderTopColor,
+        }
+      : null;
+
+  if (!window.__passe) {
+    window.__passe = 1;
+    const g = [...document.querySelectorAll("header button")].find((b) =>
+      /exp/i.test(b.textContent || ""),
+    );
+    const m = [...document.querySelectorAll("header button")].find((b) =>
+      /menu|ouvr/i.test(b.getAttribute("aria-label") || ""),
+    );
+    g && g.click();
+    m && m.click();
+    return JSON.stringify({
+      page: location.pathname,
+      passe: "ouverture",
+      declencheur: g ? g.textContent.trim().slice(0, 24) : "absent",
+      tiroir: m ? m.getAttribute("aria-label") : "absent",
+    });
+  }
+
+  const panneaux = [...document.querySelectorAll("header .bg-chrome")].map(lit);
+  const marque = [...document.querySelectorAll("header img, footer img")]
+    .filter((i) => /nubi|logo|marque/i.test((i.getAttribute("alt") || "") + i.src))
+    .map((i) => ({
+      src: i.src.split("/").pop(),
+      filtre: getComputedStyle(i).filter,
+      marque: getComputedStyle(i).getPropertyValue("--nubi-marque").trim(),
+    }));
+  return JSON.stringify(
+    {
+      page: location.pathname,
+      passe: "lecture",
+      chrome: getComputedStyle(document.querySelector("header")).backgroundColor,
+      main: getComputedStyle(document.querySelector("main")).backgroundColor,
+      panneaux,
+      marque,
+    },
+    null,
+    1,
+  );
+})()

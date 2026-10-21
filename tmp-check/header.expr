@@ -1,0 +1,18 @@
+(() => {
+  const nav = document.querySelector("header nav");
+  const items = nav ? [...nav.children].map((c) => {
+    const r = c.getBoundingClientRect();
+    return `${(c.textContent || "").trim().slice(0, 16)||c.tagName}=${Math.round(r.left)}..${Math.round(r.right)}`;
+  }) : [];
+  const nr = nav && nav.getBoundingClientRect();
+  const bar = document.querySelector("header .ml-auto")?.getBoundingClientRect();
+  const actions = document.querySelector("header .ml-1")?.getBoundingClientRect();
+  const hdr = document.querySelector("header")?.getBoundingClientRect();
+  return [
+    "nav=" + (nr ? `${Math.round(nr.left)}..${Math.round(nr.right)} w=${Math.round(nr.width)} h=${Math.round(nr.height)}` : "absent"),
+    "items[" + items.length + "]=" + items.join(" | "),
+    "actions=" + (actions ? `${Math.round(actions.left)}..${Math.round(actions.right)} w=${Math.round(actions.width)}` : "absent"),
+    "bar=" + (bar ? `${Math.round(bar.left)}..${Math.round(bar.right)}` : "absent"),
+    "header=" + (hdr ? `h=${Math.round(hdr.height)}` : "absent"),
+  ].join("\n");
+})()

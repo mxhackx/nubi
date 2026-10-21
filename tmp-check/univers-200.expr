@@ -1,0 +1,47 @@
+(() => {
+  const qa = (s, r = document) => [...r.querySelectorAll(s)];
+  const q = (s, r = document) => r.querySelector(s);
+
+  const quais = qa(".nubi-quai").map((garde) => {
+    const écran = garde.firstElementChild;
+    const r = écran.getBoundingClientRect();
+    return {
+      id: écran.id || null,
+      effet: garde.className.replace("nubi-quai", "").trim() || "—",
+      collé: getComputedStyle(écran).position,
+      écran: Math.round(r.height),
+      contenu: Math.round(écran.scrollHeight),
+      coupe: Math.round(écran.scrollHeight - r.height),
+      fond: getComputedStyle(écran).backgroundColor,
+    };
+  });
+
+  const worlds = q("#worlds");
+  const univers = qa("li > a", worlds).map((a) => {
+    const h3 = q("h3", a);
+    const ligne = h3 ? parseFloat(getComputedStyle(h3).lineHeight) : 0;
+    const pieds = qa("a, span, div", a).filter((e) => /D[ée]couvrir/.test(e.textContent || "") && e.children.length < 3);
+    const carte = a.getBoundingClientRect();
+    const image = q("div", a);
+    return {
+      nom: (h3 ? h3.textContent : "").trim().replace(/\s+/g, " "),
+      carte: [Math.round(carte.width), Math.round(carte.height)],
+      image: Math.round(image.getBoundingClientRect().height),
+      legende: Math.round(image.nextElementSibling.getBoundingClientRect().height),
+      lignes: ligne ? +(h3.getBoundingClientRect().height / ligne).toFixed(2) : null,
+      tailleH3: getComputedStyle(h3).fontSize,
+      piedEcart: pieds[0] ? Math.round(carte.bottom - pieds[0].getBoundingClientRect().bottom) : null,
+      nappes: qa("[class*='bg-gradient'], [class*='from-noir'], [class*='bg-noir/']", a).length,
+      fondCarte: getComputedStyle(a).backgroundColor,
+      couleur: getComputedStyle(a).color,
+      couleurDescription: getComputedStyle(qa("p", a)[0] || a).color,
+    };
+  });
+
+  return JSON.stringify({
+    valeur: { écran: Math.round(window.innerHeight - 88), largeur: window.innerWidth },
+    quais,
+    univers,
+    hauteursLi: qa("li", worlds).map((li) => Math.round(li.getBoundingClientRect().height)),
+  }, null, 1);
+})();

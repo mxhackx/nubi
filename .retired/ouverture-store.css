@@ -1,0 +1,433 @@
+/* =========================================================
+   RETIRÉ LE 2026-10-20 (ter) — LE STORE D'OUVERTURE
+
+   Le seuil de la première venue n'est plus un store d'encre qui se lève
+   sur la gouttière gauche : c'est le lockup NUBI qui se pose au centre,
+   de flou à net, puis se retire vers le haut — l'intro de nubi-blanc.
+   Le geste d'avant est conservé ici, complet et commenté : le sceau
+   gravé depuis le haut, l'enseigne qui tousse avant de tenir, la LED qui
+   court sous le nom, les trois espaces qui s'écrivent au pied, le fil de
+   compte à rebours, et la toile coupée par le bas en deux temps.
+
+   Il n'est plus importé nulle part. Le remettre en jeu demanderait de
+   réécrire le JSX d'origine : les classes .nubi-ouverture-* sont celles
+   de l'ancien composant.
+========================================================= */
+
+/* --- L'ouverture : la première venue ---
+
+   Jouée au chargement du document, sur l'accueil seulement, quand les
+   fichiers viennent d'arriver et que le navigateur n'a encore rien
+   gardé. Tout est en CSS : aucune ligne de script n'est nécessaire pour
+   que le store s'efface.
+
+   La séquence dure `--ouverture` et compte sept battements, lus dans le
+   même ordre à chaque venue :
+
+     0 → 16 %   le sceau se grave : l'anneau du monogramme se tire depuis
+                le haut, à la façon d'un trait de lumière ;
+    10 → 20 %   le « N» monte derrière l'anneau, de flou à net ;
+     0 → 22 %   le trait d'horizon se tire depuis son centre ;
+     8 → 38 %   l'enseigne frappe deux fois avant de tenir — un néon
+                qui s'allume n'est pas progressif, il tousse ;
+    26 → 38 %   le sceau s'efface pendant que le nom s'allume : la marque
+                réduite annonce le nom, elle ne le double pas ;
+    34 → 60 %   une LED court sous le nom, de gauche à droite ;
+    46 → 68 %   les trois espaces s'écrivent au pied, l'un après l'autre,
+                leurs lettres se resserrant ;
+    58 → 86 %   un fil de progression se tend sous l'enseigne : c'est le
+                compte à rebours, il dit que la porte va s'ouvrir ;
+    78 → 100 %  le store monte en deux temps — une fente, une reprise,
+                puis toute la toile.
+
+   Un seul levier de durée, donc tout reste calé si le rythme change. Les
+   pourcentages sont des fractions de `--ouverture`, pas des millisecondes. */
+
+.nubi-ouverture {
+  --ouverture: 2600ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  place-items: stretch;
+  pointer-events: none;
+  background: var(--nubi-noir-profond);
+  animation: nubi-store var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Le store ne se lève que sur une venue fraîche : le marqueur est posé
+   sur `<html>` par le script du gabarit racine, avant le premier tracé.
+   Une revisite dans le même onglet, un retour arrière, un rechargement
+   de tout-caché — la porte reste ouverte. */
+html[data-nubi-ouverture="1"] .nubi-ouverture {
+  display: grid;
+}
+
+/* Rien n'est centré. L'enseigne tombe dans la gouttière du site — la classe
+   `nubi-shell` est posée sur l'élément — donc le nom, les filets et les
+   trois espaces s'alignent exactement au plug du header et à celui du mot
+   d'accueil qu'ils annoncent.
+
+   Deux blocs dans une seule colonne : le groupe du nom occupe l'air libre,
+   les trois espaces se posent au pied. C'est le pied que `nubi-store` coupe
+   en premier (`inset(0 0 … 0)`), donc les espaces s'effacent avant
+   l'enseigne et le nom reste le dernier mot lu. */
+.nubi-ouverture-signes {
+  display: flex;
+  flex-direction: column;
+  /* L'air du store n'est pas celui d'une section : deux mesures fixes, assez
+     hautes pour que rien ne touche ni le bord du haut ni celui du bas sur un
+     écran court. */
+  padding-block: 4.5rem 2.5rem;
+}
+
+/* `margin-block: auto` plutôt qu'un centrage : le nom se cale au milieu de
+   l'air qui reste AU-DESSUS des espaces — il monte donc de la moitié de leur
+   hauteur, et leur taille ne décale jamais le geste. */
+.nubi-ouverture-enseigne {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin-block: auto;
+}
+
+/* Le store monte en deux temps : une première fente s'ouvre au pied, la
+   toile la retient un instant, puis elle part tout entière. Sans la
+   reprise du milieu, le geste ne serait qu'un glissement. */
+@keyframes nubi-store {
+  0%,
+  78% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+
+  86% {
+    clip-path: inset(0 0 9% 0);
+    opacity: 1;
+  }
+
+  90% {
+    clip-path: inset(0 0 6% 0);
+  }
+
+  96% {
+    opacity: 1;
+  }
+
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+/* Le nom s'allume comme une enseigne, puis s'efface pendant que le
+   store monte : c'est le même geste que `nubi-velum`, à l'échelle
+   du lieu entier. Les deux chutes (15 % et 25 %) sont la toux du
+   néon sous tension — sans elles, l'allumage serait un fondu. */
+@keyframes nubi-allumage {
+  0%,
+  8% {
+    opacity: 0;
+    filter: blur(14px);
+    letter-spacing: 1em;
+  }
+
+  12% {
+    opacity: 0.5;
+    filter: blur(7px);
+    letter-spacing: 0.86em;
+  }
+
+  15% {
+    opacity: 0.1;
+  }
+
+  21% {
+    opacity: 0.85;
+    filter: blur(3px);
+    letter-spacing: 0.68em;
+  }
+
+  25% {
+    opacity: 0.24;
+  }
+
+  38% {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.52em;
+    text-shadow: 0 0 46px color-mix(in oklab, var(--nubi-or) 55%, transparent);
+  }
+
+  72% {
+    opacity: 1;
+    letter-spacing: 0.44em;
+  }
+
+  100% {
+    opacity: 0;
+    letter-spacing: 0.34em;
+  }
+}
+
+.nubi-ouverture-nom {
+  color: var(--nubi-ivoire);
+  animation: nubi-allumage var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- Le sceau gravé avant le nom ---
+
+   Le monogramme est la « version icône » de la charte : elle annonce le
+   nom, elle ne l'accompagne pas. Il occupe donc le tout premier battement
+   et rend la place au moment où NUBI tient.
+
+   Deux gestes, deux propriétés qu'aucune autre règle du site ne touche :
+   `stroke-dashoffset` pour l'anneau, l'opacité et le flou pour le N. La
+   longueur de l'anneau est écrite en DURÉE de tracé, pas en position :
+   2πr avec r = 46, soit 289,03 unités du `viewBox`.
+
+   L'étintement initial n'est PAS posé dans la règle de base — il n'existe
+   que dans le `0 %` des images-clés, portée par `both`. Sous
+   `prefers-reduced-motion`, où la cérémonie entière est retirée, un
+   `animation: none` laisserait donc le sceau entièrement gravé et visible
+   plutôt qu'à moitié effacé : c'est le mouvement qui disparaît, pas la
+   marque.
+
+   `rotate: -90deg` fait partir le trait de douze heures (un cercle SVG
+   commence à trois heures, en tournant). `transform-box` laisse sa valeur
+   par défaut, `view-box`, donc `transform-origin: 50% 50%` tombe exactement
+   au centre de l'anneau. La propriété individuelle `rotate` est utilisée,
+   jamais `transform` : la règle de survol du site l'aurait écrasée. */
+
+.nubi-ouverture-sceau {
+  width: clamp(2.75rem, 6vw, 4.25rem);
+  height: auto;
+  color: var(--nubi-ivoire);
+}
+
+.nubi-ouverture-sceau .nubi-sceau-anneau {
+  stroke-dasharray: 289.03;
+  rotate: -90deg;
+  transform-origin: 50% 50%;
+  animation: nubi-gravure var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nubi-ouverture-sceau .nubi-sceau-n {
+  animation: nubi-leve var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nubi-gravure {
+  0% {
+    stroke-dashoffset: 289.03;
+    opacity: 0;
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  16%,
+  26% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  38%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes nubi-leve {
+  0%,
+  10% {
+    opacity: 0;
+    filter: blur(5px);
+  }
+
+  20%,
+  26% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  38%,
+  100% {
+    opacity: 0;
+    filter: blur(0);
+  }
+}
+
+@keyframes nubi-trace {
+  0% {
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  22% {
+    scale: 1 1;
+    opacity: 1;
+  }
+
+  96% {
+    opacity: 1;
+  }
+
+  100% {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture-trace {
+  position: relative;
+  overflow: hidden;
+  width: min(22rem, 60vw);
+  height: 1px;
+  scale: 0 1;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--nubi-or) 22%,
+    var(--nubi-lumiere) 78%,
+    transparent
+  );
+  animation: nubi-trace var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* La LED : un grain de lumière qui parcourt le trait après que le nom
+   s'est tenu. Elle traverse le trait, pas l'écran — le geste reste à
+   l'échelle de l'enseigne. */
+@keyframes nubi-led {
+  0%,
+  34% {
+    translate: -140% 0;
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  60%,
+  100% {
+    translate: 140% 0;
+    opacity: 0;
+  }
+}
+
+.nubi-ouverture-trace::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26%;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--nubi-lumiere),
+    transparent
+  );
+  animation: nubi-led var(--ouverture) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nubi-inscription {
+  0%,
+  46% {
+    opacity: 0;
+    translate: 0 6px;
+    letter-spacing: 0.62em;
+  }
+
+  68% {
+    opacity: 1;
+    translate: 0 0;
+    letter-spacing: 0.32em;
+  }
+
+  96% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Les trois espaces, et non plus une baseline : chaque univers tient SA
+   ligne, numérotée, dans l'ordre de visite — le dehors, la salle, la piste.
+   Elles s'écrivent l'une après l'autre avec le geste déjà écrit pour la
+   baseline (`nubi-inscription`), seulement décalé par la famille de retard
+   du site.
+
+   L'animation est déclarée en longues propriétés, pas en raccourci :
+   `animation:` remettrait `animation-delay` à zéro, et comme ces règles
+   viennent APRÈS `.nubi-retard-*` dans la feuille, à poids égal elles
+   gagneraient et le décalage serait perdu. */
+.nubi-ouverture-espaces {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.nubi-ouverture-espace {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8em;
+  color: var(--nubi-mauve-clair);
+  animation-name: nubi-inscription;
+  animation-duration: var(--ouverture);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+/* Le chiffre est un repère, pas un titre : il prend l'argent du site, le
+   nom de l'univers garde la teinte qu'avait la baseline. */
+.nubi-ouverture-chiffre {
+  color: var(--nubi-metal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Le fil de progression : la seconde règle de l'enseigne, tendue depuis
+   sa gauche pendant que tout le reste est déjà écrit. Elle s'arrête à
+   100 % de sa largeur — c'est le signal que la porte s'ouvre. */
+@keyframes nubi-fil {
+  0%,
+  58% {
+    scale: 0 1;
+    opacity: 0;
+  }
+
+  64% {
+    opacity: 0.9;
+  }
+
+  86%,
+  100% {
+    scale: 1 1;
+    opacity: 1;
+  }
+}
+
+.nubi-ouverture-fil {
+  width: min(22rem, 60vw);
+  height: 1px;
+  scale: 0 1;
+  transform-origin: left center;
+  background-image: linear-gradient(
+    90deg,
+    var(--nubi-or),
+    var(--nubi-lumiere) 72%,
+    transparent
+  );
+  animation: nubi-fil var(--ouverture) cubic-bezier(0.16, 1, 0.3, 1) both;
+}

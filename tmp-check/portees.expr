@@ -1,0 +1,38 @@
+(() => {
+  /* Où se pose le chrome : la page dit une portée sur son `<main>`, le
+     bandeau et le pied en portent une autre. Le jeton qui compte est
+     `--nubi-or` (l'accent d'écriture) et `--nubi-ivoire` (l'écriture de
+     repos) : s'ils divergent entre la page et son chrome, le chrome ment
+     sur le lieu qu'il encadre. */
+  const lit = (el) => {
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    const fond = [];
+    let p = el;
+    while (p && fond.length < 8) {
+      const f = getComputedStyle(p).backgroundColor;
+      if (f && f !== "rgba(0, 0, 0, 0)") fond.unshift(f);
+      p = p.parentElement;
+    }
+    return {
+      classe: (el.getAttribute("class") || "").replace(/\s+/g, " ").slice(0, 70),
+      fond: fond[fond.length - 1] || "none",
+      ecriture: cs.color,
+      or: cs.getPropertyValue("--nubi-or").trim(),
+      ivoire: cs.getPropertyValue("--nubi-ivoire").trim(),
+      plaque: cs.getPropertyValue("--nubi-plaque").trim(),
+    };
+  };
+  const nav = document.querySelector("header nav a, header nav button");
+  return JSON.stringify(
+    {
+      page: location.pathname,
+      main: lit(document.querySelector("main")),
+      header: lit(document.querySelector("header")),
+      nav: lit(nav),
+      footer: lit(document.querySelector("footer")),
+    },
+    null,
+    1,
+  );
+})()

@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -37,6 +38,18 @@ import {
    et ne garde que le rouge des tables et le neon de la piste — la signature
    de la boite est preservee, elle. Les trois pages des espaces reprennent
    chacune leur couleur pleine chez elles.
+
+   LOI DU 2026-10-21 — les faces de survol changent avec le deplacement de
+   l'ecriture SOUS la photo. Les carreaux n'etaient plus qu'un tapis d'encre
+   sous leurs mots : ils portent desormais le blanc de la page. Or
+   `rouge-clair` (#d9614f) et `violet-clair` (#b155dd) sont les faces mesurees
+   pour un fond SOMBRE — 3,6 et 4,0 sur le blanc de la marque, sous le plancher
+   de la maison. Le rouge prend donc sa face de jour (`table`, le rouge-vin a
+   9,2 deja valide sur la pierre) et la piste rend son neon a l'accent
+   d'ecriture du jour (`or`, rendu bleu par la portee `nubi-jour`, 6,6) : le
+   violet plein ne redescend pas sur le blanc, il reste dans sa page et dans
+   son halo. L'argent de la terrasse, lui, n'avait rien a changer — la portee
+   du jour le rendait deja profond.
 
    L'ordre de visite est celui du lieu : on commence dehors. Les carreaux
    n'ont plus de largeur attachee a leur rang — la composition du 2026-10-16
@@ -67,7 +80,7 @@ const worldLabels: {
     title: "LE RESTAURANT GASTRONOMIQUE",
     subtitle: "GASTRONOMIE",
     href: "/restaurant",
-    tone: "group-hover:text-rouge-clair",
+    tone: "group-hover:text-table",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
   },
   {
@@ -76,7 +89,7 @@ const worldLabels: {
     title: "LA BOÎTE DE NUIT",
     subtitle: "MUSIC · ENERGY · MOVEMENT",
     href: "/club",
-    tone: "group-hover:text-violet-clair",
+    tone: "group-hover:text-or",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
   },
 ];
@@ -222,7 +235,7 @@ export function EventsSection() {
         bg-blanc
         px-6 py-14
         md:px-12 md:py-20
-        lg:px-20
+        lg:px-20 lg:py-12
       "
     >
       {/* ATMOSPHERE — la bande porte `nubi-agenda` : c'est le royaume du ciel
@@ -270,11 +283,11 @@ export function EventsSection() {
             note ne tenaient pas côte à côte dans 390 px. Le titre à gauche et
             la note à droite reviennent avec la place, à partir de md. */}
 
-        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left">
+        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left lg:mb-10">
 
           <div className="md:col-span-7">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
+            <span className="nubi-etiquette">
               01 / Events
             </span>
 
@@ -283,7 +296,7 @@ export function EventsSection() {
                 mt-7 font-revolve
                 text-5xl leading-[0.85]
                 md:text-7xl
-                lg:text-[8rem]
+                lg:mt-4 lg:text-[3.4rem]
               "
             >
               WHAT&apos;S
@@ -330,9 +343,16 @@ export function EventsSection() {
             et flèche s'empilent, centrés, dans l'ordre du DOM. L'alternance
             gauche-droite qui faisait respirer la liste en portrait relevait du
             quadrillage ; empilée, la photo prend toute la gouttière — elle se
-            voit davantage, pas moins. */}
+            voit davantage, pas moins.
 
-        <ul className="nubi-cascade divide-y divide-encre/15 border-y border-encre/15">
+            À partir de 1024 px, la liste devient une TRAVÉE de trois cartes :
+            le quai tient cette bande à hauteur d'écran, et trois lignes
+            empilées mesuraient 1 237 px pour 812 disponibles — 425 px de
+            rendez-vous rognés à chaque passage. Le contenu ne bouge pas, c'est
+            l'axe qui tourne : le filet du bas de ligne devient le filet de
+            colonne, la photo garde son 16/10. */}
+
+        <ul className="nubi-cascade divide-y divide-encre/15 border-y border-encre/15 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:divide-x lg:divide-y-0 lg:border-y-0">
 
           {upcomingEvents.map((event) => (
             <li key={event.slug}>
@@ -348,6 +368,7 @@ export function EventsSection() {
                   md:gap-8
                   md:py-10
                   md:text-left
+                  lg:flex lg:items-start lg:gap-y-4 lg:py-0 lg:text-left
                 "
               >
 
@@ -366,7 +387,7 @@ export function EventsSection() {
                     il n'y avait donc aucune mesure à protéger ici. */}
 
                 {event.image && (
-                <div className="relative block aspect-[16/10] w-full max-w-[300px] overflow-hidden md:max-w-none">
+                <div className="relative block aspect-[16/10] w-full max-w-[300px] overflow-hidden md:max-w-none lg:aspect-[3/2]">
 
                   <img
                     src={event.image}
@@ -401,12 +422,13 @@ export function EventsSection() {
                       mt-3 font-revolve
                       text-3xl leading-none
                       md:text-4xl
+                      lg:text-[1.7rem]
                     "
                   >
                     {event.title}
                   </h3>
 
-                  <p className="mt-4 max-w-lg text-sm leading-7 text-encre/70">
+                  <p className="mt-4 max-w-lg text-sm leading-7 text-encre/70 lg:line-clamp-3">
                     {event.description}
                   </p>
 
@@ -441,6 +463,7 @@ export function EventsSection() {
                     group-hover:border-lumiere
                     group-hover:bg-lumiere
                     group-hover:text-blanc
+                    lg:hidden
                   "
                 >
                   <ArrowUpRight className="h-4 w-4" />
@@ -473,35 +496,51 @@ export function EventsSection() {
      rendez-vous : les cadres montent tour à tour, aucune ligne de JS de plus
      et le total des `@keyframes` du site ne bouge pas.
 
-   HUIT CADRES, deux rangées de quatre, puisés en tournant dans les albums.
-   Le cycle suit l'ordre de visite du lieu (dehors → salle → piste), déjà
-   rendu par la route, et s'arrête au huitième : la galerie de l'accueil est
-   un aperçu, les six images de chaque album restent sur `/galerie`. Le cycle
-   plutôt que le groupement fait le travail éditorial — une rangée ne se
-   lit pas comme « la terrasse », elle se lit comme le lieu entier.
+   DOUZE CADRES, deux rangées de six, puisés en tournant dans les albums.
+   La loi du 2026-10-21 : « douze photos sur PC, puisqu'une seule bande de
+   photos s'y montre ». Le cycle suit l'ordre de visite du lieu (dehors →
+   salle → piste), déjà rendu par la route, et s'arrête au douzième : la
+   galerie de l'accueil est un aperçu, les six images de chaque album restent
+   sur `/galerie`. Le cycle plutôt que le groupement fait le travail
+   éditorial — une rangée ne se lit pas comme « la terrasse », elle se lit
+   comme le lieu entier.
    Il démarre à la seconde image de chaque album, la couverture étant déjà la
    planche que le visiteur voit de monter juste au-dessus.
 
    La bande se rogne en `overflow-clip`, pas en `overflow-hidden` (voir la note
-   du `<main>`) : tant qu'elle était un scrollport, ses huit cadres montaient
-   sur une progression figée par leur seule position dans le document, et la
+   du `<main>`) : tant qu'elle était un scrollport, ses cadres montaient sur
+   une progression figée par leur seule position dans le document, et la
    rangée du bas restait à `opacity: 0` — quatre images vues huit, ce que la
    page rapportait comme « les 8 images ne sont pas toutes là ». */
 
-const CADRES_D_APERCU = 8;
+const CADRES_D_APERCU = 12;
 
-/* Huit cadres dès que la surface le permet, trois en portrait. La grille de
+/* Douze cadres dès que la surface le permet, trois en portrait. La grille de
    mobile est a deux colonnes : la premiere rangee partage la largeur en deux
    moities (50 / 50) et la derniere la prend entiere (100) — trois cadres, pas
    quatre. Un quatrieme en portrait n'apporte rien : il ne ferait que repeter
    une rangee de deux, et la bande cesserait de montrer le lieu pour le repeter.
-   Les huit reviennent des `md` (768 px), en deux files de quatre : la fenetre
+   Les douze reviennent des `md` (768 px), en trois files de quatre : la fenetre
    d'un bureau etroite est un `md`, pas un `lg`, et n'y montrer que quatre
-   cadres laisserait la moitie de l'aperçu cachee sur un poste fixe. Les cadres
-   de trop restent dans le DOM — une page d'accueil se sert au premier rendu, et
-   un `matchMedia` qui les ajouterait après coup ferait sauter la montée de
-   `nubi-cascade`. */
+   cadres laisserait les deux tiers de l'aperçu cachees sur un poste fixe. Les
+   cadres de trop restent dans le DOM — une page d'accueil se sert au premier
+   rendu, et un `matchMedia` qui les ajouterait après coup ferait sauter la
+   montée de `nubi-cascade`. */
 const CADRES_SUR_MOBILE = 3;
+
+/* DOUZE, en deux rangées de six, dès que la page tient sur un quai — c'est la
+   loi du 2026-10-21 qui remonte ce chiffre : la bande n'en montrait plus que
+   six, une seule file, parce que deux files de quatre mesuraient 1 303 px pour
+   812 disponibles et se faisaient rogner de 491 px à chaque passage.
+
+   Les douze tiennent, mais à une condition mesurée : la rangée se cale sur la
+   LARGEUR du quai (1 340 px sous 1 440, six cadres de 206 px à 20 px de
+   gouttière), donc chaque cadre fait 258 px de haut et la grille 536 px. La
+   tête de bande, elle, descend à 3,6 rem et la garde du section à 32 px :
+   787 px rendus pour 812. Sans ces deux retraits, les douze cadres débordaient
+   de 35 px et la seconde rangée était coupée — le rognage d'un quai n'a pas de
+   rattrapage. */
+const CADRES_EN_TRAVEE = 12;
 
 function toFrame(album: ApiGalleryAlbum, photo: ApiGalleryImage, tour: number) {
   /* `||` et non `??` : la base rend des légendes vides aussi bien que
@@ -550,7 +589,7 @@ export function GallerySection() {
     const vus = new Set<string>();
 
     /* Un tour par album : la première image retenue de chacun, puis la
-       seconde… Le cycle s'arrête au huitième cadre, jamais au milieu d'un tour,
+       seconde… Le cycle s'arrête au douzième cadre, jamais au milieu d'un tour,
        et il rend la main dès qu'aucun album n'a plus d'image à ce rang. */
     for (let tour = 0; rangs.length < CADRES_D_APERCU; tour += 1) {
       let reste = false;
@@ -589,14 +628,14 @@ export function GallerySection() {
         bg-blanc
         px-6 py-14
         md:px-12 md:py-20
-        lg:px-20
+        lg:px-20 lg:py-8
       "
     >
       <div className="relative mx-auto max-w-[1500px]">
-        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left">
+        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left lg:mb-6">
           <div className="md:col-span-7">
-            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
-              04 / Galerie
+            <span className="nubi-etiquette">
+              03 / Galerie
             </span>
 
             <h2
@@ -605,7 +644,7 @@ export function GallerySection() {
                 text-5xl leading-[0.85]
                 text-ivoire
                 md:text-7xl
-                lg:text-[8rem]
+                lg:mt-4 lg:text-[3.6rem]
               "
             >
               DAY
@@ -640,7 +679,7 @@ export function GallerySection() {
           </div>
         </div>
 
-        <ul className="nubi-cascade grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
+        <ul className="nubi-cascade nubi-rangees grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8 lg:grid-cols-6 lg:gap-5">
           {cadres.map((cadre, index) => (
             <li
               key={`${cadre.src}-${index}`}
@@ -650,6 +689,7 @@ export function GallerySection() {
                 transition-colors duration-500
                 hover:border-metal/40
                 ${index >= CADRES_SUR_MOBILE ? "hidden md:block" : ""}
+                ${index >= CADRES_EN_TRAVEE ? "lg:hidden" : ""}
                 ${index === CADRES_SUR_MOBILE - 1 ? "col-span-2 md:col-span-1" : ""}
               `}
             >
@@ -692,10 +732,11 @@ export function GallerySection() {
        plein, et la glace reste sur la porte d'à côté, le formulaire — qui, sur
        cette bande de jour, prend sa porcelaine (`.nubi-glass-jour`).
 
-   Le rythme, lui, n'est plus celui de blanc : sa bande tournait seule toutes
-   les 5 600 ms. Ici le paquet attend les deux flèches du dessous, qui le
-   retournent en 620 ms ; sous `prefers-reduced-motion`, la transition se
-   coupe et la pile tourne toujours à la demande. */
+   Le rythme, lui, est revenu : la loi du 2026-10-21 redemande un défilement
+   qui coule seul, et `TENUE_DU_PAQUET` le règle à 9 000 ms — pas aux 5 600 ms
+   qui faisaient clignoter la bande. Les deux flèches du dessous le retournent
+   toujours à la main, en 620 ms ; sous `prefers-reduced-motion`, la pile
+   s'arrête et ne tourne plus qu'à la demande. */
 
 function toTestimonial(review: ApiReview) {
   return {
@@ -710,11 +751,13 @@ function toTestimonial(review: ApiReview) {
   };
 }
 
-/* Une carte se retourne sous la main, jamais toute seule. Le paquet tenait
-   une minute (`TENUE_DU_PAQUET`) et tournait sans qu'on le lui demande : sur
-   l'écran d'un téléphone, trois cartes qui se rechargent en fondu toutes les
-   5,6 secondes ne lisent pas un avis, elles clignotent. Le temps de lecture
-   n'est plus réglé par la bande ; il est réglé par le lecteur.
+/* Une carte se retourne sous la main, et le paquet coule seul entre deux
+   mains. La loi du 2026-10-21 redemande le défilement automatique ; la mesure
+   d'avant reste écrite ici pour qu'on ne le repasse pas à la vitesse qui l'a
+   fait couper : à 5 600 ms, sur l'écran d'un téléphone, trois cartes qui se
+   rechargent en fondu ne lisent pas un avis, elles clignotent. À 9 000 ms la
+   phrase du dessus est finie avant que la suivante ne se présente, et la main
+   posée sur le paquet l'arrête complètement.
 
    L'échange, lui, se joue en trois temps qui se chevauchent — c'est ce qui le
    distingue d'un simple affichage :
@@ -741,6 +784,16 @@ const SORTIE = 520;
 const BASCULE = 300;
 const CRAN = 680;
 const VAGUE = 60;
+
+/* La tenue du paquet, loi du 2026-10-21 : « un défilement automatique ce
+   serait bien ». Elle était tombée à 5 600 ms et c'est à cette vitesse que la
+   bande clignotait sur un téléphone — trois cartes qui se rechargent en fondu
+   pendant qu'on en lit une. Elle revient à 9 000 ms : une citation de deux
+   lignes se lit en 6 à 8 secondes, le paquet ne tourne donc plus jamais sous
+   une phrase qu'on n'a pas finie. Et la reprise est gardée par trois verrous,
+   pas par un seul : la main posée sur le paquet, la fenêtre passée dans une
+   autre page, le réglage système du mouvement. */
+const TENUE_DU_PAQUET = 9000;
 
 /* Le réglage système du visiteur, écouté et non copié dans un état : une
    `setState` dans un effet rendrait deux fois, et le rendu serveur ne peut
@@ -799,6 +852,7 @@ export function ReviewsSection() {
   const [quittante, setQuittante] = useState<string | null>(null);
   const [revenante, setRevenante] = useState<string | null>(null);
   const [sens, setSens] = useState<1 | -1>(1);
+  const [enPause, setEnPause] = useState(false);
   const mouvementReduce = useMouvementReduce();
 
   /* L'échange se joue en dehors du rendu : un drapeau d'occupation, pour que
@@ -896,6 +950,31 @@ export function ReviewsSection() {
   const avancer = useCallback(() => faireTourner(1), [faireTourner]);
   const reculer = useCallback(() => faireTourner(-1), [faireTourner]);
 
+  /* LE PAQUET COULE SEUL — loi du 2026-10-21 : « pour les avis, un
+     défilement automatique ce serait bien ». Trois verrous, pas un seul,
+     parce que c'est l'absence de verrous qui l'avait fait couper :
+     le réglage système du mouvement l'éteint, la main posée sur la pile
+     (survol, ou focus clavier dans une carte) le tient, et la fenêtre le
+     coupe d'elle-même quand elle passe derrière une autre page — un paquet
+     qui tourne dans un onglet caché arrive changé quand on y revient, sans
+     qu'on ait rien lu.
+
+     `faireTourner` garde son drapeau d'occupation : une carte en plein
+     échange ne se retourne pas une seconde fois, donc le minuteur n'a pas à
+     connaître la durée du geste. Et une seule carte ne se défile pas : la
+     reprise à deux cartes au-dessus. */
+  useEffect(() => {
+    if (mouvementReduce || enPause || ordre.length < 2) return;
+
+    const minuteur = window.setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+
+      faireTourner(1);
+    }, TENUE_DU_PAQUET);
+
+    return () => window.clearInterval(minuteur);
+  }, [mouvementReduce, enPause, ordre, faireTourner]);
+
   const total = testimonials?.length ?? 0;
 
   /* La loi est nette : pas d'avis, pas de bande. Un « THEY FELT IT. »
@@ -962,8 +1041,8 @@ export function ReviewsSection() {
 
             <div className="text-center lg:text-left">
 
-              <span className="text-[10px] uppercase tracking-[0.4em] text-lumiere">
-                06 / Avis
+              <span className="nubi-etiquette">
+                05 / Avis
               </span>
 
               <h2
@@ -1004,11 +1083,19 @@ export function ReviewsSection() {
                     saute sous le lecteur quand une phrase de deux lignes rend
                     la main à une phrase de cinq. */}
 
-                {/* Plus de `onMouseEnter` qui met la lecture en pause : il n'y
-                    a plus de lecture qui coule seule. La pile attend la main. */}
+                {/* La main posée sur le paquet le tient : le survol comme le
+                    focus clavier coupent le défilement, et le relais se
+                    reprend au retrait. Sans ce verrou, la carte qu'on lit
+                    partirait sous les yeux de celui qui la lit — c'est
+                    exactement ce que la vitesse de 5 600 ms reprochait à la
+                    bande de clignoter. */}
                 <div
                   className="grid min-h-[16.5rem] flex-1"
                   aria-live="off"
+                  onMouseEnter={() => setEnPause(true)}
+                  onMouseLeave={() => setEnPause(false)}
+                  onFocusCapture={() => setEnPause(true)}
+                  onBlurCapture={() => setEnPause(false)}
                 >
                   {ordre.map((id, position) => {
                     const item = (testimonials ?? []).find(
@@ -1523,7 +1610,7 @@ export default function NubiHome() {
           COUTURE — le rythme d'une page appartient à sa couture, pas
           à ses bandes. Mesuré le 2026-10-18 à 777 px : chaque bande
           portait `py-28 md:py-40`, donc 160 + 160 = 320 px de vide à
-          chaque jointure, et jusqu'à 424 px entre `06 / Avis` et le
+          chaque jointure, et jusqu'à 424 px entre `05 / Avis` et le
           fronton `ENTER / NUBI`. Sur 9 342 px de page, 2 232 px
           n'étaient que du vide entre deux sections — la longueur
           signalée. Les six bandes de rythme prennent `py-14 md:py-20` :
@@ -1536,7 +1623,7 @@ export default function NubiHome() {
           167, 272, 272, 264 px entre les bandes, 147 px avant le pied
           de page ; page à 8 382 px, soit 960 px de moins (−10 %). Les
           deux jointures de 272 ne sont pas du padding : ce sont les
-          192 / 186 px que la bande `05 / Nuit` peint autour de son
+          192 / 186 px que la bande `04 / Le lieu` peint autour de son
           titre, hors mesure, et qu'elle garde.
       ========================================================= */}
 
@@ -1559,6 +1646,10 @@ export default function NubiHome() {
           HERO
       ========================================================= */}
 
+      {/* Le deck commence ici : chaque bande est une garde d'un écran et
+          demi dont l'enfant unique tient l'écran. La première n'a pas
+          d'effet, elle n'arrive sur rien. */}
+      <div className="nubi-quai">
       <section className="relative min-h-[calc(100dvh-88px)] overflow-hidden bg-noir">
 
         {/* BACKGROUND IMAGE */}
@@ -1590,14 +1681,52 @@ export default function NubiHome() {
               ci-dessus ne bouge — il ne tenait que le néon à 75 % de sa chroma,
               soit une enseigne délavée. L'`opacity-60`, elle, reste : c'est
               elle qui pose le mot sur le ciel. */}
+          {NUBI_VIDEO_HERO ? (
+            /* LE CLIP — la même matière que la photographie, en mouvement, et
+               rien de redessiné : mêmes `object-cover`, même coupe
+               `object-[50%_78%]`, même `scale-[1.08]`, même `opacity-60`. Le
+               voile du dessous, lui, tient l'écriture quelle que soit l'image
+               qui passe — c'est lui la garantie, pas un cadrage.
+
+               `muted` + `playsInline` + `loop` sont les trois conditions
+               qu'un navigateur exige pour le laisser démarrer seul ; `poster`
+               rend la photographie de la façade comme première image, et
+               comme rattrapage si le fichier ne descend pas.
+
+               `hidden md:block` : la loi du portable (consigne du 2026-10-21,
+               « sur mobile je préfère qu'on mette l'image en fond du hero »)
+               garde la photographie sous 768 px. Le clip est cadré en 1280×720,
+               c'est-à-dire à la largeur du quai — sur un cadre 390×844, un
+               `object-cover` sur cette source ne laisserait passer qu'une
+               tranche verticale de 34 % de l'image, soit le travelling d'un
+               plan recadré trois fois. */
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={NUBI_IMAGES.facadePleinPied}
+              className="
+                hidden h-full w-full object-cover object-[50%_78%]
+                scale-[1.08]
+                opacity-60
+                md:block
+              "
+            >
+              <source src={NUBI_VIDEO_HERO} type="video/mp4" />
+            </video>
+          ) : null}
+
           <img
             src={NUBI_IMAGES.facadePleinPied}
             alt=""
-            className="
+            className={`
               h-full w-full object-cover object-[50%_78%]
               scale-[1.08]
               opacity-60
-            "
+              ${NUBI_VIDEO_HERO ? "md:hidden" : ""}
+            `}
           />
 
           {/* CINEMATIC GRADIENT
@@ -1651,7 +1780,7 @@ export default function NubiHome() {
             px-6 pb-10 pt-20
             text-center
             md:px-12 md:pt-24
-            lg:px-20
+            lg:px-20 lg:pt-14 lg:pb-6
           "
         >
 
@@ -1719,20 +1848,40 @@ export default function NubiHome() {
 
             </div>
 
-            <h1
-              className="
-                w-full
-                font-revolve
-                text-[26vw]
-                leading-[0.68]
-                tracking-[-0.045em]
-                text-ivoire
-                mb-[calc(0.22em_+_24px)]
-                mt-[calc(0.22em_+_24px)]
-                md:text-[min(22vw,17rem)]
-              "
-            >
-              NUBI
+            {/* LE MOT EST LE LOGO — loi du 2026-10-21 : « le NUBI en h1 du
+                hero, prends l'image ». Le mot n'est plus composé en Revolve,
+                il est la marque elle-même, dessinée. Trois mesures suivent :
+
+                — l'échelle se règle à la HAUTEUR et non plus au `vw` : le
+                fichier fait 336×146 et son encre 290×129, soit un rapport de
+                2,25 ; à `26vw` le mot écrasait la colonne, à `18vw` plafonné à
+                208 px l'enseigne fait 184 px d'encre pour 417 de large, dans
+                les mesures de l'ancien mot (196 × 487) ;
+                — `brightness-0 invert` : le fichier est bronze. Sur la nuit
+                du hero il serait une quatrième température — et la maison a
+                banni l'or. Le filtre est celui que la charte emploie déjà
+                pour le chrome (`--nubi-marque`), en sens inverse : ici la
+                marque se lit en blanc sur la scène, comme le reste de
+                l'écriture de la bande ;
+                — `sr-only` sous l'image : le `h1` reste un titre, et un titre
+                qui se lit reste un titre pour ceux qui ne le voient pas. Les
+                marges ne sont plus en `em` : elles se mesuraient à une fonte
+                de 272 px, et une image n'a pas de fonte.
+
+                L'image est décorative (`alt=""`, `aria-hidden`) puisque le
+                texte est déjà là, à côté d'elle, pour la lecture. */}
+            <h1 className="my-10 flex w-full items-center justify-center md:my-12">
+              <span className="sr-only">NUBI</span>
+
+              <img
+                src="/logo.png"
+                alt=""
+                aria-hidden="true"
+                className="
+                  h-[clamp(96px,18vw,208px)] w-auto shrink-0
+                  brightness-0 invert
+                "
+              />
             </h1>
 
             <div className="max-w-xl">
@@ -1796,9 +1945,9 @@ export default function NubiHome() {
                   items-center justify-center
                   border border-ivoire/20
                   transition-all duration-500
-                  group-hover:border-or
-                  group-hover:bg-or
-                  group-hover:text-noir
+                  group-hover:border-violet
+                  group-hover:bg-violet
+                  group-hover:text-ivoire
                 "
               >
                 <ArrowDown size={15} />
@@ -1808,156 +1957,16 @@ export default function NubiHome() {
           </div>
         </div>
       </section>
+      </div>
 
       {/* =========================================================
           EVENTS — le premier rendez-vous, pas le dernier mot
       ========================================================= */}
 
+      <div className="nubi-quai nubi-quai-poussee">
       <EventsSection />
+      </div>
 
-      {/* =========================================================
-          INTRO
-      ========================================================= */}
-
-      <section
-        id="nubi"
-        className="
-          nubi-jour
-          relative overflow-hidden
-          nubi-couture
-          bg-blanc
-          px-6 py-14
-          text-noir
-          md:px-12 md:py-20
-          lg:px-20
-        "
-      >
-
-        {/* BOTANICAL SHAPE */}
-
-        <div
-          className="
-            pointer-events-none absolute
-            -right-20 top-1/2
-            h-[450px] w-[300px]
-            rotate-[25deg]
-            rounded-[50%]
-            border border-metal/[0.1]
-            bg-metal/[0.03]
-          "
-        />
-
-        <div
-          className="
-            pointer-events-none absolute
-            -right-40 top-[35%]
-            h-[350px] w-[350px]
-            rounded-full
-            bg-metal-violet/[0.08]
-            blur-[120px]
-          "
-        />
-
-        <div className="mx-auto max-w-[1400px]">
-
-          {/* Instruction du 2026-10-18 (brief de contenu, section 2) : la bande
-              se nomme « L'expérience NUBI » et se lit en un titre, un propos et
-              quatre piliers.
-
-              Le titre anglais « THREE WORLDS. ONE EXPERIENCE. » sort de la
-              bande, et la raison est un ordre, pas un goût : les trois
-              expériences et leur unité sont déjà dites par la bande du
-              dessous — son titre en reprend la phrase et ses trois carreaux en
-              sont la liste. La bande du dessus n'a donc plus qu'à nommer ce
-              qu'elle ajoute : le nom que le chrome porte déjà (« L'Expérience »
-              est l'entrée de navigation de ces deux bandes), le propos du lieu,
-              et ce qui se tient en main autour des trois portes.
-
-              Le sous-titre du brief — « Conçu pour des expériences culinaires
-              et nocturnes » — n'est pas redit ici : il est, mot pour mot, le
-              titre de la bande des univers. Une page ne se présente pas deux
-              fois à un écran d'intervalle.
-
-              La casse est celle du site (bas de casse), pas celle du brief
-              (majuscules), et le nom du pilier se pose sur la même écriture
-              que le paragraphe, en un cran inférieur au titre de bande. */}
-          <div className="grid gap-8 md:grid-cols-12">
-
-            <div className="md:col-span-3">
-
-              <span className="text-[10px] uppercase tracking-[0.35em] text-metal">
-                02 / L&apos;expérience
-              </span>
-
-            </div>
-
-            <div className="md:col-span-8 md:col-start-5">
-
-              <h2
-                className="
-                  font-revolve
-                  text-5xl leading-[0.9]
-                  text-noir
-                  md:text-7xl
-                  lg:text-[7rem]
-                "
-              >
-                L&apos;expérience
-                <br />
-                <span className="text-noir/55">
-                  NUBI.
-                </span>
-              </h2>
-
-              <p
-                className="
-                  mt-12 max-w-2xl
-                  text-base leading-8
-                  text-noir/60
-                  md:text-lg
-                "
-              >
-                NUBI réunit une cuisine afro-européenne, des cocktails sur
-                mesure et une atmosphère enveloppante. Chaque détail, de
-                l&apos;assiette au verre, est pensé pour offrir une soirée
-                mémorable.
-              </p>
-
-            </div>
-
-          </div>
-
-          {/* LES QUATRE PILIERS — une rangée de texte, pas une rangée de
-              cadres. Une seule règle au ras de chaque titre, à la valeur de
-              cloison du jour (`ivoire` rendu encre par `.nubi-jour`). Ni fond,
-              ni dégradé, ni survol : le décor est déjà pris par les deux formes
-              de la bande, et les portes sont prises par les carreaux.
-
-              La mesure de la colonne suit celle du propos (`max-w-[34ch]`,
-              comme sous les noms des univers) : les quatre phrases en font 87 à
-              101 et tiennent, mesuré à 777 px sous `sm:grid-cols-2`, sur trois
-              lignes — 84 px de haut pour les quatre, ce qui les fait retomber
-              d'un pilier à l'autre. */}
-          <ul className="mt-20 grid gap-x-10 gap-y-12 sm:grid-cols-2 sm:gap-x-12 lg:mt-24 lg:grid-cols-4">
-
-            {piliers.map((pilier) => (
-              <li
-                key={pilier.title}
-                className="border-t border-ivoire/15 pt-6"
-              >
-                <h3 className="font-revolve text-2xl leading-[1.05] tracking-[-0.015em] text-noir">
-                  {pilier.title}
-                </h3>
-
-                <p className="mt-4 max-w-[34ch] text-sm leading-7 text-noir/60">
-                  {pilier.text}
-                </p>
-              </li>
-            ))}
-
-          </ul>
-        </div>
-      </section>
 
       {/* =========================================================
           LES UNIVERS — trois carreaux egaux, composition de `nubi-blanc`
@@ -1988,6 +1997,7 @@ export default function NubiHome() {
           filet. La peinture n'a pas bouge — encre, argent, Revolve, angle
           droit, et la loi de la maison sur les photos. */}
 
+      <div className="nubi-quai nubi-quai-poussee">
       <section
         id="worlds"
         className="
@@ -1996,11 +2006,11 @@ export default function NubiHome() {
           nubi-couture
           px-6 py-14
           md:px-12 md:py-20
-          lg:px-20
+          lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:px-20 lg:pt-8 lg:pb-8
         "
       >
 
-        <div className="relative mx-auto max-w-[1500px]">
+        <div className="relative mx-auto flex w-full max-w-[1500px] flex-col lg:min-h-0 lg:flex-1">
 
           {/* TETE — surtitre, phrase du lieu a gauche, note et appel a droite :
             la tete de la section `Place` de `nubi-blanc`, dans l'ecriture des
@@ -2035,20 +2045,21 @@ export default function NubiHome() {
               nubi-jour text-noir
               mb-14 grid gap-8 text-center
               md:mb-16 md:grid-cols-12 md:items-end md:text-left
+              lg:mb-7
             "
           >
 
             <div className="md:col-span-7">
 
-              <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
-                03 / Les univers
+              <span className="nubi-etiquette">
+                02 / Les univers
               </span>
 
               <h2
                 className="
                   nubi-essuyage
                   mt-7 font-revolve
-                  text-[clamp(2.1rem,4.8vw,3.4rem)]
+                  text-[clamp(2.1rem,4.2vw,3.05rem)]
                   leading-[1.04] tracking-[-0.02em]
                   text-ivoire
                 "
@@ -2138,65 +2149,93 @@ export default function NubiHome() {
             un rognage identique, mais sans scrollport intermédiaire — sinon
             `view()` s'y attachait, et le troisieme carreau restait à mi-montee
             a cote de ses deux voisins pleins, ce que le blanc de la page
-            traversait comme un voile. Voir la note du `<main>`. */}
+            traversait comme un voile. Voir la note du `<main>`.
+
+            LOI DU 2026-10-21 — la légende est descendue sous le cadre, et la
+            bande a dû se regler sur son ECRAN : une garde collée mesure 812 px
+            sous 900, et ce qui depasse est coupe sans recours (`overflow:
+            clip`). Mesure d'avant : contenu 1038 px, soit 226 px rognés — les
+            trois « Decouvrir » etaient hors champ. La bande se tient desormais
+            par la construction, pas par l'arithmetique : `lg:h-full` en
+            colonne, legende `shrink-0` a sa hauteur naturelle, et c'est LA
+            PHOTO qui prend le reste (`lg:flex-1`). Le nom des univers reserve
+            deux lignes (`lg:min-h-[1.96em]`) pour que les trois cadres gardent
+            la meme hauteur d'image : sans cette reserve, « LE RESTAURANT
+            GASTRONOMIQUE » volait 37 px de scene a ses deux voisins. Contenu
+            rendu : 805 px sur 812. */}
 
           <ul
             className="
               nubi-cascade
               grid gap-px border border-encre/12 bg-encre/12
               md:grid-cols-3
+              lg:min-h-0 lg:flex-1 lg:grid-rows-1
             "
           >
 
             {worldCards.map((world) => (
-              <li key={world.title}>
+              <li key={world.title} className="min-h-0 bg-noir-profond">
                 <Link
                   href={world.href}
                   className="
-                    @container group relative block aspect-[3/4]
-                    overflow-hidden bg-noir-profond text-ivoire
+                    @container nubi-nuit
+                    group relative flex h-full min-h-[420px] flex-col
+                    justify-end overflow-hidden
+                    bg-noir-profond text-ivoire
+                    lg:min-h-0
                   "
                 >
+                  {/* LE CADRE : la photo, seule. LOI DU 2026-10-21 (second
+                      ordre) : l'écriture remonte SUR la photo, et l'ordre
+                      d'avant — la légende sous le cadre — descend avec elle.
+                      Ce qui ne remonte pas, c'est le tapis d'encre qui
+                      montait à 100 % depuis 42 % de la hauteur : « aucun
+                      voile ». La photo reste donc à sa valeur, pixel pour
+                      pixel, et le carreau tout entier est sa scène.
+
+                      Le carreau se dit `nubi-nuit` : posé sur une photo, il
+                      porte une surface sombre, et la portée de jour ne lui
+                      rendrait que l'ivoire — `text-metal` y serait resté
+                      l'argent profond #4A5661, invisible sur la scène. La
+                      classe est dans la liste des surfaces de nuit de
+                      `globals.css` ; elle rend les rôles, pas une couleur de
+                      plus. */}
                   <img
                     src={world.image}
                     alt={world.title}
-                    className="nubi-photo nubi-crop-centre"
+                    className="nubi-photo nubi-crop-centre absolute inset-0"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-noir from-42% via-noir/70 via-66% to-transparent" />
+                  {/* L'ÉCRITURE POSÉE SUR LA SCÈNE — pas de nappe derrière,
+                      une ombre sous les lettres. La mesure a tranché : sur
+                      les trois photos rendues, la zone de lecture est à 164
+                      /255 pour les terrasses de jour et 141 pour la grande
+                      table, contre 68 pour la piste. Du blanc plein sur 164
+                      ne tient pas ; du blanc porté d'une ombre serrée si, et
+                      l'ombre ne peint qu'un liseré de 2 px autour du glyph,
+                      jamais une scène lavée.
 
-                  {/* LE NUMERO REMONTE DANS LE COIN HAUT, COMME DANS LA
-                      COMPOSITION D'ORIGINE. Il ne peut pas y tenir nu : le
-                      haut des trois photos est un ciel, un plafond de veranda
-                      ou un néon — aucun fond où l'argent seul survivrait. Il
-                      prend donc une plaque PLEINE, de l'encre à 62 % sous un
-                      filet d'ivoire.
+                      `nubi-inscription` : la venue est celle de la page
+                      (`nubi-emerge`), mais sa plage est décalée de huit
+                      points après celle du carreau. Le cadre arrive, puis
+                      l'écriture monte et se pose — le « petit truc » demandé,
+                      en CSS, sans une ligne de JS de plus. */}
+                  <div className="nubi-inscription relative z-10 px-5 pb-5 pt-28 md:px-6">
+                    <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.28em] text-metal">
+                      <span className="tabular-nums">{world.number}</span>
 
-                      Pas de `backdrop-blur` ici, et c'est à noter : la glace
-                      de trois pixels rendait le carreau mobile — Chromium
-                      recompose un `backdrop-filter` à chaque image et le grain
-                      de la page, posé en `mix-blend-screen` au-dessus de tout,
-                      force cette recomposition. Les trois plaques clignotaient
-                      sans que rien, dans la géométrie, ne bouge (mesuré : une
-                      seule largeur, une seule hauteur de titre sur 45 images).
-                      Une couleur pleine ne se recompose pas. */}
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-5 bg-current opacity-45"
+                      />
 
-                  <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5 md:p-6">
-                    <span className="border border-ivoire/20 bg-noir/62 px-2.5 py-1 text-[10px] tracking-[0.25em] text-ivoire/85 transition-colors duration-500 group-hover:border-ivoire/45">
-                      {world.number}
+                      <span>{world.subtitle}</span>
                     </span>
-                  </div>
 
-                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-7">
-
-                    {/* Le sous-titre passe AU-DESSUS du nom, sur sa ligne :
-                        serré contre le numéro sur l'ancienne rangée, il
-                        annonçait deux choses à la fois et n'en disait aucune.
-                        Seul, il surtiture le nom comme un chapitre. */}
-
-                    <span className="block text-[9px] uppercase tracking-[0.28em] text-ivoire/70">
-                      {world.subtitle}
-                    </span>
+                    {/* Le sous-titre ne se redit plus sous le nom : il tient sa
+                        ligne à lui, en tête de légende, avec le numéro. Deux
+                        écritures de la même phrase dans un carreau de quatre
+                        rangs, c'était une de trop. */}
 
                     {/* Les noms des trois univers sont longs, et la carte ne
                         fait pas la meme largeur partout : 431 px empilee sur un
@@ -2211,9 +2250,10 @@ export default function NubiHome() {
                         qu'il nomme. */}
 
                     <h3 className="
-                      mt-3 font-revolve
+                      mt-4 font-revolve
                       text-[clamp(1.05rem,9cqw,2.7rem)]
                       leading-[0.98] tracking-[-0.02em]
+                      lg:min-h-[1.96em]
                     ">
                       {world.title}
                     </h3>
@@ -2221,33 +2261,34 @@ export default function NubiHome() {
                     {/* La description se tient sur DEUX LIGNES RÉSERVÉES, à
                         une mesure de 34 caractères : les trois phrases en ont
                         46 à 56, elles tiennent donc toutes sur deux lignes —
-                        et c'est ce qui aligne le pied des trois carreaux. Sans
-                        la mesure étroite, chacune tomberait d'un bloc sur la
-                        largeur du cadre, et sans la réserve, la plus courte
-                        ferait monter son « Découvrir » de vingt pixels. */}
+                        et c'est ce qui aligne le pied des trois carreaux. */}
 
                     {world.description && (
-                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-xs leading-6 text-ivoire-eteint/80">
+                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-xs leading-6 text-ivoire/75">
                         {world.description}
                       </p>
                     )}
 
-                    {/* « Decouvrir » prend la couleur du lieu survole : le bleu
-                        de la mer rendu a l'argent par la regle du 2026-10-06,
-                        le rouge des tables, le neon de la piste. Au repose, la
-                        ligne reste ivoire etteint.
+                    {/* « Decouvrir » prend la couleur du lieu survole :
+                        l'argent clair du dehors, le rouge de la table, le
+                        violet de la piste — les trois valeurs de NUIT que le
+                        carreau se donne, jamais une teinte de plus. Au repose,
+                        la ligne reste ivoire à 75 %.
                         L'effet sous la main est double et tout en ligne : le
                         filet qui precede le mot se tend de 24 a 48 px, et la
                         fleche s'echappe en diagonale. Rien d'autre ne bouge —
-                        la photo a deja son zoom (`nubi-photo`) et sa saturation
-                        qui remonte, et un carreau qui remue de trois cotes a la
-                        fois ne se lit plus comme une porte mais comme une
-                        animation. */}
+                        la photo a deja son zoom (`nubi-photo`), et un carreau
+                        qui remue de trois cotes a la fois ne se lit plus comme
+                        une porte mais comme une animation.
+
+                        `mt-auto` : la légende pousse son appel au pied du
+                        cadre, donc les trois « Découvrir » se touchent d'un
+                        carreau à l'autre même si un propos manquait. */}
 
                     <div className={`
-                      mt-6 flex items-center gap-3
-                      text-[9px] uppercase tracking-[0.25em]
-                      text-ivoire-eteint/75 transition-colors
+                      mt-auto flex items-center gap-3
+                      pt-6 text-[9px] uppercase tracking-[0.25em]
+                      text-ivoire/75 transition-colors
                       ${world.tone}
                     `}>
                       <span
@@ -2278,15 +2319,18 @@ export default function NubiHome() {
           </ul>
         </div>
       </section>
+      </div>
 
       {/* =========================================================
           GALERIE — la bande de nuit se montre, elle ne se dit plus
       ========================================================= */}
 
+      <div className="nubi-quai nubi-quai-profondeur">
       <GallerySection />
+      </div>
 
       {/* =========================================================
-          NUIT — « FEEL THE NIGHT. »
+          NUIT — la pause typographique (écrite « 04 / Le lieu »)
 
           Retirée lors du portage des sections de `nubi-blanc`, remise sur
           instruction du 2026-10-16. Elle n'était pas un ornement : après huit
@@ -2301,7 +2345,11 @@ export default function NubiHome() {
           vient à lui.
       ========================================================= */}
 
-      <section className="relative min-h-[90vh] overflow-hidden bg-noir text-ivoire">
+      <div className="nubi-quai nubi-quai-rideau">
+      <section
+        data-nubi-chrome="nuit"
+        className="relative min-h-[90vh] overflow-hidden bg-noir text-ivoire"
+      >
 
         {/* ABSTRACT BOTANICAL FORM */}
 
@@ -2364,49 +2412,231 @@ export default function NubiHome() {
 
           <div>
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
-              05 / Nuit
+            <span className="nubi-etiquette">
+              04 / Le lieu
             </span>
 
+            {/* Instruction du 2026-10-21 : « UNE TABLE, UN VERRE, UNE SCÈNE. »
+                est remise plus courte, « comme FEEL THE NIGHT mais autrement »,
+                pour qu'on voie le décor derrière l'écriture.
+
+                La mesure donne la raison : à `10 rem` sur trois lignes, le mot
+                le plus large couvrait 1 040 px sur les 1 340 du quai, et les
+                trois lignes en occupaient 246 sur les 500 de l'ellipse — le
+                décor était mangé par son propre titre. Une phrase de cinq mots
+                sur deux lignes, plafonnée à `5,4 rem`, rend une écriture de
+                ~810 × 150 px : l'ellipse de 280 × 500 la dépasse des deux
+                côtés, les deux lueurs restent vues, et le texte tient son rôle
+                de pause plutôt que de panneau.
+
+                Le fond de phrase change avec la taille : les trois temps
+                n'entraient plus en deux lignes. « Le lieu change de lumière »
+                dit le basculement du jour à la piste sans écrire « nuit », qui
+                excluait les deux tiers du lieu — la bande qui précède montre
+                douze cadres de jour. Le second vers garde l'argent voilé que
+                portait « UN VERRE, » : c'est la seule écriture d'accent de
+                l'écran, et `metal` y vaut `argent-clair` (la surface sombre
+                l'a repris), donc il se lit. */}
             <h2
               className="
                 mt-8 font-revolve
-                text-6xl leading-[0.82]
-                md:text-8xl
-                lg:text-[10rem]
+                text-[clamp(2.1rem,7vw,5.4rem)] leading-[0.95]
               "
             >
-              FEEL
+              LE LIEU
               <br />
               <span className="text-metal/55">
-                THE
+                CHANGE DE LUMIÈRE.
               </span>
-              <br />
-              NIGHT.
             </h2>
 
           </div>
 
         </div>
       </section>
+      </div>
 
       {/* =========================================================
           REVIEWS
       ========================================================= */}
 
+      <div className="nubi-quai nubi-quai-essuyage">
       <ReviewsSection />
+      </div>
+
+      {/* =========================================================
+          INTRO
+      ========================================================= */}
+
+      <div className="nubi-quai nubi-quai-rideau">
+      <section
+        id="nubi"
+        className="
+          nubi-jour
+          relative overflow-hidden
+          nubi-couture
+          bg-blanc
+          px-6 py-14
+          text-noir
+          md:px-12 md:py-20
+          lg:flex lg:min-h-0 lg:flex-col lg:px-20 lg:pt-8 lg:pb-8
+        "
+      >
+
+        {/* BOTANICAL SHAPE */}
+
+        <div
+          className="
+            pointer-events-none absolute
+            -right-20 top-1/2
+            h-[450px] w-[300px]
+            rotate-[25deg]
+            rounded-[50%]
+            border border-metal/[0.1]
+            bg-metal/[0.03]
+          "
+        />
+
+        <div
+          className="
+            pointer-events-none absolute
+            -right-40 top-[35%]
+            h-[350px] w-[350px]
+            rounded-full
+            bg-metal-violet/[0.08]
+            blur-[120px]
+          "
+        />
+
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col lg:min-h-0 lg:flex-1 lg:justify-center">
+
+          {/* Instruction du 2026-10-18 (brief de contenu, section 2) : la bande
+              se nomme « L'expérience NUBI » et se lit en un titre, un propos et
+              quatre piliers.
+
+              Le titre anglais « THREE WORLDS. ONE EXPERIENCE. » sort de la
+              bande, et la raison est un ordre, pas un goût : les trois
+              expériences et leur unité sont déjà dites par la bande du
+              dessous — son titre en reprend la phrase et ses trois carreaux en
+              sont la liste. La bande du dessus n'a donc plus qu'à nommer ce
+              qu'elle ajoute : le nom que le chrome porte déjà (« L'Expérience »
+              est l'entrée de navigation de ces deux bandes), le propos du lieu,
+              et ce qui se tient en main autour des trois portes.
+
+              Le sous-titre du brief — « Conçu pour des expériences culinaires
+              et nocturnes » — n'est pas redit ici : il est, mot pour mot, le
+              titre de la bande des univers. Une page ne se présente pas deux
+              fois à un écran d'intervalle.
+
+              La casse est celle du site (bas de casse), pas celle du brief
+              (majuscules), et le nom du pilier se pose sur la même écriture
+              que le paragraphe, en un cran inférieur au titre de bande.
+
+              LOI DU 2026-10-21 — la bande est descendue en bas de la page et
+              son affichage a été rogné pour sa nouvelle place : elle n'est plus
+              la première parole de la descente, elle précède le fronton
+              « ENTER / NUBI. ». Titre `5rem → 4,1rem`, propos `mt-12 → mt-7`,
+              piliers `mt-20 → mt-12` et `gap-y-12 → gap-y-10`, padding `py-12 →
+              pt-8/pb-8` : la bande tient son écran collé, et les quatre
+              piliers retombent à un seul cran du pied. */}
+          <div className="grid gap-8 md:grid-cols-12">
+
+            <div className="md:col-span-3">
+
+              <span className="text-[10px] uppercase tracking-[0.35em] text-metal">
+                06 / L&apos;expérience
+              </span>
+
+            </div>
+
+            <div className="md:col-span-8 md:col-start-5">
+
+              <h2
+                className="
+                  font-revolve
+                  text-5xl leading-[0.9]
+                  text-noir
+                  md:text-7xl
+                  lg:text-[4.1rem]
+                "
+              >
+                L&apos;expérience
+                <br />
+                <span className="text-noir/55">
+                  NUBI.
+                </span>
+              </h2>
+
+              <p
+                className="
+                  mt-7 max-w-2xl
+                  text-base leading-8
+                  text-noir/60
+                  md:text-lg
+                  lg:mt-5
+                "
+              >
+                NUBI réunit une cuisine afro-européenne, des cocktails sur
+                mesure et une atmosphère enveloppante. Chaque détail, de
+                l&apos;assiette au verre, est pensé pour offrir une soirée
+                mémorable.
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* LES QUATRE PILIERS — une rangée de texte, pas une rangée de
+              cadres. Une seule règle au ras de chaque titre, à la valeur de
+              cloison du jour (`ivoire` rendu encre par `.nubi-jour`). Ni fond,
+              ni dégradé, ni survol : le décor est déjà pris par les deux formes
+              de la bande, et les portes sont prises par les carreaux.
+
+              La mesure de la colonne suit celle du propos (`max-w-[34ch]`,
+              comme sous les noms des univers) : les quatre phrases en font 87 à
+              101 et tiennent, mesuré à 777 px sous `sm:grid-cols-2`, sur trois
+              lignes — 84 px de haut pour les quatre, ce qui les fait retomber
+              d'un pilier à l'autre. */}
+          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 sm:gap-x-12 lg:mt-14 lg:grid-cols-4">
+
+            {piliers.map((pilier) => (
+              <li
+                key={pilier.title}
+                className="border-t border-ivoire/15 pt-6"
+              >
+                <h3 className="font-revolve text-2xl leading-[1.05] tracking-[-0.015em] text-noir">
+                  {pilier.title}
+                </h3>
+
+                <p className="mt-4 max-w-[34ch] text-sm leading-7 text-noir/60">
+                  {pilier.text}
+                </p>
+              </li>
+            ))}
+
+          </ul>
+        </div>
+      </section>
+      </div>
 
       {/* =========================================================
           FINAL CTA — la page se termine sur le jour : la bande prend le
           blanc de la marque et le liseré du haut suffit à l'ouvrir. Le noir
-          ne reste qu'au hero et à la bande `05 / Nuit`.
+          ne reste qu'au hero et à la bande `04 / Le lieu`.
+
+          LOI DU 2026-10-21 — « trop d'espaces en bas » : la bande se fermait
+          à `py-20`, 80 px de vide sous le bouton, que le pied de page
+          doublait de sa propre garde. L'air du haut reste une mesure — c'est
+          lui qui ouvre la dernière scène — mais le pied est coupé à 32 px :
+          après la porte, la page n'a plus rien à dire, elle se termine.
       ========================================================= */}
 
+      <div className="nubi-quai nubi-quai-fin nubi-quai-poussee">
       <section
         id="contact"
         className="
-          px-6 py-14
-          md:px-12 md:py-20
+          px-6 pt-14 pb-6
+          md:px-12 md:pt-20 md:pb-8
           lg:px-20
         "
       >
@@ -2415,7 +2645,7 @@ export default function NubiHome() {
 
           <div className="border-t border-ivoire/10 pt-12 md:pt-16">
 
-            <span className="text-[10px] uppercase tracking-[0.4em] text-metal">
+            <span className="nubi-etiquette">
               Your next experience
             </span>
 
@@ -2491,6 +2721,7 @@ export default function NubiHome() {
           </div>
         </div>
       </section>
+      </div>
 
     </main>
   );

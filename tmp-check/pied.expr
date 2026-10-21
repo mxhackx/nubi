@@ -1,0 +1,22 @@
+(() => {
+  /* Le pied est-il trop long, et où ? La mesure se prend sur ses trois
+     bandes : la grille, l'appel à réserver, la ligne de pied. */
+  const f = [...document.querySelectorAll("body > div > footer")].pop()
+    || document.querySelector("footer");
+  const h = (el) => Math.round(el.getBoundingClientRect().height);
+  const cols = f.querySelector(":scope > div > div");
+  const cs = getComputedStyle(cols);
+  return JSON.stringify({
+    page: location.pathname,
+    pied: h(f),
+    padding: cs.paddingTop + " / " + cs.paddingBottom,
+    grille: h(cols),
+    colonnes: [...cols.children].map(c => (c.querySelector("h2")||c.querySelector("p")||c).textContent.trim().slice(0,16) + " " + h(c)),
+    gridCols: cs.gridTemplateColumns,
+    gap: cs.gap,
+    pb: cs.paddingBottom,
+    appel: h(f.querySelectorAll(":scope > div > div")[1]),
+    ligne: h(f.querySelectorAll(":scope > div > div")[2]),
+    titre: getComputedStyle(f.querySelector("h2")).fontSize,
+  });
+})()
