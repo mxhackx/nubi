@@ -164,7 +164,7 @@ export default function TerrassePage() {
             <div>
               <Eyebrow tone="or">01 / Le dehors</Eyebrow>
 
-              <Display className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)] text-noir">
+              <Display className="mt-8 text-[clamp(2.1rem,4.6vw,4.1rem)] text-noir">
                 Le soleil,
                 <br />
                 <span className="text-vert">le vent,</span>
@@ -299,7 +299,7 @@ export default function TerrassePage() {
               : galleryCells.map((cellClasses, index) => (
                   <div
                     key={photo(index)}
-                    className={`relative overflow-hidden border border-noir/10 transition-colors duration-500 hover:border-ciel ${cellClasses}`}
+                    className={`relative overflow-hidden border border-noir/10 transition-colors duration-500 hover:border-or ${cellClasses}`}
                   >
                     <Image
                       src={photo(index)}
@@ -327,13 +327,13 @@ export default function TerrassePage() {
             <div>
               <Eyebrow tone="or">04 / Le lieu</Eyebrow>
 
-              <Display className="mt-8 text-[clamp(2.6rem,6.5vw,5.5rem)] text-noir">
+              <Display className="mt-8 text-[clamp(2.1rem,4.6vw,4.1rem)] text-noir">
                 Vingt minutes
                 <br />
                 <span className="text-vert">hors de la ville.</span>
               </Display>
 
-              <p className="mt-10 max-w-md text-sm leading-7 text-noir/70">
+              <p className="mt-10 max-w-lg text-base leading-8 text-noir/70">
                 La terrasse est la première chose que l&apos;on voit en
                 arrivant : une ligne de tables face à l&apos;eau, à Togbin,
                 sur la Route des Pêches.
@@ -397,7 +397,7 @@ export default function TerrassePage() {
               {CONTACT.address.district} · {CONTACT.address.city}
             </Eyebrow>
 
-            <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+            <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
               À ciel ouvert,
               <br />
               <span className="text-or">jusqu&apos;au soir.</span>

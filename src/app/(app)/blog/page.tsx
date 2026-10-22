@@ -560,7 +560,7 @@ export default function EventsPage() {
             {septemberEvents.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="02 / Calendar" title="Septembre" accent="2026." />
+                  <SectionHeading eyebrow="02 / Calendrier" title="Septembre" accent="2026." />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
                     {septemberEvents.length} événement
@@ -597,7 +597,7 @@ export default function EventsPage() {
             {octoberEvents.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="03 / Calendar" title="Octobre" accent="2026." />
+                  <SectionHeading eyebrow="03 / Calendrier" title="Octobre" accent="2026." />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
                     {octoberEvents.length} événement

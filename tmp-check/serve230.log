@@ -1,0 +1,8 @@
+▲ Next.js 16.3.4
+- Local:         http://localhost:3055
+- Network:       http://192.168.100.14:3055
+✓ Ready in 278ms
+⚠ Warning: Next.js ignored package-lock.json in /home/ares because it is outside the current Git repository (/home/ares/nubi).
+ To use this directory, set `outputFileTracingRoot` in your Next.js config.
+
+✓ Running next.config.ts took 71ms

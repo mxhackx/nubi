@@ -1,0 +1,4 @@
+(() => [...document.querySelectorAll("footer")].map((f, i) => {
+  const cs = getComputedStyle(f); const r = f.getBoundingClientRect();
+  return `  footer[${i}] h=${Math.round(r.height)} pt=${cs.paddingTop} pb=${cs.paddingBottom} classe=${f.className.toString().match(/nubi-\S+|bg-\S+/g)?.slice(0, 3).join(" ")}`;
+}).join("\n") + `\n--- ${location.pathname}`)();

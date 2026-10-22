@@ -1,0 +1,13 @@
+(() => {
+  const s = [...document.querySelectorAll("main section")].find((x) => /min-h-\[92vh\]/.test(x.className));
+  if (!s) return "PAS_DE_HERO";
+  const hex = (c) => { const m = c.match(/[\d.]+/g); if (!m) return c.slice(0,22); return "#" + m.slice(0,3).map((v)=>Math.round(+v).toString(16).padStart(2,"0")).join(""); };
+  const out = [];
+  for (const el of s.querySelectorAll("span, h1, p, a, div > footer, .nubi-shell > div > span")) {
+    const t = el.textContent.trim();
+    if (!t || t.length > 40) continue;
+    const cs = getComputedStyle(el);
+    out.push(`${hex(cs.color).padEnd(9)} ${el.className.toString().split(" ").filter(c=>/text-|nubi-/.test(c)).join(".").slice(0,34).padEnd(36)} « ${t.slice(0,26)} »`);
+  }
+  return `SUR ${location.pathname}\n` + [...new Set(out)].join("\n");
+})();

@@ -345,7 +345,17 @@ export function PageHero({
   tone?: "or" | "rouge" | "lumiere";
   footer?: ReactNode;
 }) {
-  const accents = { or: "text-or", rouge: "text-rouge", lumiere: "text-lumiere" };
+  /* LOI DU 2026-10-22 — UN TITRE NE SE PEINT PAS DE DEUX COULEURS. La clé
+     `or` reste l'appel historique, mais sur une surface de nuit son accent de
+     SECONDE LIGNE est repris par `--nubi-lumiere` (voir la règle hors couche
+     dans `globals.css`) : le violet de la marque est la couleur de ce qu'on
+     pousse, pas de ce qu'on lit à côté d'un mot blanc. Le jour garde son bleu,
+     la boîte son néon, le dehors son or — chacun le dit par sa portée. */
+  const accents = {
+    or: "text-or nubi-accent-titre",
+    rouge: "text-rouge",
+    lumiere: "text-lumiere",
+  };
 
   return (
     <section className="relative min-h-[92vh] overflow-hidden bg-noir">
@@ -394,7 +404,17 @@ export function PageHero({
             {eyebrow}
           </Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(3.6rem,11vw,10rem)] leading-[0.82] tracking-[-0.03em] text-ivoire">
+          {/* LOI DU 2026-10-22 : « les titres sur les pages secondaires, réduis
+              la taille ». Le titre de hero était à 11 `vw` sans plafond utile :
+              158,4 px mesurés à 1440 sur les six pages secondaires, soit deux
+              lignes de 130 px qui mangeaient 29 % du cadre de 92 `vh` — la
+              photo du lieu n'avait plus que le tiers du haut pour elle.
+              Il descend à 7,2 `vw` plafonné à 7 `rem` : 103,7 px à 1440
+              (−35 %), 112 px au plafond dès 1556 px, 51,2 px à 390 (l'ancien
+              plancher de 57,6 tenait le mobile, lui ne bouge que de 11 %).
+              L'échelle des secondaires devient 104 › 74 › 66 (hero › bandeau
+              de fin › titre de section) ; elle était 158 › 109 › 88. */}
+          <h1 className="font-revolve text-[clamp(3.2rem,7.2vw,7rem)] leading-[0.86] tracking-[-0.03em] text-ivoire">
             {title}
             {accent && (
               <>
@@ -406,8 +426,12 @@ export function PageHero({
 
           {(lead || cta) && (
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+              {/* Et le sous-titre monte : même loi, sens inverse. À 14/28 il
+                  faisait la moitié du corps d'un titre de 158 px et se lisait
+                  comme une note de bas de page ; à 16/32 sur une colonne de
+                  512 px, il tient son rôle de phrase d'accueil. */}
               {lead && (
-                <p className="max-w-md text-sm leading-7 text-ivoire/60">
+                <p className="max-w-lg text-base leading-8 text-ivoire/60">
                   {enMarque(lead)}
                 </p>
               )}
@@ -495,7 +519,7 @@ export function SectionHeading({
       )}
 
       <Display
-        className={`mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] ${
+        className={`mt-6 text-[clamp(2.1rem,4.6vw,4.1rem)] ${
           accent ? accents[tone] : ""
         }`}
       >
@@ -513,9 +537,12 @@ export function SectionHeading({
           /* `/60` et non `/50` : sur le jour l'ivoire est l'encre, et à 50 %
              elle ne tenait que 3,63:1 sur le blanc de la marque — sous le
              plancher de la maison. À 60 % elle y monte à 5,18:1, et sur la
-             nuit elle reste dans sa marge (6,4:1 au lieu de 4,9). */
-          className={`mt-7 text-sm leading-7 text-ivoire/60 ${
-            align === "center" ? "mx-auto max-w-lg" : "max-w-md"
+             nuit elle reste dans sa marge (6,4:1 au lieu de 4,9).
+
+             LOI DU 2026-10-22 : le titre rogne (88 → 66 px à 1440), le propos
+             monte (14/28 → 16/32). Même pas que dans `PageHero`. */
+          className={`mt-7 text-base leading-8 text-ivoire/60 ${
+            align === "center" ? "mx-auto max-w-xl" : "max-w-lg"
           }`}
         >
           {enMarque(lead)}
@@ -543,6 +570,7 @@ export function ReserveBanner({
   tone = "or",
   cta = "Réserver",
   ctaHref = "/book",
+  surface = "jour",
 }: {
   eyebrow?: string;
   title?: ReactNode;
@@ -551,8 +579,19 @@ export function ReserveBanner({
   tone?: "or" | "rouge";
   cta?: ReactNode;
   ctaHref?: string;
+  surface?: "jour" | "nuit";
 }) {
-  const accents = { or: "text-or", rouge: "text-rouge" };
+  /* Même loi que dans `PageHero` : la seconde ligne du titre prend la valeur
+     de la surface. Le marqueur ne se pose que sur la bande de NUIT — la liste
+     d'ancêtres sombres est impossible ici, la racine de l'application est
+     `bg-noir` et elle colorerait les onze bandeaux de jour, dont l'accent est
+     le bleu d'écriture validé. La boîte, seule page à passer `surface="nuit"`,
+     reprend son néon par la portée `.nubi-club`. */
+  const nuit = surface === "nuit";
+  const accents = {
+    or: nuit ? "text-or nubi-accent-titre" : "text-or",
+    rouge: "text-rouge",
+  };
 
   /* LOI DU 2026-10-21 — LE BANDEAU DU BAS EST EN JOUR. « Les sections du bas
      sur presque toutes les pages sont noires, je les veux en blanches » : les
@@ -564,23 +603,52 @@ export function ReserveBanner({
      Le `Glow` part avec le fond sombre : un bouquet flouté de 560 px n'a
  jamais été qu'une teinte peinte sur une surface, et sur le blanc il ne dit
      plus rien. Les mesures verticales sont réduites d'un cran (112 / 160 px
-     au lieu de 160 / 224) avec le pied de page compacte. */
+     au lieu de 160 / 224) avec le pied de page compacte.
+
+     LE « PRESQUE » DE LA LOI, DIT PAR `surface` (second ordre, le même jour) :
+     « sur la page Boite je veux que le final cta soit comme avant ». La
+     boîte de nuit est une page de nuit jusqu'au bout (`<main class="nubi-club
+     bg-noir">`), et sa sortie blanche y faisait une couture blanche en bas
+     d'une descente sombre. Le bandeau reprend donc sa surface d'avant —
+     `bg-noir-profond`, son halo de 560 px et ses 112 / 160 px — sur place,
+     par une valeur de prop, sans que les dix autres pages bougent. Une
+     surface ne se redit pas page par page : elle se demande. */
 
   return (
-    <section className="nubi-jour relative overflow-hidden border-t border-ivoire/10 bg-blanc px-6 py-16 text-noir md:px-10 md:py-24">
+    <section
+      className={`
+        relative overflow-hidden border-t border-ivoire/10
+        ${
+          nuit
+            ? "bg-noir-profond px-6 py-28 md:px-10 md:py-40"
+            : "nubi-jour bg-blanc px-6 py-16 text-noir md:px-10 md:py-24"
+        }
+      `}
+    >
+      {nuit && (
+        <Glow
+          opacity="20"
+          className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          size={560}
+        />
+      )}
+
       <div className="relative mx-auto max-w-[1000px] text-center">
         <Eyebrow tone={tone} className="justify-center">
           {eyebrow}
         </Eyebrow>
 
-        <Display className="mt-7 text-[clamp(3rem,8vw,6.8rem)]">
+        {/* 74 px à 1440 : la bande de fin reste AU-DESSOUS du titre de hero
+            (104) et AU-DESSUS du titre de section (66). À 108,8 elle criait
+            plus fort que la page qu'elle fermait. */}
+        <Display className="mt-7 text-[clamp(2.3rem,5.1vw,4.6rem)]">
           {title}
           <br />
           <span className={accents[tone]}>{accent}</span>
         </Display>
 
         {lead && (
-          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/60">
+          <p className="mx-auto mt-8 max-w-xl text-base leading-8 text-ivoire/60">
             {enMarque(lead)}
           </p>
         )}

@@ -93,7 +93,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
           <Display className="mt-10 text-[clamp(2.2rem,5.5vw,4rem)]">
             Cette table
             <br />
-            <span className="text-or">n&apos;existe pas.</span>
+            <span className="text-or nubi-accent-titre">n&apos;existe pas.</span>
           </Display>
 
           <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/60">

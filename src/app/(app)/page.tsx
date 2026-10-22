@@ -10,7 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { HERO_FONDS, NUBI_IMAGES } from "@/lib/nubi/images";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -86,7 +86,7 @@ const worldLabels: {
     number: "03",
     type: "BOITE",
     title: "LA BOÎTE DE NUIT",
-    subtitle: "MUSIC · ENERGY · MOVEMENT",
+    subtitle: "MUSIQUE · ÉNERGIE · MOUVEMENT",
     href: "/club",
     tone: "group-hover:text-or",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
@@ -287,7 +287,7 @@ export function EventsSection() {
           <div className="md:col-span-7">
 
             <span className="nubi-etiquette">
-              01 / Events
+              01 / Événements
             </span>
 
             <h2
@@ -298,10 +298,10 @@ export function EventsSection() {
                 lg:mt-4 lg:text-[3.4rem]
               "
             >
-              WHAT&apos;S
+              AU
               <br />
               <span className="text-ivoire/45">
-                HAPPENING.
+                PROGRAMME.
               </span>
             </h2>
 
@@ -351,7 +351,7 @@ export function EventsSection() {
             l'axe qui tourne : le filet du bas de ligne devient le filet de
             colonne, la photo garde son 16/10. */}
 
-        <ul className="nubi-cascade divide-y divide-encre/15 border-y border-encre/15 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:divide-x lg:divide-y-0 lg:border-y-0">
+        <ul className="divide-y divide-encre/15 border-y border-encre/15 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:divide-x lg:divide-y-0 lg:border-y-0">
 
           {upcomingEvents.map((event) => (
             <li key={event.slug}>
@@ -527,19 +527,22 @@ const CADRES_D_APERCU = 12;
    montée de `nubi-cascade`. */
 const CADRES_SUR_MOBILE = 3;
 
-/* DOUZE, en deux rangées de six, dès que la page tient sur un quai — c'est la
-   loi du 2026-10-21 qui remonte ce chiffre : la bande n'en montrait plus que
-   six, une seule file, parce que deux files de quatre mesuraient 1 303 px pour
-   812 disponibles et se faisaient rogner de 491 px à chaque passage.
+/* DIX sur le PC, en deux files de cinq — loi du 2026-10-22, qui rogne les
+   douze de la loi du 2026-10-21.
 
-   Les douze tiennent, mais à une condition mesurée : la rangée se cale sur la
-   LARGEUR du quai (1 340 px sous 1 440, six cadres de 206 px à 20 px de
-   gouttière), donc chaque cadre fait 258 px de haut et la grille 536 px. La
-   tête de bande, elle, descend à 3,6 rem et la garde du section à 32 px :
-   787 px rendus pour 812. Sans ces deux retraits, les douze cadres débordaient
-   de 35 px et la seconde rangée était coupée — le rognage d'un quai n'a pas de
-   rattrapage. */
-const CADRES_EN_TRAVEE = 12;
+   Le douze restait collectif (`CADRES_D_APERCU`) : les deux cadres de trop
+   vivent dans le DOM et ne se cachent qu'en `lg`, exactement comme le trois
+   en portrait se cache dès `md`. Le mobile garde trois cadres, la fenêtre
+   étroite (`md`) ses douze en trois files de quatre.
+
+   Cinq colonnes et non six avec dix cadres : à `lg:grid-cols-6`, la seconde
+   file s'arrêtait à quatre et laissait deux cases vides — une dernière ligne
+   bancale, ce que la carte s'était déjà vue reprocher. La grille passe donc
+   à `lg:grid-cols-5`, deux files pleines. Mesure rendue sous 1 440 (quai de
+   1 340 px, gouttière de 20) : le cadre passe de 206 × 258 à 252 × 315, la
+   grille de 536 à 650 px. Le quai épinglé étant abrogé, la bande n'a plus de
+   plafond à 812 : elle coule, ces 114 px ne rognent rien. */
+const CADRES_EN_TRAVEE = 10;
 
 function toFrame(album: ApiGalleryAlbum, photo: ApiGalleryImage, tour: number) {
   /* `||` et non `??` : la base rend des légendes vides aussi bien que
@@ -615,7 +618,7 @@ export function GallerySection() {
   }, [albums]);
 
   /* La loi des bandes nourries : la base n'a rien donné, la bande se retire.
-     Un « DAY TO NIGHT. » au-dessus du vide serait une promesse sans réponse. */
+     Un « DU JOUR AU SOIR. » au-dessus du vide serait une promesse sans réponse. */
   if (albums !== null && cadres.length === 0) return null;
 
   return (
@@ -627,11 +630,11 @@ export function GallerySection() {
         bg-blanc
         px-6 py-14
         md:px-12 md:py-20
-        lg:px-20 lg:py-8
+        lg:px-20
       "
     >
       <div className="relative mx-auto max-w-[1500px]">
-        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left lg:mb-6">
+        <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left">
           <div className="md:col-span-7">
             <span className="nubi-etiquette">
               03 / Galerie
@@ -646,11 +649,11 @@ export function GallerySection() {
                 lg:mt-4 lg:text-[3.6rem]
               "
             >
-              DAY
+              DU JOUR
               <br />
-              <span className="text-ivoire/45">TO</span>
+              <span className="text-ivoire/45">AU</span>
               <br />
-              NIGHT.
+              SOIR.
             </h2>
           </div>
 
@@ -678,7 +681,7 @@ export function GallerySection() {
           </div>
         </div>
 
-        <ul className="nubi-cascade nubi-rangees grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8 lg:grid-cols-6 lg:gap-5">
+        <ul className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8 lg:grid-cols-5 lg:gap-5">
           {cadres.map((cadre, index) => (
             <li
               key={`${cadre.src}-${index}`}
@@ -976,7 +979,7 @@ export function ReviewsSection() {
 
   const total = testimonials?.length ?? 0;
 
-  /* La loi est nette : pas d'avis, pas de bande. Un « THEY FELT IT. »
+  /* La loi est nette : pas d'avis, pas de bande. Un « ILS L'ONT VÉCU. »
      posé au-dessus du vide serait une promesse sans réponse. */
   if (testimonials !== null && total === 0) {
     return null;
@@ -1051,10 +1054,10 @@ export function ReviewsSection() {
                   md:text-7xl
                 "
               >
-                THEY
+                ILS
                 <br />
                 <span className="text-ivoire/45">
-                  FELT IT.
+                  L&apos;ONT VÉCU.
                 </span>
               </h2>
 
@@ -1610,7 +1613,7 @@ export default function NubiHome() {
           à ses bandes. Mesuré le 2026-10-18 à 777 px : chaque bande
           portait `py-28 md:py-40`, donc 160 + 160 = 320 px de vide à
           chaque jointure, et jusqu'à 424 px entre `05 / Avis` et le
-          fronton `ENTER / NUBI`. Sur 9 342 px de page, 2 232 px
+          fronton `ENTREZ / CHEZ NUBI`. Sur 9 342 px de page, 2 232 px
           n'étaient que du vide entre deux sections — la longueur
           signalée. Les six bandes de rythme prennent `py-14 md:py-20` :
           chacune ne rend plus que la moitié de la mesure (56 / 80 px),
@@ -1645,7 +1648,32 @@ export default function NubiHome() {
           HERO
       ========================================================= */}
 
-      {/* LOI DU 2026-10-21 (2e ordre) — LE FRONTON EST EN JOUR. « Retire les
+      {/* LOI DU 2026-10-22 — LE FRONTON REMONTE SUR LA NUIT, SANS DÉFILEMENT.
+          « L'expérience retirée, c'est naze. Remets la photo de fond qui était
+          là avant pour le hero, sans défilement. » Le diaporama de quatre
+          terrasses (2e ordre du 21-10) est abrogé : il ne tournait que sur lui-
+          même, et la page y gagnait un fond vide en échange du lieu. Le fronton
+          reprend `nubi-facade-plein-pied`, la photographie d'avant, et rien ne
+          la remplace ni ne la fait glisser.
+
+          Ce qui se règle tout seul, et c'est la raison pour laquelle le
+          changement tient en une image : la portée. Le `<section>` reprend
+          `bg-noir`, donc la liste auto-déclarative de nuit `[class*="bg-noir"]`
+          remet `--nubi-ivoire` au blanc et `--nubi-marque` à `none`. L'ivoire
+          des trois écritures remonte en blanc, le PNG de la marque se re-vire
+          sans qu'on le touche — c'est ce que prévoyait la loi du 21-10 sur le
+          filtre. Le `<main>` reste `nubi-jour` : la bande suivante, le chrome et
+          le pied ne bougent pas d'un pixel.
+
+          Deux choses ne se règlent pas seules et sont retouchées à la main : la
+          `nubi-inscription-jour` (un halo blanc écrit pour tenir une écriture
+          claire sur une photo claire ; sur une nuit, il ne fait que voiler le
+          mot) et le cadrage, qui reprend la coupe de la façade. Ni `opacity`,
+          ni nappe : la photographie se montre à sa valeur mesurée. Ce qui est
+          perdu dans l'échange est dit — le fronton n'est plus de la couleur de
+          la page. */}
+
+      {/* LOI DU 2026-10-21 (2e ordre, ABROGÉ LE 22-10) — LE FRONTON EST EN JOUR. « Retire les
           assombrissements … et privilégie des photos claires pour le hero de
           l'accueil » : le clip de nuit cède à un fondu de quatre photographies
           de terrasse, et le fond n'est plus `bg-noir` mais la page elle-même
@@ -1668,22 +1696,21 @@ export default function NubiHome() {
           qu'on mette l'image en fond du hero »). Le clip, lui, ne revient pas
           dans ce cadre — 1 280 × 720, c'est la largeur du quai. */}
       <div className="nubi-quai">
-      <section className="relative min-h-[calc(100dvh-88px)] overflow-hidden">
+      <section className="relative min-h-[calc(100dvh-88px)] overflow-hidden bg-noir">
 
-        {/* BACKGROUND — le fondu, et rien par-dessus : ni `opacity-60`, ni
-            nappe `from-noir/90`. Les deux ne tenaient que l'écriture blanche,
-            et c'est l'écriture qui est descendue du côté de l'encre. */}
+        {/* BACKGROUND — le fondu est abrogé : une seule photographie, posée
+            nette, sans rotation. */}
 
-        <div className="nubi-diaporama">
-          {HERO_FONDS.map((fond) => (
-            <img
-              key={fond.src}
-              src={fond.src}
-              alt={fond.alt}
-              className="nubi-photo nubi-crop-haut"
-            />
-          ))}
-        </div>
+        <img
+          src={NUBI_IMAGES.facadePleinPied}
+          alt="La façade du NUBI vue de plain-pied, la nuit, sa toiture à LED et son enseigne au néon"
+          className="
+            absolute inset-0
+            h-full w-full
+            scale-[1.08]
+            object-cover object-[50%_78%]
+          "
+        />
 
         {/* LES TROIS BOUQUETS FLUS SONT RETIRÉS — c'est eux que le regard
               nommait « un blur blanc bizarre ». Les trois divs ci-dessous
@@ -1833,7 +1860,7 @@ export default function NubiHome() {
 
             <div className="max-w-xl">
 
-              <p className="nubi-inscription-jour text-base leading-8 text-ivoire/70 md:text-lg">
+              <p className="text-base leading-8 text-ivoire/70 md:text-lg">
                 Une table singulière, une mixologie créative et l&apos;art des
                 soirées suspendues.
               </p>
@@ -1961,9 +1988,9 @@ export default function NubiHome() {
 
           {/* TETE — surtitre, phrase du lieu a gauche, note et appel a droite :
             la tete de la section `Place` de `nubi-blanc`, dans l'ecriture des
-            bandes deja repassees de l'accueil (01 Events, 04 Galerie).
+            bandes deja repassees de l'accueil (01 Événements, 04 Galerie).
 
-            Le fronton « ENTER / NUBI. » sort de la bande, et la raison en tient
+            Le fronton « ENTREZ / CHEZ NUBI. » sort de la bande, et la raison en tient
             en une mesure de contenu : ces deux mots, a cette echelle, sont deja
             la derniere bande de la page (`text-[9rem]`, meme ordre, meme
             accent). La descente avait donc deux portes, a un
@@ -1974,9 +2001,11 @@ export default function NubiHome() {
             L'echelle se regle sur la tete de liste, deux crans sous le monument
             de la bande du dessus (`md:text-7xl lg:text-[7rem]`) :
             `clamp(2.1rem,4.8vw,3.4rem)`. La descente ne crie pas deux fois
-            avant d'arriver aux photos. Geste d'entrée : `nubi-essuyage`, la
-            famille deja posee du site — aucune ligne de JS, cette bande joue
-            ses entrees en CSS.
+            avant d'arriver aux photos. Geste d'entrée : AUCUN — loi du
+            2026-10-22, « les transitions style apparition sur la page
+            d'accueil, on évite ». `nubi-essuyage` et les trois `nubi-cascade`
+            de la page sont retirés ; les bandes se tiennent dès qu'elles sont
+            dans le champ.
 
             Les roles restent ceux du jour : `nubi-jour text-noir` rend l'ivoire
             a l'encre, `text-metal` vaut argent-profond #4A5661 (6,6:1 sur le
@@ -2003,7 +2032,6 @@ export default function NubiHome() {
 
               <h2
                 className="
-                  nubi-essuyage
                   mt-7 font-revolve
                   text-[clamp(2.1rem,4.2vw,3.05rem)]
                   leading-[1.04] tracking-[-0.02em]
@@ -2115,7 +2143,6 @@ export default function NubiHome() {
 
           <ul
             className="
-              nubi-cascade
               grid gap-px border border-encre/12 bg-ivoire/12
               md:grid-cols-3
               lg:grid-rows-1
@@ -2343,7 +2370,8 @@ export default function NubiHome() {
             </span>
 
             {/* Instruction du 2026-10-21 (second ordre) : « pour le texte qui
-                était sensé remplacer FEEL THE NIGHT, on va mettre le logo de
+                était sensé remplacer « RESSENS LA NUIT. » (le titre de /club,
+                alors en anglais), on va mettre le logo de
                 NUBI tout simplement ». Le titre de cinq mots sur deux lignes
                 cédait donc sa place à la marque dessinée — la bande se lit
                 comme une pause, et une pause qui montre le logo n'a pas besoin
@@ -2400,7 +2428,7 @@ export default function NubiHome() {
           px-6 py-14
           text-noir
           md:px-12 md:py-20
-          lg:flex lg:min-h-0 lg:flex-col lg:px-20 lg:pt-8 lg:pb-8
+          lg:flex lg:flex-col lg:px-20
         "
       >
 
@@ -2429,7 +2457,7 @@ export default function NubiHome() {
           "
         />
 
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col lg:min-h-0 lg:flex-1 lg:justify-center">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col">
 
           {/* Instruction du 2026-10-18 (brief de contenu, section 2) : la bande
               se nomme « L'expérience NUBI » et se lit en un titre, un propos et
@@ -2456,7 +2484,7 @@ export default function NubiHome() {
               LOI DU 2026-10-21 — la bande est descendue en bas de la page et
               son affichage a été rogné pour sa nouvelle place : elle n'est plus
               la première parole de la descente, elle précède le fronton
-              « ENTER / NUBI. ». Titre `5rem → 4,1rem`, propos `mt-12 → mt-7`,
+              « ENTREZ / CHEZ NUBI. ». Titre `5rem → 4,1rem`, propos `mt-12 → mt-7`,
               piliers `mt-20 → mt-12` et `gap-y-12 → gap-y-10`, padding `py-12 →
               pt-8/pb-8` : la bande tient son écran collé, et les quatre
               piliers retombent à un seul cran du pied. */}
@@ -2564,22 +2592,64 @@ export default function NubiHome() {
 
           Sur le mobile, la bande se compose désormais comme sur le poste de
           travail : le même ordre — filet, étiquette, titre, propos, bouton —
-          et le même serrage, sans écran de réserve sous le pied. */}
+          et le même serrage, sans écran de réserve sous le pied.
+
+          3ᵉ ORDRE, LE MÊME JOUR — « espace un peu plus le final cta et le
+          footer ». Le ras-du-pied était trop juste : mesuré à 1 440, il ne
+          restait que 26 px entre le bas de la bande et le filet du pied, et
+          20 px de garde dans le pied, soit 46 px d'air pour finir une page. La
+          reprise ne remonte pas à la mesure d'avant (373 px) : elle donne à la
+          bande son `pb` en miroir de son `pt` — 48 px, 64 px au large — donc
+          68 et 84 px comptés jusqu'au filet. Le pied, lui, ne bouge pas.
+
+          4ᵉ ORDRE, LE MÊME JOUR — « plus d'espace … tu peux le faire comme
+          avant ». Le miroir du `pt` restait une mesure de corps de bande, pas
+          une mesure de fin de page. On reprend la garde d'avant, telle qu'elle
+          était écrite avant l'abrogation du quai : `py-20`, soit 80 px sous le
+          bouton, et 112 px au large pour que la dernière scène respire comme
+          les grandes bandes de la maison (les bandes `ReserveBanner` de jour
+          tiennent 96 px). Compté jusqu'au filet du pied — qui ne bouge toujours
+          pas et rend 20 px : 100 px à 390, 132 px à 1 440. Le creux d'avant
+          (373 px) ne revient pas ; il était logé dans le quai, et le quai est
+          abrogé.
+
+          6ᵉ ORDRE, LE LENDEMAIN (2026-10-22) — « trop près du footer … une
+          légère marge de 5 px de plus pour le footer, finalement ». J'avais lu
+          « trop près » comme l'absence du quai et rendu à la bande une garde en
+          hauteur d'écran (`16vh` / `24vh`, soit 135 et 216 px) : abrogé séance
+          tenante. La bande en reste à ses 80 et 112 px du 4ᵉ ordre, et le
+          pied prend les 5 px d'appel qui lui sont demandés — à son sommet,
+          pour lui seul, sur les onze routes (voir sa loi).
+
+          7ᵉ ORDRE, LE MÊME JOUR — « espace CORRECTEMENT le footer et le final
+          CTA ». Les 112 px tenaient la couture à l'étroit : la mesure de garde
+          — 137 px du bouton au premier contenu du pied — est du même ordre que
+          les respirations internes du pied, donc l'œil ne la marque pas comme
+          une fin de page. La bande prend une mesure qui n'est plus une marge de
+          corps : 160 px sous le bouton, 256 px au large. Ni le vide d'avant
+          (373 px, retiré le 21-10 au 1er ordre), ni les 112 px trop justes.
+          Compté jusqu'au premier contenu du pied : 185 px à 390, 281 px à
+          1 440. */}
       <section
         id="contact"
         className="
-          px-6 pt-10 pb-0
-          md:px-12 md:pt-14
+          px-6 pt-10 pb-40
+          md:px-12 md:pt-14 md:pb-64
           lg:px-20
         "
       >
 
-        <div className="mx-auto max-w-[1400px]">
+        {/* La bande fermait à `max-w-[1400px]` quand les sept bandes au-dessus
+            d'elle — et le pied — tiennent `max-w-[1500px]`. À 1 440, les deux
+            plafonds sont hors champ et rien ne se voyait ; sur un poste large,
+            la dernière scène se fût resserrée de 50 px de chaque côté, seule
+            sur la page. Elle prend la mesure de toutes les autres. */}
+        <div className="mx-auto max-w-[1500px]">
 
           <div className="border-t border-ivoire/10 pt-8 md:pt-12">
 
             {/* L'étiquette était restée en anglais (« Your next experience »)
-                alors que le titre qu'elle annonce est « ENTER NUBI. » : la
+                alors que le titre qu'elle annonce est « ENTREZ CHEZ NUBI. » : la
                 maison écrit ses étiquettes dans la langue de la page, et
                 l'anglais ne se garde que pour le mot de la marque. */}
             <span className="nubi-etiquette">
@@ -2597,14 +2667,14 @@ export default function NubiHome() {
                   lg:text-[9rem]
                 "
               >
-                ENTER
+                ENTREZ
                 <br />
                 {/* Plein `metal` et non plus `/55` : sur le noir l'argent se
                     voyait par soustraction, sur le blanc il se voit par
                     addition. À 55 % sur `bg-blanc` le « NUBI. » retombait à
                     2,7:1 — sous le plancher de la maison ; à 100 % il tient
                     6,6:1 et reste une seconde température devant l'encre
-                    (18,2:1) du « ENTER ».
+                    (18,2:1) du « ENTREZ ».
 
                     Le titre prend `text-encre` et non `text-ivoire` : la
                     nuance est la même à l'œil, mais `text-ivoire` est l'un des
@@ -2612,11 +2682,16 @@ export default function NubiHome() {
                     métallique à tout ce qu'il entoure, et l'argent clair
                     (#dfe7ee) du « NUBI. » retombait à 1,1:1 sur le blanc. */}
                 <span className="text-metal">
-                  NUBI.
+                  CHEZ NUBI.
                 </span>
               </h2>
 
-              <div>
+              {/* La colonne de droite se pose au ras du bord : sa porte et son
+                  propos ferment sur le même axe que la porte du pied, à 1 345
+                  à 1 440. Le paragraphe garde son écriture à gauche — une
+                  porte qui pend à droite ne se justifie que par le bord de la
+                  page, pas par une ligne de texte ragée. */}
+              <div className="md:flex md:flex-col md:items-end">
 
                 {/* `/70` et non plus `/50` : c'est la ligne qui nomme les trois
                     univers, et à 50 % sur le noir elle tombait à 3,9:1 — sous

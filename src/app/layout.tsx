@@ -55,6 +55,39 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
+/* LA CHAÎNE D'ÉCRITURE — REVOLVE MÈNE (état du 2026-10-22, soir).
+
+   La même journée avait vu le display passer à Creators Type — la police que
+   le brief réclamait depuis le début (voir la note de
+   `.font-revolve` dans `globals.css`) et que Revolve rendait faute de fichier.
+   Le fichier a été posé, la face déclarée, et le rendu n'a pas plu :
+   « remet revolve ». `--font-display` est donc revenu sur `--font-revolve`.
+
+   La face Creators n'est PAS déclarée par `next/font` : ce dernier ne sait
+   pas poser de `unicode-range`, et il en faut un. Mesure sur
+   `creators-type-demo.otf` (version « Free Demo », 62 glyphes) : les treize
+   accents latins — É È À Ç Ù ê é ñ ø… — y existent dans la table de
+   caractères, mais pointent tous sur le glyphe non accentué (`U+00E9` →
+   glyphe `e`). Le rendu perd donc l'accent sans jamais tomber en repli :
+   « L'expérience » s'écrivait « L'experience », « Événements » « Evenements ».
+   Un `unicode-range` qui ne revendique que les glyphes réellement dessinés —
+   les lettres ASCII, la virgule, le point, l'espace — rend l'accident
+   impossible : le navigateur passe à la police suivante de `--font-display`.
+
+   Revolve est chargée ici, et c'est elle qui mène aujourd'hui : display du
+   titre, et porteuse d'accents pour Creators Type si l'essai est rejoué. La
+   chaîne se lit dans `globals.css` (`--font-display` : revolve, poppins, sans
+   repli), la face Creators et son `unicode-range` en tête de la même feuille.
+
+   Le nom du jeton — `--font-revolve`, et la classe `font-revolve` qu'il
+   porte — reste : ~80 usages dans 20 fichiers pour un gain purement
+   nominatif. Ce que la classe rend se lit ici et dans `globals.css`, pas
+   dans son nom.
+
+   À savoir avant la publication : le fichier est sous licence « Personal Use
+   Only » (`public/creators-type-license.txt`) et sa table est amputée. La
+   version complète rendrait ses propres accents ; la chaîne n'aurait alors
+   plus qu'à être raccourcie. */
 const revolve = localFont({
   src: "../../public/revolve-accents.ttf",
   variable: "--font-revolve",
@@ -87,6 +120,14 @@ export default function RootLayout({
       className={`${revolve.variable} ${poppins.variable} ${anton.variable}`}
     >
       <head>
+        {/* Le display est revenu à Revolve le 2026-10-22 (« remet revolve »),
+            donc plus rien ne se précharge ici : `--font-display` (voir
+            `globals.css`) ne nomme plus Creators Type, et un `preload` sur une
+            police que la chaîne n'appelle pas serait 196 Ko demandés à chaque
+            visite pour rien. La face `@font-face` et son `unicode-range`
+            restent déclarées en tête de feuille de styles : l'essai se rejoue
+            à une valeur de chaîne, pas à un fichier. */}
+
         {/* Le lieu ne s'ouvre qu'une fois par séance. Ce marquage court
             avant le premier tracé, donc le store d'encre n'apparaît
             jamais sur une revisite, un retour arrière ou un

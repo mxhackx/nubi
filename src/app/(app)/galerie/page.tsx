@@ -385,14 +385,14 @@ export default function GaleriePage() {
             <div className="md:col-span-7">
               <Eyebrow tone="lumiere">NUBI · Trois albums</Eyebrow>
 
-              <Display className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              <Display className="mt-6 text-[clamp(2.1rem,4.6vw,4.1rem)]">
                 Du jour
                 <br />
                 <span className="text-lumiere">à la piste.</span>
               </Display>
             </div>
 
-            <p className="max-w-sm text-sm leading-7 text-ivoire/70 md:col-span-4 md:col-start-9">
+            <p className="max-w-sm text-base leading-8 text-ivoire/70 md:col-span-4 md:col-start-9">
               Les photos ne quittent jamais le lieu : la terrasse le jour, la
               salle au service, la boîte à son heure. Une image s&apos;agrandit
               d&apos;un clic, et l&apos;on glisse dans l&apos;album avec les

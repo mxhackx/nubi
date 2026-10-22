@@ -565,13 +565,13 @@ export default function BookPage() {
         <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
           <Eyebrow rule>NUBI · Réservation</Eyebrow>
 
-          <h1 className="mt-7 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em] text-ivoire">
+          <h1 className="mt-7 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em] text-ivoire">
             Réservez
             <br />
-            <span className="text-or">votre soirée.</span>
+            <span className="text-or nubi-accent-titre">votre soirée.</span>
           </h1>
 
-          <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/60">
+          <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
             Une date, un univers, une heure. La terrasse, la table ou la
             nuit — votre expérience NUBI se compose ici, à Cotonou.
           </p>

@@ -1,0 +1,48 @@
+(() => {
+  const out = [];
+
+  // 1. La famille réellement calculée sur chaque titre et chaque `.font-revolve`
+  const familles = new Map();
+  const cibles = new Set([...document.querySelectorAll("h1, h2, .font-revolve")]);
+  for (const el of cibles) {
+    const f = getComputedStyle(el).fontFamily;
+    const t = (f.split(",")[0] || f).trim().replace(/^["']|["']$/g, "");
+    familles.set(t, (familles.get(t) || 0) + 1);
+  }
+  for (const [t, n] of familles) out.push(`FAMILLE ${t} × ${n}`);
+  out.push(`TITRES ${cibles.size}`);
+
+  // 2. Creators Type : rien ne doit plus être demandé
+  const res = performance.getEntriesByType("resource").map((r) => r.name).filter((n) => /creators/i.test(n));
+  out.push(`CREATORS-DEMANDES ${res.length}`);
+  const preload = [...document.querySelectorAll('link[rel="preload"]')].map((l) => l.getAttribute("href"));
+  out.push(`PRELOAD ${preload.join(",") || "aucun"}`);
+
+  // 3. Les accents se tracent-ils ? É doit être plus large que E dans la
+  //    police du titre ; égalité = l'accent est tombé (le défaut du demo).
+  const titre = [...document.querySelectorAll("h1, h2")][0];
+  if (titre) {
+    const fam = getComputedStyle(titre).fontFamily;
+    const w = (s) => {
+      const sp = document.createElement("span");
+      sp.textContent = s;
+      sp.style.cssText = `position:absolute;left:-9999px;top:0;font-family:${fam};font-size:100px;font-weight:${getComputedStyle(titre).fontWeight};white-space:pre`;
+      document.body.appendChild(sp);
+      const r = sp.getBoundingClientRect().width;
+      sp.remove();
+      return Math.round(r * 10) / 10;
+    };
+    const E = w("É"), e = w("é"), base = w("E"), baseLower = w("e");
+    out.push(`ACCENT É ${E} vs E ${base} -> ${E > base ? "TRACÉ" : "ABSENT"}`);
+    out.push(`ACCENT é ${e} vs e ${baseLower} -> ${e > baseLower ? "TRACÉ" : "ABSENT"}`);
+    // et le texte du titre contient-il un accent rendu ?
+    const txt = titre.textContent.trim().slice(0, 40);
+    out.push(`TITRE "${txt}"`);
+  }
+
+  // 4. Le NUBI du chrome, en Revolve, doit exister
+  const marquee = document.querySelector(".font-revolve");
+  out.push(`MARQUE ${marquee ? getComputedStyle(marquee).fontFamily.split(",")[0].trim() : "aucune"}`);
+
+  return out.join("\n");
+})()

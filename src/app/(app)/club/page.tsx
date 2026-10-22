@@ -70,9 +70,9 @@ function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
 }
 
 const pills = [
-  { number: "01", label: "FOOD", color: COLORS.or },
-  { number: "02", label: "MUSIC", color: COLORS.lumiere },
-  { number: "03", label: "PEOPLE", color: COLORS.ivoireEteint },
+  { number: "01", label: "CUISINE", color: COLORS.or },
+  { number: "02", label: "MUSIQUE", color: COLORS.lumiere },
+  { number: "03", label: "PUBLIC", color: COLORS.ivoireEteint },
 ];
 
 /* Six photos, douze colonnes et huit rangées : la mosaïque se pose par
@@ -310,7 +310,7 @@ export default function NubiNightPage() {
               <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#B155DD]" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
-                Cotonou · Bénin · Every Night
+                Cotonou · Bénin · Tous les soirs
               </span>
             </motion.div>
 
@@ -337,7 +337,7 @@ export default function NubiNightPage() {
                   rotate={2}
                   className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
                 >
-                  AFTER
+                  TOMBÉE
                 </StrangeWord>
               </div>
 
@@ -347,7 +347,7 @@ export default function NubiNightPage() {
                   rotate={-1}
                   className="font-revolve text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
                 >
-                  DARK
+                  DE NUIT
                 </StrangeWord>
 
                 <motion.span
@@ -422,7 +422,7 @@ export default function NubiNightPage() {
         <div className="absolute bottom-10 right-6 z-10 hidden md:block">
           <div className="flex items-center gap-4 [writing-mode:vertical-rl]">
             <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/60">
-              Music · Food · People · Energy
+              Musique · Cuisine · Public · Énergie
             </span>
 
             <span className="h-20 w-px bg-gradient-to-b from-transparent via-ivoire/50 to-transparent" />
@@ -440,8 +440,8 @@ export default function NubiNightPage() {
 
       {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
           un bandeau blanc plein travers la nuit de la page, avec ses mots en
-          boucle, cassait le contre-jour du hero et de « NOT JUST A NIGHT. ».
-          Rien ne la remplace — la page descend du noir au noir. */}
+          boucle, cassait le contre-jour du hero et de « BIEN PLUS QU'UNE
+          NUIT. ». Rien ne la remplace — la page descend du noir au noir. */}
       <section className="relative overflow-hidden py-28 md:py-40">
         <Glow color={COLORS.vert} opacity="40" size={450} className="right-[-20%] top-[10%]" />
         <Glow color={COLORS.argent} opacity="14" size={400} className="bottom-[-20%] left-[-15%]" />
@@ -452,15 +452,15 @@ export default function NubiNightPage() {
               <div className="mb-6 flex items-center gap-4">
                 <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#46BCE4]" />
 
-                <Eyebrow tone="ivoire">About NUBI</Eyebrow>
+                <Eyebrow tone="ivoire">À propos de NUBI</Eyebrow>
               </div>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                NOT
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                BIEN
                 <br />
-                JUST
+                PLUS QU&apos;UNE
                 <br />
-                <span className="text-metal-violet">A NIGHT.</span>
+                <span className="text-metal-violet">NUIT.</span>
               </Display>
             </div>
 
@@ -508,9 +508,9 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="01 / Eat"
-              title="THE"
-              accent="MENU."
+              eyebrow="01 / La carte"
+              title="LA"
+              accent="CARTE."
               tone="or"
             />
 
@@ -706,10 +706,10 @@ export default function NubiNightPage() {
         >
           <div className="nubi-shell">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                FEEL
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                RESSENS
                 <br />
-                THE<span className="text-lumiere"> NIGHT.</span>
+                LA<span className="text-lumiere"> NUIT.</span>
               </Display>
 
               <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
@@ -729,9 +729,9 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="mb-20 flex items-end justify-between">
             <SectionHeading
-              eyebrow="02 / Experience"
-              title="NUBI"
-              accent="NIGHTS."
+              eyebrow="02 / L'expérience"
+              title="LES NUITS"
+              accent="NUBI."
               tone="lumiere"
             />
 
@@ -791,13 +791,13 @@ export default function NubiNightPage() {
           <div className="grid gap-14 md:grid-cols-[1fr_0.7fr] md:items-end">
             <div>
               <Eyebrow tone="lumiere" className="mb-6">
-                03 / Book your night
+                03 / Réservez votre nuit
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                LET&apos;S
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                ON
                 <br />
-                GO<span className="text-or">.</span>
+                Y VA<span className="text-or">.</span>
               </Display>
             </div>
 
@@ -840,12 +840,12 @@ export default function NubiNightPage() {
                 Trouver NUBI
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
-                SEE
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                ON
                 <br />
-                YOU
+                SE VOIT
                 <br />
-                <span className="text-metal">THERE.</span>
+                <span className="text-metal">CHEZ NOUS.</span>
               </Display>
             </div>
 
@@ -892,6 +892,7 @@ export default function NubiNightPage() {
         lead="Une table, une musique, une énergie. La salle, la scène et les sons s'ouvrent aussi en exclusivité, pour vos nuits privées."
         cta="Privatiser la boîte"
         ctaHref="/privatisation"
+        surface="nuit"
       />
     </main>
   );

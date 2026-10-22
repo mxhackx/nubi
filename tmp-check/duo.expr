@@ -1,0 +1,12 @@
+(() => {
+  const secs = [...document.querySelectorAll("main section")].filter((s) => /min-h-\[92vh\]/.test(s.className));
+  if (!secs.length) return "PAS_DE_PAGEHERO";
+  const hex = (c) => { const m = c.match(/[\d.]+/g); if (!m) return c; if (c.startsWith("oklab")) return c.slice(0, 26); return "#" + m.slice(0,3).map((v)=>Number(v).toString(16).padStart(2,"0")).join(""); };
+  return secs.map((s) => {
+    const h1 = s.querySelector("h1");
+    const t = getComputedStyle(h1).color;
+    const sp = [...h1.querySelectorAll("span")].filter((e) => e.textContent.trim().length > 1);
+    const eye = s.querySelector("span");
+    return `titre ${hex(t)} | accent ${sp.map((e)=>hex(getComputedStyle(e).color)+` "${e.textContent.trim().slice(0,18)}"`).join(", ") || "aucun"}`;
+  }).join("\n");
+})();

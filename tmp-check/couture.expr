@@ -1,0 +1,29 @@
+(() => {
+  const main = document.querySelector("main") || document.body;
+  const secs = [...main.querySelectorAll("section[id], section")].filter(
+    (s) => s.getBoundingClientRect().height > 40
+  );
+  const out = [];
+  let totalVide = 0;
+  let prev = null;
+  for (const s of secs) {
+    const r = s.getBoundingClientRect();
+    const st = getComputedStyle(s);
+    if (prev) {
+      const gap = Math.round(r.top + scrollY - (prev.el.getBoundingClientRect().bottom + scrollY));
+      totalVide += Math.max(0, gap);
+      out.push(
+        `jointure -> #${s.id || "(sans id)"} = ${gap}px  | ${prev.id || "(sans id)"} bas=${st.paddingTop}`
+      );
+    }
+    prev = { el: s, id: s.id };
+    out.push(
+      `#${s.id || "(sans id)"} h=${Math.round(r.height)} padTop=${st.paddingTop} padBot=${st.paddingBottom} top=${Math.round(r.top + scrollY)}`
+    );
+  }
+  const docH = Math.round(main.getBoundingClientRect().height);
+  return [
+    `vw=${innerWidth} page=${docH}px sections=${secs.length} sommeJointures=${totalVide}px`,
+    ...out,
+  ].join("\n");
+})()

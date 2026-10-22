@@ -59,7 +59,7 @@ export const SITE_ORIGIN = productionOrigin();
 
 export const SITE_NAME = "NUBI";
 
-export const SITE_TITLE = "NUBI — Bar · Restaurant · Nightlife à Cotonou";
+export const SITE_TITLE = "NUBI — Bar · Restaurant · Club à Cotonou";
 
 export const SITE_DESCRIPTION =
   "NUBI est une expérience nocturne premium à Cotonou : gastronomie, cocktails signatures et vie nocturne dans un univers élégant et immersif.";

@@ -1,6 +1,42 @@
 @import "tailwindcss";
 
 /* =========================================================
+   LA FACE CREATORS TYPE — DÉCLARÉE, PLUS MENÉE
+   =========================================================
+
+   Elle a été le display du lieu le temps d'une journée (2026-10-22), puis
+   rendue à Revolve sur ordre (« remet revolve »). La face reste déclarée ici,
+   avec son `unicode-range`, pour que la chaîne de `--font-display` soit seule
+   à rejouer l'essai.
+
+   Déclarée à la main, et non par `next/font` : le localFont de Next ne sait
+   pas poser de `unicode-range`, et il en faut un.
+
+   Mesure sur `public/creators-type-demo.otf` (la « Free Demo » de la fonderie,
+   62 glyphes) : sa table de caractères revendique les treize accents latins,
+   mais chacun pointe sur le glyphe non accentué — `U+00E9` dessine le glyphe
+   `e`, `U+00C0` le glyphe `A`. Le navigateur ne voit donc aucun manque : il
+   rend la lettre, sans accent, et le titre s'écrit faux (« L'experience »,
+   « Evenements »). Aucun repli ne peut corriger ce qui n'est pas déclaré
+   absent.
+
+   Le `unicode-range` ci-dessous ne revendique DONC que les glyphes réellement
+   dessinés : les lettres ASCII, la virgule, le point, l'espace. Tout le reste
+   — accents, chiffres, apostrophe, `&`, deux-points, `·`, trait d'union —
+   descend dans la chaîne de `--font-display`. Aujourd'hui cette chaîne mène
+   par Revolve, qui dessine donc tout ; si Creators Type reprenait la tête,
+   elle ne garderait que les ASCII nus et Revolve resterait en dessous comme
+   porteuse d'accents. */
+@font-face {
+  font-family: "Creators Type";
+  src: url("/creators-type-demo.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+002C, U+002E, U+0041-005A, U+0061-007A, U+00A0;
+}
+
+/* =========================================================
    NUBI — NÉON ET CRISTAL
 
    Loi du 2026-10-18, remise à l'identique le 2026-10-19 : ce qu'on lit est
@@ -510,8 +546,15 @@
   --nubi-filet-survol: 52%;
   /* Le chrome est la nuit elle-même : un déroulant posé sur l'encre. */
   --nubi-chrome: var(--nubi-noir);
-  /* La marque est déjà blanche : sur la nuit, aucun filtre. */
-  --nubi-marque: none;
+  /* La marque se VIRe en blanc. Loi du 2026-10-22 : « quand le logo est sur
+     des fonds qui ne sont pas blancs, je préfère qu'il soit en blanc ». Le PNG
+     `/logo.png` n'est pas blanc — son encre native est un bois à 154/113/83.
+     Tant que la portée ne disait que `none`, la marque se montrait cuivrée sur
+     toute nuit, y compris là où le jour la rend noire d'un `brightness(0)`.
+     Deux filtres, dans cet ordre : éteindre à l'encre, puis retourner au
+     blanc. Le jeton unique tient toujours — le chrome et le fronton prennent
+     la valeur de leur surface, jamais une classe posée à la main. */
+  --nubi-marque: brightness(0) invert(1);
 }
 
 /* =========================================================
@@ -728,6 +771,47 @@
   color: var(--nubi-ecriture-accent);
 }
 
+/* LOI DU 2026-10-22 — UN TITRE NE SE PEINT PAS DE DEUX COULEURS.
+   « à certains endroits, pour un même texte, tu as mélangé le blanc et le
+   violet, je ne kiffe pas ». Scanné dans le DOM : six frontons écrivaient
+   `#ffffff` sur leur première ligne et `#b155dd` sur la seconde (`/carte`
+   « servons. », `/contact` « ensemble. », `/about` « Une culture. »,
+   `/privatisation` « rien que pour vous. », `/book` « votre soirée. », et la
+   sortie de `/club` « commence. »), pendant que leur propre surtitre était
+   déjà argent. Le violet de `--nubi-or` est la couleur de ce qu'on POUSSE
+   (loi du 2026-10-18 : ce qu'on lit est bleu, ce qu'on pousse est violet) ;
+   sur une surface de nuit le bleu ne descend pas — 3,06 sur l'encre — et
+   l'autre valeur de la maison sur ce fond est donc l'argent de `lumiere`,
+   celui que `/galerie` employait déjà pour son accent, et que `/terrasse`
+   rend à son or.
+
+   La règle ne regarde que la SECONDE LIGNE d'un titre, marquée à
+   `nubi-accent-titre` dans les primitives : les plaques, les filets de
+   saisie, les survols et les pastilles `or` restent au violet, et le jour
+   garde son bleu — une surface claire ne porte pas ces frontons. Écrite hors
+   couche, comme la règle du bouton plein juste au-dessus, elle tient devant
+   l'utilitaire posé sur le même `span`.
+
+   Elle ne se demande PAS par une liste d'ancêtres sombres. Mesuré le 22-10 :
+   la racine de l'application porte `bg-noir` (`flex min-h-screen flex-col
+   bg-noir text-ivoire`), donc toute liste de surfaces colorait aussi les onze
+   bandeaux de jour — leur accent passait du bleu validé `#2f5f9e` à l'argent
+   profond `#4a5661`, un fond clair n'ayant jamais dû porter ces frontons. Le
+   marqueur se pose donc À LA SOURCE, dans la primitive, et seulement là où la
+   bande est sombre : `PageHero` (fronton de nuit par construction) et
+   `ReserveBanner` quand `surface="nuit"`. */
+.nubi-accent-titre {
+  color: var(--nubi-lumiere);
+}
+
+/* La boîte est le seul lieu dont la couleur pleine EST le violet : chez elle
+   l'accent d'un titre n'est pas une teinte empruntée à la marque, c'est son
+   néon. Il reste donc à `or`, que la portée `.nubi-club` rend à
+   `--nubi-violet-clair` — alors que son `lumiere` à elle est le ciel. */
+.nubi-club .nubi-accent-titre {
+  color: var(--nubi-or);
+}
+
 /* =========================================================
    L'AGENDA — LE DERNIER ROYAUME DU CIEL HORS DES TROIS LIEUX
 
@@ -792,33 +876,44 @@
   --nubi-halo: var(--nubi-ciel-clair);
 }
 
-/* Le dehors : le ciel mène, l'or du sunset vient avec lui — et rien d'autre.
-   La terrasse est purement bleue et or. Les deux rôles des BOUTONS
-   (`table`, `dehors`) y sont donc rendus eux aussi au bleu et à l'or : un
-   bouton qui parlerait d'une autre scène prend malgré tout la couleur du
-   lieu, comme partout ailleurs sur la page. Une valeur par surface, la
-   claire sur l'encre et sa profondeur sur le jour ; `--nubi-ecriture-accent`
-   suit l'aplat, jamais l'appel. */
+/* LE DEHORS N'A PLUS DE CIEL — loi du 2026-10-22 : « retire le bleu aqua sur
+   la page terrasses ».
+
+   Le dehors est désormais OR et MER : l'or du sunset mène l'écriture d'accent
+   et les aplats, la nuit de mer `#0d2530` tient le fond, et l'argent reste le
+   métal du décor. La famille `ciel` (#46bce4, #2d7f9d, #1b4a5c) ne descend
+   plus dans aucun rôle de cette portée — ni écriture, ni halo, ni nappes, ni
+   survols. Mesuré avant le retrait, l'aqua `rgb(70,188,228)` tenait quatre
+   écritures (l'eyebrow « NUBI · Cotonou · Terrasse », le « NUBI » du hero,
+   son second versant « Au soleil. », l'accroche de la bande horaires) plus
+   `rgb(27,74,92)` sur « le vent, » / « hors de la ville. ».
+
+   Les deux rôles des BOUTONS (`table`, `dehors`) suivent l'or comme le reste :
+   un bouton qui parlerait d'une autre scène prend malgré tout la couleur du
+   lieu. Une valeur par surface — la claire sur l'encre (9,4 : AA et AAA pour
+   un titre), la profonde sur le blanc (4,5) ; `--nubi-ecriture-accent` suit
+   l'aplat, jamais l'appel. */
 .nubi-terrasse {
   --nubi-or: var(--nubi-dore-clair);
   --nubi-plaque: var(--nubi-dore-clair);
-  --nubi-lumiere: var(--nubi-ciel-clair);
-  /* LE DEHORS GARDE SON CIEL (loi du 2026-10-06) : la nappe floue y reste
-     bleue, parce que le bleu n'a jamais été là une nuance de décor importée
-     mais la couleur du lieu. */
-  --nubi-halo: var(--nubi-ciel-clair);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-clair);
+  /* Le halo est du décor, et le décor du dehors est désormais de l'or : posé
+     sur une section pleine à 22-35 %, il n'a plus de bleu à y apporter. Sur une
+     photo il n'a toujours aucun emploi — la loi du 2026-10-17 reste écrite dans
+     `nubi-ui.tsx`, le cercle y est retiré. */
+  --nubi-halo: var(--nubi-dore-clair);
+  --nubi-vert: var(--nubi-dore);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-clair);
-  --nubi-accent-in: var(--nubi-ciel);
-  --nubi-accent-soft: var(--nubi-ciel-profond);
+  --nubi-accent-in: var(--nubi-dore);
+  --nubi-accent-soft: var(--nubi-dore-profond);
   --nubi-ecriture-accent: var(--nubi-encre);
   --nubi-table: var(--nubi-dore-clair);
-  --nubi-table-nu: var(--nubi-ciel-clair);
-  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-clair);
   --nubi-dehors-nu: var(--nubi-dore-clair);
   /* Le second métal du dehors est de l'argent PUR, jamais l'alliage lilac
-     du site — voir la loi « la terrasse est purement bleue et or ». */
+     du site — voir la loi du 2026-10-22 « le dehors est or et mer ». */
   --nubi-metal-violet: var(--nubi-argent-clair);
   --nubi-reflet: rgb(238 243 247 / 0.34);
 }
@@ -829,22 +924,23 @@
    la racine de la page garderait l'or clair mesuré pour l'encre — 1,5 sur
    le blanc, donc rien. Deux classes (0,2,0) départagent les deux marques
    sans toucher à leur ordre d'écriture, et l'or y reprend sa valeur profonde
-   (4,5 sur le blanc) pendant que le ciel prend la sienne (8,6). */
+   (4,5 sur le blanc) — le ciel qui tenait 8,6 est retiré de la page (loi du
+   2026-10-22). */
 .nubi-terrasse.nubi-jour {
   --nubi-or: var(--nubi-dore-profond);
   --nubi-plaque: var(--nubi-dore-profond);
-  --nubi-lumiere: var(--nubi-ciel-profond);
-  --nubi-halo: var(--nubi-ciel);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-profond);
+  --nubi-halo: var(--nubi-dore);
+  --nubi-vert: var(--nubi-dore-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-profond);
-  --nubi-accent-in: var(--nubi-ciel-profond);
-  --nubi-accent-soft: var(--nubi-ciel);
+  --nubi-accent-in: var(--nubi-dore-profond);
+  --nubi-accent-soft: var(--nubi-dore);
   --nubi-ecriture-accent: var(--nubi-blanc);
   --nubi-table: var(--nubi-dore-profond);
-  --nubi-table-nu: var(--nubi-ciel);
-  --nubi-dehors: var(--nubi-ciel-profond);
-  --nubi-dehors-nu: var(--nubi-ciel);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-profond);
+  --nubi-dehors-nu: var(--nubi-dore);
   --nubi-reflet: rgb(13 37 48 / 0.1);
 
   /* PAS DE NOIR SUR LE DEHORS (loi du 2026-10-05 : « dans la page terrasse,
@@ -869,14 +965,15 @@
 
   /* L'argent remplace le violet comme second métal du jour, jusque dans
      l'écriture éteinte : `mauve #876C8B` est une teinte violet-gris, elle
-     n'a plus sa place sur cette page. Le bleu, lui, reste le bleu.
+     n'a plus sa place sur cette page. Le bleu de ciel n'y a plus sa place non
+     plus — loi du 2026-10-22 : le dehors ne dit plus que l'or et la mer.
 
      `metal-violet` NON PLUS : c'est l'alliage d'argent et de néon du site,
      et le Néon de loi du 2026-10-06 (« un violet un peu plus sombre, comme
      celui des photos ») l'a rendu franchement lilac (#C3A1E2). Sur le
-     dehors, le second métal est donc de l'argent pur — la loi « la terrasse
-     est purement bleue et or » est écrite dans les tokens, pas seulement
-     dans l'absence de classe : rien ne peut plus y déborder en violet. */
+     dehors, le second métal est donc de l'argent pur — la loi « le dehors est
+     or et mer » est écrite dans les tokens, pas seulement dans l'absence de
+     classe : rien ne peut plus y déborder en violet comme en aqua. */
   --nubi-ivoire-eteint: var(--nubi-argent-profond);
   --nubi-metal-violet: var(--nubi-argent-profond);
 }
@@ -892,23 +989,24 @@
 .nubi-terrasse [class*="text-noir"] {
   --nubi-or: var(--nubi-dore-profond);
   --nubi-plaque: var(--nubi-dore-profond);
-  --nubi-lumiere: var(--nubi-ciel-profond);
-  --nubi-halo: var(--nubi-ciel);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-profond);
+  --nubi-halo: var(--nubi-dore);
+  --nubi-vert: var(--nubi-dore-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-profond);
-  --nubi-accent-in: var(--nubi-ciel-profond);
-  --nubi-accent-soft: var(--nubi-ciel);
+  --nubi-accent-in: var(--nubi-dore-profond);
+  --nubi-accent-soft: var(--nubi-dore);
   --nubi-ecriture-accent: var(--nubi-blanc);
   --nubi-table: var(--nubi-dore-profond);
-  --nubi-table-nu: var(--nubi-ciel);
-  --nubi-dehors: var(--nubi-ciel-profond);
-  --nubi-dehors-nu: var(--nubi-ciel);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-profond);
+  --nubi-dehors-nu: var(--nubi-dore);
   --nubi-reflet: rgb(13 37 48 / 0.1);
 }
 
-/* Le cadre photo, la carte de nuit, le panneau bleu : l'or y reprend sa
-   lumière et le bleu de mer devient la réponse au survol.
+/* Le cadre photo, la carte de nuit, le panneau sombre : l'or y reprend sa
+   lumière, et sa lumière devient la réponse au survol — plus le bleu de mer
+   (loi du 2026-10-22).
 
    Le métal aussi. `--nubi-metal` est rendu par la page de jour à l'argent
    PROFOND (6,2–7,0 sur la porcelaine) ; posé tel quel sur une bande de mer
@@ -923,17 +1021,17 @@
 .nubi-terrasse [class*="bg-panneau"] {
   --nubi-or: var(--nubi-dore-clair);
   --nubi-plaque: var(--nubi-dore-clair);
-  --nubi-lumiere: var(--nubi-ciel-clair);
-  --nubi-halo: var(--nubi-ciel-clair);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-clair);
+  --nubi-halo: var(--nubi-dore-clair);
+  --nubi-vert: var(--nubi-dore);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-clair);
-  --nubi-accent-in: var(--nubi-ciel);
-  --nubi-accent-soft: var(--nubi-ciel-profond);
+  --nubi-accent-in: var(--nubi-dore);
+  --nubi-accent-soft: var(--nubi-dore-profond);
   --nubi-ecriture-accent: var(--nubi-encre);
   --nubi-table: var(--nubi-dore-clair);
-  --nubi-table-nu: var(--nubi-ciel-clair);
-  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-clair);
   --nubi-dehors-nu: var(--nubi-dore-clair);
   --nubi-metal: var(--nubi-argent-clair);
   --nubi-metal-violet: var(--nubi-argent-clair);
@@ -963,25 +1061,25 @@
    Réparé comme le reste, par tokens et par portée, sans toucher aux pages :
    les deux proxies d'ivoire reprennent ici les valeurs qu'ils auraient dû
    hériter — le jour de l'or profond (4,5 sur le blanc, la valeur de la page)
-   et le bleu profond, l'argent du décor ; et sous une bande sombre du dehors,
-   la même bête reprend l'or clair (11,0 sur la nuit de mer). Les deux règles
+   et sa lumière (2,6) pour les filets ; et sous une bande sombre du dehors,
+   la même bête reprend l'or clair (9,4 sur la nuit de mer). Les deux règles
    font trois marques (0,3,0), battent donc la liste globale à une (0,1,0), et
    l'ordre d'écriture départage les deux : la nuit est dite après le jour. */
 .nubi-terrasse.nubi-jour :is([class~="text-ivoire"], [class~="text-blanc"]) {
   --nubi-or: var(--nubi-dore-profond);
   --nubi-plaque: var(--nubi-dore-profond);
-  --nubi-lumiere: var(--nubi-ciel-profond);
-  --nubi-halo: var(--nubi-ciel);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-profond);
+  --nubi-halo: var(--nubi-dore);
+  --nubi-vert: var(--nubi-dore-profond);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-profond);
-  --nubi-accent-in: var(--nubi-ciel-profond);
-  --nubi-accent-soft: var(--nubi-ciel);
+  --nubi-accent-in: var(--nubi-dore-profond);
+  --nubi-accent-soft: var(--nubi-dore);
   --nubi-ecriture-accent: var(--nubi-blanc);
   --nubi-table: var(--nubi-dore-profond);
-  --nubi-table-nu: var(--nubi-ciel);
-  --nubi-dehors: var(--nubi-ciel-profond);
-  --nubi-dehors-nu: var(--nubi-ciel);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-profond);
+  --nubi-dehors-nu: var(--nubi-dore);
   --nubi-metal: var(--nubi-argent-profond);
   --nubi-metal-violet: var(--nubi-argent-profond);
   --nubi-ivoire-eteint: var(--nubi-argent-profond);
@@ -1000,17 +1098,17 @@
   :is([class~="text-ivoire"], [class~="text-blanc"]) {
   --nubi-or: var(--nubi-dore-clair);
   --nubi-plaque: var(--nubi-dore-clair);
-  --nubi-lumiere: var(--nubi-ciel-clair);
-  --nubi-halo: var(--nubi-ciel-clair);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-clair);
+  --nubi-halo: var(--nubi-dore-clair);
+  --nubi-vert: var(--nubi-dore);
   --nubi-vert-profond: var(--nubi-nuit-profond);
   --nubi-accent: var(--nubi-dore-clair);
-  --nubi-accent-in: var(--nubi-ciel);
-  --nubi-accent-soft: var(--nubi-ciel-profond);
+  --nubi-accent-in: var(--nubi-dore);
+  --nubi-accent-soft: var(--nubi-dore-profond);
   --nubi-ecriture-accent: var(--nubi-encre);
   --nubi-table: var(--nubi-dore-clair);
-  --nubi-table-nu: var(--nubi-ciel-clair);
-  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-clair);
   --nubi-dehors-nu: var(--nubi-dore-clair);
   --nubi-metal: var(--nubi-argent-clair);
   --nubi-metal-violet: var(--nubi-argent-clair);
@@ -1019,14 +1117,16 @@
 }
 
 /* Le voile du jour ne prend pas le violet de la boîte quand il se pose sur
-   la terrasse : sa nappe haute devient le bleu du ciel, sa nappe basse l'or
-   bas du soleil. Écrit hors couche, comme `nubi-voile-jour`, et à deux
-   classes — il la bat donc où qu'elle soit écrite. */
+   la terrasse, et il ne prend plus son bleu non plus (loi du 2026-10-22) :
+   ses deux nappes sont désormais la lumière haute et l'or bas du soleil. La
+   nappe du haut passe donc à l'or, à la valeur du bas. Écrit hors couche,
+   comme `nubi-voile-jour`, et à deux classes — il la bat où qu'elle soit
+   écrite. */
 .nubi-terrasse .nubi-voile-jour {
   background:
     radial-gradient(
       110% 70% at 50% -10%,
-      rgb(70 188 228 / 0.16),
+      rgb(226 196 123 / 0.14),
       transparent 62%
     ),
     radial-gradient(
@@ -1042,16 +1142,17 @@
 
    Le panneau de jour pose son pied dans le violet (`rgb(19 9 50)`, l'encre
    de la boîte) et son survol s'allume au néon (`rgb(139 23 212)`) : deux
-   fenêtres de couleur importée sur une page qui n'a que le ciel, la mer et
-   l'or. Ici le panneau respire l'argent — la nappe du milieu devient
+   fenêtres de couleur importée sur une page qui n'a que la mer et l'or. Ici
+   le panneau respire l'argent — la nappe du milieu devient
    l'argent de la page, tenue de 34 % — et son pied devient l'encre de mer,
    à 5 %. Le filet se pose sur la même encre. Écrit hors couche et à deux
    classes : `.nubi-glass-jour` est en couche `components`, il perd donc où
    que ce soit écrit ; et la règle de survol du site (quatre classes) est
    battue par la nôtre, qui en a cinq.
 
-   Le bleu, lui, ne bouge pas : c'est `--nubi-ciel-profond` qui répond sous
-   la main, comme partout sur cette page.
+   Sous la main, c'est l'or profond du lieu qui répond (`rgb(138,106,30)` à
+   40 %), depuis la loi du 2026-10-22 qui retire le bleu aqua de la page ; le
+   filet tenait `rgb(27,74,92)`, la valeur du ciel.
 
    Le filet de survol est dit ICI, pas dans le markup. Ces deux règles sont
    hors couche : une utilitaire `hover:border-*` posée sur un panneau de la
@@ -1071,7 +1172,7 @@
 .nubi-terrasse .group:hover :is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil),
 .nubi-terrasse .group:is(.nubi-glass, .nubi-glass-jour):not(.nubi-seuil):hover,
 .nubi-terrasse :is(.nubi-glass, .nubi-glass-jour):hover {
-  border-color: rgb(27 74 92 / 0.4);
+  border-color: rgb(138 106 30 / 0.4);
 }
 
 /* LA BALAYURE D'OUVERTURE AUSSI SE MET À L'OR (loi du 2026-10-06 : « sur la
@@ -1103,7 +1204,8 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    — la griffe de la boîte — ne se promène plus dans les pages des trois
    espaces : chacun ne dit que sa couleur à lui, tenue par l'argent.
 
-   · Le dehors (`.nubi-terrasse`) : le ciel, la mer et l'or. Écrit plus haut.
+   · Le dehors (`.nubi-terrasse`) : l'or et la mer, plus de ciel (loi du
+     2026-10-22). Écrit plus haut.
    · Les tables (`.nubi-table`) : la braise et l'argent, plus une goutte de
      violet nulle part. `or` y prend le rouge-vin (9,0 sur le blanc de la
      marque), et ses bandeaux sombres le rouge clair (7,4 sur la nuit de
@@ -1111,8 +1213,8 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    · La boîte (`.nubi-club`) : exception écrite dans la réponse à la demande
      (« néon conservé »). Chez elle, le néon RESTE la seule écriture
      d'accent ; seul son décor — nappes, filets secondaires, écritures
-     faibles — prend l'argent, et son bleu de piste survit comme celui du
-     dehors.
+     faibles — prend l'argent, et son bleu de piste lui reste propre : le
+     dehors l'a rendu le 2026-10-22.
 
    Une portée par lieu sur le `<main>` de la page ; les bandeaux sombres
    d'une page claire reprennent la valeur lisible sur l'encre, comme partout.
@@ -1231,9 +1333,10 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    la sélection tiennent par leurs règles propres, plus bas.
 ========================================================= */
 
-/* Le dehors : la nuit tombe vers le bleu de la mer et l'or du sunset
-   remplace le néon. Deux valeurs seulement s'y lisent — l'or clair sur la
-   nuit de mer (11,0), le bleu de mer en réponse de survol (8,5). */
+/* Le dehors : la plaque du coin ne dit plus que l'or du sunset — le bleu de
+   mer en réponse de survol est retiré avec le reste de la famille (loi du
+   2026-10-22). Une seule valeur s'y lit : l'or clair sur la nuit de mer
+   (9,4), et sa lumière #c9a349 en réponse de survol (6,7). */
 body:has(main.nubi-terrasse) .nubi-flotte,
 body:has(main.nubi-terrasse) .nubi-flotte * {
   --nubi-noir: var(--nubi-nuit-mer);
@@ -1244,25 +1347,25 @@ body:has(main.nubi-terrasse) .nubi-flotte * {
   --nubi-ivoire-eteint: var(--nubi-perle);
   --nubi-or: var(--nubi-dore-clair);
   --nubi-plaque: var(--nubi-dore-clair);
-  --nubi-lumiere: var(--nubi-ciel-clair);
-  --nubi-vert: var(--nubi-ciel-profond);
+  --nubi-lumiere: var(--nubi-dore-clair);
+  --nubi-vert: var(--nubi-dore);
   --nubi-vert-profond: var(--nubi-nuit-mer);
   --nubi-ecriture-accent: var(--nubi-encre);
   --nubi-table: var(--nubi-dore-clair);
-  --nubi-table-nu: var(--nubi-ciel-clair);
-  --nubi-dehors: var(--nubi-ciel-clair);
+  --nubi-table-nu: var(--nubi-dore);
+  --nubi-dehors: var(--nubi-dore-clair);
   --nubi-dehors-nu: var(--nubi-dore-clair);
   --nubi-reflet: rgb(238 243 247 / 0.34);
 }
 
 /* Le fil du haut, la jauge de lecture : il descendait du violet vers le
-   bleu, il descend ici de l'or vers le bleu — la couleur du lieu se lit
-   aussi sur un pixel. */
+   bleu, il descend de l'or sombre vers l'or clair — la couleur du lieu se
+   lit aussi sur un pixel. */
 body:has(main.nubi-terrasse) .nubi-jauge {
   background-image: linear-gradient(
     90deg,
     var(--nubi-dore),
-    var(--nubi-ciel-clair)
+    var(--nubi-dore-clair)
   );
 }
 
@@ -1314,10 +1417,12 @@ body:has(main.nubi-club) .nubi-flotte * {
 }
 
 /* La sélection suit le lieu, elle aussi : deux mots surlignés sur la
-   terrasse ne peuvent pas virer au violet de la boîte. */
+   terrasse ne peuvent pas virer au violet de la boîte — ni au bleu aqua,
+   depuis la loi du 2026-10-22. L'or profond tient 5,1 avec son écriture
+   blanche. */
 body:has(main.nubi-terrasse) ::selection,
 body:has(main.nubi-terrasse)::selection {
-  background: var(--nubi-ciel-profond);
+  background: var(--nubi-dore-profond);
   color: var(--nubi-blanc);
 }
 
@@ -1408,6 +1513,13 @@ body:has(main.nubi-table)::selection {
   --radius-carte: 0rem;
   --radius-cadre: 0rem;
 
+  /* REVOLVE MÈNE, COMME AVANT (retour du 2026-10-22, « remet revolve »). La
+     chaîne était passée à Creators Type le matin même ; elle revient à sa
+     porteuse d'origine, Poppins en dernier lit. `Creators Type` n'est plus
+     appelée ici : sa face `@font-face` reste déclarée en tête de feuille, et
+     son `unicode-range` ne demanderait que les 62 glyphes réellement dessinés
+     de la démo — une ligne à remettre en tête de cette chaîne pour rejouer
+     l'essai. */
   --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-impact: var(--font-anton), var(--font-poppins), sans-serif;
@@ -1466,8 +1578,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Le display de la charte (Creators Type Wavy) est rendu par Revolve,
-   seule police signature disponible localement. */
+/* REVOLVE MÈNE DE NOUVEAU (retour du 2026-10-22, « remet revolve »). La
+   même journée avait vu le display passer à Creators Type ; le fichier est
+   posé, la face déclarée, et le rendu n'a pas plu. `--font-display` est
+   revenu sur `--font-revolve`, et la face Creators Type reste déclarée en
+   tête de feuille — un seul nom à replacer dans la chaîne pour rejouer
+   l'essai, et rien de plus.
+
+   Ce que la tentative laisse derrière elle, et qui n'est pas un détail : le
+   démo free de Creators Type N'ALIE PAS les accents sur les lettres nues
+   (« l'expérience » rendait « l'experience »). Si l'essai est rejoué, le
+   `unicode-range` restrictif de sa `@font-face` doit rester — et il ne peut
+   pas être posé par `next/font/local`, qui ne le connaît pas.
+
+   Le nom du jeton reste `--font-revolve` — et donc la classe `font-revolve` —
+   parce que le renommer serait une réécriture de ~80 usages pour un gain
+   nominatif. Ce que la classe rend vraiment se lit dans `--font-display`,
+   pas dans son nom. */
 .font-revolve {
   font-family: var(--font-display);
 }
@@ -2072,12 +2199,15 @@ body {
     linear-gradient(180deg, var(--nubi-nuit-profond), var(--nubi-violet-profond));
 }
 
-/* Le jour de la terrasse : le blanc froid qui monte vers le bleu du ciel. */
+/* Le jour du dehors : le blanc froid qui monte vers l'or bas du soleil. Son
+   nom reste `ciel` — c'est celui de la bande, pas celui de sa couleur : la
+   famille aqua est retirée de la terrasse par la loi du 2026-10-22, et cette
+   nappe est la seule que la page portait encore en bleu. */
 .nubi-voile-ciel {
   background:
     radial-gradient(
       110% 70% at 50% -10%,
-      rgb(70 188 228 / 0.16),
+      rgb(226 196 123 / 0.16),
       transparent 62%
     ),
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
@@ -3056,6 +3186,28 @@ select:focus-visible {
       animation-range: cover 62% cover 78%;
     }
 
+    /* UNE GRILLE EN TRAVÉES ne se lève pas carte par carte : ses cadres sont
+       à la même hauteur, et un seuil qui monte avec le rang en laisse deux
+       sous le voile pendant que leurs voisins pleins se montrent — mesuré le
+       2026-10-21 sur la galerie de l'accueil, à 1 440 : les cadres 7 et 8 de
+       la seconde rangée rendaient `opacity: 0` alors que les 9 à 12, hors de
+       portée de l'escalier (il s'arrête au huitième), prenaient le seuil de
+       base. Le vide se lisait dans les deux premières colonnes de la rangée
+       du bas, et le blanc de la page le traversait comme un cadre manquant.
+
+       Le geste se dit donc par RANGÉE, comme le `--rang` du quai le faisait
+       avant d'être abrogé : toute la première travée au seuil de base, la
+       suivante seize points plus bas. Le seuil le plus haut rendu ici s'atteint
+       quand le cadre a le haut à 330 px du bord supérieur de l'écran — aucun
+       cadre ne peut donc rester bloqué sous le voile. */
+    .nubi-cascade.nubi-rangees > * {
+      animation-range: cover 6% cover 22%;
+    }
+
+    .nubi-cascade.nubi-rangees > :nth-child(n + 7) {
+      animation-range: cover 14% cover 30%;
+    }
+
     /* Une photo ne se montre pas : elle se découvre, store par store. */
     .nubi-rideau {
       animation: nubi-rideau 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -3513,20 +3665,26 @@ html[data-nubi-porche="1"] body {
 
 /* --- La porte de côté : le bouton qui reste dans l'angle ---
 
-   C'est du chrome, pas du contenu. La plaque prend donc le fond de nuit
-   du site et l'accent du lieu qu'elle traverse — le néon de la boîte, l'or
-   du sunset dehors, la braise de la salle — comme le bandeau du haut et
-   celui du pied (`body:has(main.nubi-…)` plus bas). Aucune couleur de
-   marque étrangère n'y entre : le combiné de WhatsApp se lit à sa forme et
-   se colore comme tout le reste, la loi des deux températures tient jusque
-   dans un logo.
-
-   Elle est montée AU-DESSUS du store d'ouverture (70) : la porte se voit
-   dès la première venue, pendant que l'enseigne s'allume. Le tray de
-   sélection de la carte, lui, passe devant (75) — une assiette posée dans
-   l'angle ne se laisse pas masquer par un bouton. */
+   C'est du chrome, pas du contenu. Elle est montée AU-DESSUS du store
+   d'ouverture (70) : la porte se voit dès la première venue, pendant que
+   l'enseigne s'allume. Le tray de sélection de la carte, lui, passe devant
+   (75) — une assiette posée dans l'angle ne se laisse pas masquer par un
+   bouton. */
 
 .nubi-flotte {
+  /* LE VERT DE LA PORTE, PORTÉE NOMMÉE (second ordre, 2026-10-21).
+     « Le whatsapp met le en vert comme on le fait d'habitude. » La teinte
+     est celle de la marque (143°), descendue de `#25d366` (valeur 49) à
+     valeur 38 pour que le glyph blanc se lise : mesuré, le vert vif ne
+     rendait que 1,98 avec le blanc — invisible sur une plaque pleine —
+     là où `#1aa850` donne 3,11 et sa nuance d'appui 4,43.
+     Elle est déclarée ICI, sur la flotte, et nulle part dans la palette :
+     le vert reste banni du site (loi des deux températures), seul ce
+     bouton-là le porte, parce que c'est la couleur de la porte extérieure,
+     pas une couleur de NUBI. */
+  --whatsapp: #1aa850;
+  --whatsapp-nu: #0e8a45;
+
   position: fixed;
   right: clamp(1rem, 4vw, 2rem);
   bottom: clamp(1rem, 4vw, 2rem);
@@ -3535,25 +3693,31 @@ html[data-nubi-porche="1"] body {
   place-items: center;
 }
 
-/* LOI DU 2026-10-21 — « bleu, verre, blanc ». La porte de côté ne prend plus
-   la plaque du lieu : elle devient une glace — du blanc voilé, un cerne et un
-   glyph au bleu d'écriture (`--nubi-bleu`, 6,6 sur la pierre), et le fond qui
-   passe derrière se lit à travers. La pastille d'encre qu'elle était competait
-   le fronton de nuit sur l'accueil et se confondait avec le pied de page ; la
-   marque WhatsApp elle-même n'est jamais peinte ici, seule la porte compte.
-   La règle est reprise sur le survol et le focus : sans elle, `.nubi-bouton`
-   rendait sa couleur d'écriture à la première attention de la main. */
+/* Plaque pleine, écriture blanche, cerne de la même nuance : une surface
+   se dit en aplats, pas en `opacity` ni en voile. `--densite: 0` éteint la
+   glace de `.nubi-bouton` — sans cela le dégradé blanc de la glace
+   lavait le vert en dessus. La règle est reprise sur le survol et le
+   focus : sans elle, `.nubi-bouton` rendait sa couleur d'écriture à la
+   première attention de la main. */
 .nubi-flotte .nubi-bouton,
 .nubi-flotte .nubi-bouton:hover,
 .nubi-flotte .nubi-bouton:focus-visible {
-  --glace: var(--nubi-blanc);
-  --densite: 0.78;
+  --glace: var(--whatsapp);
+  --glace-nu: var(--whatsapp-nu);
+  --densite: 0;
 
-  color: var(--nubi-bleu);
-  border-color: color-mix(in oklab, var(--nubi-bleu) 28%, transparent);
+  color: var(--nubi-blanc);
+  background-color: var(--whatsapp);
+  border-color: var(--whatsapp);
   box-shadow: 0 16px 38px -16px rgb(8 9 11 / 0.42);
-  backdrop-filter: blur(12px) saturate(1.25);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+}
+
+/* Sous la main, la porte descend d'une nuance — c'est là qu'elle s'allume,
+   la glace étant déjà éteinte à l'état repos. */
+.nubi-flotte .nubi-bouton:hover,
+.nubi-flotte .nubi-bouton:focus-visible {
+  background-color: var(--whatsapp-nu);
+  border-color: var(--whatsapp-nu);
 }
 
 /* --- La grille de plats : aucun rang plus court que le premier ---
@@ -3929,3 +4093,4 @@ html[data-nubi-porche="1"] body {
     }
   }
 }
+

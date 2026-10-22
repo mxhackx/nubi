@@ -4,11 +4,21 @@
    Source unique des coordonnées, horaires et navigations.
    Ces valeurs reprennent la charte graphique et les informations
    déjà publiées du lieu ; une seule page doit les porter.
+
+   La baseline se dit en français depuis le 2026-10-22 (« les textes en
+   anglais mets les en francais »). « Nightlife » devient « Club » : le mot
+   est français, il nomme la troisième porte du lieu, et il est court — la
+   ligne se termine à droite du pied de hero, sous le bouton WhatsApp
+   flottant, qui mange ses 24 derniers pixels à 1440 px de large (bordure
+   gauche du bouton : 1337 ; bord droit de la ligne : 1361, et ce bord ne
+   bouge pas quand le texte raccourcit, la ligne est alignée à droite).
+   Le recouvrement est antérieur à la traduction ; le traduire mot à mot
+   (« Vie nocturne ») n'aurait fait que cacher trois lettres de plus.
 ========================================================= */
 
 export const NUBI = {
   name: "NUBI",
-  baseline: "Bar · Restaurant · Nightlife",
+  baseline: "Bar · Restaurant · Club",
   pitch:
     "NUBI est une expérience nocturne premium où la gastronomie, les cocktails et le lifestyle fusionnent dans un univers élégant, sensuel et cinématographique.",
   legal: "NUBI® — Cotonou, Bénin",

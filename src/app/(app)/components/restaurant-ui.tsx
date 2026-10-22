@@ -66,6 +66,21 @@ const experienceLinks: NavLink[] = [
 
    Huit écritures dans la barre, c'était cinq de trop pour une page qui s'lit
    en trois secondes. Le tiroir mobile, lui, continue de tout montrer. */
+
+/* La galerie est la seule entrée que le bandeau porte en barre ET que le
+   déroulant « L'expérience » reprend en son second étage (ordre du
+   2026-10-22). Elle est donc nommée une fois, et les deux appels la prennent
+   par référence : deux objets littéraux séparés seraient deux écritures à
+   faire concorder à la main.
+
+   La galerie n'est pas un quatrième univers : c'est le regard que l'on porte
+   sur les trois. */
+const navGalerie: NavLink = {
+  name: "Galerie",
+  href: "/galerie",
+  icon: Camera,
+};
+
 const navBarre: NavLink[] = [
   {
     name: "Accueil",
@@ -82,14 +97,7 @@ const navBarre: NavLink[] = [
     href: "/blog",
     icon: BookOpen,
   },
-  {
-    /* La galerie n'est pas un quatrième univers : c'est le regard que l'on
-       porte sur les trois. Elle se place après l'agenda, avant la
-       privatisation, parce qu'elle montre le lieu avant d'en parler. */
-    name: "Galerie",
-    href: "/galerie",
-    icon: Camera,
-  },
+  navGalerie,
 ];
 
 const navPrivatisation: NavLink = {
@@ -110,6 +118,14 @@ const navFormalites: NavLink[] = [
     icon: MapPin,
   },
 ];
+
+/* L'étage « Le lieu » du déroulant, à la place des formalités. Ordre du
+   2026-10-22 : « dans L'expérience, à la place de Contact, mets Galerie ».
+   Contact n'est pas retiré du chrome — le tiroir mobile le parcourt encore
+   (`mainNavLinks`), le pied le porte, et `/contact` reste sa page. C'est le
+   panneau qui change d'étage : il montre ce qu'on regarde (la galerie) avant
+   ce qu'on écrit. */
+const navLieu: NavLink[] = [navGalerie, navFormalites[1]];
 
 /* La liste complète, dans l'ordre de visite : le tiroir mobile et toute
    reprise future la parcourent entière. */
@@ -266,7 +282,7 @@ export function Header() {
   /* Le déclencheur s'allume pour tout ce que son panneau porte désormais :
      les trois univers et l'étage « Le lieu ». Une porte pliée sous le
      déroulant qui ne l'allume pas laisse la barre muette sur sa propre page. */
-  const isExperienceActive = [...experienceLinks, ...navFormalites].some(
+  const isExperienceActive = [...experienceLinks, ...navLieu].some(
     (link) => link.href === pathname
   );
 
@@ -558,7 +574,7 @@ export function Header() {
 
                     </div>
 
-                    {navFormalites.map(
+                    {navLieu.map(
                       ({ name, href, icon: Icon }) => {
                         const active = pathname === href;
 
@@ -1031,11 +1047,35 @@ export function Footer() {
         ${portee}
         relative
         overflow-hidden
-        px-6 py-5
+        px-6 pt-[25px] pb-8
         md:px-10
         transition-colors duration-500
       `}
     >
+
+      {/* LOI DU 2026-10-21 (5e ordre, ABROGÉ LE MÊME JOUR) — LE PIED GARDE SA
+          PROPRE GRILLE. J'avais étendu la loi de la surface à la garde : le
+          pied empruntant la couleur de sa page, il en eût pris aussi le
+          gutter, et l'accueil — large à `lg:px-20` (80 → 1 345) — l'eût fait
+          rentrer de 40 px des deux côtés, pour ne plus décrocher de la bande
+          « ENTER NUBI. ». Arbitrage rendu sur la mesure : « blanc, mais sa
+          garde d'avant ». La surface du pied se prête, sa grille ne se prête
+          pas — elle reste `md:px-10` (40 → 1 385) sur les onze routes.
+          Le décroché de 40 px à la couture est donc voulu et assumé : le pied
+          est un meuble de la maison, pas une bande de la page.
+
+          6ᵉ ORDRE, LE LENDEMAIN (2026-10-22) — « une légère marge de 5 px de
+          plus pour le footer, finalement ». L'appel se prend au sommet du pied,
+          jamais en marge extérieure : une `mt` de 5 px découvrirait le fond du
+          `body` et tracerait un filet noir sous les pages de nuit. Le padding
+          du haut passe de 20 à 25 px, sur les onze routes.
+
+          7ᵉ ORDRE, LE MÊME JOUR — « met un peu d'espace en bas du footer ». La
+          ligne de pied (sceau, ©, Contact, Réserver) collait à 20 px du bord
+          bas. Le bas respire à son tour, par le même levier et au même endroit
+          : `pb` 20 → 32 px (+12), une classe sur le `<footer>`, les onze routes,
+          aucune écriture ni aucun filet touchés. Le haut reste à 25 px — le
+          pied se pose sur la page, il ne la ferme pas d'un trait symétrique. */}
 
       {/* Le pied n'a plus de halo d'atmosphère (loi du 2026-10-20) : une nappe
           violette floutée ne se peint pas sur la pierre blanche, et la nuit

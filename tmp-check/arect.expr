@@ -1,0 +1,9 @@
+(() => {
+  const rows = [];
+  for (const el of document.querySelectorAll(".nubi-accent-titre")) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 4) continue;
+    rows.push(`${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`);
+  }
+  return `${location.pathname} ${[...new Set(rows)].join(" ")}`;
+})();

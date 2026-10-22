@@ -289,13 +289,13 @@ export default function ContactPage() {
           <div>
             <Eyebrow rule>Message</Eyebrow>
 
-            <h2 className="mt-6 font-revolve text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.86] tracking-[-0.02em]">
+            <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em]">
               Une question ?
               <br />
               <span className="text-or">Écrivez-nous.</span>
             </h2>
 
-            <p className="mt-8 max-w-sm text-sm leading-7 text-ivoire/60">
+            <p className="mt-8 max-w-lg text-base leading-8 text-ivoire/60">
               Une demande particulière, un événement privé ou une question
               concernant NUBI ? Laissez-nous un message, l&apos;équipe vous
               répond.

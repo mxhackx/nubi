@@ -1,0 +1,15 @@
+(() => {
+  const hex = (c) => { const m = c.match(/[\d.]+/g); if (!m) return c.slice(0, 22); return "#" + m.slice(0, 3).map((v) => Math.round(+v).toString(16).padStart(2, "0")).join(""); };
+  const out = { accent: [], plaque: [], banniere: [] };
+  for (const el of document.querySelectorAll(".nubi-accent-titre")) {
+    const hd = el.closest("h1, h2, h3");
+    out.accent.push(`« ${el.textContent.trim().slice(0, 24)} » ${hex(getComputedStyle(el).color)} (titre ${hd ? hex(getComputedStyle(hd).color) : "?"})`);
+  }
+  for (const el of document.querySelectorAll('[class~="bg-or"], [class~="bg-lumiere"], .nubi-bouton')) {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none") continue;
+    out.plaque.push(`${hex(cs.backgroundColor)} écriture ${hex(cs.color)} « ${el.textContent.trim().slice(0, 18)} »`);
+  }
+  const uniq = (a) => [...new Set(a)];
+  return `SUR ${location.pathname}\n  ACCENT-TITRE: ${uniq(out.accent).join("\n  ACCENT-TITRE: ") || "aucun"}\n  PLAQUES(${out.plaque.length}): ${uniq(out.plaque).slice(0, 8).join("\n  PLAQUE: ") || "aucune"}`;
+})();

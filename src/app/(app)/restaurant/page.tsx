@@ -158,14 +158,18 @@ export default function GastronomicPage() {
               </span>
             </div>
 
-            <h1 className="font-revolve text-[76px] leading-[0.82] tracking-[-0.035em] text-white sm:text-[100px] md:text-[150px] lg:text-[190px]">
+            {/* LOI DU 2026-10-22 : l'échelle des pages secondaires rogne d'un
+                cran (`clamp` des héros : 158 → 104 px à 1440). Le restaurant a
+                son propre hero, calé sur la même marche : 190 → 104 à `lg`,
+                76 → 52 sous 640, et le propos monte de 14/28 à 16/32. */}
+            <h1 className="font-revolve text-[52px] leading-[0.86] tracking-[-0.035em] text-white sm:text-[64px] md:text-[86px] lg:text-[104px]">
               L'art
               <br />
               <span className="text-rouge">de la table.</span>
             </h1>
 
             <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-md text-[14px] leading-7 text-white/75">
+              <p className="max-w-lg text-[16px] leading-8 text-white/75">
                 Une cuisine contemporaine où le produit, le feu et le temps
                 composent une expérience pensée jusque dans les moindres
                 détails.
@@ -188,7 +192,7 @@ export default function GastronomicPage() {
             </span>
 
             <span className="hidden text-[8px] uppercase tracking-[0.25em] text-white/65 md:block">
-              Scroll to discover
+              Défiler pour découvrir
             </span>
           </div>
         </div>

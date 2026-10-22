@@ -51,8 +51,8 @@ export default function PrivatisationPage() {
   return (
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
-        image={NUBI_IMAGES.evenementTableFleurs}
-        alt="Une grande table dressée pour un événement privé, centre de fleurs en son milieu"
+        image={NUBI_IMAGES.salleNeonEscaliers}
+        alt="La salle du NUBI vue d'en bas : le bar éclairé de violet, ses marches lumineuses et le sigle NUBI projeté au sol"
         eyebrow="NUBI · Privatisation"
         title="Le lieu,"
         accent="rien que pour vous."
@@ -80,7 +80,7 @@ export default function PrivatisationPage() {
           <div className="lg:col-span-4">
             <Eyebrow>01 / Comment ça se passe</Eyebrow>
 
-            <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
+            <Display className="mt-7 text-[clamp(2.1rem,4.6vw,4.1rem)]">
               Quatre étapes,
               <br />
               <span className="text-or">un appel.</span>
@@ -125,13 +125,13 @@ export default function PrivatisationPage() {
           <div className="lg:col-span-6">
             <Eyebrow>02 / Parlons-en</Eyebrow>
 
-            <Display className="mt-7 text-[clamp(2.6rem,6.5vw,5.5rem)]">
+            <Display className="mt-7 text-[clamp(2.1rem,4.6vw,4.1rem)]">
               Contactez-nous directement
               <br />
               <span className="text-or">pour un événement privé.</span>
             </Display>
 
-            <p className="mt-9 max-w-md text-sm leading-8 text-ivoire/60">
+            <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
               Un message, un appel : l&apos;équipe répond du mardi au dimanche et
               vous donne une réponse ferme sur la date.
             </p>

@@ -50,7 +50,7 @@ export default function AboutPage() {
           <>
             <span>{CONTACT.address.full}</span>
             <span className="hidden md:inline">
-              Bar · Restaurant · Nightlife
+              Bar · Restaurant · Club
             </span>
           </>
         }
@@ -175,13 +175,13 @@ export default function AboutPage() {
                 Une culture vivante
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
                 Une cuisine
                 <br />
                 <span className="text-or">qui évolue.</span>
               </Display>
 
-              <p className="mt-9 max-w-md text-sm leading-7 text-ivoire/60">
+              <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
                 NUBI imagine une cuisine libre, généreuse et contemporaine,
                 inspirée par son environnement, ses produits et les personnes
                 qui la font vivre.
@@ -221,13 +221,13 @@ export default function AboutPage() {
                 Le lieu
               </Eyebrow>
 
-              <Display className="text-[clamp(2.6rem,6.5vw,5.5rem)]">
+              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
                 Retrouvez-nous
                 <br />
                 <span className="text-metal-violet">à Cotonou.</span>
               </Display>
 
-              <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/60">
+              <p className="mt-8 max-w-lg text-base leading-8 text-ivoire/60">
                 Le lieu a été imaginé comme un espace vivant, capable
                 d&apos;accueillir aussi bien un dîner qu&apos;une soirée,
                 une rencontre ou un événement privé.
