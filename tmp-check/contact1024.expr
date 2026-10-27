@@ -1,0 +1,10 @@
+(() => {
+  const s = document.querySelector("#contact");
+  if (!s) return "pas de #contact";
+  const row = s.querySelector("div.mt-6");
+  const bo = (el) => { const r = el.getBoundingClientRect(); const c = getComputedStyle(el);
+    return { cls: (el.className||"").toString().replace(/\s+/g," ").trim().slice(0,44), x: Math.round(r.x), droite: Math.round(r.right), w: Math.round(r.width),
+             taille: Math.round(parseFloat(c.fontSize)), minW: c.minWidth, sh: c.flexShrink }; };
+  return JSON.stringify({ vw: document.documentElement.clientWidth, page: bo(document.querySelector("main")), rangee: bo(row), gauche: bo(row.children[0]), droite: bo(row.children[1]),
+    titre: row.children[0].textContent.replace(/\s+/g," ").trim().slice(0,30) }, null, 1);
+})()

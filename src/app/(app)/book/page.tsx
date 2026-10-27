@@ -547,11 +547,38 @@ export default function BookPage() {
           marge sous le seuil des 3:1 (grande typo) reste de 2,2 : c'est le
           prix d'un titre posé sur une photo, et il est le même sur les onze
           autres heroes. */}
-      <section className="relative overflow-hidden border-b border-ivoire/10 bg-noir">
+      {/* ORDRE DU 2026-10-27 — « fais le sur toutes les pages » : la soirée du
+          bar monte jusqu'à y = 0 et le bandeau la traverse (mesure : médiane
+          0,007 › 0,028 sur les 88 px du haut, l'ivoire y tient 15,8:1 au pire).
+          La réserve de 88 px du chrome est DESCENDUE dans le fronton, `min-h`
+          et `pt` du bloc d'écriture, et non ajoutés : le bas du cadre, le titre
+          cloué et la jointure d'après rendent les mêmes rangs qu'avant. */}
+      <section
+        data-nubi-chrome="fronton"
+        className="relative overflow-hidden border-b border-ivoire/10 bg-noir"
+      >
+        {/* LE BANDEAU SE LIT AUSSI SUR CETTE PHOTO — mesure du 2026-10-27.
+            Depuis que le bandeau est posé au sommet du document, la rangée des
+            liens du haut (visible à partir de 1200 px) traverse le visage de
+            cette soirée : l'ivoire y tombait à 6,73:1 au médian et 1,57:1 au
+            pire pixel (les lèvres, sous « L'EXPÉRIENCE » et « ACCUEIL »). Rien
+            n'a été peint sur l'image — la loi du 2026-10-17 tient. Le cadre est
+            seulement REMONTÉ sur le néon, et pour la seule portée où la rangée
+            nue existe : `object-[50%_15%]` sous `min-[1200px]`. Mesuré après
+            recadrage : 17,66:1 au médian, 4,15:1 au pire. En dessous de
+            1200 px la photo garde son cadrage d'origine (le bandeau n'y montre
+            qu'une plaque et un bouton, tous deux opaques). */}
         <img
           src={NUBI_IMAGES.soireeTerrasseBar}
           alt="Une soirée au bar des terrasses du NUBI, tables occupées sous les lumières"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="
+            absolute
+            inset-0
+            h-full
+            w-full
+            object-cover
+            min-[1200px]:object-[50%_15%]
+          "
         />
 
         {/* LOI DU 2026-10-21 — UNE NAPPE, CELLE DU TEXTE. Les deux nappes
@@ -562,7 +589,7 @@ export default function BookPage() {
             une seule bande tient ce bloc, à la mesure de PageHero. */}
         <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
 
-        <div className="nubi-shell relative z-10 flex min-h-[52vh] flex-col justify-end pb-14 pt-32">
+        <div className="nubi-shell relative z-10 flex min-h-[calc(52vh_+_88px)] flex-col justify-end pb-14 pt-[216px]">
           <Eyebrow rule>NUBI · Réservation</Eyebrow>
 
           <h1 className="mt-7 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em] text-ivoire">

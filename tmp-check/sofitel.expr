@@ -1,0 +1,72 @@
+(() => {
+  const px = (v) => Math.round(parseFloat(v));
+  const css = (el) => getComputedStyle(el);
+  const txt = (el, n = 70) => (el ? (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n) : "");
+  const head = (el) => {
+    const h = el.querySelector("h1,h2,h3,h4");
+    if (!h) return null;
+    const c = css(h);
+    return {
+      tag: h.tagName,
+      text: txt(h, 60),
+      family: c.fontFamily.split(",")[0],
+      size: px(c.fontSize),
+      weight: c.fontWeight,
+      ls: c.letterSpacing,
+      lh: px(c.lineHeight),
+      tt: c.textTransform,
+      color: c.color,
+      align: c.textAlign,
+      italic: c.fontStyle,
+    };
+  };
+  const nodes = [...document.querySelectorAll("body *")].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 600 && r.height > 220 && r.height < 4000;
+  });
+  const seen = [];
+  for (const el of nodes) {
+    const r = el.getBoundingClientRect();
+    const top = Math.round(r.top + scrollY);
+    const parentIsSeen = seen.some(
+      (s) => s.el.contains(el) && Math.abs(s.top - top) < 6 && Math.abs(s.h - r.height) < 6
+    );
+    if (parentIsSeen) continue;
+    seen.push({ el, top, h: Math.round(r.height), w: Math.round(r.width), x: Math.round(r.left) });
+  }
+  seen.sort((a, b) => a.top - b.top);
+  const out = seen.slice(0, 45).map((s) => {
+    const c = css(s.el);
+    return {
+      tag: s.el.tagName.toLowerCase(),
+      cls: (s.el.className || "").toString().slice(0, 60),
+      top: s.top,
+      h: s.h,
+      w: s.w,
+      x: s.x,
+      bg: c.backgroundColor,
+      bgImg: c.backgroundImage === "none" ? null : c.backgroundImage.slice(0, 40),
+      pad: [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(px).join("/"),
+      gap: c.gap,
+      cols: c.gridTemplateColumns !== "none" ? c.gridTemplateColumns : null,
+      imgs: s.el.querySelectorAll("img,video").length,
+      head: head(s.el),
+      text: txt(s.el, 90),
+    };
+  });
+  const hero = document.querySelector("header, [class*=hero], section");
+  const hc = hero ? css(hero) : null;
+  return JSON.stringify(
+    {
+      vw: innerWidth,
+      vh: innerHeight,
+      docH: document.documentElement.scrollHeight,
+      fonts: [...document.fonts].map((f) => f.family + " " + f.weight + " " + f.status).slice(0, 25),
+      title: document.title,
+      heroTag: hero ? hero.tagName + "." + String(hero.className).slice(0, 40) : null,
+      sections: out,
+    },
+    null,
+    1
+  );
+})()

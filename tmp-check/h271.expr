@@ -1,0 +1,1 @@
+document.body.scrollHeight + " | " + [...document.querySelectorAll("section,footer")].map(e=>e.className.slice(0,26)+"@"+Math.round(e.offsetTop)+"x"+Math.round(e.offsetHeight)).join(" ;; ")

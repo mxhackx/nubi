@@ -186,8 +186,12 @@ export type ApiNews = {
   space: ApiSpace | null;
 };
 
-export async function fetchNews() {
-  const payload = await apiGet<{ news: ApiNews[] }>("/api/news");
+/* `/api/news?space=` filtre sur le TYPE d'espace (TERRASSE | RESTAURANT |
+   BOITE), la même clause que les avis et la carte : une page de lieu demande
+   son lieu, elle ne filtre pas trois cents lignes côté navigateur. */
+export async function fetchNews(space?: SpaceType) {
+  const query = space ? `?space=${space}` : "";
+  const payload = await apiGet<{ news: ApiNews[] }>(`/api/news${query}`);
 
   return payload.news;
 }

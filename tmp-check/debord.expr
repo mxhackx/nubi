@@ -1,0 +1,25 @@
+(() => {
+  const de = document.documentElement;
+  const debord = de.scrollWidth - window.innerWidth;
+  const coupables = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const r = el.getBoundingClientRect();
+    if (r.width > window.innerWidth + 2 && r.height > 0) {
+      const cs = getComputedStyle(el);
+      coupables.push({
+        tag: el.tagName.toLowerCase(),
+        cls: (el.className || "").toString().slice(0, 60),
+        t: (el.textContent || "").trim().slice(0, 22),
+        w: Math.round(r.width),
+        famille: cs.fontFamily.split(",")[0].trim(),
+        taille: Math.round(parseFloat(cs.fontSize)),
+      });
+    }
+    if (coupables.length > 8) break;
+  }
+  return JSON.stringify(
+    { vw: window.innerWidth, scrollWidth: de.scrollWidth, debord, coupables },
+    null,
+    1,
+  );
+})()

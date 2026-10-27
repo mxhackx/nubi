@@ -16,6 +16,33 @@ import { findSectionIn, useCarte } from "./use-carte";
    références se lit sur le site du bar. */
 const SELECTION_LIMIT = 4;
 
+/* LOI DU 2026-10-23 — « renomme toute la section en notre sélection de :
+   cocktails, plats ». Les deux portes de bande s'appelaient toutes deux
+   « Toute la section », mot pour mot : deux portes identiques sur la même
+   page ne disent pas où elles mènent, elles disent seulement qu'il y a une
+   suite. Elles nomment leur porte depuis ce jour — « Notre sélection de
+   cocktails » (`/carte/cocktails`, 17 références) et « Notre sélection de
+   plats » (`/carte/la-table`).
+
+   Le libellé se dit « sélection » et non « carte » parce que la page entière
+   est déjà la carte : une porte qui mène à la suite de la carte ne peut pas
+   s'appeler « la carte », sous peine de se confondre avec « Voir toute la
+   carte », qui est l'autre porte de la page et mène au site du bar. Ce
+   deuxième lien reste intact : la page garde une porte interne par famille
+   et une porte externe pour le tout.
+
+   La maison dit la carte, jamais le menu ; « sélection » est le mot du panier
+   (`carte/selection.tsx`), et les deux se recouvrent sans se contredire : la
+   sélection du lieu est ce que le visiteur choisit, la sélection de la bande
+   est ce que le lieu a retenu pour lui.
+
+   Le libellé long se tient sur une ligne là où la place est mesurée :
+   `lg:whitespace-nowrap`, évaluée à 1 024 — la tête de bande laisse 438 px à
+   sa porte, pour 319 px de label sur une ligne. Sous `lg`, la plaque prend la
+   rangée et le libellé casse en deux lignes (`NOTRE SÉLECTION DE / COCKTAILS`
+   à 390, 64 px de haut contre 49) : c'est ce que fait une plaque pleine
+   largeur, et les deux portes de la page le font à l'identique. */
+
 /* L'ordre de visite du lieu : les terrasses d'abord, puis la salle, puis la
    piste — le même que sur l'accueil, dans le header et le pied de page.
 
@@ -125,34 +152,13 @@ export default function CartePage() {
       />
 
       {/* =========================================================
-          COCKTAILS
-      ========================================================= */}
+          PLATS — ORDRE DU BRIEF DU 2026-10-27
 
-      <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell relative">
-          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Bar"
-              title="Cocktails"
-              accent="signatures."
-              lead="Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides."
-            />
-
-            {cocktails && (
-              <Cta href={`/carte/${cocktails.slug}`} variant="outline">
-                Toute la section
-              </Cta>
-            )}
-          </div>
-
-          {cocktails && <CardList items={cocktails.items.slice(0, SELECTION_LIMIT)} />}
-
-          <FullMenuLink section={cocktails} />
-        </div>
-      </section>
-
-      {/* =========================================================
-          PLATS
+          « Ordre : plats d'abord, puis cocktails. » La page se lit donc comme
+          le service : on s'attable, on commande au milieu de la table, et le
+          comptoir vient après. La bande du haut perd aussi le filet qui
+          séparait les deux portées de blanc — elle sort du hero noir, c'est ce
+          noir qui fait la couture.
       ========================================================= */}
 
       {/* La page se lit sur le blanc de la marque (`--nubi-blanc`, #eef3f7 —
@@ -164,7 +170,7 @@ export default function CartePage() {
           plus par une teinte de fond. `nubi-jour` retourne l'ivoire en encre,
           donc les écritures atténuées suivent tout seuls ; les cartes photos
           restent des cartes photos. */}
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+      <section className="relative px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -176,8 +182,12 @@ export default function CartePage() {
 
             <div className="flex flex-wrap gap-4">
               {table && (
-                <Cta href={`/carte/${table.slug}`} variant="outline">
-                  Toute la section
+                <Cta
+                  href={`/carte/${table.slug}`}
+                  variant="outline"
+                  className="lg:whitespace-nowrap"
+                >
+                  Notre sélection de plats
                 </Cta>
               )}
 
@@ -190,6 +200,37 @@ export default function CartePage() {
           {table && <CardList items={table.items.slice(0, SELECTION_LIMIT)} />}
 
           <FullMenuLink section={table} />
+        </div>
+      </section>
+
+      {/* =========================================================
+          COCKTAILS
+      ========================================================= */}
+
+      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+        <div className="nubi-shell relative">
+          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="Bar"
+              title="Cocktails"
+              accent="signatures."
+              lead="Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides."
+            />
+
+            {cocktails && (
+              <Cta
+                href={`/carte/${cocktails.slug}`}
+                variant="outline"
+                className="lg:whitespace-nowrap"
+              >
+                Notre sélection de cocktails
+              </Cta>
+            )}
+          </div>
+
+          {cocktails && <CardList items={cocktails.items.slice(0, SELECTION_LIMIT)} />}
+
+          <FullMenuLink section={cocktails} />
         </div>
       </section>
 

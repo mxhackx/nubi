@@ -1,0 +1,47 @@
+(() => {
+  const lignes = [];
+  const secs = [...document.querySelectorAll("main section[id]")];
+  for (const s of secs) {
+    let shell = s.querySelector("[class*='nubi-shell']");
+    if (!shell) {
+      let best = null;
+      for (const k of s.children) {
+        const h = k.getBoundingClientRect().height;
+        if (!best || h > best.h) best = { el: k, h };
+      }
+      shell = best ? best.el : s;
+    }
+    // le conteneur de texte peut être un petit-fils du calque décoratif
+    if (shell.className.includes("pointer-events-none")) {
+      let best = null;
+      for (const k of shell.children) {
+        const h = k.getBoundingClientRect().height;
+        if (!best || h > best.h) best = { el: k, h };
+      }
+      if (best) shell = best.el;
+    }
+    const kids = [...shell.children].filter(
+      (k) => k.getBoundingClientRect().height > 8
+    );
+    lignes.push(
+      `--- #${s.id} (shell=${shell.className.slice(0, 40)}) ${kids.length} blocs ---`
+    );
+    let prev = null;
+    for (const k of kids) {
+      const r = k.getBoundingClientRect();
+      const tag = k.tagName.toLowerCase();
+      const id = k.id ? `#${k.id}` : "";
+      const txt = (k.textContent || "").replace(/\s+/g, " ").trim().slice(0, 26);
+      if (prev)
+        lignes.push(
+          `   ecart ${Math.round(r.top - prev.bottom)}px  ${tag}${id} h=${Math.round(r.height)} "${txt}"`
+        );
+      else
+        lignes.push(
+          `   premier ${tag}${id} h=${Math.round(r.height)} "${txt}"`
+        );
+      prev = r;
+    }
+  }
+  return `vw=${innerWidth}\n` + lignes.join("\n");
+})()

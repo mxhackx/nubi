@@ -55,7 +55,10 @@ const send = (method, params = {}) =>
   });
 
 await send("Page.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+// `DPR=2` rend l'écran retina : c'est là qu'une source de 146 px de haut se
+// paie 2,85 fois son propre trait. À 1, on voit ce que voit un écran simple.
+const dpr = Number(process.env.DPR || 1);
+await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: dpr, mobile: false });
 const url = path.startsWith("http") || path.startsWith("file:") ? path : `http://localhost:${portArg}${path}`;
 await send("Page.navigate", { url });
 await sleep(6500);

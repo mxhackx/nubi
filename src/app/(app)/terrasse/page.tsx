@@ -14,6 +14,7 @@ import { NUBI_IMAGES, TERRACE_GALLERY } from "@/lib/nubi/images";
 import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
 import { CONTACT } from "@/lib/nubi/brand";
 import {
+  Cta,
   Display,
   Eyebrow,
   PageHero,
@@ -21,6 +22,10 @@ import {
   SectionHeading,
   UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
+import {
+  CarteDuLieu,
+  RendezVousDuLieu,
+} from "@/app/(app)/components/lieu-extraits";
 
 /* Le repli local (mêmes fichiers que le seed de la galerie) garde la
    grille remplie tant que l'API ne répond pas. */
@@ -305,7 +310,13 @@ export default function TerrassePage() {
                       src={photo(index)}
                       alt={`La terrasse, image ${index + 1}`}
                       fill
-                      sizes="(min-width: 768px) 33vw, 50vw"
+                      /* Mesure du 2026-10-27 : la hint ne disait pas la
+                         vérité de la grille. À 390, le cadre rend 325 px et
+                         `50vw` faisait télécharger 195 px (agrandi 1,7×) ; à
+                         1440, le grand cadre de tête rend 748 px et `33vw`
+                         n'en livrait que 475. Une seule hint pour toutes les
+                         cellules : elle dit la plus grande. */
+                      sizes="(min-width: 768px) 52vw, 85vw"
                       className="nubi-photo nubi-crop-centre transition duration-1000 hover:scale-[1.04]"
                     />
                   </div>
@@ -365,6 +376,83 @@ export default function TerrassePage() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          05 — CE QU'ON Y SERT (brief du 2026-10-27 : « présente 3 plats et
+          3 cocktails, avec photos », et « deux boutons en bas de section :
+          Voir la carte, Réserver »)
+
+          La bande ne recopie pas la carte : six extraits puisés dans
+          `/api/menu`, trois de la table puis trois du bar — l'ordre du brief,
+          plats d'abord. Les visuels viennent de la base, les prix jamais :
+          la carte se remet en salle.
+      ========================================================= */}
+
+      <section
+        id="carte"
+        className="relative border-t border-ivoire/10 py-28 md:py-40"
+      >
+        <div className="nubi-shell">
+          <Eyebrow tone="or">05 / Ce qu&apos;on y sert</Eyebrow>
+
+          <Display className="mt-8 text-[clamp(2.1rem,4.6vw,4.1rem)] text-noir">
+            Trois plats,
+            <br />
+            <span className="text-vert">trois cocktails.</span>
+          </Display>
+
+          <p className="mt-8 max-w-lg text-base leading-8 text-noir/70">
+            La terrasse sert la carte du lieu : ce qui sort de la cuisine
+            s&apos;y pose à shared, et ce que le bar mixe y prend le soleil
+            bas de fin de journée.
+          </p>
+
+          <div className="mt-16">
+            <CarteDuLieu />
+          </div>
+
+          {/* Les deux portes de la bande, en bas de section comme le demande
+              le brief. `Cta` est le primitif partagé du site — la plaque du
+              jour, son cerne, son écriture blanche — et les deux se
+              distinguent par la densité : la carte entière se prend en pleine
+              plaque, la réservation reste une porte posée à côté. */}
+          <div className="mt-16 flex flex-wrap items-center gap-6">
+            <Cta href="/carte">Voir la carte</Cta>
+
+            <Cta href="/book" variant="outline">
+              Réserver
+            </Cta>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          06 — LES RENDEZ-VOUS DU DEHORS (brief du 2026-10-27 : « ajoute les
+          événements des Terrasses en bas de page »)
+
+          Le lieu se filtre à la source — `/api/news?space=TERRASSE` —, pas
+          dans le navigateur. Les cartes portent leur photographie, leur date
+          et leur heure ; rien n&apos;est écrit sur l&apos;image.
+      ========================================================= */}
+
+      <section
+        id="rendez-vous"
+        className="relative border-t border-ivoire/10 py-28 md:py-40"
+      >
+        <div className="nubi-shell">
+          <Eyebrow tone="or">06 / Les rendez-vous du dehors</Eyebrow>
+
+          <Display className="mt-8 text-[clamp(2.1rem,4.6vw,4.1rem)] text-noir">
+            Le soleil
+            <br />
+            <span className="text-vert">a son programme.</span>
+          </Display>
+
+          <div className="mt-16">
+            <RendezVousDuLieu space="TERRASSE" />
           </div>
         </div>
       </section>

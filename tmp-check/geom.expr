@@ -1,0 +1,9 @@
+(() => {
+  const y = (sel) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
+  return JSON.stringify({
+    h: Math.round(document.body.scrollHeight),
+    events: y("#events"), worlds: y("#worlds"), galerie: y("#galerie"), reviews: y("#reviews"),
+    nuit: y("[data-nubi-chrome='nuit']"), contact: y("#contact"), footer: y("footer"),
+    vh: innerHeight,
+  });
+})();

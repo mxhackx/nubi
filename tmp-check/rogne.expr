@@ -1,0 +1,14 @@
+(() => {
+  const v = [];
+  const refs = [document.documentElement, document.body, ...document.querySelectorAll("main, section, div")];
+  for (const el of refs) {
+    const deb = el.scrollWidth - el.clientWidth;
+    const cs = getComputedStyle(el);
+    if (deb > 2 && (cs.overflowX === "clip" || cs.overflowX === "hidden")) {
+      v.push({ cls: (el.className || el.tagName).toString().replace(/\s+/g, " ").trim().slice(0, 40),
+               deb: Math.round(deb), sw: el.scrollWidth, cw: el.clientWidth });
+    }
+  }
+  v.sort((a, b) => b.deb - a.deb);
+  return JSON.stringify({ vw: document.documentElement.clientWidth, clippeurs: v.slice(0, 5) }, null, 1);
+})()

@@ -1,0 +1,20 @@
+(() => {
+  const out = {};
+  const h = document.querySelector(".orchidee .hero");
+  const corps = h.querySelector(".hero-corps") || h.firstElementChild;
+  const cont = h.querySelector(".conteneur");
+  const grille = h.querySelector(".hero-grille");
+  const r = el => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), w: Math.round(b.width), cls: el.className.toString().slice(0, 40) }; };
+  out.hero = r(h); out.corps = r(corps); out.conteneur = r(cont); out.grille = r(grille);
+  const cs = el => { const s = getComputedStyle(el); return { width: s.width, maxWidth: s.maxWidth, margin: s.margin, padding: s.padding, ml: s.marginLeft, grid: s.gridTemplateColumns.slice(0, 60), pos: s.position }; };
+  if (cont) out.conteneurCs = cs(cont);
+  if (grille) out.grilleCs = cs(grille);
+  const t = h.querySelector("h1");
+  out.h1 = { ...r(t), cs: { fs: getComputedStyle(t).fontSize, w: getComputedStyle(t).width, max: getComputedStyle(t).maxWidth, ml: getComputedStyle(t).marginLeft, tf: getComputedStyle(t).transform } };
+  const p = h.querySelector(".hero-chapo, .chapo");
+  out.chapo = { ...r(p), cs: { w: getComputedStyle(p).width, max: getComputedStyle(p).maxWidth } };
+  out.bodyW = document.body.getBoundingClientRect().width;
+  out.docScrollW = document.documentElement.scrollWidth;
+  out.overflowX = getComputedStyle(document.querySelector(".orchidee")).overflowX;
+  return JSON.stringify(out, null, 1);
+})()

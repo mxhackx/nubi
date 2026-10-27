@@ -1,0 +1,15 @@
+(() => {
+  const rows = [];
+  for (const h of document.querySelectorAll("h1, h2")) {
+    const spans = [...h.querySelectorAll("span"), h];
+    for (const s of spans) {
+      const cs = getComputedStyle(s);
+      const t = (s.textContent || "").trim();
+      if (!t || t.length > 40) continue;
+      const cle = h.tagName + "|" + t.slice(0, 18) + "|" + cs.color;
+      if (rows.some((r) => r.cle === cle)) continue;
+      rows.push({ cle, txt: t.slice(0, 24), cls: (s.className || "").slice(0, 60), color: cs.color });
+    }
+  }
+  return JSON.stringify(rows.filter((r) => /accent|titre|or|lumiere|metal/.test(r.cls + r.color) || true).slice(0, 40));
+})()

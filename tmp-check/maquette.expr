@@ -1,0 +1,43 @@
+(() => {
+const cartes = [...document.querySelectorAll("#worlds li")].map((li, i) => {
+  const r = li.getBoundingClientRect();
+  const img = li.querySelector("img");
+  const h3 = li.querySelector("h3");
+  const ib = img?.getBoundingClientRect();
+  const hb = h3?.getBoundingClientRect();
+  return {
+    rang: i,
+    carte: { x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height) },
+    image: ib ? { x: Math.round(ib.x), w: Math.round(ib.width), h: Math.round(ib.height) } : null,
+    titre: hb ? { taille: Math.round(hb.height), droite: Math.round(hb.right), lignes: Math.round(hb.height / (parseFloat(getComputedStyle(h3).lineHeight) || 1)) } : null,
+    fundo: getComputedStyle(li).backgroundColor,
+    bord: getComputedStyle(li).borderLeftWidth,
+    rayon: getComputedStyle(li).borderTopLeftRadius,
+  };
+});
+const main = document.querySelector("main") || document.body;
+const mb = main.getBoundingClientRect();
+const hors = [...document.querySelectorAll("h1,h2,h3")]
+  .map((el) => {
+    const r = el.getBoundingClientRect();
+    return { mot: el.textContent.trim().slice(0, 22), dep: Math.round(r.right - Math.min(mb.right, innerWidth)) };
+  })
+  .filter((t) => t.dep > 1);
+const écriture = [...document.querySelectorAll("h1,h2,h3")].map((el) => {
+  const couleurs = new Set();
+  for (const n of el.querySelectorAll("span")) couleurs.add(getComputedStyle(n).color);
+  couleurs.add(getComputedStyle(el).color);
+  return { mot: el.textContent.trim().slice(0, 18), n: couleurs.size, style: getComputedStyle(el).fontStyle };
+}).filter((t) => t.n > 1 || t.style !== "normal");
+return JSON.stringify({
+  vue: innerWidth,
+  bandes: ["events", "worlds", "galerie", "reviews", "contact"].map((id) => {
+    const s = document.getElementById(id);
+    const r = s?.getBoundingClientRect();
+    return { id, y: r ? Math.round(r.top + scrollY) : null, h: r ? Math.round(r.height) : null };
+  }),
+  cartes,
+  rognes: hors,
+  hetero: écriture,
+}, null, 1);
+})();

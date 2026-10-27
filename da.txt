@@ -1,0 +1,4 @@
+glassmorphism pour le menu hamburger
+Crystal UI / Diamond UI pour les boutons
+une section de transition en Obsidian / Glossy Glass
+la boite de nuit on va l'orienter vers :  Obsidian / Glossy Glass

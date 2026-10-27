@@ -56,17 +56,35 @@
    commande). Ce ne sont plus des bouchons d'essai : chaque image qui passe
    est une image de NUBI.
 
-   Ce n'est pas non plus un reel. La loi du 2026-10-21 demande une vidéo
-   d'Instagram en fond de fronton et une lecture DANS la section de la boîte ;
-   les reels ne se téléchargent pas sans session connectée, et aucune
-   identifiant n'a été fourni. Le geste de remplacement reste donc d'une
-   copie : télécharger le reel, le tailler avec la commande de fabrication
-   ci-dessus par-dessus le même chemin, et rien d'autre ne bouge dans le
-   code.
+   Ce n'est pas non plus un reel. La loi du 2026-10-21 demandait une vidéo
+   d'Instagram en fond de fronton ; celle du 2026-10-23 la nomme — le reel
+   « ✨ Nubi pre-opening ✨ » de @nubi.bar, `DTyPAHej0yJ`. Le fichier n'est pas
+   venu, et la porte est mesurée plutôt que supposée :
+     · `yt-dlp` sur l'URL du reel → « Requested content is not available,
+       rate-limit reached or login required » ;
+     · la page publique `/reel/DTyPAHej0yJ/` et son `/embed/captioned/` ne
+       rendent que la IMAGE de couverture (`og:image`, 640 × 640, la première
+       image du clip) — aucune `browser_media_uri`, aucun `.mp4` dans 667 Ko
+       de HTML ;
+     · le navigateur, hors session : le lecteur reste à l'affiche, le clip
+       n'est pas chargé.
+   Un reel Instagram ne se télécharge donc pas ici sans session connectée. Ce
+   qui l'emporte reste d'une copie : le fichier .mp4 du reel posé dans
+   `public/videos/` sous le nom de `NUBI_VIDEO_HERO_REEL_CHEMIN`, taillé par la
+   commande de fabrication ci-dessus, et `NUBI_VIDEO_HERO` basculé sur ce
+   chemin — la photographie du fronton garde son rôle de `poster`, et le clip
+   d'ambiance actuel reste là pour y revenir.
 ========================================================= */
 
 /** Le chemin où le déposer pour que la ligne du dessous bascule. */
 export const NUBI_VIDEO_HERO_CHEMIN = "/videos/hero-nuit.mp4";
+
+/** Le reel `DTyPAHej0yJ` (« Nubi pre-opening », @nubi.bar) attend son fichier
+    ici : `ffmpeg -in <reel>.mp4 -t 6 -an -vf "scale=1280:-2,fps=24"
+    -c:v libx264 -crf 30 -preset slow -movflags +faststart` sur ce chemin, puis
+    `NUBI_VIDEO_HERO` bascule de `NUBI_VIDEO_HERO_CHEMIN` à celui-ci. Rien
+    d'autre ne bouge dans le code — ni balise, ni voile, ni loi du portable. */
+export const NUBI_VIDEO_HERO_REEL_CHEMIN = "/videos/hero-reel.mp4";
 
 /** Le clip du fronton, ou `null` sur la photographie. */
 export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_CHEMIN;

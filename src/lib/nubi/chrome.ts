@@ -80,3 +80,76 @@ export function porteeChrome(chemin: string): string {
 
   return PORTEES[cle] ?? JOUR;
 }
+
+/* =========================================================
+   LA PORTÉE QUE LE BANDEAU PREND DE LA BANDE DE TÊTE
+========================================================= */
+
+/* Ordre du 2026-10-27 : « mets le header en fond de l'image d'accueil », puis
+   « fais-le sur toutes les pages ». Sur les routes listées ici, le bandeau ne
+   se peint pas : la photographie du fronton le traverse, et il prend les
+   écritures que cette photographie autorise.
+
+   La valeur n'est PAS une déduction. Elle est mesurée, bande par bande, sur
+   les trois zones que le chrome occupe à 1 440 px — la marque (x 24-164), la
+   file des liens (x 640-1 200), les plaques (x 1 120-1 420) —, les 88 px du
+   haut du cadre, glyphe exclu (`tmp-check/bandepix.mjs`). Une écriture claire
+   (`nubi-nuit text-ivoire`) est prise quand la médiane de ces trois zones
+   reste sous L 0,04 ; une écriture d'encre quand elle monte au-dessus de
+   L 0,5. Entre les deux, la bande est METIS : le bandeau garde sa pierre, et
+   la route n'est pas listée.
+
+   · nuit tenue — `/` 0,002 › 0,003 ; `/club` 0,006 › 0,019 ; `/galerie` et
+     `/about` et `/contact` 0,001 partout ; `/blog` et `/events` 0,001 › 0,025 ;
+     `/privatisation` 0,019 › 0,037 ; `/book` 0,007 › 0,028 ;
+   · jour tenu — `/terrasse` 0,633 › 0,766 (le ciel de midi), l'encre y tient
+     12,95:1 au pire de la bande ;
+   · MÉTRIS, DONC PIERRE — `/carte` : la marque tombe sur une nappe de tissu
+     blanc (L 0,566, l'ivoire y tient 1,71) pendant que la file des liens
+     tombe sur l'ardoise du plat (L 0,010, l'encre y tomberait à 1,21) ;
+     `/restaurant` : la moitié gauche du bandeau est le blanc de la page
+     (L 1,000), la droite la photo de la salle (L 0,073). Aucune des deux
+     écritures ne tient la bande entière, et aucune nappe ne sera peinte sur
+     la photo pour l'obtenir — loi du 21-10.
+
+   `nubi-inscription` est l'ombre locale des écritures de nuit : les mêmes
+   zones tiennent 13,5 à 20,7:1 à la médiane mais retombent à 1,8 dans leurs
+   5 % de pixels les plus clairs — un néon, une lampe. C'est l'outil que les
+   onze frontons utilisent déjà pour écrire sur une photo ; il ne touche pas
+   l'image, il porte l'écriture. Le ciel de `/terrasse` n'a pas de pixel
+   sombre où cette loi s'appliquerait. */
+const PORTEES_SUR_FRONTON: Record<string, string> = {
+  "/": "nubi-nuit text-ivoire nubi-inscription",
+  "/terrasse": "nubi-jour nubi-terrasse text-encre",
+  "/club": "nubi-club nubi-nuit text-ivoire nubi-inscription",
+  "/blog": "nubi-agenda nubi-nuit text-ivoire nubi-inscription",
+  "/events": "nubi-agenda nubi-nuit text-ivoire nubi-inscription",
+  "/galerie": "nubi-nuit text-ivoire nubi-inscription",
+  "/privatisation": "nubi-nuit text-ivoire nubi-inscription",
+  "/about": "nubi-nuit text-ivoire nubi-inscription",
+  "/contact": "nubi-nuit text-ivoire nubi-inscription",
+  "/book": "nubi-nuit text-ivoire nubi-inscription",
+};
+
+/**
+ * La portée que le bandeau prend de la bande de tête de la route courante, ou
+ * `null` quand la page n'ouvre pas sur une image que le chrome peut traverser.
+ * La correspondance suit la même règle que `porteeChrome` : plus longue clé
+ * gagnante, une fiche d'événement hérite du journal.
+ *
+ * LA CLÉ `/` EST UN PIÈGE, ET ELLE EST MESURÉE : `chemin.startsWith("/")` est
+ * vrai pour TOUTES les routes — `/carte` et `/restaurant` héritaient donc de
+ * la nuit de l'accueil, et le bandeau y devenait transparent sur une page
+ * blanche. La racine du site ne se reconnaît qu'à l'égalité stricte. (La
+ * table `PORTEES` n'a pas ce piège : elle ne nomme pas `/`, et une route
+ * inconnue y retombe sur `JOUR`.) */
+export function porteeSurFronton(chemin: string): string | null {
+  const cle = Object.keys(PORTEES_SUR_FRONTON)
+    .filter(
+      (route) =>
+        route === "/" ? chemin === "/" : chemin === route || chemin.startsWith(route)
+    )
+    .sort((a, b) => b.length - a.length)[0];
+
+  return cle ? PORTEES_SUR_FRONTON[cle] : null;
+}

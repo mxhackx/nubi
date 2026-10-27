@@ -106,11 +106,13 @@ const PAGES = {
     image: "/images/terrasse-vue-jour.webp",
     imageAlt: "Les terrasses de NUBI vues de jour",
   },
+  /* La page n'est plus une promesse de service mais un aveu : elle dit que la
+     table ouvre. Les métadonnées suivent le texte rendu (loi du 2026-10-27). */
   restaurant: {
     path: "/restaurant",
-    title: "Restaurant gastronomique",
+    title: "Restaurant gastronomique · ouverture prochaine",
     description:
-      "Une carte courte, des produits de saison et un service de table : le dîner chez NUBI, à Cotonou.",
+      "Le restaurant gastronomique de NUBI, à Cotonou, prépare son ouverture : carte, salle et service ne sont pas encore servis. Les Terrasses et la boîte de nuit ouvrent chaque soir.",
     image: "/images/evenement-table-fleurs.webp",
     imageAlt: "Une table dressée pour le dîner au restaurant",
   },

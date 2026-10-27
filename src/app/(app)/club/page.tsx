@@ -26,6 +26,7 @@ import {
   fetchMenu,
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
+import { RendezVousDuLieu } from "@/app/(app)/components/lieu-extraits";
 import {
   Cta,
   Display,
@@ -247,7 +248,17 @@ export default function NubiNightPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(20,19,18,0.7)_100%)]" />
       </div>
 
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden">
+      {/* ORDRE DU 2026-10-27 — « fais le sur toutes les pages » : la file de
+          nuit monte jusqu'à y = 0 et le bandeau la traverse (mesure : luminance
+          médiane 0,006 › 0,019 sur les 88 px du haut, l'ivoire y tient
+          17,6:1). Le marqueur est ce que le chrome observe, et la réserve de
+          88 px est DESCENDUE ici — le `pt` du cadre la reprend, donc la piste
+          centrée rend exactement la même ligne de pieds qu'avant, au rang
+          près. */}
+      <section
+        data-nubi-chrome="fronton"
+        className="relative flex min-h-[calc(100svh_+_88px)] items-center overflow-hidden pt-[88px]"
+      >
         <div className="absolute inset-0">
           <img
             src={NUBI_IMAGES.entreeFileDeNuit}
@@ -827,6 +838,30 @@ export default function NubiNightPage() {
         </div>
       </section>
 
+      {/* =========================================================
+          LE PROCHAIN SOIR — brief du 2026-10-27 : « Mets en avant le prochain
+          événement ».
+
+          La boîte ne montre pas une liste, elle montre LE soir qui vient :
+          une traversée, l'image à gauche, l'écriture à droite. La donnée est
+          la même que l'agenda — `/api/news?space=BOITE`, triée à la source —
+          et le filtre « à venir d'abord » est dans le composant : les soirées
+          passées ne volent pas leur place.
+      ========================================================= */}
+
+      <section
+        id="prochain-soir"
+        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
+      >
+        <div className="nubi-shell relative z-10">
+          <Eyebrow rule tone="ivoire" className="mb-6">
+            Le prochain soir
+          </Eyebrow>
+
+          <RendezVousDuLieu space="BOITE" limit={1} enTraversee />
+        </div>
+      </section>
+
       <section
         id="location"
         className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
@@ -887,8 +922,8 @@ export default function NubiNightPage() {
           dans le pied : elle propose sa porte à elle, la salle entière. */}
       <ReserveBanner
         eyebrow="NUBI · Cotonou · La nuit"
-        title="La nuit"
-        accent="commence."
+        title="La nuit commence"
+        accent="ici."
         lead="Une table, une musique, une énergie. La salle, la scène et les sons s'ouvrent aussi en exclusivité, pour vos nuits privées."
         cta="Privatiser la boîte"
         ctaHref="/privatisation"

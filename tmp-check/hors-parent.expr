@@ -1,0 +1,26 @@
+(() => {
+  const vw = document.documentElement.clientWidth;
+  const v = [];
+  for (const el of document.querySelectorAll("h1,h2,h3,p,a,button,li,div")) {
+    const cs = getComputedStyle(el);
+    if (cs.position === "absolute" || cs.position === "fixed") continue;
+    if (cs.pointerEvents === "none") continue;
+    const t = (el.textContent || "").trim();
+    if (!t) continue;
+    let parent = el.parentElement;
+    if (!parent) continue;
+    const pr = parent.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!pr.width || !r.width) continue;
+    const bord = pr.right - parseFloat(getComputedStyle(parent).paddingRight);
+    const deb = r.right - bord;
+    if (deb > 6) {
+      const kids = [...el.children].filter(c => c.getBoundingClientRect().right > bord + 6);
+      if (kids.length) continue;
+      v.push({ t: t.replace(/\s+/g, " ").slice(0, 26), balise: el.tagName,
+               depasse: Math.round(deb), w: Math.round(r.width),
+               taille: Math.round(parseFloat(cs.fontSize)) });
+    }
+  }
+  v.sort((a, b) => b.depasse - a.depasse);
+  return JSON.stringify({ vw, nb: v.length, out: v.slice(0, 8) }, null, 1);
+})()

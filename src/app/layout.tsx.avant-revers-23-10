@@ -1,0 +1,164 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { Anton, Poppins } from "next/font/google";
+import { NUBI, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/lib/nubi/site";
+import "./globals.css";
+
+/* Le gabarit racine ne porte que ce qui est vrai du site entier : l'origine
+   absolue, le nom, le partage par défaut et la couleur d'interface. Tout ce
+   qui distingue une page d'une autre — titre, description, canonical, visuel
+   de la carte — vient de `src/lib/nubi/site.ts` et s'écrit dans le segment.
+
+   `metadataBase` est la pièce qui manquait : sans elle, Next ne peut pas
+   rendre une URL absolue, donc `og:image` et `og:url` ne sortent pas du
+   HTML, et un lien partagé dans WhatsApp ou Instagram n'affiche aucune
+   carte. */
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: `${NUBI.name} — ${NUBI.baseline} à Cotonou`,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_ORIGIN }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_ORIGIN,
+    siteName: SITE_NAME,
+    locale: "fr_FR",
+    title: `${NUBI.name} — ${NUBI.baseline} à Cotonou`,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@nubi.cotonou",
+  },
+  /* Le index/follow par défaut, et le noindex posé segment par segment sur
+     ce qui ne regarde personne (`/admin`). */
+  robots: {
+    index: true,
+    follow: true,
+  },
+  category: "nightlife",
+};
+
+/* La barre du navigateur prend la couleur du lieu : l'encre des fonds
+   sombres, qui est aussi celle de l'ouverture. */
+export const viewport: Viewport = {
+  themeColor: "#0A0A0B",
+  colorScheme: "dark light",
+};
+
+/* LA CHAÎNE D'ÉCRITURE — CE QU'ELLE A TRAVERSÉ.
+
+   Trois faces ont mené le display en trois jours : Revolve (d'origine),
+   Creators Type le 2026-10-22 au matin, Revolve remise le soir même sur
+   « remet revolve », puis « Always in the Star » le 2026-10-23. La chaîne ne
+   se rejoue qu'à un nom, dans `globals.css` (`--font-display`).
+
+   La leçon de l'essai Creators Type, à ne pas perdre : sa « Free Demo »
+   (62 glyphes, `public/creators-type-demo.otf`) REVENDIQUE les treize accents
+   latins dans sa table de caractères, mais chacun pointe sur le glyphe non
+   accentué — `U+00E9` dessine `e`. Le navigateur ne voit donc aucun manque et
+   rend le titre amputé : « L'expérience » pour « L'expérience ». Aucun repli
+   ne corrige ce qui n'est pas déclaré absent. D'où la règle prise ce
+   jour-là : mesurer la table du fichier AVANT de le mener, et — si elle est
+   fausse — ne passer que par une `@font-face` écrite à la main avec un
+   `unicode-range` restrictif, que `next/font/local` ne sait pas poser. C'est
+   ce contrôle qui est rejoué sur la face du star, plus bas. */
+
+/* « Always in the Star » (BlackFridayFont FMF) prend la tête de la chaîne le
+   2026-10-23, sur ordre : « remplace revolve par "always in the star" ».
+
+   Ce que la mesure du fichier dit avant qu'on lui fasse confiance — et c'est
+   exactement le contrôle qui avait manqué à l'essai Creators Type : 230 points
+   de code, 231 glyphes, et les 53 accents latins de la charte sont DESSINÉS,
+   non aliasés (`U+00E9` n'est pas le glyphe `e`). Chiffres, `’ « » · — &` et
+   l'espagnol sont là aussi. Aucun `unicode-range` n'est donc nécessaire : la
+   face peut prendre toute la chaîne sans jamais rendre un titre amputé.
+   `next/font/local` suffit à la charger.
+
+   Revolve n'est plus chargée par `next/font` : la face ne rend plus rien
+   depuis qu'elle est seconde de chaîne, et Next précharge toute face qu'il
+   déclare — 64 Ko demandés à chaque visite pour un filet. Elle reste bien
+   dessous dans `--font-display`, mais déclarée à la main en `@font-face` dans
+   `globals.css` (`/revolve-accents.ttf`, servi depuis `public/`) : le
+   navigateur ne la prend que si la face du star manque. La classe
+   `font-revolve` et le jeton `--font-revolve` gardent leur nom — ~80 usages
+   dans 20 fichiers, et ce que la classe rend se lit dans `--font-display`, pas
+   dans son nom.
+
+   À savoir avant la publication : le fichier est livré « FREE FOR PERSONAL
+   USE », avec licence commerciale à 2 € par projet (`Good news the commercial
+   license is only €2.txt`, reprise dans `public/always-in-the-star-license.txt`).
+   NUBI est un site commercial : la licence est à acheter avant la mise en
+   ligne, et la preuve (reçu PayPal) à ranger avec le fichier.
+
+   Le fichier joint à l'ordre était un `.ttf` de 83 632 octets, et `next/font`
+   ne le compacte pas : il le précharge tel quel (47 089 octets sur le fil,
+   Brotli aidant). Il a donc été converti en `.woff2` — 34 504 octets, les 230
+   mêmes glyphes, les mêmes tables de chasse (« PROGRAMME. » mesure 8,087 em
+   dans les deux fichiers). Le `.ttf` reste dans `public/`, rien n'est effacé. */
+const etoile = localFont({
+  src: "../../public/always-in-the-star.woff2",
+  variable: "--font-etoile",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
+  display: "swap",
+});
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="fr"
+      data-scroll-behavior="smooth"
+      className={`${etoile.variable} ${poppins.variable} ${anton.variable}`}
+    >
+      <head>
+        {/* Le display est mené par `always-in-the-star.woff2` depuis le
+            2026-10-23, et `next/font/local` précharge lui-même la face qu'il
+            déclare : rien n'est écrit à la main ici. Ce qui ne doit PAS
+            revenir : un `preload` sur `creators-type-demo.otf`, que
+            `--font-display` n'appelle plus — 196 Ko demandés à chaque visite
+            pour rien. La face `@font-face` et son `unicode-range` restent
+            déclarées en tête de `globals.css` : l'essai se rejoue à une
+            valeur de chaîne, pas à un fichier. */}
+
+        {/* Le lieu ne s'ouvre qu'une fois par séance. Ce marquage court
+            avant le premier tracé, donc le store d'encre n'apparaît
+            jamais sur une revisite, un retour arrière ou un
+            rechargement servi tout entier depuis le cache. Sans
+            `sessionStorage` (navigation privée), rien n'est marqué :
+            pas de cérémonie. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=sessionStorage;if(s.getItem("nubi-ouverture")==="1")throw 0;var n=performance.getEntriesByType("navigation")[0];if(n&&(n.type==="back_forward"||n.type==="back_forward_reload"))throw 0;s.setItem("nubi-ouverture","1");document.documentElement.setAttribute("data-nubi-ouverture","1");}catch(e){}`,
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

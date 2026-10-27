@@ -1,0 +1,20 @@
+
+:root {
+  /* Couleurs principales */
+  --orchid-violet: #A83DB8; /* Poids : 25% */
+  --orchid-ivory: #FBF9F5;  /* Poids : 30% */
+
+  /* Couleurs secondaires */
+  --orchid-cream: #F4EEE3;     /* Poids : 15% */
+  --orchid-amber: #A96832;     /* Poids : 12% */
+  --orchid-champagne: #D4B780; /* Poids : 10% */
+
+  /* Couleur de contraste */
+  --orchid-ink: #29241E; /* Poids : 8% */
+
+  /* Typographie */
+  --font-heading: "Ojuju", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+}
+
+Direction artistique : luxe contemporain, éditorial, organique et sensoriel.

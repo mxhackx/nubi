@@ -1,0 +1,45 @@
+(() => {
+  const sonde = (sel) => {
+    const noeud = document.querySelector(sel);
+
+    if (!noeud) return null;
+
+    const boite = noeud.getBoundingClientRect();
+    const images = [...noeud.querySelectorAll("img")];
+
+    return {
+      hauteur: Math.round(boite.height),
+      y: Math.round(boite.top + window.scrollY),
+      images: images.length,
+      casses: images
+        .filter((img) => img.complete && img.naturalWidth === 0)
+        .map((img) => img.src)
+        .slice(0, 3),
+      titres: [...noeud.querySelectorAll("h2,h3")]
+        .map((t) => t.textContent.trim().slice(0, 40))
+        .slice(0, 5),
+      boutons: [...noeud.querySelectorAll("a,button")]
+        .map((b) => b.textContent.trim().slice(0, 28))
+        .filter(Boolean)
+        .slice(0, 6),
+    };
+  };
+
+  return {
+    route: location.pathname,
+    sections: {
+      carte: sonde("#carte"),
+      rendezVous: sonde("#rendez-vous"),
+      prochainSoir: sonde("#prochain-soir"),
+    },
+    imagesCassees: [...document.images]
+      .filter(
+        (img) =>
+          img.complete &&
+          img.naturalWidth === 0 &&
+          img.getBoundingClientRect().height > 40
+      )
+      .map((img) => img.src)
+      .slice(0, 6),
+  };
+})()

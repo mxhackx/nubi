@@ -1,0 +1,30 @@
+(() => {
+  const vw = document.documentElement.clientWidth;
+  const out = [];
+  const span = document.createElement("span");
+  span.style.cssText = "position:absolute;left:-9999px;top:0;white-space:pre";
+  document.body.appendChild(span);
+  for (const el of document.querySelectorAll("h1,h2,h3")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    const cs = getComputedStyle(el);
+    // largeur de colonne = parent de bloc le plus proche
+    let parent = el.parentElement, pw = vw;
+    while (parent) { const pr = parent.getBoundingClientRect(); if (pr.width > 0) { pw = pr.width; break; } parent = parent.parentElement; }
+    span.style.fontFamily=cs.fontFamily; span.style.fontSize=cs.fontSize; span.style.fontWeight=cs.fontWeight; span.style.fontStyle=cs.fontStyle; span.style.letterSpacing=cs.letterSpacing; span.style.fontVariant=cs.fontVariantCaps;
+    let max = null;
+    const texte = [...el.childNodes].map(n => n.nodeName === "BR" ? " " : (n.textContent || "")).join(" ");
+    for (const m of texte.split(/[\s\u00a0\u2026]+/)) {
+      if (m.length < 4) continue;
+      span.textContent = m;
+      const w = span.getBoundingClientRect().width;
+      if (!max || w > max.w) max = { t: m, w: Math.round(w) };
+    }
+    if (max && max.w > pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1) {
+      out.push({ txt: el.textContent.replace(/\s+/g, " ").trim().slice(0, 30),
+                 taille: Math.round(parseFloat(cs.fontSize)), boite: Math.round(r.width), col: Math.round(pw), mot: max });
+    }
+  }
+  document.body.removeChild(span);
+  return JSON.stringify({ vw, scroll: document.documentElement.scrollWidth, debord: out }, null, 1);
+})()

@@ -1,0 +1,22 @@
+(() => {
+  const vw = document.documentElement.clientWidth;
+  const v = [];
+  for (const el of document.querySelectorAll("h1,h2,h3,p,span,div,a,li")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.height > 4000) continue;
+    const cs = getComputedStyle(el);
+    if (cs.position === "absolute" || cs.position === "fixed") continue;
+    if (cs.pointerEvents === "none") continue;
+    if (!(el.textContent || "").trim()) continue;
+    if (r.right > vw + 1) {
+      // ne retenir que les plus profonds (les ancêtres partagent le même bord)
+      const kids = [...el.children].filter(c => c.getBoundingClientRect().right > vw + 1);
+      if (kids.length) continue;
+      v.push({ t: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 30),
+               balise: el.tagName, cls: (el.className || "").toString().slice(0, 42),
+               droite: Math.round(r.right), x: Math.round(r.x), w: Math.round(r.width),
+               taille: Math.round(parseFloat(getComputedStyle(el).fontSize)) });
+    }
+  }
+  return JSON.stringify({ vw, depasse: v.slice(0, 14) }, null, 1);
+})()

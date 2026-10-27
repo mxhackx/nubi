@@ -1,0 +1,31 @@
+(() => {
+  const out = [];
+  const links = [...document.querySelectorAll('a')].filter((a) => {
+    const t = (a.textContent || '').trim().toLowerCase();
+    return t.startsWith('notre sélection de');
+  });
+  const shell = links[0]?.closest('.nubi-shell');
+  const head = shell?.querySelector('div');
+  for (const a of links) {
+    const before = a.getBoundingClientRect();
+    a.style.whiteSpace = 'nowrap';
+    const after = a.getBoundingClientRect();
+    const r = a.closest('div');
+    out.push({
+      t: a.textContent.trim(),
+      avant: `${Math.round(before.width)}x${Math.round(before.height)}`,
+      nowrap: `${Math.round(after.width)}x${Math.round(after.height)}`,
+      sort: after.right > window.innerWidth + 1 || after.left < -1 ? 'DEBORDE' : 'ok',
+    });
+    a.style.whiteSpace = '';
+  }
+  return JSON.stringify(
+    {
+      vw: window.innerWidth,
+      head: head ? `${Math.round(head.getBoundingClientRect().width)} largeur rangee` : null,
+      portes: out,
+    },
+    null,
+    1,
+  );
+})()

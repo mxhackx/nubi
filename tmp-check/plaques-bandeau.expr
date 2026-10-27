@@ -1,0 +1,18 @@
+(() => {
+  const portes = [...document.querySelectorAll("header a.nubi-bouton, header button.nubi-bouton")];
+  return JSON.stringify(
+    portes.map((el) => {
+      const avant = getComputedStyle(el, "::before");
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return {
+        nom: (el.textContent || el.getAttribute("aria-label")).trim().slice(0, 14),
+        rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(","),
+        ecriture: cs.color,
+        avant: `${avant.content} · ${avant.backgroundColor} · op ${avant.opacity} · ${avant.inset}`,
+        densite: cs.getPropertyValue("--densite"),
+        glace: cs.getPropertyValue("--glace").trim(),
+      };
+    })
+  );
+})()

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   CalendarPlus,
@@ -22,7 +21,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
-import { porteeChrome } from "@/lib/nubi/chrome";
+import { porteeChrome, porteeSurFronton } from "@/lib/nubi/chrome";
 import { Instagram } from "./marques";
 import { Monogramme } from "./nubi-ui";
 
@@ -40,15 +39,23 @@ const experienceLinks: NavLink[] = [
     href: "/terrasse",
     icon: Sun,
   },
-  {
-    name: "Restaurant Gastronomique",
-    href: "/restaurant",
-    icon: Utensils,
-  },
+  /* BRIEF DU 2026-10-27 — « déplace "Restaurant gastronomique" plus bas dans
+     le menu Expériences ». La table descend d'un rang : l'ordre de la liste
+     devient celui de la visite au sens large — le dehors d'abord, la nuit
+     ensuite, la table entre les deux quand elle ouvre. La loi du 22-10 sur
+     l'ordre des univers (`terrasse → restaurant → boîte`) reste celle des
+     CARREAUX de l'accueil, qui montrent les trois lieux à plat ; le déroulant
+     du bandeau, lui, est une file de portes, et une porte qui n'est pas
+     encore ouverte se nomme après celles qu'on peut pousser. */
   {
     name: "Boîte de nuit",
     href: "/club",
     icon: Music2,
+  },
+  {
+    name: "Restaurant Gastronomique",
+    href: "/restaurant",
+    icon: Utensils,
   },
 ];
 
@@ -150,101 +157,73 @@ const gold = "#B155DD";
 const yellow = "#46BCE4";
 
 /* =========================================================
-   LE CHROME EMPRUNTE LA NUIT D'UNE BANDE
+   LE BANDEAU SE POSE AU SOMMET DU DOCUMENT, IL N'EST PLUS FIXÉ
 ========================================================= */
 
-/* Instruction du 2026-10-21 : « sur la partie feel the night, le header et le
-   footer deviennent noirs temporairement, et quand on quitte ça redevient
-   blanc ».
+/* Ordre du 2026-10-27, en trois temps : « essaie de mettre le header en fond de
+   l'image d'acceuil » ; « fais le sur toutes les pages voir tu peux retirer le
+   header quand on defile » ; « sur toutes les pages je veux que le header ne
+   soit plus fixed ».
 
-   La table de portée du 2026-10-20 ne suffit pas : elle répond à « quelle
-   page encadrons-nous ? », et ici la page entière est de jour — c'est UNE
-   bande, à mi-descente, qui est de nuit. Le lien ne peut donc plus être la
-   route ; il doit être la position. Plutôt que d'inventer une couleur au
-   chrome, on lui prête la portée de la bande elle-même : `nubi-nuit` remet
-   l'ivoire, le néon, la glace et le filtre de la marque à leurs valeurs de
-   nuit, exactement comme le fait un cadre photo sombre posé dans une page
-   blanche.
+   LE TIERS TEMPS DÉFAIT LE SECOND, ET MIEUX : un bandeau qu'on repliait d'un
+   `translate-y` en descente était une rustine posée sur la cause. La cause,
+   c'est `fixed` : un bandeau cloué à l'écran ne quitte jamais la scène, il
+   faut le lui demander. `absolute inset-x-0 top-0` le rend au document — il
+   tient ses 88 px au sommet, la photographie passe dessous, et la première
+   descente l'emporte. « Retirer le header quand on défile » se lit donc sans
+   un écouteur de scroll, sans un seuil d'intention, sans un état de plus.
 
-   Le détecteur est une mesure, pas un goût : la bande commande le chrome
-   quand elle EST l'écran, c'est-à-dire quand elle occupe au moins 70 % de la
-   hauteur du viewport. Deux surfaces, un seul seuil, vérifiées au rendu :
+   CE QUE LE DÉFILEMENT NE PEUT PLUS DIRE : la portée du bandeau se choisissait
+   en mesurant si la bande de tête occupe encore la réserve des 88 px. Avec un
+   bandeau posé dans le document, la question n'a plus de réponse variable —
+   le bandeau et sa bande appartiennent aux mêmes 88 premiers rangs et ne se
+   quittent jamais. L'observateur géométrique (`IntersectionObserver`,
+   `rootMargin: "-88px"`) n'avait plus rien à observer, et son `MutationObserver`
+   veille de parution avec lui : les deux sont retirés, et la portée redevient
+   une simple lecture de route. Le marqueur `data-nubi-chrome="fronton"`, lui,
+   reste posé par les pages : c'est la déclaration du DOM, et c'est ce que le
+   contrôle lit (`tmp-check/fronton2.expr`, route par route) pour vérifier
+   qu'aucune ligne de la table n'a oublié sa bande.
 
-   · sur un quai (≥ 1 024 px), l'enfant épinglé à `top: 88px` mesure
-     `100dvh - 88px`, soit 812/900 = 90 % — la commande court tout le long du
-     blocage et se lâche 182 px après la sortie d'épinglage ;
-   · hors quai, la section de `90vh` (760 px sous 844) franchit le seuil dès
-     qu'elle entre et le tient 422 px de descente.
+   LE PIÈGE QUI DISPARAÎT AVEC LE `translate`, ET QUI REVIENT SI LE BANDEAU
+   EST FIXÉ DE NOUVEAU : le tiroir mobile et le déroulant sont des enfants DU
+   `<header>` peints en `fixed inset-0`. Transformer le bandeau — ou lui donner
+   un `will-change: transform` — le promeut en bloc contenant de ses propres
+   panneaux : le tiroir tombe à 88 px de haut et se glisse hors écran avec son
+   déclencheur. Ici, rien ne transforme le bandeau, donc rien ne l'offre.
 
-   Un seuil lu sur la ZONE SOUS LE BANDEAU, lui, ne donnait que 19 px de
-   fenêtre en portrait : une bande de `90vh` ne remplit presque jamais
-   exactement `100dvh - 88px`, et le chrome n'aurait pas eu le temps de
-   porter la nuit. */
+   CE QUI RESTAIT FAUX AVANT CES ORDRES, ET MESURÉ : les bandes de tête
+   commençaient à y = 88 — le spacer peignait 88 px par-dessus la photographie,
+   et le bandeau opaque posait sa pierre dessus, soit 9,8 % du cadre perdu à
+   1 440 × 900. La réserve n'a pas été volée : elle est DESCENDUE dans chaque
+   bande de tête (`min-h` +88 px, `pt` +88 px, au pixel près), et comme
+   l'écriture de ces bandes est calée en bas, son bord, ses portes clouées et
+   la jointure d'après ne bougent pas d'un rang.
 
-/** La portée prêtée à la bande de nuit de l'accueil. */
-const PORTEE_EMPRUNTEE = "nubi-nuit bg-noir text-ivoire";
+   CE QUE LA PORTÉE EMPRUNTÉE NE PEINT PAS : pas d'`bg-*`. Le bandeau devient
+   transparent et la liste de nuit de `globals.css` fait le reste :
+   `--nubi-ivoire` remonte au blanc, `--nubi-marque` vire le logo,
+   `--nubi-chrome` rend le déroulant et le tiroir à l'encre — des panneaux
+   sombres, posés sur une scène sombre. La valeur de chaque route est mesurée
+   zone par zone sur les 88 px du haut, dans `src/lib/nubi/chrome.ts` :
+   `porteeSurFronton` rend `null` sur une bande métrise (`/carte`,
+   `/restaurant`), et le bandeau y garde sa pierre. Le filet du bas reste à
+   7 % d'ivoire : sur le fronton d'accueil la photographie rend une luminance
+   médiane de 0,002 (16/255) et l'ivoire y tient 20,3:1 ; 7 % de blanc sur un
+   tel fond ne se lit pas, et une bande de tête n'a pas de couture à marquer.
 
-/** La bande qui prête sa surface se dit elle-même dans le DOM de la page. */
-const BANDE_EMPRUNTEE = '[data-nubi-chrome="nuit"]';
+   LE PIED, LUI, NE PRÊTE TOUJOURS RIEN : la loi du 21-10 disait « le header ET
+   le footer » parce que la bande de nuit était à mi-descente et que le pied
+   pouvait la toucher. Une bande de tête ne descend pas sous le pied : l'appel
+   ne lui est pas fait.
 
-function useChromeEmpunteLaNuit(chemin: string) {
-  const [surLaBande, setSurLaBande] = useState(false);
-
-  useEffect(() => {
-    /* La bande n'existe qu'à l'accueil : hors d'elle, rien n'est observé, et
-       la valeur rendue est reprise par le `chemin` plus bas — pas par un
-       `setState` ici, qui relancerait un rendu pour rien. */
-    if (chemin !== "/") return;
-
-    let observeur: IntersectionObserver | null = null;
-    let guetteur: MutationObserver | null = null;
-
-    function brancher(bande: Element) {
-      observeur = new IntersectionObserver(
-        ([entree]) => {
-          if (!entree) return;
-          setSurLaBande(entree.intersectionRect.height >= innerHeight * 0.7);
-        },
-        {
-          /* Le seuil s'appuie sur les `threshold` ci-dessous : l'observateur
-             réveille le callback à 0,78 de la hauteur de la bande, ce qui
-             tombe à peu près sur les 0,7 de viewport retenus ici — la bande
-             mesure ~90 % de l'écran sur les deux surfaces. */
-          threshold: [0, 0.35, 0.5, 0.78, 0.9],
-        }
-      );
-      observeur.observe(bande);
-    }
-
-    const parue = document.querySelector(BANDE_EMPRUNTEE);
-    if (parue) {
-      brancher(parue);
-    } else {
-      /* Le gabarit monte son chrome avant que la page n'ait rendu ses bandes
-         (une route en cours de chargement, un `loading.tsx` devant) : on
-         guette la parution, et le guetteur se retire dès qu'il a trouvé. */
-      guetteur = new MutationObserver(() => {
-        const bande = document.querySelector(BANDE_EMPRUNTEE);
-        if (!bande) return;
-        guetteur?.disconnect();
-        guetteur = null;
-        brancher(bande);
-      });
-      guetteur.observe(document.body, { childList: true, subtree: true });
-    }
-
-    return () => {
-      observeur?.disconnect();
-      guetteur?.disconnect();
-    };
-  }, [chemin]);
-
-  /* Le chemin porte la valeur : revenir d'une autre page ne doit pas rendre
-     la nuit d'avant. Et un observateur qui se branche appelle toujours son
-     callback une fois, donc la valeur reprend d'elle-même la position du
-     visiteur dès l'accueil remonté. */
-  return surLaBande && chemin === "/";
-}
+   CE QUE LE VISITEUR PERD, ET IL FAUT LE DIRE : depuis cet ordre, la
+   navigation — et la porte « Réserver » du chrome — n'existe qu'aux 88
+   premiers rangs du document. Sur une page de 5 555 px, les 98 % d'après se
+   lisent sans elle, et la seule porte qui reste à portée de pouce est le
+   floquant WhatsApp du bas. C'est ce qui a été demandé ; le rappel se fait
+   par les portes du corps de page (`ReserveBanner`, les portes de lieu), pas
+   par un bandeau qui reviendrait en fixe. */
 
 /* =========================================================
    HEADER
@@ -256,10 +235,11 @@ export function Header() {
   const [mobileExpOpen, setMobileExpOpen] = useState(false);
 
   const pathname = usePathname();
-  /* La surface et l'accent du lieu, tels que la page les dit elle-même —
-     sauf sur la bande de nuit de l'accueil, qui les dit mieux que la page. */
-  const surLaBandeDeNuit = useChromeEmpunteLaNuit(pathname);
-  const portee = surLaBandeDeNuit ? PORTEE_EMPRUNTEE : porteeChrome(pathname);
+  /* La surface et l'accent du lieu, tels que la page les dit elle-même — sauf
+     sur une route à bande de tête mesurée, qui les dit mieux que la page. La
+     table suffit : le bandeau est dans le document, il n'a plus à suivre sa
+     bande du coin de l'œil. */
+  const portee = porteeSurFronton(pathname) ?? porteeChrome(pathname);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -292,7 +272,27 @@ export function Header() {
           HEADER SPACER
       ========================================================= */}
 
-      <div className="h-[88px]" aria-hidden="true" />
+      {/* Le bandeau n'est plus `fixed` (ordre du 2026-10-27 : « sur toutes les
+          pages je veux que le header ne soit plus fixed ») : il est posé au
+          sommet du DOCUMENT, et c'est la page qui le remporte en défilant. Il
+          reste hors flux, donc la réserve de 88 px est toujours nécessaire —
+          sinon la première ligne de la page passerait sous lui.
+
+          Sauf sur les routes à bande de tête mesurée (« mets le header en fond
+          de l'image d'acceuil », puis « fais le sur toutes les pages ») : là,
+          la photographie doit monter jusqu'à y = 0 et le bandeau la traverse.
+          La réserve n'est pas supprimée pour rien, elle est DESCENDUE dans la
+          bande : son `pt` prend 88 px de plus, au pixel près, et son `min-h`
+          rend la hauteur que `100vh - 88px` mesurait avant. Le bas du cadre,
+          les portes clouées en pied et la première jointure ne bougent donc pas
+          d'un rang — vérifié dans le DOM, pas à l'œil.
+
+          La condition est la table : le spacer vit dans le flux et ne peut pas
+          dépendre de la position du visiteur — ni, désormais, de la position du
+          bandeau lui-même. */}
+      {porteeSurFronton(pathname) === null && (
+        <div className="h-[88px]" aria-hidden="true" />
+      )}
 
       {/* =========================================================
           HEADER
@@ -305,19 +305,32 @@ export function Header() {
           l'accent du lieu (`nubi-terrasse` rend l'or du dehors, `nubi-table`
           la braise de la salle, `nubi-club` le néon de la piste).
 
-          Opaque, sans glace : posé sur un hero sombre comme sur une page
-          blanche, il ne doit rien laisser traverser. Le filet du bas se lit
-          à 7 % d'ivoire, donc d'encre le jour et de blanc la nuit — un seul
-          rôle pour les deux faces.
+          Opaque, sans glace, PARTOUT SAUF DERRIÈRE UNE BANDE DE TÊTE MESURÉE
+          (ordre du 2026-10-27) : la portée empruntée ne dit aucune peinture —
+          `nubi-nuit text-ivoire` sur une nuit, `nubi-jour nubi-terrasse
+          text-encre` sur le ciel de midi. Ce n'est pas le bandeau qui
+          s'assombrit, c'est l'image qui le traverse — loi et mesure ci-dessus,
+          route par route dans `src/lib/nubi/chrome.ts`. Le filet du bas reste à
+          7 % d'ivoire, donc d'encre le jour et de blanc la nuit : un seul rôle
+          pour les deux faces, et 7 % de blanc sur une photographie à 16/255 ne
+          se lit pas.
 
-          Le `transition-colors` n'est pas un ornement : la portée peut changer
-          SANS que le visiteur change de page (la bande de nuit de l'accueil la
-          prête au chrome, ci-dessus). Un aplat qui passe du blanc à l'encre
-          d'un coup de classe se lit comme un clignotement. */}
+          `absolute` et non `fixed` : le bandeau tient ses 88 px au sommet du
+          document et s'en va avec lui. C'est la réponse la plus simple à « tu
+          peux retirer le header quand on défile » — et la plus franche : rien
+          ne le retient à l'écran, donc rien n'a besoin de le cacher. Le
+          tiroir et le déroulant, eux, restent `fixed` : ils se peignent sur
+          l'écran et non sur le document, et aucun `transform` ne descend sur
+          eux (loi ci-dessus).
+
+          Le `transition-colors` n'est pas un ornement : la portée change au
+          fil des routes, et un aplat qui passe du blanc à la transparence d'un
+          coup de classe se lit comme un clignotement. `will-change` n'y figure
+          pas, et `translate` non plus : le bandeau n'a plus rien à replier. */}
       <header
         className={`
           ${portee}
-          fixed inset-x-0 top-0 z-50
+          absolute inset-x-0 top-0 z-50
           h-[88px]
           border-b border-ivoire/[0.07]
           transition-colors duration-500
@@ -332,7 +345,8 @@ export function Header() {
           <Link
             href="/"
             aria-label="NUBI — accueil"
-            className="group flex shrink-0 items-center"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className="group relative flex shrink-0 items-center"
           >
             {/* Sous 640 px, la place est au marquage réduit. La charte (p. 9)
                 donne la « version icône » pour « les profils sociaux, favicons
@@ -341,17 +355,28 @@ export function Header() {
                 Le sceau, lui, est un SVG — il prend `currentColor`, donc
                 l'ivoire du bandeau, et reste net à toute densité. */}
             <Monogramme className="h-11 w-11 transition-opacity duration-500 group-hover:opacity-70 sm:hidden" />
+            {/* Le mot NUBI est la marque dessinée, et c'est la surface du
+                bandeau qui dit si elle doit virer à l'encre (`brightness(0)`,
+                le jour) ou rester blanche (la nuit) : le filtre se lit du rôle
+                `--nubi-marque`, jamais d'une classe posée ici.
 
-            {/* Le mot NUBI est un PNG blanc : c'est la surface du bandeau qui
-                dit s'il doit virer à l'encre (`brightness(0)`, le jour) ou
-                rester tel quel (la nuit). Le filtre se lit du rôle
-                `--nubi-marque`, jamais d'une classe posée ici. */}
-            <Image
-              src="/logo.png"
+                VECTORISÉ LE 2026-10-27 — brief « corriger le logo qui apparaît
+                pixelisé ». La source était un PNG de 336 × 146 servi par le
+                optimiseur d'images au titre de `width=70` : il en demandait une
+                variante de 96 px de large, que la boîte de 56 px de côté
+                écrasait ensuite à 56 × 24 par `object-contain`. Sur un écran 2×
+                il fallait 112 px de trait pour 96 rendus, et le mot perdait ses
+                angles. Le tracé vectoriel de `/logo.svg` (2,8 ko, vérifié contre
+                ce même PNG le 23-10 : recouvrement doux 0,96, masse d'encre
+                0,999) rend la même géométrie à toute densité.
+                La boîte ne bouge pas : `h-14 w-14 object-contain` reste un
+                cadre de 56 px où le mot de rapport 2,3 se pose à 24 px de haut,
+                exactement ce que voyait le filet d'accueil posé sous la marque
+                — ni la hauteur du bandeau ni la position de son trait ne se
+                déplacent. */}
+            <img
+              src="/logo.svg"
               alt="NUBI"
-              width={70}
-              height={70}
-              priority
               className="
                 hidden h-14 w-14
                 object-contain
@@ -361,6 +386,39 @@ export function Header() {
                 sm:block
               "
             />
+
+            {/* =====================================================
+                LE FILET D'ACCUEIL — loi du 2026-10-26
+
+                « Revois la façon dont tu gères le header ». La barre portait
+                « Accueil » en première porte ET un logo qui mène à la même
+                page : deux écritures pour une seule destination, et la
+                seconde ne se lit jamais puisque la marque est déjà un lien.
+                La porte du haut est donc retirée — la barre ne compte plus
+                que quatre adresses (L'expérience, La carte, À la une,
+                Galerie) avant le groupe d'action.
+
+                Le « où suis-je ? » ne se perd pas : il descend sur la marque
+                elle-même, avec le même filet `h-px bg-or` que les portes, posé
+                à la même hauteur (les portes rendent 38 px de boîte centrés
+                dans les 88 px du bandeau, leur filet est donc à 29 px du bas
+                de leur boîte ; la boîte du logo fait 56 px, d'où 13 px).
+            ===================================================== */}
+
+            <span
+              aria-hidden
+              className={`
+                absolute
+                bottom-[13px]
+                left-0
+                hidden
+                h-px
+                bg-or
+                transition-all duration-300
+                sm:block
+                ${pathname === "/" ? "w-full" : "w-0 group-hover:w-full"}
+              `}
+            />
           </Link>
 
           {/* =====================================================
@@ -369,49 +427,17 @@ export function Header() {
               `gap-10 → gap-8` ici, `gap-8 → gap-6` sur la rangée : le
               bandeau se resserre avec le nombre de portes, sinon le vide
               absorbe ce que les retraits apportent.
+
+              RETOUR DU 2026-10-26 — la première porte, « Accueil », est
+              retirée de cette rangée : le logo, à l'extrémité gauche du même
+              bandeau, mène déjà à `/`, et une destination ne se nomme pas
+              deux fois à trois secondes de lecture. Le repère « où suis-je ? »
+              est descendu sous la marque (voir le filet d'accueil, ci-dessus).
           ===================================================== */}
 
           <div className="ml-auto hidden items-center gap-8 min-[1200px]:flex">
 
             <nav className="flex items-center gap-6">
-
-              {/* ACCUEIL */}
-
-              <Link
-                href="/"
-                className={`
-                  group relative
-                  py-3
-                  text-[10px]
-                  font-medium
-                  uppercase
-                  tracking-[0.2em]
-                  transition-colors duration-300
-                  ${
-                    pathname === "/"
-                      ? "text-ivoire"
-                      : "text-ivoire/70 hover:text-ivoire"
-                  }
-                `}
-              >
-                Accueil
-
-                <span
-                  className={`
-                    absolute
-                    bottom-1
-                    left-0
-                    h-px
-                    bg-or
-                    transition-all duration-300
-                    ${
-                      pathname === "/"
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }
-                  `}
-                />
-              </Link>
 
               {/* =================================================
                   EXPERIENCE
@@ -621,13 +647,17 @@ export function Header() {
               {/* =================================================
                   AUTRES PORTES DE LA BARRE
 
-                  `navBarre.slice(1)` et non plus `mainNavLinks.slice(1)` :
-                  la barre ne rend plus que la visite. Privatisation est
-                  descendue au groupe d'action, Contact et À propos se
-                  replient sous le déroulant.
+                  La barre rend `navBarre` EN ENTIER, « Accueil » compris :
+                  consigne du 2026-10-27 (« mets une partie Accueil sur le
+                  header »). Elle était retirée par `.slice(1)` parce que le
+                  logo renvoie déjà chez soi — mais le logo se lit comme une
+                  marque, pas comme un onglet, et la page d'accueil restait
+                  sans nom dans la barre. Privatisation est descendue au
+                  groupe d'action, Contact et À propos se replient sous le
+                  déroulant.
               ================================================= */}
 
-              {navBarre.slice(1).map(({ name, href }) => {
+              {navBarre.map(({ name, href }) => {
 
                 const active = pathname === href;
 
@@ -677,13 +707,20 @@ export function Header() {
             {/* =====================================================
                 ACTIONS
 
-                Deux portes, une seule idée : pousser. Privatisation arrive
-                dans ce groupe parce que privatiser, c'est réserver tout le
-                lieu — la même écriture que la barre, sans plaque, pour que
-                « Réserver » reste la main tendue et l'autre une simple adresse.
+                Brief du 2026-10-27 : « Revoir le bouton Privatisation Nubi :
+                utiliser un carré violet, dans le même style que le bouton
+                Réserver ». Privatisation porte donc la même plaque que la
+                réservation — rectangle droit, `--nubi-plaque` du lieu, aucune
+                rondeur — et n'en diffère que par ce qu'il manque : la flèche.
+                C'est elle qui reste le geste principal, la plaque seule ne
+                suffit plus à hiérarchiser deux portes identiques.
+
+                La couleur n'est pas posée ici : `--nubi-plaque` est le violet
+                de la nuit et son mélange à l'encre le jour (72 %), donc les
+                deux surfaces rendent un carré violet, plus ou moins éclairé.
             ===================================================== */}
 
-            <div className="ml-1 flex items-center gap-5">
+            <div className="ml-1 flex items-center gap-4">
 
               {/* PRIVATISATION */}
 
@@ -692,38 +729,18 @@ export function Header() {
                 aria-current={
                   pathname === navPrivatisation.href ? "page" : undefined
                 }
-                className={`
-                  group relative
-                  py-3
-                  text-[10px]
-                  font-medium
+                className="
+                  nubi-bouton
+                  inline-flex
+                  items-center
+                  px-5 py-3
+                  text-[9px]
+                  font-semibold
                   uppercase
                   tracking-[0.2em]
-                  transition-colors duration-300
-                  ${
-                    pathname === navPrivatisation.href
-                      ? "text-ivoire"
-                      : "text-ivoire/70 hover:text-ivoire"
-                  }
-                `}
+                "
               >
                 {navPrivatisation.name}
-
-                <span
-                  className={`
-                    absolute
-                    bottom-1
-                    left-0
-                    h-px
-                    bg-or
-                    transition-all duration-300
-                    ${
-                      pathname === navPrivatisation.href
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }
-                  `}
-                />
               </Link>
 
               {/* RESERVER */}
@@ -1036,10 +1053,15 @@ export function Header() {
 export function Footer() {
   const pathname = usePathname();
   /* Le pied prend la même portée que le bandeau : une page de nuit se ferme
-     sur sa nuit, une page de jour sur sa pierre — et la bande de nuit de
-     l'accueil la prête aux deux, demande du 2026-10-21. */
-  const surLaBandeDeNuit = useChromeEmpunteLaNuit(pathname);
-  const portee = surLaBandeDeNuit ? PORTEE_EMPRUNTEE : porteeChrome(pathname);
+     sur sa nuit, une page de jour sur sa pierre.
+
+     Il ne prête plus rien au fronton depuis l'ordre du 2026-10-27 : la
+     réserve de nuit ne se lit que dans les 88 px du haut, et le pied ne monte
+     jamais jusque-là. La demande du 2026-10-21 disait « le header ET le
+     footer » parce que la bande sombre était à mi-descente et que le pied
+     pouvait la toucher ; cette bande est retirée, et le fronton, lui, ne
+     quitte jamais le haut de l'écran. */
+  const portee = porteeChrome(pathname);
 
   return (
     <footer
@@ -1047,7 +1069,8 @@ export function Footer() {
         ${portee}
         relative
         overflow-hidden
-        px-6 pt-[25px] pb-8
+        border-t border-ivoire/[0.08]
+        px-6 pt-[25px] pb-11
         md:px-10
         transition-colors duration-500
       `}
@@ -1075,7 +1098,26 @@ export function Footer() {
           bas. Le bas respire à son tour, par le même levier et au même endroit
           : `pb` 20 → 32 px (+12), une classe sur le `<footer>`, les onze routes,
           aucune écriture ni aucun filet touchés. Le haut reste à 25 px — le
-          pied se pose sur la page, il ne la ferme pas d'un trait symétrique. */}
+          pied se pose sur la page, il ne la ferme pas d'un trait symétrique.
+
+          8ᵉ ORDRE, LE LENDEMAIN — « la margin-bottom augmente légèrement ».
+          Même levier, même pas de 12 px : `pb-8` (32) → `pb-11` (44 px). La
+          demande se lit toujours en `padding`, jamais en `margin` : une `mb`
+          sur le `<footer>` découvrirait le fond du `body` sous la dernière
+          écriture, et sur les pages de nuit ce fond est noir — le pied
+          gagnerait un filet de couleur qui n'est pas le sien.
+
+          9ᵉ ORDRE, LE 2026-10-27 (« redesign le footer ») — LE PIED PASSE DE
+          TROIS ÉTAGES À DEUX, ET SA GARDE NE BOUGE PAS. `pt` 25 px, `pb-11`
+          (44 px) : les mesures des 6ᵉ, 7ᵉ et 8ᵉ ordres tiennent. Ce qui tombe
+          est l'étage d'appel du milieu, et la ligne de pied se range à gauche
+          pour ne plus passer sous le flot — voir ses deux lois plus bas. Le
+          pied prend en échange le filet que sa loi annonçait déjà : la
+          séparation d'avec la dernière bande « se lit au filet du haut, pas à
+          une teinte » (2026-10-20) — il n'était pas tracé. Sur les pages de
+          nuit, où le pied et la page ont la même surface, rien n'ouvrait donc
+          la zone ; `border-t` à 8 % d'ivoire la ferme des deux faces, à la
+          valeur des filets internes du pied. */}
 
       {/* Le pied n'a plus de halo d'atmosphère (loi du 2026-10-20) : une nappe
           violette floutée ne se peint pas sur la pierre blanche, et la nuit
@@ -1098,7 +1140,11 @@ export function Footer() {
             lignes à UNE : « Mardi — Jeudi 18:00 – 01:00 » tenait 8 rangs, il
             en tient 4, pour le même texte ;
           · 80 → 40 autour de l'appel, 48/72 → 30/36 pour son titre ;
-          · 16 → 12 sous la ligne de pied, 28 → 16 entre ses deux groupes. */}
+          · 16 → 12 sous la ligne de pied, 28 → 16 entre ses deux groupes.
+
+          ABROGATION PARTIELLE, LE 2026-10-27 (« redesign le footer ») — les
+          deux dernières mesures ne portent plus sur rien : l'appel est retiré,
+          le pied passe de trois étages à deux. Voir l'étage ci-dessous. */}
 
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -1132,11 +1178,12 @@ export function Footer() {
                 hover:opacity-70
               "
             >
-              <Image
-                src="/logo.png"
+              {/* Le mot du pied suit la même source que celui du bandeau :
+                  vectorielle, donc nette à la taille où le rend ce cadre de
+                  36 px de haut (rapport 2,3 → 83 px de large). */}
+              <img
+                src="/logo.svg"
                 alt="NUBI"
-                width={65}
-                height={65}
                 className="
                   h-9 w-auto object-contain
                   [filter:var(--nubi-marque,none)]
@@ -1144,41 +1191,36 @@ export function Footer() {
               />
             </Link>
 
-            <p
-              className="
-                mt-3
-                max-w-md
-                text-sm
-                leading-6
-                text-ivoire/70
-              "
-            >
-              <span className="font-revolve">NUBI</span> est un lieu où la gastronomie,
-              la convivialité et la nuit se rencontrent
-              à Togbin, sur la Route des Pêches.
-            </p>
-
+            {/* LOI DU 2026-10-27 — LE PIED NE SE RACONTE PAS DEUX FOIS. Le
+                paragraphe « NUBI est un lieu où la gastronomie… » tenait 50 px
+                pour dire la phrase du hero, et sa puce « Togbin · Route des
+                Pêches » redisait l'adresse déjà écrite dans la colonne de
+                droite : trois fois l'adresse dans un pied de 435 px, et « Togbin »
+                là où la maison nomme Cotonou depuis la loi du 2026-10-16. La
+                marque ne garde donc qu'une ligne : la rue, la ville, le pays —
+                le pays que seul le hero portait jusqu'ici. */}
             <div
               className="
-                mt-3
-                flex items-center gap-3
+                mt-4
+                flex items-center justify-center gap-3
                 text-[10px]
                 font-medium
                 uppercase
                 tracking-[0.16em]
                 text-ivoire/70
+                sm:justify-start
               "
             >
               <MapPin className="h-4 w-4 text-metal" />
 
-              Togbin · Route des Pêches
+              Route des Pêches · Cotonou, Bénin
 
             </div>
 
           </div>
 
           {/* ===================================================
-              INFORMATIONS
+              HORAIRES — la colonne s'appelle comme ce qu'elle porte.
 
               Les écritures de repos du pied se disent en ivoire à 70 %, et
               non en encre : le pied porte la surface de la page (loi du
@@ -1198,7 +1240,7 @@ export function Footer() {
                 text-metal
               "
             >
-              Informations
+              Horaires
             </h2>
 
             <div
@@ -1268,24 +1310,24 @@ export function Footer() {
                 Nous contacter
               </Link>
 
+              {/* La porte de la carte se nomme : l'adresse est déjà écrite sous
+                  le logo, il ne reste qu'à la traverser. Deux lignes devenaient
+                  une, et le lien dit ce qu'il ouvre. */}
               <a
                 href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  flex items-start justify-center gap-2
+                  flex items-center justify-center gap-2
                   transition-colors
                   hover:text-ivoire
                   sm:justify-start
                 "
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-metal" />
+                <MapPin className="h-4 w-4 shrink-0 text-metal" />
 
-                <span>
-                  Route des Pêches
-                  <br />
-                  Togbin, Cotonou
-                </span>
+                Itinéraire
+
               </a>
 
               <a
@@ -1315,89 +1357,17 @@ export function Footer() {
         </div>
 
         {/* =====================================================
-            RESERVATION CTA
+            RESERVATION CTA — ÉTAGE ABROGÉ LE 2026-10-27 (« redesign le
+            footer »). Mesure d'avant, à 1 440 : le pied comptait 435 px en
+            trois étages, et celui-ci en tenait 160 pour un surtitre, un titre
+            de trois lignes et une plaque « Réserver une table ». C'était la
+            DEUXIÈME plaque de réservation du pied, la troisième de l'écran
+            dès que la page ajoute la sienne — l'accueil en rendait quatre
+            entre le hero et le bas. Et son titre, « Une table. Une soirée. Un
+            souvenir. », redisait mot pour mot l'accroche du hero. L'étage
+            tombe ; la porte du pied reste la ligne de pied, en écriture
+            d'accent, sans seconde plaque.
         ===================================================== */}
-
-        <div
-          className="
-            flex flex-col items-center gap-4 text-center
-            border-b
-            border-ivoire/[0.08]
-            py-5
-            md:flex-row
-            md:items-center
-            md:justify-between
-          "
-        >
-
-          <div>
-
-            <p
-              className="
-                text-[9px]
-                font-semibold
-                uppercase
-                tracking-[0.3em]
-                text-metal
-              "
-            >
-              Votre prochaine expérience
-            </p>
-
-            <h2
-              className="
-                mt-2
-                max-w-2xl
-                font-revolve
-                text-3xl
-                leading-[0.9]
-                tracking-[-0.02em]
-                text-ivoire
-                md:text-4xl
-              "
-            >
-              Une table.
-              <br />
-
-              <span className="text-ivoire/60">
-                Une soirée.
-              </span>
-
-              <br />
-
-              Un souvenir.
-            </h2>
-
-          </div>
-
-          <Link
-            href="/book"
-            className="
-              nubi-bouton
-              group
-              inline-flex
-              w-fit
-              items-center
-              gap-4
-              px-6 py-3.5
-              text-[9px]
-              font-semibold
-              uppercase
-              tracking-[0.2em]
-            "
-          >
-            Réserver une table
-
-            <ArrowRight
-              className="
-                h-4 w-4
-                transition-transform duration-300
-                group-hover:translate-x-1
-              "
-            />
-          </Link>
-
-        </div>
 
         {/* =====================================================
             BOTTOM — la ligne de pied est à `ivoire/70`, le rôle des
@@ -1407,6 +1377,17 @@ export function Footer() {
             l'ivoire de la portée est la nuit de mer #0d2530 — 4,31 sur la
             pierre. À 70 % elle rend 8,6 sur le jour ordinaire, 5,96 sur le
             dehors, et reste haute sur les nuits.
+
+            LOI DU 2026-10-27 (« redesign le footer ») — LA LIGNE SE LIT À
+            GAUCHE. Elle était justifiée sur deux groupes, et son groupe de
+            droite — « Contact · Réserver » — tombait sous le flot WhatsApp,
+            posé x 1 337 → 1 393 dans les 88 px qui précèdent le bas de
+            l'écran : mesuré à 1 440, le lien « Réserver » tenait x 1 311 →
+            1 385 et perdait 48 px de ses 74 sous le bouton, sur les onze
+            routes. Le coin du bas à droite appartient au flot : la ligne de
+            pied n'y a rien à y disputer, elle se range à gauche et son
+            second groupe suit le premier à 40 px. C'est le seul mouvement —
+            aucune écriture, aucune couleur, aucune garde ajoutée.
         ===================================================== */}
 
         <div
@@ -1419,7 +1400,8 @@ export function Footer() {
             text-ivoire/70
             sm:flex-row
             sm:items-center
-            sm:justify-between
+            sm:justify-start
+            sm:gap-10
           "
         >
 
@@ -1464,5 +1446,36 @@ export function Footer() {
 
       </div>
     </footer>
+  );
+}
+
+/* =========================================================
+   LE CHROME DES PAGES PUBLIQUES
+   Loi du 2026-10-26 — l'accueil porte le sien
+========================================================= */
+
+/* La page d'accueil réécrite ce jour compose SON bandeau et SON pied dans son
+   propre fichier : la direction « orchidée / verre clair » y est écrite de
+   bout en bout, et un second liseré de chrome global par-dessus ferait deux
+   bandeaux fixes l'un sur l'autre.
+
+   Le chrome global reste donc posé sur les dix autres routes, classe par
+   classe, sans une ligne de changement. `children` traverse la frontière
+   client en payload RSC : les pages restent serveurs, leurs `metadata`
+   aussi. */
+export function Chrome({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  if (pathname === "/") return <>{children}</>;
+
+  return (
+    <>
+      <Header />
+      {/* `flex-1` reprend le rôle qu'avait la même classe dans le gabarit :
+          sans elle, la page ne pousse plus le pied au bas de l'écran et les
+          routes courtes découvrent le fond du `body`. */}
+      <div className="flex-1">{children}</div>
+      <Footer />
+    </>
   );
 }

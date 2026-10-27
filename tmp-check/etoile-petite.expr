@@ -1,0 +1,17 @@
+(() => {
+  const vw = document.documentElement.clientWidth;
+  const petits = [], grands = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const cs = getComputedStyle(el);
+    if (!/Etoile|etoile|Star|star/.test(cs.fontFamily)) continue;
+    const direct = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!direct) continue;
+    const t = Math.round(parseFloat(cs.fontSize));
+    const txt = el.textContent.replace(/\s+/g, " ").trim().slice(0, 22);
+    if (!txt) continue;
+    (t < 24 ? petits : grands).push({ t, txt, cls: (el.className||"").toString().replace(/\s+/g," ").slice(0, 30) });
+  }
+  const compte = {};
+  for (const p of petits) { const k = p.t + "px"; compte[k] = (compte[k]||0)+1; }
+  return JSON.stringify({ vw, nbGrands: grands.length, nbPetits: petits.length, repartition: compte, exemples: petits.slice(0, 10) });
+})()

@@ -1,0 +1,27 @@
+(() => {
+  const declencheur = document.querySelector('button[aria-label="Ouvrir le menu"]');
+  if (!window.__clic && declencheur) {
+    window.__clic = 1;
+    declencheur.click();
+    return JSON.stringify({ etat: "cliqué", aria: declencheur.getAttribute("aria-label") });
+  }
+  const fixes = [...document.querySelectorAll("body *")]
+    .filter((e) => getComputedStyle(e).position === "fixed")
+    .map((e) => {
+      const r = e.getBoundingClientRect();
+      const nom = `${e.tagName.toLowerCase()}.${String(e.className).split(" ").slice(0, 2).join(".")}`;
+      return `${nom}[${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}]`;
+    });
+  const tiroir = fixes.find((f) => Number(f.split("[")[1].split(",")[2]) > 400);
+  const enTete = document.querySelector("header");
+  return JSON.stringify({
+    etat: "mesuré",
+    vh: Math.round(innerHeight),
+    bw: Math.round(document.body.clientWidth),
+    bandeau: `${Math.round(enTete.getBoundingClientRect().y)},${getComputedStyle(enTete).position}`,
+    porte: declencheur ? declencheur.getAttribute("aria-label") : "absente",
+    fixes: fixes.length,
+    plein: tiroir || "aucun panneau de plus de 400 px",
+    liens: document.querySelectorAll("header a").length,
+  });
+})()

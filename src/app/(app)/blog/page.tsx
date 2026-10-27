@@ -12,7 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { fetchNews, type ApiNews } from "@/lib/nubi/api";
+import {
+  fetchNews,
+  type ApiNews,
+  type SpaceType,
+} from "@/lib/nubi/api";
 import {
   Display,
   Eyebrow,
@@ -54,6 +58,11 @@ const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
   month: "long",
 });
 
+const yearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+});
+
 const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
   weekday: "long",
@@ -76,14 +85,29 @@ type EventItem = {
   date: string;
   day: string;
   month: number;
+  year: number;
   monthLabel: string;
   weekday: string;
   time: string;
   category: string;
   categoryLabel: string;
+  place: SpaceType | "";
+  placeLabel: string;
   description: string;
   image: string;
   featured: boolean;
+  /* Une soirée est « passée » quand son horaire de fin (ou de début à défaut)
+     est derrière nous. Faute d'horaire, elle reste au calendrier. */
+  passed: boolean;
+  startsAt: number;
+};
+
+/* Les libellés des lieux viennent du même ordre que la carte des univers :
+   la page les affiche, elle ne les invente pas. */
+const PLACE_LABELS: Record<SpaceType, string> = {
+  TERRASSE: "Les Terrasses",
+  RESTAURANT: "Restaurant gastronomique",
+  BOITE: "Boîte de nuit",
 };
 
 function toEventItem(news: ApiNews): EventItem {
@@ -94,6 +118,8 @@ function toEventItem(news: ApiNews): EventItem {
 
   const category = news.category ?? "";
 
+  const finale = endsAt ?? startsAt;
+
   return {
     id: news.id,
     slug: news.slug,
@@ -101,6 +127,7 @@ function toEventItem(news: ApiNews): EventItem {
     date: date ? fullDateFormat.format(date).toUpperCase() : "",
     day: date ? dayFormatter.format(date) : "",
     month: date ? Number(monthNumberFormatter.format(date)) : 0,
+    year: date ? Number(yearFormatter.format(date)) : 0,
     monthLabel: date ? capitalize(monthFormatter.format(date)) : "",
     weekday: date ? capitalize(weekdayFormatter.format(date)) : "",
     time: startsAt
@@ -110,9 +137,13 @@ function toEventItem(news: ApiNews): EventItem {
       : "",
     category: category.toLowerCase(),
     categoryLabel: category,
+    place: news.space?.type ?? "",
+    placeLabel: news.space?.type ? PLACE_LABELS[news.space.type] : "",
     description: news.excerpt ?? "",
     image: news.image?.url ?? "",
     featured: news.featured,
+    passed: finale ? finale.getTime() < Date.now() : false,
+    startsAt: startsAt ? startsAt.getTime() : date ? date.getTime() : 0,
   };
 }
 
@@ -129,10 +160,12 @@ const categoryFilters = [
   { value: "special", label: "Special" },
 ];
 
-const monthFilters = [
-  { value: "all", label: "Tous les mois" },
-  { value: "9", label: "Septembre 2026" },
-  { value: "10", label: "Octobre 2026" },
+const placeFilters: { value: string; label: string }[] = [
+  { value: "all", label: "Tous les lieux" },
+  ...(Object.keys(PLACE_LABELS) as SpaceType[]).map((place) => ({
+    value: place,
+    label: PLACE_LABELS[place],
+  })),
 ];
 
 const weekdayFilters = [
@@ -198,6 +231,14 @@ function EventCard({ event }: { event: EventItem }) {
           <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/60">
             {event.description}
           </p>
+
+          {/* Le lieu se lit sur la carte : c'est la première question d'une
+              soirée (« dehors, à table ou en boîte »). */}
+          {event.placeLabel && (
+            <p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-metal">
+              {event.placeLabel}
+            </p>
+          )}
         </div>
       </article>
     </Link>
@@ -390,8 +431,10 @@ export default function EventsPage() {
   const [month, setMonth] = useState("all");
   const [weekday, setWeekday] = useState("all");
   const [category, setCategory] = useState("all");
+  const [place, setPlace] = useState("all");
 
   const [visibleCount, setVisibleCount] = useState(3);
+  const [visiblePastCount, setVisiblePastCount] = useState(3);
 
   useEffect(() => {
     let cancelled = false;
@@ -415,6 +458,43 @@ export default function EventsPage() {
     };
   }, []);
 
+  /* LOI DU 2026-10-27 : le mois ne se durcit plus. Deux options figées
+     (« Septembre 2026 », « Octobre 2026 ») survivaient à la base et
+     disparaissaient dès qu'un rendez-vous d'un autre mois était publié ;
+     l'agenda propose maintenant les mois qu'il contient vraiment, du plus
+     proche au plus ancien. */
+  const monthFilters = useMemo(() => {
+    const mois = new Map<string, { cle: string; label: string; annee: number; mois: number }>();
+
+    (eventItems ?? []).forEach((event) => {
+      if (!event.month || !event.year) return;
+
+      const cle = `${event.year}-${event.month}`;
+
+      if (!mois.has(cle)) {
+        mois.set(cle, {
+          cle,
+          label: `${event.monthLabel} ${event.year}`,
+          annee: event.year,
+          mois: event.month,
+        });
+      }
+    });
+
+    return [
+      { value: "all", label: "Tous les mois" },
+      ...[...mois.values()]
+        .sort((gauche, droite) => {
+          if (droite.annee !== gauche.annee) {
+            return droite.annee - gauche.annee;
+          }
+
+          return droite.mois - gauche.mois;
+        })
+        .map(({ cle, label }) => ({ value: cle, label })),
+    ];
+  }, [eventItems]);
+
   const filteredEvents = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
@@ -423,10 +503,11 @@ export default function EventsPage() {
         !normalizedSearch ||
         event.title.toLowerCase().includes(normalizedSearch) ||
         event.description.toLowerCase().includes(normalizedSearch) ||
-        event.categoryLabel.toLowerCase().includes(normalizedSearch);
+        event.categoryLabel.toLowerCase().includes(normalizedSearch) ||
+        event.placeLabel.toLowerCase().includes(normalizedSearch);
 
       const matchesMonth =
-        month === "all" || event.month.toString() === month;
+        month === "all" || `${event.year}-${event.month}` === month;
 
       const matchesWeekday =
         weekday === "all" || event.weekday === weekday;
@@ -434,14 +515,17 @@ export default function EventsPage() {
       const matchesCategory =
         category === "all" || event.category === category;
 
+      const matchesPlace = place === "all" || event.place === place;
+
       return (
         matchesSearch &&
         matchesMonth &&
         matchesWeekday &&
-        matchesCategory
+        matchesCategory &&
+        matchesPlace
       );
     });
-  }, [eventItems, search, month, weekday, category]);
+  }, [eventItems, search, month, weekday, category, place]);
 
   const featuredEvent =
     filteredEvents.find((event) => event.featured) ??
@@ -460,36 +544,68 @@ export default function EventsPage() {
      juste en dessous. */
   const heroImage = NUBI_IMAGES.soireeNeon5;
 
-  const septemberEvents = filteredEvents
-    .filter((event) => event.month === 9)
-    .filter((event) => event.id !== featuredEvent?.id);
-
-  const octoberEvents = filteredEvents
-    .filter((event) => event.month === 10)
-    .filter((event) => event.id !== featuredEvent?.id);
-
-  const visibleSeptember = septemberEvents.slice(
-    0,
-    visibleCount
+  /* LOI DU 2026-10-27 (« section dédiée aux événements passés, distincte des
+     à venir ») : le calendrier ne se découpe plus par mois codés en dur — il
+     se découpe par temps. Ce qui vient de passer ferme la page en
+     rétrospective ; ce qui reste à venir garde son fil chronologique, groupé
+     par mois. La une reste la une et ne se redit dans aucune des deux files. */
+  const reste = filteredEvents.filter(
+    (event) => event.id !== featuredEvent?.id
   );
 
-  const visibleOctober = octoberEvents.slice(
-    0,
-    visibleCount
-  );
+  const aVenir = reste
+    .filter((event) => !event.passed)
+    .sort((gauche, droite) => gauche.startsAt - droite.startsAt);
+
+  const passes = reste
+    .filter((event) => event.passed)
+    .sort((gauche, droite) => droite.startsAt - gauche.startsAt);
+
+  const visiblesAVenir = aVenir.slice(0, visibleCount);
+
+  /* Le « voir plus » ouvre le fil entier : un rendez-vous caché derrière un
+     plafond de trois serait sinon injoignable. */
+  const groupesAVenir: {
+    cle: string;
+    titre: string;
+    annee: number;
+    events: EventItem[];
+  }[] = [];
+
+  visiblesAVenir.forEach((event) => {
+    const cle = `${event.year}-${event.month}`;
+    const dernier = groupesAVenir[groupesAVenir.length - 1];
+
+    if (dernier && dernier.cle === cle) {
+      dernier.events.push(event);
+      return;
+    }
+
+    groupesAVenir.push({
+      cle,
+      titre: event.monthLabel || "À programmer",
+      annee: event.year,
+      events: [event],
+    });
+  });
+
+  const visiblesPasses = passes.slice(0, visiblePastCount);
 
   const hasActiveFilters =
     search !== "" ||
     month !== "all" ||
     weekday !== "all" ||
-    category !== "all";
+    category !== "all" ||
+    place !== "all";
 
   const resetFilters = () => {
     setSearch("");
     setMonth("all");
     setWeekday("all");
     setCategory("all");
+    setPlace("all");
     setVisibleCount(3);
+    setVisiblePastCount(3);
   };
 
   return (
@@ -505,7 +621,14 @@ export default function EventsPage() {
         ctaHref="/galerie"
         footer={
           <>
-            <span>Septembre — Octobre 2026</span>
+            {/* Le fronton ne date plus la page à la main : « Septembre —
+                Octobre 2026 » survivait aux publications et mentait dès la
+                suivante. Le pied du fronton dit ce que l'agenda contient. */}
+            <span>
+              {eventItems
+                ? `${aVenir.length} rendez-vous à venir`
+                : "Les rendez-vous du NUBI"}
+            </span>
             <span>Togbin · Cotonou</span>
           </>
         }
@@ -532,7 +655,7 @@ export default function EventsPage() {
               </section>
             )}
 
-            {!featuredEvent && (
+            {filteredEvents.length === 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
                 <Eyebrow className="justify-center">Aucun résultat</Eyebrow>
 
@@ -557,24 +680,44 @@ export default function EventsPage() {
               </section>
             )}
 
-            {septemberEvents.length > 0 && (
+            {groupesAVenir.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="02 / Calendrier" title="Septembre" accent="2026." />
+                  <SectionHeading
+                    eyebrow="02 / Calendrier"
+                    title="À venir"
+                    accent="."
+                  />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
-                    {septemberEvents.length} événement
-                    {septemberEvents.length > 1 ? "s" : ""}
+                    {aVenir.length} événement
+                    {aVenir.length > 1 ? "s" : ""}
                   </span>
                 </div>
 
-                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                  {visibleSeptember.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
-                </div>
+                {groupesAVenir.map((groupe, index) => (
+                  <div key={groupe.cle} className={index > 0 ? "mt-20" : ""}>
+                    <div className="mb-10 flex items-center gap-6">
+                      <h3 className="font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire sm:text-3xl">
+                        {groupe.titre}
+                      </h3>
 
-                {septemberEvents.length > visibleCount && (
+                      <span className="hidden font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire/45 sm:block">
+                        {groupe.annee}
+                      </span>
+
+                      <span className="h-px flex-1 bg-ivoire/10" />
+                    </div>
+
+                    <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                      {groupe.events.map((event) => (
+                        <EventCard key={event.id} event={event} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                {aVenir.length > visiblesAVenir.length && (
                   <div className="mt-14 flex justify-center">
                     <button
                       type="button"
@@ -594,31 +737,40 @@ export default function EventsPage() {
               </section>
             )}
 
-            {octoberEvents.length > 0 && (
+            {/* 03 — la rétrospective. Les rendez-vous donnés ne disparaissent
+                pas de l'agenda : ils changent de bande et se lisent à rebours,
+                du plus récent au plus ancien. */}
+            {visiblesPasses.length > 0 && (
               <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading eyebrow="03 / Calendrier" title="Octobre" accent="2026." />
+                  <SectionHeading
+                    eyebrow="03 / Rétrospective"
+                    title="Ce qui a été"
+                    accent="vécu."
+                  />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
-                    {octoberEvents.length} événement
-                    {octoberEvents.length > 1 ? "s" : ""}
+                    {passes.length} événement
+                    {passes.length > 1 ? "s" : ""}
                   </span>
                 </div>
 
                 <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                  {visibleOctober.map((event) => (
+                  {visiblesPasses.map((event) => (
                     <EventCard key={event.id} event={event} />
                   ))}
                 </div>
 
-                {octoberEvents.length > visibleCount && (
+                {passes.length > visiblesPasses.length && (
                   <div className="mt-14 flex justify-center">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount((current) => current + 3)}
+                      onClick={() =>
+                        setVisiblePastCount((current) => current + 3)
+                      }
                       className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                     >
-                      Voir plus d&apos;événements
+                      Voir plus d&apos;événements passés
 
                       <ArrowRight
                         size={15}
@@ -709,8 +861,8 @@ export default function EventsPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="relative flex-1">
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
+            <div className="relative min-w-[220px] flex-1">
               <Search
                 size={17}
                 strokeWidth={1.4}
@@ -723,6 +875,7 @@ export default function EventsPage() {
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setVisibleCount(3);
+                  setVisiblePastCount(3);
                 }}
                 placeholder="Rechercher un événement"
                 className="nubi-saisie h-12 w-full pl-11 pr-11 text-sm"
@@ -740,11 +893,25 @@ export default function EventsPage() {
               )}
             </div>
 
+            {/* LOI DU 2026-10-27 (« filtre par lieu ») : le premier filtre de
+                l'agenda est le lieu, pas le genre de soirée. Un rendez-vous
+                se choisit d'abord dehors, à table ou en boîte. */}
+            <SelectField
+              value={place}
+              onChange={(value) => {
+                setPlace(value);
+                setVisibleCount(3);
+                setVisiblePastCount(3);
+              }}
+              options={placeFilters}
+            />
+
             <SelectField
               value={month}
               onChange={(value) => {
                 setMonth(value);
                 setVisibleCount(3);
+                setVisiblePastCount(3);
               }}
               options={monthFilters}
             />
@@ -754,6 +921,7 @@ export default function EventsPage() {
               onChange={(value) => {
                 setWeekday(value);
                 setVisibleCount(3);
+                setVisiblePastCount(3);
               }}
               options={weekdayFilters}
             />
@@ -763,6 +931,7 @@ export default function EventsPage() {
               onChange={(value) => {
                 setCategory(value);
                 setVisibleCount(3);
+                setVisiblePastCount(3);
               }}
               options={categoryFilters}
             />

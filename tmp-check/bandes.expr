@@ -1,0 +1,22 @@
+(() => {
+  const h = [...document.querySelectorAll("main h2, main span.nubi-etiquette")].map(
+    (e) => `${e.tagName}:${(e.textContent || "").replace(/\s+/g, " ").trim().slice(0, 24)}`
+  );
+  const secs = [...document.querySelectorAll("main section")].map(
+    (s) => `${s.id || "?"}@${Math.round(s.getBoundingClientRect().top + scrollY)}(${Math.round(s.getBoundingClientRect().height)})`
+  );
+  return [
+    `page=${document.querySelector("main").getBoundingClientRect().height | 0}px sections=${secs.length}`,
+    secs.join(" "),
+    "reste-t-il « L'expérience » : " +
+      (document.body.innerText.match(/l['’]expérience/gi) || []).length +
+      " occurrence(s)",
+    "piliers : " +
+      ["Cuisine & mixologie", "Atmosphère immersive", "Univers musical", "Événements & privatisation"].filter(
+        (t) => document.body.innerText.includes(t)
+      ).length +
+      "/4 restants",
+    "--- étiquettes et titres ---",
+    h.join("\n"),
+  ].join("\n");
+})()

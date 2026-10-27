@@ -1,0 +1,19 @@
+(() => {
+  const liens = [...document.querySelectorAll('a')].filter((a) =>
+    (a.textContent || '').trim().toLowerCase().startsWith('notre sélection de'),
+  );
+  const res = liens.map((a) => {
+    const n = [...a.childNodes].find((c) => c.nodeType === 3 && c.textContent.trim());
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const txt = range.getBoundingClientRect();
+    const boite = a.getBoundingClientRect();
+    return {
+      t: a.textContent.trim(),
+      texte: `${Math.round(txt.width)}x${Math.round(txt.height)}`,
+      boite: `${Math.round(boite.width)}x${Math.round(boite.height)}`,
+      depasse: Math.round(boite.right - txt.right),
+    };
+  });
+  return JSON.stringify({ vw: window.innerWidth, portes: res }, null, 1);
+})()

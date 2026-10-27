@@ -1,0 +1,27 @@
+(() => {
+  const main = document.querySelector("main") || document.body;
+  const mb = main.getBoundingClientRect();
+  const lignes = [...document.querySelectorAll("#events article")].map((a) => {
+    const im = a.querySelector("img");
+    const h3 = a.querySelector("h3");
+    const jq = a.querySelector(".tabular-nums");
+    const r = a.getBoundingClientRect();
+    return {
+      carte: { x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height) },
+      image: im ? { w: Math.round(im.getBoundingClientRect().width), h: Math.round(im.getBoundingClientRect().height) } : null,
+      quantieme: jq ? Math.round(parseFloat(getComputedStyle(jq).fontSize)) : null,
+      titre: h3 ? { taille: Math.round(parseFloat(getComputedStyle(h3).fontSize)), droite: Math.round(h3.getBoundingClientRect().right), lignes: Math.round(h3.getBoundingClientRect().height / (parseFloat(getComputedStyle(h3).lineHeight) || 1)) } : null,
+    };
+  });
+  const t1 = document.getElementById("reviews");
+  const note = t1 ? [...t1.querySelectorAll("p")].map((p) => p.textContent.replace(/\s+/g, " ").trim()).filter((t) => /\/ 5/.test(t)).slice(0, 3) : [];
+  const hetero = [...document.querySelectorAll("h1,h2,h3")].map((el) => {
+    const c = new Set([getComputedStyle(el).color]);
+    for (const n of el.querySelectorAll("span")) c.add(getComputedStyle(n).color);
+    return { mot: el.textContent.trim().slice(0, 20), n: c.size, style: getComputedStyle(el).fontStyle };
+  }).filter((t) => t.n > 1 || t.style !== "normal");
+  const rognes = [...document.querySelectorAll("h1,h2,h3,p,span")]
+    .map((el) => ({ mot: el.textContent.trim().slice(0, 16), dep: Math.round(el.getBoundingClientRect().right - Math.min(mb.right, innerWidth)) }))
+    .filter((t) => t.dep > 1 && t.mot);
+  return JSON.stringify({ vue: innerWidth, bord: Math.round(mb.right), lignes, note, hetero, rognes: rognes.slice(0, 8) }, null, 1);
+})();

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { porteeSurFronton } from "@/lib/nubi/chrome";
 
 /* =========================================================
    NUBI — PRIMITIVES DE MISE EN PAGE
@@ -357,8 +359,35 @@ export function PageHero({
     lumiere: "text-lumiere",
   };
 
+  /* ORDRE DU 2026-10-27 — « mets le header en fond de l'image d'acceuil »,
+     puis « fais le sur toutes les pages ». Sur les routes que la table de
+     `chrome.ts` dit mesurées, le bandeau du haut n'a plus de réserve dans le
+     flux : le hero monte donc jusqu'à y = 0 et la traverse. La réserve n'est
+     pas volée, elle est DESCENDUE ici — `min-h` prend +88 px et le `pt` aussi,
+     au pixel près — et comme le bloc d'écriture est calé en bas
+     (`justify-end` + `pb-16`), son bord, sa ligne de pied et la jointure
+     d'après ne bougent pas d'un rang.
+
+     Le marqueur `data-nubi-chrome="fronton"` est ce que le chrome observe :
+     c'est la PAGE qui dit qu'elle prête sa bande, jamais le bandeau qui le
+     devine. Sur une route absente de la table — `/carte` et ses fiches, mesurées
+     MÉTISES (la marque tombe sur du tissu blanc, la file des liens sur
+     l'ardoise) — rien n'est posé, la réserve reste, et le hero rend exactement
+     les classes qu'il rendait avant.
+
+     Le `+` d'un `calc` CSS est encadré d'espaces, et Tailwind lit l'underscore
+     comme cet espace : `min-h-[calc(92vh+88px)]` serait une valeur jetée par le
+     navigateur, et le hero rendrait sa seule hauteur de contenu. */
+  const porteLeFronton = porteeSurFronton(usePathname()) !== null;
+
   return (
-    <section className="relative min-h-[92vh] overflow-hidden bg-noir">
+    <section
+      {...(porteLeFronton ? { "data-nubi-chrome": "fronton" } : {})}
+      className={`
+        relative overflow-hidden bg-noir
+        ${porteLeFronton ? "min-h-[calc(92vh_+_88px)]" : "min-h-[92vh]"}
+      `}
+    >
       <img
         src={image}
         alt={alt}
@@ -398,7 +427,17 @@ export function PageHero({
           décor est un fond : `ReserveBanner`, les sections pleines. Sur une
           photo, il n'a plus d'emploi — la photo EST le décor. */}
 
-      <div className="nubi-shell relative z-10 flex min-h-[92vh] flex-col justify-end pb-16 pt-36 md:pb-20">
+      {/* La colonne d'écriture porte la même réserve que le cadre : `pt` à
+          232 px au lieu de 144 (`pt-36`), et la hauteur de 92 `vh` grossie de
+          88 px. Le bloc est calé en bas, donc seul le plancher du haut
+          descend — l'écriture ne peut pas monter sous le bandeau, et rien ne
+          bouge au pied. */}
+      <div
+        className={`
+          nubi-shell relative z-10 flex flex-col justify-end pb-16 md:pb-20
+          ${porteLeFronton ? "min-h-[calc(92vh_+_88px)] pt-[232px]" : "min-h-[92vh] pt-36"}
+        `}
+      >
         <div className="nubi-inscription max-w-5xl">
           <Eyebrow tone={tone} className="mb-8">
             {eyebrow}
@@ -462,13 +501,20 @@ export function PageHero({
    — `h-[0.62em]` : l'échelle suit la FONTE du titre qu'elle couronne, et non
      un `vw` — à 11 `vw` de titre le mot faisait 158 px de corps, l'encre du
      logo à 0,62 `em` en fait 98, entre la capitale et l'ascendante ;
-   — `brightness-0 invert` : le fichier est bronze, et la maison a banni l'or.
-     Le filtre est celui de la charte (`--nubi-marque`), en sens inverse : sur
-     la photo du hero, la marque se lit blanche comme le reste de l'écriture. */
+   — `brightness-0 invert` : la marque est dessinée à l'encre, et la maison a
+     banni l'or. Le filtre est celui de la charte (`--nubi-marque`), en sens
+     inverse : sur la photo du hero, la marque se lit blanche comme le reste
+     de l'écriture.
+
+   SOURCE VECTORIELLE LE 2026-10-27 — brief « corriger le logo qui apparaît
+   pixelisé ». `/logo.png` faisait 146 px de haut : à l'échelle d'un titre de
+   11 `vw` le mot était agrandi, et ses angles montaient en escalier.
+   `/logo.svg` est le tracé de ce même fichier (recouvrement doux 0,96, masse
+   d'encre 0,999) ; l'échelle en `em` et le filtre ne bougent pas. */
 export function LogoDeMarque({ className = "" }: { className?: string }) {
   return (
     <img
-      src="/logo.png"
+      src="/logo.svg"
       alt="NUBI"
       className={`
         inline-block h-[0.62em] w-auto shrink-0

@@ -1,0 +1,27 @@
+(() => {
+  const h = document.querySelector("header");
+  const cs = getComputedStyle(h);
+  const marque = document.querySelector('[data-nubi-chrome="fronton"]');
+  const r = marque?.getBoundingClientRect();
+  const spacer = [...document.querySelectorAll("div")].find(
+    (d) => d.className === "h-[88px]" && d.getAttribute("aria-hidden") === "true"
+  );
+  const logo = h.querySelector("img");
+  const lien = h.querySelector("nav a") || h.querySelector("a + a");
+  return JSON.stringify({
+    y: Math.round(scrollY),
+    classe: h.className.replace(/\s+/g, " ").trim(),
+    fond: cs.backgroundColor,
+    ombre: cs.textShadow.slice(0, 28),
+    ivoire: cs.getPropertyValue("--nubi-ivoire").trim(),
+    marque: cs.getPropertyValue("--nubi-marque").trim(),
+    panneau: cs.getPropertyValue("--nubi-chrome").trim(),
+    haut: Math.round(cs.getPropertyValue("top") === "0px" ? 0 : parseFloat(cs.top)),
+    translate: cs.transform,
+    rect: [h.getBoundingClientRect().x, h.getBoundingClientRect().y, Math.round(h.getBoundingClientRect().width), Math.round(h.getBoundingClientRect().height)].join(","),
+    bande: r ? [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(",") : "absente",
+    reserve: spacer ? "posee" : "descendue",
+    ecriture: lien ? getComputedStyle(lien).color : "—",
+    page: Math.round(document.body.scrollHeight),
+  });
+})()
