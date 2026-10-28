@@ -1,0 +1,37 @@
+(() => {
+  const f = document.querySelector("footer");
+  const r = f.getBoundingClientRect();
+  const page = window.innerWidth / 2;
+  const cols = [...f.querySelectorAll(":scope > div > div:first-child > *")].map(
+    (c) => {
+      const b = c.getBoundingClientRect();
+      return `${Math.round(b.left)}→${Math.round(b.right)} c=${Math.round(b.left + b.width / 2)} Δ${Math.round(b.left + b.width / 2 - page)}`;
+    }
+  );
+  const ligne = [...f.querySelectorAll(":scope > div > div:last-child > *")].map(
+    (c) => {
+      const b = c.getBoundingClientRect();
+      return `${Math.round(b.left)}→${Math.round(b.right)}`;
+    }
+  );
+  const liens = [...f.querySelectorAll("a")]
+    .map((a) => {
+      const b = a.getBoundingClientRect();
+      return `${a.textContent.trim().slice(0, 10)}:${Math.round(b.left)}→${Math.round(b.right)}@${Math.round(b.top)}`;
+    })
+    .filter((s) => s.includes("Réserver"));
+  const flot = document
+    .querySelector('a[href*="wa.me"], a[aria-label*="WhatsApp"], [class*="fixed"][class*="bottom"]')
+    ?.getBoundingClientRect();
+  return JSON.stringify({
+    vue: `${window.innerWidth}x${window.innerHeight}`,
+    page,
+    pied: `${Math.round(r.left)}→${Math.round(r.right)} h=${Math.round(r.height)}`,
+    cols,
+    ligne,
+    liens,
+    flot: flot
+      ? `${Math.round(flot.left)}→${Math.round(flot.right)}@${Math.round(flot.top)}`
+      : "aucun",
+  });
+})()

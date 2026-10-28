@@ -107,6 +107,52 @@ const navBarre: NavLink[] = [
   navGalerie,
 ];
 
+/* Une porte de la barre, dans son état « où suis-je ? ». Extraite parce
+   qu'ORDRE DU 2026-10-27 (« mets Accueil avant L'expérience ») : la rangée
+   n'est plus un seul `map`, « Accueil » se rend avant le déroulant et les
+   trois autres après. Le gabarit reste un seul tenant. */
+function PorteDeBarre({
+  link,
+  pathname,
+}: {
+  link: NavLink;
+  pathname: string;
+}) {
+  const { name, href } = link;
+  const active = pathname === href;
+
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`
+        group relative
+        py-3
+        text-[10px]
+        font-medium
+        uppercase
+        tracking-[0.2em]
+        transition-colors duration-300
+        ${active ? "text-ivoire" : "text-ivoire/70 hover:text-ivoire"}
+      `}
+    >
+      {name}
+
+      <span
+        className={`
+          absolute
+          bottom-1
+          left-0
+          h-px
+          bg-or
+          transition-all duration-300
+          ${active ? "w-full" : "w-0 group-hover:w-full"}
+        `}
+      />
+    </Link>
+  );
+}
+
 const navPrivatisation: NavLink = {
   name: "Privatisation",
   href: "/privatisation",
@@ -439,6 +485,21 @@ export function Header() {
 
             <nav className="flex items-center gap-6">
 
+              {/* ORDRE DU 2026-10-27 — « mets Accueil avant L'expérience » : la
+                  porte du haut de la maison ouvre la rangée, le déroulant vient
+                  ensuite. `navBarre` garde son ordre de visite (Accueil en
+                  tête), c'est le rendu qui se coupe en deux étages. */}
+
+              {navBarre
+                .slice(0, 1)
+                .map((link) => (
+                  <PorteDeBarre
+                    key={link.href}
+                    link={link}
+                    pathname={pathname}
+                  />
+                ))}
+
               {/* =================================================
                   EXPERIENCE
               ================================================= */}
@@ -655,52 +716,21 @@ export function Header() {
                   sans nom dans la barre. Privatisation est descendue au
                   groupe d'action, Contact et À propos se replient sous le
                   déroulant.
+
+                  Second temps du même jour : « Accueil » passe AVANT le
+                  déroulant (ci-dessus), cette rangée ne garde donc que la
+                  suite — `slice(1)`, même gabarit `PorteDeBarre`.
               ================================================= */}
 
-              {navBarre.map(({ name, href }) => {
-
-                const active = pathname === href;
-
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`
-                      group relative
-                      py-3
-                      text-[10px]
-                      font-medium
-                      uppercase
-                      tracking-[0.2em]
-                      transition-colors duration-300
-                      ${
-                        active
-                          ? "text-ivoire"
-                          : "text-ivoire/70 hover:text-ivoire"
-                      }
-                    `}
-                  >
-                    {name}
-
-                    <span
-                      className={`
-                        absolute
-                        bottom-1
-                        left-0
-                        h-px
-                        bg-or
-                        transition-all duration-300
-                        ${
-                          active
-                            ? "w-full"
-                            : "w-0 group-hover:w-full"
-                        }
-                      `}
-                    />
-                  </Link>
-                );
-              })}
+              {navBarre
+                .slice(1)
+                .map((link) => (
+                  <PorteDeBarre
+                    key={link.href}
+                    link={link}
+                    pathname={pathname}
+                  />
+                ))}
 
             </nav>
 
@@ -1070,7 +1100,7 @@ export function Footer() {
         relative
         overflow-hidden
         border-t border-ivoire/[0.08]
-        px-6 pt-[25px] pb-11
+        px-6 py-9
         md:px-10
         transition-colors duration-500
       `}
@@ -1388,6 +1418,18 @@ export function Footer() {
             pied n'y a rien à y disputer, elle se range à gauche et son
             second groupe suit le premier à 40 px. C'est le seul mouvement —
             aucune écriture, aucune couleur, aucune garde ajoutée.
+
+            10ᵉ ORDRE, LE 2026-10-28 (« non, centre ça sur la HAUTEUR ») — LE
+            PIED SE LIT À PLAT DANS SA PROPRE HAUTEUR. Mesure d'avant, à 1 440
+            sur les dix routes du chrome global : 26 px d'air entre le filet du
+            haut et la première écriture, 44 px entre la dernière et le bord du
+            document. Le bloc de 187 px montait donc contre le liseré et
+            respirait en bas : il n'était pas centré, il était collé en haut.
+            Les deux chiffres des 6ᵉ et 8ᵉ ordres étaient des paliers successifs
+            du même réglage, jamais une symétrie ; ils deviennent 36 px des deux
+            côtés (`py-9`), soit l'air total conservé à 2 px près (70 → 72) et
+            le pied à 259 px au lieu de 257. La garde latérale `md:px-10` et
+            l'alignement des colonnes ne bougent pas.
         ===================================================== */}
 
         <div
