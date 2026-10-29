@@ -128,7 +128,7 @@ function PorteDeBarre({
       className={`
         group relative
         py-3
-        text-[10px]
+        text-[12px]
         font-medium
         uppercase
         tracking-[0.2em]
@@ -252,8 +252,9 @@ const yellow = "#46BCE4";
    `--nubi-chrome` rend le déroulant et le tiroir à l'encre — des panneaux
    sombres, posés sur une scène sombre. La valeur de chaque route est mesurée
    zone par zone sur les 88 px du haut, dans `src/lib/nubi/chrome.ts` :
-   `porteeSurFronton` rend `null` sur une bande métrise (`/carte`,
-   `/restaurant`), et le bandeau y garde sa pierre. Le filet du bas reste à
+   `porteeSurFronton` rend `null` sur une bande métrise (`/restaurant`, seule
+   depuis le 28-10 — `/carte` est passée au fronton avec sa tablée), et le
+   bandeau y garde sa pierre. Le filet du bas reste à
    7 % d'ivoire : sur le fronton d'accueil la photographie rend une luminance
    médiane de 0,002 (16/255) et l'ivoire y tient 20,3:1 ; 7 % de blanc sur un
    tel fond ne se lit pas, et une bande de tête n'a pas de couture à marquer.
@@ -356,10 +357,14 @@ export function Header() {
           `nubi-nuit text-ivoire` sur une nuit, `nubi-jour nubi-terrasse
           text-encre` sur le ciel de midi. Ce n'est pas le bandeau qui
           s'assombrit, c'est l'image qui le traverse — loi et mesure ci-dessus,
-          route par route dans `src/lib/nubi/chrome.ts`. Le filet du bas reste à
-          7 % d'ivoire, donc d'encre le jour et de blanc la nuit : un seul rôle
-          pour les deux faces, et 7 % de blanc sur une photographie à 16/255 ne
-          se lit pas.
+          route par route dans `src/lib/nubi/chrome.ts`. Le filet du bas est
+          retiré (ordre du 2026-10-28, « retire la ligne separatrice entre le
+          header et le hero ») : il coupait la bande de tête en deux, alors que
+          la bande est précisément ce qui tient le bandeau debout sur l'image.
+          Il ne se voyait d'ailleurs que sur les faces de jour — 7 % d'encre sur
+          la pierre blanche ; 7 % d'ivoire sur une photographie à 16/255 ne
+          rendait rien. Rien ne le remplace : la limite du bandeau est son
+          hauteur de 88 px, pas un trait.
 
           `absolute` et non `fixed` : le bandeau tient ses 88 px au sommet du
           document et s'en va avec lui. C'est la réponse la plus simple à « tu
@@ -378,7 +383,6 @@ export function Header() {
           ${portee}
           absolute inset-x-0 top-0 z-50
           h-[88px]
-          border-b border-ivoire/[0.07]
           transition-colors duration-500
         `}
       >
@@ -399,8 +403,18 @@ export function Header() {
                 et marquages réduits » : à 56 px de boîte, le mot de quatre
                 lettres tombait à 24 px de haut et le trait de Revolve avec.
                 Le sceau, lui, est un SVG — il prend `currentColor`, donc
-                l'ivoire du bandeau, et reste net à toute densité. */}
-            <Monogramme className="h-11 w-11 transition-opacity duration-500 group-hover:opacity-70 sm:hidden" />
+                l'ivoire du bandeau, et reste net à toute densité.
+
+                SANS ANNEAU depuis le 2026-10-28 (« le cercle autour du N sur
+                l'icone pour mobile retire ») : le N se lit seul. La boîte ne
+                bouge pas — l'anneau ne dessinait pas le N, il l'encadrait —,
+                donc la lettre garde ses 26 px de haut. Le sceau complet, avec
+                son anneau, reste la marque de la charte ailleurs (favicon,
+                pied de page) ; seul ce marquage réduit du bandeau s'en passe. */}
+            <Monogramme
+              anneau={false}
+              className="h-11 w-11 transition-opacity duration-500 group-hover:opacity-70 sm:hidden"
+            />
             {/* Le mot NUBI est la marque dessinée, et c'est la surface du
                 bandeau qui dit si elle doit virer à l'encre (`brightness(0)`,
                 le jour) ou rester blanche (la nuit) : le filtre se lit du rôle
@@ -434,37 +448,25 @@ export function Header() {
             />
 
             {/* =====================================================
-                LE FILET D'ACCUEIL — loi du 2026-10-26
+                LE FILET D'ACCUEIL — ABROGÉ LE 2026-10-28
 
-                « Revois la façon dont tu gères le header ». La barre portait
-                « Accueil » en première porte ET un logo qui mène à la même
-                page : deux écritures pour une seule destination, et la
-                seconde ne se lit jamais puisque la marque est déjà un lien.
-                La porte du haut est donc retirée — la barre ne compte plus
-                que quatre adresses (L'expérience, La carte, À la une,
-                Galerie) avant le groupe d'action.
+                Loi du 2026-10-26 : la barre avait « Accueil » en première
+                porte ET un logo qui mène à la même page ; la porte était
+                retirée et le « où suis-je ? » descendait sur la marque, par un
+                filet `h-px bg-or` posé à 13 px du bas de sa boîte de 56 px.
 
-                Le « où suis-je ? » ne se perd pas : il descend sur la marque
-                elle-même, avec le même filet `h-px bg-or` que les portes, posé
-                à la même hauteur (les portes rendent 38 px de boîte centrés
-                dans les 88 px du bandeau, leur filet est donc à 29 px du bas
-                de leur boîte ; la boîte du logo fait 56 px, d'où 13 px).
+                L'ordre du 2026-10-27 (« mets Accueil avant L'expérience ») a
+                remis la porte dans la rangée : la marque n'est plus le seul
+                endroit qui dise la page, elle en est le doublon. Le filet de
+                la porte active se peint à 29 px du bas de sa boîte de 38 px,
+                exactement la hauteur que prenaient les portes avant.
+
+                Il ne se peint d'ailleurs plus nulle part : `bg-or` est un rôle
+                et, sur la surface d'accueil du bandeau, il rend le violet de la
+                plaque — mesuré `rgb(177, 85, 221)` sous « Accueil ». Le trait
+                qu'on retirait du logo était donc exactement celui de la porte,
+                peint deux fois à la même place. Rien ne le remplace.
             ===================================================== */}
-
-            <span
-              aria-hidden
-              className={`
-                absolute
-                bottom-[13px]
-                left-0
-                hidden
-                h-px
-                bg-or
-                transition-all duration-300
-                sm:block
-                ${pathname === "/" ? "w-full" : "w-0 group-hover:w-full"}
-              `}
-            />
           </Link>
 
           {/* =====================================================
@@ -514,7 +516,7 @@ export function Header() {
                     group relative
                     flex items-center gap-2
                     py-3
-                    text-[10px]
+                    text-[12px]
                     font-medium
                     uppercase
                     tracking-[0.2em]
@@ -578,7 +580,7 @@ export function Header() {
 
                     <div className="px-4 pb-3 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-metal">
+                      <span className="text-[10px] uppercase tracking-[0.3em] text-metal">
                         Les univers <span className="font-revolve">NUBI</span>
                       </span>
 
@@ -600,7 +602,7 @@ export function Header() {
                               relative
                               flex items-center gap-4
                               px-4 py-4
-                              text-[10px]
+                              text-[12px]
                               uppercase
                               tracking-[0.12em]
                               transition-all duration-300
@@ -655,7 +657,7 @@ export function Header() {
 
                     <div className="px-4 pb-2 pt-3">
 
-                      <span className="text-[8px] uppercase tracking-[0.3em] text-metal">
+                      <span className="text-[10px] uppercase tracking-[0.3em] text-metal">
                         Le lieu
                       </span>
 
@@ -673,7 +675,7 @@ export function Header() {
                             className={`
                               flex items-center gap-4
                               px-4 py-3
-                              text-[10px]
+                              text-[12px]
                               uppercase
                               tracking-[0.12em]
                               transition-colors duration-300
@@ -764,7 +766,7 @@ export function Header() {
                   inline-flex
                   items-center
                   px-5 py-3
-                  text-[9px]
+                  text-[11px]
                   font-semibold
                   uppercase
                   tracking-[0.2em]
@@ -783,7 +785,7 @@ export function Header() {
                   inline-flex
                   items-center gap-4
                   px-5 py-3
-                  text-[9px]
+                  text-[11px]
                   font-semibold
                   uppercase
                   tracking-[0.2em]
@@ -818,7 +820,7 @@ export function Header() {
                 inline-flex
                 items-center
                 px-4 py-2.5
-                text-[9px]
+                text-[11px]
                 font-semibold
                 uppercase
                 tracking-[0.14em]
@@ -885,21 +887,45 @@ export function Header() {
               nubi-tiroir
               fixed inset-y-0 right-0 z-[62]
               flex w-[min(360px,88vw)] flex-col
-              overflow-y-auto overscroll-contain
               border-l border-ivoire/10
               bg-chrome pt-[88px] pb-10
               shadow-[-30px_0_70px_-26px_rgb(10_10_11/0.42)]
               min-[1200px]:hidden
             "
           >
+            {/* LA CROIX RESTE DANS LE TIROIR — ordre du 2026-10-28. Le bandeau
+                portait lui aussi une croix (`open ? <X/> : <Menu/>`), mais le
+                panneau est `fixed inset-y-0` et passe au-dessus du header
+                (`z-[62]` contre `z-50`) : dès l'ouverture, sa propre surface
+                peignait les 88 px du haut et cachait la croix. Le geste de
+                sortie n'avait plus de cible visible. La croix se pose donc
+                DANS le panneau, à la place exacte du bouton qu'on vient de
+                toucher : `right-5` (les 20 px de garde du bandeau à cette
+                largeur) et `top-6` — un bouton de 40 px centré dans 88 px
+                tombe à 24 px du bord. Elle est enfant direct du `fixed`, hors
+                de la zone qui défile, donc elle ne quitte jamais son coin. */}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Fermer le menu"
+              className="
+                nubi-bouton
+                nubi-bouton-fruste
+                absolute right-5 top-6 z-10
+                inline-flex items-center justify-center
+                p-2.5
+              "
+            >
+              <X className="h-5 w-5" />
+            </button>
 
-            <div className="relative p-3">
+            <div className="relative flex-1 overflow-y-auto overscroll-contain p-3">
 
               {/* MENU LABEL */}
 
               <div className="px-4 pb-4 pt-3">
 
-                <span className="text-[8px] uppercase tracking-[0.35em] text-metal">
+                <span className="text-[10px] uppercase tracking-[0.35em] text-metal">
                   Navigation
                 </span>
 
@@ -913,7 +939,7 @@ export function Header() {
                 className={`
                   flex items-center gap-4
                   px-4 py-4
-                  text-[11px]
+                  text-[13px]
                   uppercase
                   tracking-[0.15em]
                   transition-all duration-300
@@ -940,7 +966,7 @@ export function Header() {
                     flex w-full
                     items-center justify-between
                     px-4 py-4
-                    text-[11px]
+                    text-[13px]
                     uppercase
                     tracking-[0.15em]
                     text-ivoire/70
@@ -982,7 +1008,7 @@ export function Header() {
                             className={`
                               flex items-center gap-3
                               px-3 py-3
-                              text-[10px]
+                              text-[12px]
                               uppercase
                               tracking-[0.1em]
                               transition-all duration-300
@@ -1021,7 +1047,7 @@ export function Header() {
                       className={`
                         flex items-center gap-4
                         px-4 py-4
-                        text-[11px]
+                        text-[13px]
                         uppercase
                         tracking-[0.15em]
                         transition-all duration-300
@@ -1050,7 +1076,7 @@ export function Header() {
                   mt-2
                   flex items-center justify-between
                   px-4 py-4
-                  text-[10px]
+                  text-[12px]
                   font-semibold
                   uppercase
                   tracking-[0.16em]
@@ -1093,13 +1119,23 @@ export function Footer() {
      quitte jamais le haut de l'écran. */
   const portee = porteeChrome(pathname);
 
+  /* FILET DU PIED, SUR L'ACCUEIL SEULE — ordre du 2026-10-28 (« les barres de
+     séparation des sections, retire aussi — sur la page d'accueil »). La loi du
+     2026-10-21 ouvrait la zone par un `border-t` à 8 % d'ivoire, parce que sur
+     les pages de nuit le pied et la page ont la même surface et que rien ne les
+     distinguait. L'accueil n'est pas ce cas : il est de jour, sa dernière bande
+     est blanche, et son pied l'est aussi — le trait ne séparait rien, il
+     rayait la page. Il tombe donc ici, et ici seulement ; les dix autres routes
+     gardent le leur, où il ouvre une nuit. */
+  const filet = pathname === "/" ? "" : "border-t border-ivoire/[0.08]";
+
   return (
     <footer
       className={`
         ${portee}
         relative
         overflow-hidden
-        border-t border-ivoire/[0.08]
+        ${filet}
         px-6 py-9
         md:px-10
         transition-colors duration-500

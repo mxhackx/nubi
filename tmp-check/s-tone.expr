@@ -1,0 +1,12 @@
+(() => {
+  const cases = [...document.querySelectorAll("a[href]")]
+    .map((a) => ({ a, d: [...a.querySelectorAll("div,span")].find((e) => e.textContent.trim() === "Découvrir") }))
+    .filter((x) => x.d);
+  return cases
+    .map((x) => {
+      const cs = getComputedStyle(x.d);
+      const t = [...x.d.classList].filter((c) => c.startsWith("group-hover:")).join(",");
+      return `${x.a.getAttribute("href")} repos=${cs.color} survol=${t || "aucune"}`;
+    })
+    .join("\n");
+})()

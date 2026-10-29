@@ -355,21 +355,22 @@ export default function GaleriePage() {
       <PageHero
         image={NUBI_IMAGES.exterieurSoiree}
         alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
-        eyebrow="NUBI · Cotonou · Galerie"
+        eyebrow="Cotonou · Galerie"
         title="Le lieu,"
         accent="en images."
         lead="Trois albums pris ici, dans l'ordre de la visite : le dehors, la table, puis la piste."
         cta="Les trois albums"
         ctaHref="#dehors"
         tone="lumiere"
-        footer={
-          <>
-            <span>
-              {CONTACT.address.city} · {totalImages} images
-            </span>
-            <span className="hidden md:block">Cliquer pour agrandir</span>
-          </>
-        }
+        /* ORDRE DU 2026-10-28 — « fais le sur galerie aussi », après `/carte` et
+           « À la une », puis « retire la barre … sur a la une et gallerie
+           aussi » : la traversée s'ouvre comme les deux autres frontons montés
+           haut — bloc centré sur sa réserve de 232 px, bande qui tombe du bord
+           d'en haut (le ciel de cette soirée est déjà noir), porte des albums
+           centrée sous le titre. SA LIGNE DE PIED EST RETIRÉE : « Cotonou · 31
+           images » et « Cliquer pour agrandir » se lisent déjà dans le pied de
+           la maison et sur les cadres eux-mêmes. */
+        texte="haut"
       />
 
       {/* =========================================================

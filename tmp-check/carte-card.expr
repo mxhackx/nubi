@@ -1,0 +1,8 @@
+const tile = document.querySelector('a[href^="/carte/"][class*="group relative"]');
+const tb = tile.getBoundingClientRect();
+const label = tile.querySelector("absolute, .absolute.inset-x-0") || [...tile.querySelectorAll("div")].find(d=>/inset-x-0 bottom-0/.test(d.className));
+const lb = label.getBoundingClientRect();
+const nappe = [...tile.querySelectorAll("div")].find(d=>/inset-0 bg-gradient/.test(d.className));
+const img = tile.querySelector("img").getBoundingClientRect();
+const bandTop = lb.top - tb.top;
+return { vw: innerWidth, tile: {w:+tb.width.toFixed(1), h:+tb.height.toFixed(1)}, label: {h:+lb.height.toFixed(1), y:+bandTop.toFixed(1), part:+(lb.height/tb.height*100).toFixed(1)}, img:{h:+img.height.toFixed(1)}, nappe: nappe? getComputedStyle(nappe).backgroundImage.slice(0,60): null };

@@ -104,9 +104,11 @@ export function porteeChrome(chemin: string): string {
      `/privatisation` 0,019 › 0,037 ; `/book` 0,007 › 0,028 ;
    · jour tenu — `/terrasse` 0,633 › 0,766 (le ciel de midi), l'encre y tient
      12,95:1 au pire de la bande ;
-   · MÉTRIS, DONC PIERRE — `/carte` : la marque tombe sur une nappe de tissu
-     blanc (L 0,566, l'ivoire y tient 1,71) pendant que la file des liens
-     tombe sur l'ardoise du plat (L 0,010, l'encre y tomberait à 1,21) ;
+   · MÉTRIS, DONC PIERRE — `/carte` l'était sous son ancien fond (plateau de
+     fruits de mer) : la marque tombait sur une nappe de tissu blanc (L 0,566,
+     l'ivoire y tenait 1,71) pendant que la file des liens tombait sur
+     l'ardoise du plat (L 0,010). Elle est passée au fronton le 2026-10-28 avec
+     la tablée rendue dans sa partie haute ;
      `/restaurant` : la moitié gauche du bandeau est le blanc de la page
      (L 1,000), la droite la photo de la salle (L 0,073). Aucune des deux
      écritures ne tient la bande entière, et aucune nappe ne sera peinte sur
@@ -129,6 +131,12 @@ const PORTEES_SUR_FRONTON: Record<string, string> = {
   "/about": "nubi-nuit text-ivoire nubi-inscription",
   "/contact": "nubi-nuit text-ivoire nubi-inscription",
   "/book": "nubi-nuit text-ivoire nubi-inscription",
+  /* `/carte` est entrée ici le 2026-10-28, avec sa photographie neuve : la
+     tablée rendue dans sa partie haute ouvre le cadre sur le noir de la salle
+     du bord d'en haut, là où le bandeau pose la marque, les liens et les
+     plaques. Elle y était MÉTRISE sous l'ancien fond (plateau de fruits de
+     mer), dont la nappe de tissu blanc tombait pile sous le logo. */
+  "/carte": "nubi-nuit text-ivoire nubi-inscription",
 };
 
 /**

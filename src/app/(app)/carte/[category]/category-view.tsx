@@ -31,7 +31,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
       <PageHero
         image={section.image}
         alt={`L'ambiance ${section.title.toLowerCase()} du NUBI`}
-        eyebrow={`NUBI · ${section.number}`}
+        eyebrow={`${section.number}`}
         title={section.title}
         accent="."
         lead={section.intro}
@@ -56,7 +56,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
 
       <section className="px-6 py-24 md:px-10 md:py-32">
         <div className="nubi-shell">
-          <Eyebrow rule className="mb-12">
+          <Eyebrow className="mb-12">
             {section.subtitle}
           </Eyebrow>
 
@@ -81,13 +81,18 @@ export default function CarteCategoryView({ category }: { category: string }) {
                         className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.06]"
                       />
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-transparent" />
-
-                      <span className="absolute left-5 top-5 text-[10px] tracking-[0.25em] text-metal">
+                      {/* ORDRE DU 2026-10-28 — « n'assombris pas les plats et
+                          autres sur le menu » : la nappe `inset-0` qui noyait la
+                          tuile entière descend dans le bloc d'écriture, comme
+                          sur les cartes de `/carte` (voir la note de la loi). Le
+                          numéro du haut n'avait plus de voile sous lui : il
+                          prend le halo local, la loi de la maison sur une
+                          écriture posée sur une photo. */}
+                      <span className="nubi-inscription absolute left-5 top-5 text-[10px] tracking-[0.25em] text-metal">
                         {String(itemIndex + 1).padStart(2, "0")}
                       </span>
 
-                      <div className="absolute inset-x-0 bottom-0 p-5">
+                      <div className="nubi-inscription absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-5 pt-14">
                         <h2 className="font-revolve text-2xl leading-tight text-ivoire">
                           {item.name}
                         </h2>

@@ -1,0 +1,8 @@
+(() => {
+  const h = document.querySelector("header");
+  const svgs = [...h.querySelectorAll("svg")];
+  return svgs.map((s, i) => {
+    const r = s.getBoundingClientRect();
+    return `svg${i} cercles=${s.querySelectorAll("circle").length} paths=${s.querySelectorAll("path").length} rendu=${Math.round(r.width)}x${Math.round(r.height)}`;
+  }).join("\n");
+})()

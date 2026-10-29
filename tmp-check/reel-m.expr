@@ -1,0 +1,8 @@
+(() => {
+  const s = document.querySelector('section[data-nubi-chrome="fronton"]');
+  const v = s && s.querySelector("video");
+  if (!v) return "AUCUNE VIDEO";
+  const r = v.getBoundingClientRect();
+  const cs = getComputedStyle(v);
+  return `cadre=${Math.round(r.width)}x${Math.round(r.height)} pos=${cs.objectPosition} lu=${v.currentSrc.split("/").pop()} etat=${v.readyState} paused=${v.paused} temps=${v.currentTime.toFixed(2)}s duree=${v.duration} muet=${v.muted} taille=${v.videoWidth}x${v.videoHeight} err=${v.error ? v.error.code : "aucune"}`;
+})()

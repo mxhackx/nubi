@@ -265,12 +265,33 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               où il en faisait 73 : l'écart avec une carte de `text-4xl`
               (36 px) reste d'un cran, pas d'un facteur deux ;
             — les respirations à 32/40 px au lieu de 40/48. La carte garde
-            donc sa place de une, sans occuper la page. */}
-        <div className="relative min-h-[300px] overflow-hidden bg-noir-profond lg:aspect-auto">
+            donc sa place de une, sans occuper la page.
+
+            ROGNÉE LE 2026-10-28 (« diminue la hauteur de l'événement à la une,
+            c'est surtout sur PC »). La mesure a d'abord dit que la passe du 21
+            n'avait jamais porté, et où elle avait raté. Lus dans le DOM, carte
+            rendue (`getBoundingClientRect`, `tmp-check/mesure.mjs`) :
+            — à 1 440 : la carte à 1 118 px, et ses DEUX colonnes à 1 116 ;
+            — à 496 : la carte à 977 px, dont 647 pour la seule photo.
+            La cause est une ligne, et elle est la même des deux côtés : le
+            `<img>` était en `h-full w-full` dans un parent dont la hauteur
+            n'était bornée que par un `min-h`. `h-full` sur une hauteur
+            indéfinie ne se résout pas — l'image reprend son ratio à la largeur
+            du pan, 810 px de large en 3/4 font 1 080 px de haut, et c'est ELLE
+            qui décide de la hauteur de la ligne. Le texte, lui, s'étire pour
+            suivre. La carte de une mesurait donc la photo, pas son propos.
+            Deux corrections, et elles ne sont pas de la même nature :
+            — l'image se pose en `absolute inset-0` : elle ne dicte plus rien,
+            elle remplit ce que la ligne lui donne, et le plancher redevient un
+            plancher (`lg:min-h-[240px]`) ;
+            — la colonne de texte, qui devient enfin la mesure de la carte, se
+            resserre de 40/32/24 à 32/20/16. Le titre garde son `clamp` : c'est
+            ce qui fait une une, et ce n'est pas lui qui débordait. */}
+        <div className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]">
           <img
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
           />
 
           {/* La pastille du bas porte son propre fond opaque : le voile
@@ -290,9 +311,9 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between p-8 sm:p-10 lg:p-10">
+        <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-8">
           <div>
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-5 flex items-center justify-between">
               <Eyebrow>À la une</Eyebrow>
 
               <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
@@ -304,12 +325,12 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               {event.title}
             </Display>
 
-            <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/60">
+            <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/60">
               {event.description}
             </p>
           </div>
 
-          <div className="mt-10 flex items-center justify-between border-t border-ivoire/10 pt-6">
+          <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
             <div>
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
                 <Clock3 size={13} className="text-metal" />
@@ -531,18 +552,44 @@ export default function EventsPage() {
     filteredEvents.find((event) => event.featured) ??
     filteredEvents[0];
 
-  /* LOI DU 2026-10-21 : « sur la page du blog, remplacer l'image principale ».
-     Elle était l'image du rendez-vous à la une — donc une affiche différente
-     à chaque publication, tantôt claire tantôt sombre, sur un fronton dont
-     l'écriture est la seule constante. Le fronton de l'agenda prend une photo
-     de soirée du lieu : `soiree-bar-neon-5`, la piste sous les néons. Mesure
-     du 2026-10-21 : la colonne de gauche de `evenement-grande-table` rend
-     110/255 et sa bande basse 146/255 — le titre blanc y perdait 2 points de
-     ratio sur les fleurs claires. La même colonne de cette piste rend 22 et
-     45 : l'écriture porte sans voile, et l'image reste à sa luminosité.
-     L'affiche de la soirée, elle, garde sa place dans la carte « À la une »,
-     juste en dessous. */
-  const heroImage = NUBI_IMAGES.soireeNeon5;
+  /* PHOTO DU FRONTON — ORDRE DU 2026-10-28 : « change la photo d'arrière-plan ».
+
+     Elle était `soiree-bar-neon-5`, et son `alt` disait « la piste baignée de
+     néons » : la figure ouverte sur la dernière rangée de la galerie du club,
+     une hôtesse au comptoir. Le fronton de l'agenda montrait donc une personne,
+     et son légende décrivait un lieu qui n'est pas dans l'image.
+
+     Le fronton de l'agenda prend la maison entière, allumée :
+     `nubi-nuit-illumine-1`, la façade vue des terrasses à la nuit tombée. C'est
+     le seul cadre de la série qui ne soit employé nulle part ailleurs, et le
+     plus sombre du lot à la mesure (`basphoto.mjs`, bande 50 → 92 % du cadre
+     rendu : L médian 0,000, p95 0,157 — l'ancien rendait 0,016 / 0,282).
+     L'écriture blanche y porte 21:1 sans voile, et la loi du 21-10 — une seule
+     bande, à la hauteur du bloc d'écriture — n'a pas à rattraper la photo.
+
+     LOI DU 2026-10-21, conservée : le fronton ne prend pas l'affiche du
+     rendez-vous à la une. Une affiche change à chaque publication, tantôt
+     claire tantôt sombre, et l'écriture, elle, reste. */
+  const heroImage = NUBI_IMAGES.nuitIlluminee1;
+
+  /* LE PROCHAIN SOIR, AU PIED DU FRONTON — la recomposition demandée le
+     2026-10-28 (« le hero du blog, propose-moi un autre »).
+
+     Ce qui se lisait au pied du cadre ne disait aucune date : « 5 rendez-vous
+     à venir » (un compte, qui se redit dans le titre de la première section)
+     et « Togbin · Cotonou » (un toponyme périmé — Cotonou a été remis seul sur
+     l'accueil le 2026-10-17). Trois lignes plus haut, le verbe « rendez-vous »
+     était écrit trois fois : le titre, l'accroche et ce pied.
+
+     Un agenda a une seule chose à dire qu'aucune autre page ne dit : QUAND. Le
+     pied prend donc la file des trois soirs qui viennent, chacun lié à sa
+     fiche. L'accroche et sa porte « Le lieu en images » tombent avec elle : la
+     galerie est déjà dans le bandeau du haut et dans le pied de page, et ce que
+     le chrome offre ne se redit pas dans le corps. */
+  const prochainsSoirs = (eventItems ?? [])
+    .filter((event) => !event.passed)
+    .sort((gauche, droite) => gauche.startsAt - droite.startsAt)
+    .slice(0, 3);
 
   /* LOI DU 2026-10-27 (« section dédiée aux événements passés, distincte des
      à venir ») : le calendrier ne se découpe plus par mois codés en dur — il
@@ -612,26 +659,29 @@ export default function EventsPage() {
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={heroImage}
-        alt="Une soirée au NUBI, la piste baignée de néons"
-        eyebrow="NUBI · Événements"
+        alt="Le NUBI vu des terrasses à la nuit tombée, façade et bar allumés"
+        eyebrow="Événements"
         title="Les rendez-vous"
         accent={<LogoDeMarque />}
-        lead="Retrouvez les soirées, tables, expériences et rendez-vous qui rythment la vie du NUBI."
-        cta="Le lieu en images"
-        ctaHref="/galerie"
-        footer={
-          <>
-            {/* Le fronton ne date plus la page à la main : « Septembre —
-                Octobre 2026 » survivait aux publications et mentait dès la
-                suivante. Le pied du fronton dit ce que l'agenda contient. */}
-            <span>
-              {eventItems
-                ? `${aVenir.length} rendez-vous à venir`
-                : "Les rendez-vous du NUBI"}
-            </span>
-            <span>Togbin · Cotonou</span>
-          </>
-        }
+        /* ORDRE DU 2026-10-28 — « la façon dont tu as fais pour La carte, fais
+           le pour À la une », puis « retire la barre avec togbin et tout », puis
+           « sur a la une et gallerie aussi ». Le fronton se compose comme celui
+           de `/carte` : écriture centrée sur son axe, calée en haut sur sa
+           réserve. « centre un peu plus » a été fait puis REMIS TEL QUE C'ÉTAIT
+           le même jour (ordre « non met ca tel que c'etait ») : le bloc reste
+           donc en `"haut"`. SA LIGNE DE PIED EST RETIRÉE : la file des prochains
+           soirs y vivait (quantième, heure, titre, « Cotonou ») ; elle se lit dès
+           la première bande de la page, « À la une », et dans la liste qui la
+           suit — un avant-goût au pied d'un fronton ne faisait que doubler ce que
+           la page annonce trois rangs plus bas. */
+        texte="haut"
+        /* ORDRE DU 2026-10-28 (« rajoute un petit cta sur la page blog au niveau
+           du hero ») : le fronton reprend la porte que `/carte` et `/galerie`
+           portent déjà — `md`, le petit des deux pas de `Cta`, centré sous le
+           titre par la portée `"haut"`. Elle se nomme du geste d'un agenda :
+           après avoir vu les soirs, on en réserve un. */
+        cta="Réserver pour un soir"
+        ctaHref="/book"
       />
 
       {!eventItems && !error && <EventsSkeleton />}

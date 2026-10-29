@@ -1,0 +1,6 @@
+const t = [...document.querySelectorAll("a")].find((a) => a.className.includes("group relative overflow-hidden bg-noir"));
+if (!t) return { err: "pas de tuile" };
+const tb = t.getBoundingClientRect();
+const lab = [...t.querySelectorAll("div")].find((d) => d.className.includes("inset-x-0 bottom-0"));
+const lb = lab.getBoundingClientRect();
+return { vw: innerWidth, tuile: { w: +tb.width.toFixed(1), h: +tb.height.toFixed(1) }, label: { h: +lb.height.toFixed(1), depuisLeBas: +(tb.bottom - lb.top).toFixed(1) }, bandePct: +((tb.bottom - lb.top) / tb.height * 100).toFixed(1) };

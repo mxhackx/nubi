@@ -1,0 +1,52 @@
+/* Diagnostic : portée de couleur des tuiles, règles de survol, cadres de la galerie. */
+
+const portes = [...document.querySelectorAll("div,a,span,p,li")]
+  .filter((el) => el.textContent.trim() === "Découvrir")
+  .map((el) => {
+    const ancetres = [];
+    let n = el;
+    while (n && n !== document.documentElement) {
+      const c = String(n.className).replace(/\s+/g, " ").trim();
+      if (c) ancetres.push(`${n.tagName.toLowerCase()}.${c.slice(0, 70)}`);
+      n = n.parentElement;
+    }
+    return {
+      or: getComputedStyle(el).getPropertyValue("--color-or").trim(),
+      bleu: getComputedStyle(el).getPropertyValue("--nubi-bleu").trim(),
+      ancetres: ancetres.slice(0, 8),
+    };
+  });
+
+let totalRegles = 0;
+const group = [];
+for (const feuille of document.styleSheets) {
+  let rules;
+  try {
+    rules = feuille.cssRules;
+  } catch (e) {
+    group.push({ erreur: String(e), href: feuille.href?.slice(-40) });
+    continue;
+  }
+  const walk = (liste) => {
+    for (const r of liste) {
+      if (r.cssRules) walk(r.cssRules);
+      else {
+        totalRegles += 1;
+        if (r.selectorText && r.selectorText.includes("text-or")) {
+          group.push({ sel: r.selectorText.slice(0, 90), css: r.style?.cssText?.slice(0, 80) });
+        }
+      }
+    }
+  };
+  walk(rules);
+}
+
+const imgs = [...document.querySelectorAll("img")].map((i) => {
+  const url = (i.currentSrc || i.src).replace(/^https?:\/\/[^/]+/, "");
+  const section = i.closest("section,main,article,div[data-nubi]");
+  const titre = section?.querySelector("h1,h2,h3")?.textContent.trim().slice(0, 36) ?? "";
+  const r = i.getBoundingClientRect();
+  return { url, titre, y: Math.round(r.top + window.scrollY), w: Math.round(r.width) };
+});
+
+return { totalRegles, group: group.slice(0, 14), portes, nbImgs: imgs.length, imgs };

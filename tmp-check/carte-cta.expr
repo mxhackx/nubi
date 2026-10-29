@@ -1,0 +1,10 @@
+const out = {};
+const h1 = document.querySelector("section h1");
+const r = h1.getBoundingClientRect();
+out.titre = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+const a = [...document.querySelectorAll("section a")].find(x => /lieu en images/i.test(x.textContent));
+const q = a.getBoundingClientRect();
+out.porte = { x: Math.round(q.x), y: Math.round(q.y), w: Math.round(q.width), h: Math.round(q.height) };
+const eb = document.querySelector("section .nubi-inscription > div, section .nubi-inscription span");
+out.cadre = { h: Math.round(document.querySelector("section").getBoundingClientRect().height), iw: window.innerWidth, ih: window.innerHeight, scrollY: window.scrollY };
+return out;

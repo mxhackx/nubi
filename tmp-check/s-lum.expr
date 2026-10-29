@@ -1,0 +1,7 @@
+(() => {
+  const e = [...document.querySelectorAll("[class*='text-lumiere']")][0];
+  const t = [...document.querySelectorAll("[class*='text-table']")][0];
+  const o = [...document.querySelectorAll("[class*='text-or']")][0];
+  const f = (x, n) => (x ? `${n}=${getComputedStyle(x).color}` : `${n}=absent`);
+  return [f(e, "lumiere"), f(t, "table"), f(o, "or")].join(" ");
+})()

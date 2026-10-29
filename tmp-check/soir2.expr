@@ -1,0 +1,23 @@
+(() => {
+  const sec = document.querySelector("#prochain-soir");
+  if (!sec) return "PAS DE SECTION";
+  const out = [];
+  const Y = (n) => Math.round(n + scrollY);
+  const walk = (el, d) => {
+    const b = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    const t = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(" ").slice(0, 32);
+    if (el.tagName === "IMG") {
+      out.push(`${"  ".repeat(d)}IMG natural=${el.naturalWidth}x${el.naturalHeight} complete=${el.complete} src=${el.currentSrc.slice(-32)} cadre=${Math.round(b.width)}x${Math.round(b.height)} @x${Math.round(b.x)} y${Y(b.top)} opacity=${s.opacity}`);
+    } else if (t) {
+      out.push(`${"  ".repeat(d)}${el.tagName} x${Math.round(b.x)} y${Y(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} vis=${s.visibility} op=${s.opacity} col=${s.color} | "${t}"`);
+    } else {
+      out.push(`${"  ".repeat(d)}${el.tagName} x${Math.round(b.x)} y${Y(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} op=${s.opacity}`);
+    }
+    for (const c of el.children) walk(c, d + 1);
+  };
+  walk(sec, 0);
+  const h1 = sec.querySelector("h1,h2");
+  out.push(`H DANS SECTION: ${h1 ? h1.tagName : "aucun"}`);
+  return out.join("\n");
+})()

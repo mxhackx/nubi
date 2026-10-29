@@ -79,8 +79,37 @@ export const NUBI_IMAGES = {
   preOuvertureTerrasse2: src("pre-ouverture-terrasse-2"),
   preOuvertureTerrasse3: src("pre-ouverture-terrasse-3"),
 
+  /* --- Le dépôt du 2026-10-28 ---
+
+     Trente fichiers sont arrivés dans `public/new_img/`, et vingt-huit photos
+     distinctes en sont sorties : `IMG_9630` est une planche-contact des autres,
+     et `IMG_6319` porte la même empreinte MD5 que `IMG_6320`. Le dépôt reste
+     entier sur le disque — aucun fichier n'est retiré —, la registry ne retient
+     qu'un plan par rafale.
+
+     Les sept premières lignes sont la nuit : la façade éclairée, la terrasse
+     meublée, l'écran, la piste. Les six dernières sont la table : la robe noire
+     et son cocktail, le couple éclatant de rire, l'homme au cocktail bleu, la
+     tablée de trois âges, les toasts sous la pergola. */
+  nuitFacadeDanseurs: src("nuit-facade-danseurs"),
+  nuitTerrasseTables: src("nuit-terrasse-tables"),
+  nuitEcranGeant: src("nuit-ecran-geant"),
+  nuitTerrasseHaute: src("nuit-terrasse-haute"),
+  nuitPisteFoule: src("nuit-piste-foule"),
+  nuitDuoSurPiste: src("nuit-duo-sur-piste"),
+  nuitCouplesFaceFacade: src("nuit-couples-face-facade"),
+  tableRobeNoireFace: src("table-robe-noire-face"),
+  tableRobeNoireCocktail: src("table-robe-noire-cocktail"),
+  tableCoupleEclate: src("table-couple-eclate"),
+  tableHommeCocktailBleu: src("table-homme-cocktail-bleu"),
+  tablePartageTroisAges: src("table-partage-trois-ages"),
+  tableToastsPergola: src("table-toasts-pergola"),
+
   /* --- Cuisine --- */
   plateauFruitsDeMer: src("plateau-fruits-mer-partage"),
+  /* Le fond du hero de « La carte » depuis le 2026-10-28 : la tablée rendue
+     dans sa partie haute, pour que le noir de la salle tienne l'écriture. */
+  tablePartageNuit: src("table-partage-nuit"),
   plats: {
     pizzaReine: src("plat-pizza-reine"),
     pizzaGarnie: src("plat-pizza-garnie"),
@@ -94,6 +123,21 @@ export const NUBI_IMAGES = {
     bowlLegumes: src("plat-bowl-legumes"),
     brochettes: src("plat-brochettes-sauces"),
     fruitsDeMer: src("plat-fruits-mer-deux-sauces"),
+    /* Les trois visuels ci-dessous sont les photographies du dépôt du
+       2026-10-28, recadrées sur la tablée de la terrasse — les entrées
+       ci-dessus sont les cartes imprimées du bar. Elles ouvrent deux lignes
+       que la carte imprimée n'avait pas : le burger et frites, et la grande
+       assiette blanche de fruits de mer grillés et de pommes fondantes au
+       citron vert. Le recadrage se rejoue à chaque exécution de
+       `scripts/prepare-images.py`, le fichier d'origine n'est jamais retouché.
+
+       LOI DU 2026-10-28 (« ne met pas de photos avec des gens qui bouffent
+       dans la carte ») : `neemsPhoto` n'est plus appelé par la carte, faute
+       d'une fenêtre sans bras au-dessus de l'assiette. La ligne reprend
+       `neemsPoulets`. Le rendu reste sur disque et cette clé reste ici. */
+    neemsPhoto: src("plat-neems-photo"),
+    burgerPhoto: src("plat-burger-photo"),
+    fruitsMerPommesFondantesPhoto: src("plat-fruits-mer-pommes-fondantes-photo"),
   },
 
   /* --- Cocktails signatures (cartes verticales) --- */
@@ -115,13 +159,63 @@ export const NUBI_IMAGES = {
     strawberrySunset: src("cocktail-strawberry-sunset"),
     stGermainSpritz: src("cocktail-st-germain-spritz"),
     tentation: src("cocktail-tentation"),
+
+    /* Deux des verres ci-dessus ont été reconnus sur les photographies de la
+       tablée du 2026-10-28 — même verre hurricane glacé pour le Strawberry
+       Sunset, même consommé ambré à la fleur blanche pour le Passion Royale.
+       Ils portaient un suffixe `Photo` et remplaçaient leur carte dans
+       `menu.ts` ; depuis la loi du même jour « ne met pas de photos avec des
+       gens qui bouffent dans la carte », ils sont rendus à leur carte
+       imprimée : les deux verres étaient tenus à la main, devant un visage,
+       sans fenêtre où les isoler. Les rendus `*Photo` restent sur disque et
+       ces clés restent ici.
+
+       Le troisième, le verre bleu au citron vert étoilé et à la cerise, ne
+       correspond à aucune des dix-sept cartes imprimées : il ouvre une ligne à
+       part entière, et son visuel a basculé du plan levé à la main au plan
+       posé sur la table. */
+    strawberrySunsetPhoto: src("cocktail-strawberry-sunset-photo"),
+    passionRoyalePhoto: src("cocktail-passion-royale-photo"),
+    curacaoBleu: src("cocktail-curacao-bleu"),
   },
 } as const;
 
-/* --- Répartitions prêtes à l'emploi, une par univers --- */
+/* --- Répartitions prêtes à l'emploi, une par univers ---
+
+   ENRICHIES LE 2026-10-28 du dépôt de `public/new_img/`. Trois règles de tri,
+   dans l'ordre :
+
+   · un plan par rafale. La série du soir comptait cinq cadres de la même
+     femme au même verre, trois du même couple penché sur un téléphone, trois
+     du même homme levant son cocktail bleu : chacun n'est représenté qu'une
+     fois ;
+   · la destination se lit au CONTENU, pas à la lumière. La terrasse meublée
+     filmée de nuit reste une terrasse ; les verres levés sous la pergola
+     rejoignent les terrasses pour la même raison ;
+   · rien n'est retiré. Les trente et un cadres de la base sont là, et chaque
+     album garde sa couverture : le premier item de chaque liste est l'image de
+     couverture, donc lui seul ne doit pas bouger ;
+   · l'ordre se lit à la BANDE DE L'ACCUEIL. La bande parcourt les trois albums
+     en traversée et part de la SECONDE image de chacun (la couverture est déjà
+     la planche du carreau d'univers juste au-dessus) : cadre 1 = terrasse[1],
+     cadre 2 = table[1], cadre 3 = nuit[1], puis 4/5/6, 7/8/9, 10. Les listes
+     sont donc rangées pour que les six cadres 1, 2, 4, 5, 7 et 10 tombent sur
+     le dépôt du 2026-10-28 — l'ordre appliqué en base par
+     `tmp-check/reordonne-galerie.ts` le 2026-10-28, et copié ici pour qu'un
+     re-semis rende la même bande. Le déménagement est venu avec : `table-toasts-pergola`
+     (les verres levés sous la pergola) passe de la nuit aux terrasses, et
+     `table-homme-cocktail-bleu` de la table aux terrasses.
+
+   L'album passe de 6 cadres à 8, 11 et 12. La bande de dix cadres de l'accueil
+   lit ces albums en traversée : elle ne peut plus tomber sur un cadre vide par
+   manque de matière. */
 
 export const TERRACE_GALLERY = [
   NUBI_IMAGES.terrasseCabanesAlignees,
+  NUBI_IMAGES.tableToastsPergola,
+  NUBI_IMAGES.nuitTerrasseTables,
+  NUBI_IMAGES.tableHommeCocktailBleu,
+  NUBI_IMAGES.nuitTerrasseHaute,
   NUBI_IMAGES.terrasseVueMer,
   NUBI_IMAGES.terrasseSalonNoir,
   NUBI_IMAGES.terrasseChaisesColoriees,
@@ -136,19 +230,82 @@ export const NIGHT_GALLERY = [
   NUBI_IMAGES.cocktailsNeon,
   NUBI_IMAGES.soireeNeon4,
   NUBI_IMAGES.neonEnseigne,
+  NUBI_IMAGES.nuitFacadeDanseurs,
+  NUBI_IMAGES.nuitPisteFoule,
+  NUBI_IMAGES.nuitDuoSurPiste,
+  NUBI_IMAGES.nuitCouplesFaceFacade,
+  NUBI_IMAGES.nuitEcranGeant,
 ] as const;
 
 export const TABLE_GALLERY = [
   NUBI_IMAGES.evenementGrandeTable,
+  NUBI_IMAGES.tablePartageTroisAges,
+  NUBI_IMAGES.tableRobeNoireFace,
+  NUBI_IMAGES.soireeBarHote,
   NUBI_IMAGES.plateauFruitsDeMer,
   NUBI_IMAGES.evenementTableFleurs,
-  NUBI_IMAGES.soireeBarHote,
   NUBI_IMAGES.terrasseFacadeJour,
   NUBI_IMAGES.evenementDecorFleurs,
+  NUBI_IMAGES.tableRobeNoireCocktail,
+  NUBI_IMAGES.tableCoupleEclate,
 ] as const;
 
-/* --- Les fonds du fronton de l'accueil ---
+/* --- Légendes des visuels, par identité et non par position ---
 
+   Un cadre de galerie n'a pas d'autre texte que lui : l'accueil se sert de son
+   `alt` comme légende posée sous la photo, et c'est aussi l'`alt` que lit un
+   lecteur d'écran. Ces légendes sont donc écrites par FICHIER, jamais par rang :
+   un cadre qu'on déplace dans l'album ou qu'on change d'album garde la phrase
+   qui le décrit. `prisma/seed.ts` les lit et retombe sur « titre + rang » pour
+   tout visuel qui n'y figure pas. */
+
+export const IMAGE_ALTS: Record<string, string> = {
+  /* Les terrasses */
+  "terrasse-cabanes-alignees": "Les cabanes alignées de la terrasse",
+  "terrasse-vue-mer": "La terrasse ouverte sur la mer",
+  "terrasse-salon-noir": "Le salon noir de la terrasse",
+  "terrasse-chaises-coloriees": "Les chaises colorées du lounge",
+  "terrasse-canapes-tresses": "Les canapés tressés, face à la mer",
+  "terrasse-lounge": "Le lounge de la terrasse en journée",
+  "nuit-terrasse-tables": "Les tables de la terrasse dressées de nuit",
+  "nuit-terrasse-haute": "La terrasse haute, vue depuis la nuit",
+
+  /* La nuit */
+  "salle-neon-escaliers": "Les escaliers de la salle sous les néons",
+  "bar-neon-comptoir": "Le comptoir du bar sous les néons",
+  "soiree-robe-noire-bar": "Une robe noire au comptoir",
+  "bar-cocktails-neon": "Les cocktails du bar, lumière néon",
+  "soiree-bar-neon-4": "La salle du bar un soir de fermeture",
+  "bar-neon-enseigne": "L'enseigne néon de la boîte",
+  "nuit-facade-danseurs": "La façade éclairée, la piste devant",
+  "nuit-piste-foule": "La piste remplie devant la façade",
+  "nuit-duo-sur-piste": "Deux danseurs au milieu de la piste",
+  "nuit-couples-face-facade": "Les couples face à la façade",
+  "nuit-ecran-geant": "L'écran géant au fond de la terrasse",
+  "table-toasts-pergola": "Les verres levés sous la pergola",
+
+  /* La table */
+  "evenement-grande-table": "La grande table dressée pour l'événement",
+  "plateau-fruits-mer-partage": "Le plateau de fruits de mer au centre de la table",
+  "evenement-table-fleurs": "La table fleurie d'une soirée privée",
+  "soiree-bar-hote": "L'hôte de la soirée au comptoir",
+  "terrasse-facade-jour": "La façade du NUBI en journée",
+  "evenement-decor-fleurs": "Le décor floral d'une célébration",
+  "table-robe-noire-face": "La tablée de jour, robe noire et pizza partagée",
+  "table-robe-noire-cocktail": "Un verre rouge glacé à la terrasse de jour",
+  "table-couple-eclate": "Un couple éclate de rire devant ses verres",
+  "table-homme-cocktail-bleu": "Le cocktail bleu levé à la terrasse",
+  "table-partage-trois-ages": "Trois convives autour des assiettes à partager",
+};
+
+/* L'`alt` d'un visuel du catalogue, ou `null` s'il n'a pas encore été écrit. */
+export function altFor(url: string) {
+  const slug = url.replace(/^\/images\//, "").replace(/\.webp$/, "");
+
+  return IMAGE_ALTS[slug] ?? null;
+}
+
+/* --- Les fonds du fronton de l'accueil ---
    LOI DU 2026-10-21 (2e ordre) : « pour la vidéo sur la page d'accueil, je
    veux qu'on voie soit des photos qui défilent avec une transition, soit une
    vraie vidéo … et privilégie des photos claires ». Le diaporama prend la

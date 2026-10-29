@@ -78,7 +78,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
 
       <div className="nubi-shell relative z-10 w-full">
         <div className="mx-auto max-w-3xl text-center">
-          <Eyebrow tone="or" rule className="justify-center">
+          <Eyebrow tone="or" className="justify-center">
             Erreur 404 · Page introuvable
           </Eyebrow>
 

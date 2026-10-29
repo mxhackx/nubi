@@ -1,0 +1,45 @@
+(() => {
+  const out = [];
+  /* 1 — Le surtitre du fronton est-il rogné à gauche ? */
+  const ciblés = [...document.querySelectorAll("span,div,p")].filter(
+    (e) => e.textContent.trim() === "NUBI · Événements"
+  );
+  const el = ciblés[ciblés.length - 1];
+  if (el) {
+    const b = el.getBoundingClientRect();
+    out.push(`SOFTITRE x=${b.x.toFixed(1)}→${b.right.toFixed(1)} y=${(b.top + scrollY).toFixed(1)} w=${b.width.toFixed(1)} col=${getComputedStyle(el).color} fs=${getComputedStyle(el).fontSize}`);
+    let p = el.parentElement;
+    for (let i = 0; i < 3 && p; i++) {
+      const pb = p.getBoundingClientRect();
+      const ps = getComputedStyle(p);
+      out.push(`  ancêtre${i} ${p.tagName} x=${pb.x.toFixed(1)}→${pb.right.toFixed(1)} overflow=${ps.overflow}/${ps.overflowX} pl=${ps.paddingLeft}`);
+      p = p.parentElement;
+    }
+    /* Les glyphes du surtitre : le premier enfant est-il avant le bord du bloc ? */
+    [...el.children].forEach((c, i) => {
+      const cb = c.getBoundingClientRect();
+      out.push(`  enfant${i} ${c.tagName} x=${cb.x.toFixed(1)} w=${cb.width.toFixed(1)} ${c.tagName === "IMG" ? "src=" + (c.getAttribute("src") || "") : '"' + c.textContent.slice(0, 18) + '"'}`);
+    });
+  } else {
+    out.push("PAS DE SOFTITRE « NUBI · Événements » sur cette route");
+  }
+  /* 2 — La ligne de pied du fronton et la pastille WhatsApp. */
+  const wa = [...document.querySelectorAll("a")].find((a) => /wa\.me|whatsapp/i.test(a.href));
+  const pied = document.querySelector("[data-nubi-chrome='fronton'] .nubi-shell > div:last-child");
+  if (wa && pied) {
+    const w = wa.getBoundingClientRect();
+    const p = pied.getBoundingClientRect();
+    out.push(`PIED droite=${p.right.toFixed(0)} | WHATSAPP gauche=${w.left.toFixed(0)} → recouvrement=${p.right > w.left ? "OUI " + (p.right - w.left).toFixed(0) + "px" : "NON"}`);
+  }
+  /* 3 — La file des rendez-vous (bandes partagées). */
+  const ul = document.querySelector("section ul.grid.md\\:grid-cols-3, section ul.grid.gap-y-10");
+  if (ul) {
+    ul.querySelectorAll("li").forEach((li, i) => {
+      const b = li.getBoundingClientRect();
+      const ps = li.querySelectorAll("p");
+      const cta = li.querySelector("span");
+      out.push(`CARTEAU${i} x${b.x.toFixed(0)} y${(b.top + scrollY).toFixed(0)} ${b.width.toFixed(0)}x${b.height.toFixed(0)} | date="${ps[0]?.textContent.trim()}" col=${ps[0] ? getComputedStyle(ps[0]).color : "?"} | porte="${cta?.textContent.trim()}" col=${cta ? getComputedStyle(cta).color : "?"}`);
+    });
+  }
+  return out.join("\n");
+})()

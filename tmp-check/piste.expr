@@ -1,31 +1,16 @@
-// Le lecteur de la piste, à /club : bouton → clip → fermeture.
-// Le mesureur réévalue cette expression à chaque passage : le compteur
-// d'appels tient lieu d'horloge (1,2 s entre deux).
 (() => {
-  window.__p = (window.__p || 0) + 1;
-  const porte = () =>
-    document.querySelector('button[aria-label="Lire la vidéo de la piste"]');
-  const fermer = () =>
-    document.querySelector('button[aria-label="Fermer la lecture"]');
-  const etat = () => {
-    const v = document.querySelector("section video");
-    return `clip=${
-      v
-        ? `${Math.round(v.getBoundingClientRect().width)}×${Math.round(
-            v.getBoundingClientRect().height
-          )} paused=${v.paused} src=${(v.currentSrc || "-").split("/").pop()}`
-        : "aucun"
-    } bouton=${!!porte()} fermeture=${!!fermer()}`;
-  };
-  if (window.__p === 1) return `AU DEPART ${etat()}`;
-  if (window.__p === 2) {
-    porte()?.click();
-    return "CLIC POSÉ";
+  const v = document.querySelector("section > video");
+  if (!v) {
+    const b = document.querySelector('button[aria-label="Lire la vidéo de la piste"]');
+    if (!b) return "PAS DE BOUTON";
+    b.click();
+    return "clic fait";
   }
-  if (window.__p === 3) return `APRES CLIC ${etat()}`;
-  if (window.__p === 4) {
-    fermer()?.click();
-    return "FERMETURE POSÉE";
-  }
-  return `APRES FERMETURE ${etat()}`;
+  const r = v.getBoundingClientRect();
+  return [
+    `lu=${v.currentSrc} rect=${Math.round(r.width)}x${Math.round(r.height)}`,
+    `paused=${v.paused} temps=${v.currentTime.toFixed(2)}s duree=${v.duration.toFixed(2)}s taille=${v.videoWidth}x${v.videoHeight}`,
+    `muted=${v.muted} volume=${v.volume} controls=${v.controls} loop=${v.loop}`,
+    `err=${v.error ? v.error.code : "aucune"}`,
+  ].join("\n");
 })()

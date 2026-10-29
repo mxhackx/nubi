@@ -1,12 +1,72 @@
-(() => {
-  const g = [...document.querySelectorAll(".nubi-quai")].map((e, i) => {
-    const r = e.getBoundingClientRect();
-    return {
-      i,
-      top: Math.round(r.top + scrollY),
-      h: Math.round(r.height),
-      entree: getComputedStyle(e).getPropertyValue("--quai-entree").trim().slice(0, 5),
-    };
+/* Gardes des tuiles d'univers et de la galerie d'aperçu, lues dans le DOM. */
+
+/* 1 — les lignes « Découvrir » : plus aucun filet, et la couleur du survol. */
+const portes = [];
+for (const el of document.querySelectorAll("div,a,span,p,li")) {
+  if (el.textContent.trim() !== "Découvrir") continue;
+  const filets = [...el.children].filter(
+    (c) => c.tagName !== "svg" && /\bh-px\b/.test(String(c.className)),
+  );
+  const groupe = el.closest(".group") || el.parentElement;
+  portes.push({
+    tag: el.tagName,
+    classes: String(el.className).replace(/\s+/g, " ").trim(),
+    nbFilets: filets.length,
+    couleurRepos: getComputedStyle(el).color,
+    orResolu: getComputedStyle(groupe).getPropertyValue("--color-or").trim(),
   });
-  return JSON.stringify({ y: Math.round(scrollY), gardes: g, haut: Math.round(document.documentElement.scrollHeight) });
-})()
+}
+
+/* 2 — la règle Tailwind du survol, telle qu'elle est réellement chargée. */
+const regles = [];
+for (const feuille of document.styleSheets) {
+  let rules;
+  try {
+    rules = feuille.cssRules;
+  } catch {
+    continue;
+  }
+  const walk = (liste) => {
+    for (const r of liste) {
+      if (r.cssRules) walk(r.cssRules);
+      else if (r.selectorText && /group-hover\\?:text-or/.test(r.selectorText)) {
+        regles.push({ sel: r.selectorText, css: r.style.cssText });
+      }
+    }
+  };
+  walk(rules);
+}
+
+/* 3 — la bande de galerie : les cadres réellement rendus, dans l'ordre du DOM. */
+const sections = [...document.querySelectorAll("section")];
+const bandes = sections.map((s) => {
+  const imgs = [...s.querySelectorAll("img")].map((i) =>
+    (i.currentSrc || i.src).replace(/^https?:\/\/[^/]+/, ""),
+  );
+  const titre = s.querySelector("h1,h2,h3")?.textContent.trim().slice(0, 40) ?? "";
+  return { titre, nb: imgs.length, imgs };
+});
+const galerie = bandes
+  .filter((b) => b.nb > 0 && b.imgs.every((u) => !/plat-|cocktail-/.test(u)))
+  .sort((a, b) => b.nb - a.nb)[0];
+
+const attendus = [
+  "table-toasts-pergola",
+  "table-partage-trois-ages",
+  "nuit-terrasse-tables",
+  "table-homme-cocktail-bleu",
+  "table-robe-noire-face",
+  "nuit-terrasse-haute",
+];
+const vus = attendus.filter((f) => (galerie?.imgs ?? []).some((u) => u.includes(f)));
+const absents = attendus.filter((f) => !vus.includes(f));
+
+return {
+  largeur: window.innerWidth,
+  tuiles: portes.length,
+  portes,
+  regles,
+  bande: { titre: galerie?.titre, nb: galerie?.nb, imgs: galerie?.imgs },
+  attendusTrouves: vus,
+  attendusAbsents: absents,
+};

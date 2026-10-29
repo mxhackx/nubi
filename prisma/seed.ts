@@ -24,6 +24,7 @@ import {
   NUBI_IMAGES,
   TABLE_GALLERY,
   TERRACE_GALLERY,
+  altFor,
 } from "../src/lib/nubi/images";
 import { menuSections } from "../src/lib/nubi/menu";
 
@@ -384,7 +385,10 @@ const events: SeedEvent[] = [
     ],
     start: cotonou(2026, 10, 10, 19),
     end: cotonou(2026, 10, 11, 1),
-    image: NUBI_IMAGES.preOuvertureTapisRouge,
+    /* Photo rendue le 2026-10-28 (« NUBI private et NUBI halloween, change
+       les photos ») : la table privée dressée pour l'occasion. Le tapis rouge
+       de pré-ouverture se retrouvait sous les deux rendez-vous. */
+    image: NUBI_IMAGES.evenementDecorFleurs,
     spaceType: "RESTAURANT",
   },
   {
@@ -427,7 +431,10 @@ const events: SeedEvent[] = [
     ],
     start: cotonou(2026, 10, 31, 20),
     end: cotonou(2026, 11, 1, 3),
-    image: NUBI_IMAGES.preOuvertureTapisRouge,
+    /* PHOTO RENDUE LE 2026-10-28, même passe que « NUBI Private » : la salle
+       sous le néon, robe noire et verre en main, soit le « dress code » que
+       le texte annonce. Le tapis rouge de pré-ouverture ne reste qu'ici. */
+    image: NUBI_IMAGES.soireeNeon3,
     spaceType: "BOITE",
     featured: true,
   },
@@ -550,7 +557,7 @@ async function seedGallery(spaceIds: Map<string, string>) {
     const coverImageId = await media(
       `gallery/${album.slug}/cover`,
       album.images[0],
-      `${album.title} — NUBI`
+      altFor(album.images[0]) ?? `${album.title} — NUBI`
     );
 
     const { id: albumId } = await prisma.galleryAlbum.upsert({
@@ -573,10 +580,13 @@ async function seedGallery(spaceIds: Map<string, string>) {
     });
 
     for (const [index, image] of album.images.entries()) {
+      /* La légende se lit par identité de fichier (`IMAGE_ALTS`), pas par rang :
+         un cadre déplacé dans l'album garde la phrase qui le décrit. Le rang ne
+         sert que de repli pour un visuel qui n'a pas encore de légende. */
       const mediaId = await media(
         `gallery/${album.slug}/${index}`,
         image,
-        `${album.title} ${index + 1} — NUBI`
+        altFor(image) ?? `${album.title} ${index + 1} — NUBI`
       );
 
       /* Le lien Media est 1:1 (mediaId unique) : une ligne par visuel. */

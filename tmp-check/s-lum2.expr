@@ -1,0 +1,13 @@
+(() => {
+  const tuile = [...document.querySelectorAll("a[href='/club']")].find((a) => /Découvrir/.test(a.textContent));
+  const hote = tuile?.parentElement ?? document.body;
+  const rendu = {};
+  for (const c of ["text-lumiere", "text-table", "text-or"]) {
+    const s = document.createElement("span");
+    s.className = c;
+    hote.appendChild(s);
+    rendu[c] = getComputedStyle(s).color;
+    s.remove();
+  }
+  return Object.entries(rendu).map(([k, v]) => `${k}→${v}`).join("  ");
+})()

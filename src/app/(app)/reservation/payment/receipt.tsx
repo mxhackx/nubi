@@ -176,7 +176,7 @@ export default function ReservationPaymentReceipt() {
     <main className="nubi-jour bg-blanc text-encre">
       <section className="nubi-shell flex min-h-[70vh] flex-col justify-center py-28">
         <div className="max-w-2xl">
-          <Eyebrow rule>
+          <Eyebrow>
             NUBI · {reference || "Paiement"}
           </Eyebrow>
 

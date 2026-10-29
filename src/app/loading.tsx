@@ -1,4 +1,4 @@
-import { Grain, Monogramme } from "./(app)/components/nubi-ui";
+import { Grain } from "./(app)/components/nubi-ui";
 
 /* --- L'attente ---
 
@@ -16,12 +16,9 @@ export default function LoadingPage() {
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-9 overflow-hidden bg-noir text-ivoire">
       <Grain />
 
-      {/* Le sceau d'abord, le nom ensuite : c'est l'ordre de l'ouverture, et
-          l'attente du serveur est une ouverture avortée plutôt qu'une autre.
-          À 48 px, l'anneau se trace à ~1 px ; il reste donc monté, et le
-          monogramme hérite de l'ivoire du `main` sans se teindre lui-même. */}
-      <Monogramme className="h-12 w-12 text-ivoire/60" />
-
+      {/* LE SCEAU EST RETIRÉ — ORDRE DU 2026-10-28 (« retire le logo icone sur
+          la page de loading en haut »). L'attente se lit donc sur le nom seul,
+          comme elle se lisait avant l'ajout du sceau. */}
       <div className="relative">
         {/* Le nom éteint : le repère où la lumière vient se poser. */}
         <span className="font-revolve block select-none text-[clamp(3.4rem,11vw,8rem)] leading-[0.86] tracking-[0.1em] text-ivoire/20">

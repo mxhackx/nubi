@@ -212,7 +212,7 @@ export default function EventPage({
     return (
       <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
         <section className="nubi-shell py-24">
-          <Eyebrow className="mb-8">NUBI · À la une</Eyebrow>
+          <Eyebrow className="mb-8">À la une</Eyebrow>
 
           <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em]">
             Ce rendez-vous est <span className="text-or">passé.</span>
@@ -296,7 +296,7 @@ export default function EventPage({
           </div>
 
           <div className="max-w-2xl">
-            <Eyebrow rule className="mb-8">
+            <Eyebrow className="mb-8">
               Le moment
             </Eyebrow>
 
@@ -308,7 +308,7 @@ export default function EventPage({
 
         <div className="mt-16 grid items-center gap-10 md:mt-20 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
           <div className="order-2 max-w-2xl md:order-1">
-            <Eyebrow rule className="mb-8">
+            <Eyebrow className="mb-8">
               L&apos;ambiance
             </Eyebrow>
 

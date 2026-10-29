@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -56,39 +57,31 @@ import {
    contenu tourne : seule la tete de liste change. */
 
 const worldLabels: {
-  number: string;
   type: SpaceType;
   title: string;
   subtitle: string;
   href: string;
-  tone: string;
   fallbackImage: string;
 }[] = [
   {
-    number: "01",
     type: "TERRASSE",
     title: "LES TERRASSES",
     subtitle: "AIR · LUMIÈRE · COCKTAILS",
     href: "/terrasse",
-    tone: "group-hover:text-lumiere",
     fallbackImage: NUBI_IMAGES.terrasseCabanesAlignees,
   },
   {
-    number: "02",
     type: "RESTAURANT",
     title: "LE RESTAURANT GASTRONOMIQUE",
     subtitle: "GASTRONOMIE",
     href: "/restaurant",
-    tone: "group-hover:text-table",
     fallbackImage: NUBI_IMAGES.evenementGrandeTable,
   },
   {
-    number: "03",
     type: "BOITE",
     title: "LA BOÎTE DE NUIT",
     subtitle: "MUSIQUE · ÉNERGIE · MOUVEMENT",
     href: "/club",
-    tone: "group-hover:text-or",
     fallbackImage: NUBI_IMAGES.salleNeonEscaliers,
   },
 ];
@@ -114,6 +107,21 @@ const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
 const shortMonthFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
   month: "short",
+});
+
+/* Les deux libellés longs que la carte de rendez-vous porte sur sa photo et
+   sous elle : le mois entier sous le quantième, la date entière sous l'image.
+   Ils sortent du fuseau du lieu comme le reste, jamais de celui du serveur —
+   une soirée cotée autour de minuit basculerait sinon d'un jour selon la
+   machine qui la rend. */
+const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "long",
+});
+
+const yearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
 });
 
 const publishedTime = (news: ApiNews) =>
@@ -157,9 +165,28 @@ function toHomeEvent(news: ApiNews) {
         .toUpperCase()}`
     : "";
 
+  /* Les trois pièces que la carte sépare — le quantième seul, posé en gros sur
+     la photo ; le mois entier à son pied ; la date longue sous l'image. Elles
+     viennent du gabarit de l'agenda (`EventCard` de `/blog`), où le chiffre
+     doit se lire d'abord et se relire en entier ensuite. */
+  const chiffre = date ? dayFormatter.format(date) : "";
+  const mois = date
+    ? monthFormatter.format(date).replace(".", "").toUpperCase()
+    : "";
+  const dateLongue = date
+    ? `${dayFormatter.format(date)} ${monthFormatter
+        .format(date)
+        .replace(".", "")
+        .toUpperCase()} ${yearFormatter.format(date)}`
+    : "";
+
   return {
     slug: news.slug,
     rendezVous: [quantieme, horaires].filter(Boolean).join(" · "),
+    chiffre,
+    mois,
+    dateLongue,
+    horaires,
     title: news.title.toUpperCase(),
     category: (news.category ?? "").toUpperCase(),
     place: news.space?.name ?? "",
@@ -297,8 +324,13 @@ export function EventsSection() {
 
           <div className="md:col-span-7">
 
+            {/* NUMÉROS RETIRÉS LE 2026-10-28 (« les 01, 02, 03 de l'accueil,
+                retire »). L'étiquette annonçait la section ; le numéro annonçait
+                un rang que la page n'a jamais eu à tenir — « Événements » est
+                venu avant « Les univers », puis après, et la numérotation
+                restait fausse à chaque remonte. Le mot seul garde l'office. */}
             <span className="nubi-etiquette">
-              01 / Événements
+              Événements
             </span>
 
             <h2
@@ -320,7 +352,7 @@ export function EventsSection() {
 
           <div className="md:col-span-4 md:col-start-9">
 
-            <p className="mx-auto max-w-sm text-sm leading-7 text-encre/70 md:mx-0">
+            <p className="mx-auto max-w-sm text-base leading-8 text-encre/70 md:mx-0">
               Des nuits particulières, des artistes, des performances
               et des rendez-vous qui donnent un autre rythme à <span className="font-revolve">NUBI</span>.
             </p>
@@ -354,10 +386,16 @@ export function EventsSection() {
             le quai tient cette bande à hauteur d'écran, et trois lignes
             empilées mesuraient 1 237 px pour 812 disponibles — 425 px de
             rendez-vous rognés à chaque passage. Le contenu ne bouge pas, c'est
-            l'axe qui tourne : le filet du bas de ligne devient le filet de
-            colonne, la photo garde son 16/10. */}
+            l'axe qui tourne : la photo garde son 16/10. Les filets que ce
+            paragraphe laissait — celui du bas de ligne, devenu filet de colonne
+            — sont retirés le 2026-10-28, voir l'ordre sous la liste. */}
 
-        <ul className="divide-y divide-encre/15 border-y border-encre/15 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:divide-x lg:divide-y-0 lg:border-y-0">
+        {/* BARRES RETIRÉES LE 2026-10-28 (« les barres de séparation des
+            sections, retire aussi »). Cette liste tenait trois filets : un sous
+            chaque ligne et un aux deux bouts de la rangée en dessous de 1 024 px,
+            et un de colonne au-dessus. Les trois rendez-vous se séparent
+            désormais par leur seul `py-8` — la maison range, elle ne grille pas. */}
+        <ul className="lg:grid lg:grid-cols-3 lg:gap-x-10">
 
           {upcomingEvents.map((event) => (
             <li key={event.slug}>
@@ -365,15 +403,28 @@ export function EventsSection() {
               href={`/events/${event.slug}`}
               className="group block"
             >
+              {/* TROIS GABARITS, DEUX FACES — loi du 2026-10-28 (brief « la
+                  façon dont tu as affiché les events sur la page blog, je veux
+                  que sur pc tu les affiches comme ça sur la page d'accueil sur
+                  pc et phone, mais sur tablette tu conserves l'affichage
+                  actuel »). Le portable et le PC prennent donc la CARTE de
+                  l'agenda (`EventCard` de `/blog`) : la photo en 4/3 occupe
+                  toute la colonne, le quantième se pose dessus, l'écriture
+                  descend dessous. La tablette de 768 à 1 023 garde la LIGNE
+                  qu'elle tenait : photo de 300 px, écriture à droite, flèche.
+
+                  Les deux faces se partagent le même DOM par les seuls points
+                  de rupture : `md:` éteint ce que la carte allume, `lg:` le
+                  rallume. Rien n'est dupliqué en contenu, seul l'ordre de
+                  lecture change. */}
               <article
                 className="
-                  flex flex-col items-center gap-y-5 py-8 text-center
+                  flex flex-col gap-y-0 py-8 text-left
                   md:grid md:grid-cols-[minmax(0,300px)_minmax(0,1fr)_auto]
                   md:items-center
                   md:gap-8
                   md:py-10
-                  md:text-left
-                  lg:flex lg:items-start lg:gap-y-4 lg:py-0 lg:text-left
+                  lg:flex lg:items-start lg:py-0
                 "
               >
 
@@ -392,7 +443,12 @@ export function EventsSection() {
                     il n'y avait donc aucune mesure à protéger ici. */}
 
                 {event.image && (
-                <div className="relative block aspect-[16/10] w-full max-w-[300px] overflow-hidden md:max-w-none lg:aspect-[3/2]">
+                <div className="
+                  relative block aspect-[4/3] w-full overflow-hidden
+                  bg-noir-profond
+                  md:aspect-[16/10] md:max-w-[300px]
+                  lg:aspect-[4/3] lg:max-w-none
+                ">
 
                   <img
                     src={event.image}
@@ -403,6 +459,58 @@ export function EventsSection() {
                       group-hover:scale-[1.03]
                     "
                   />
+
+                  {/* LE BANDEAU DE DATE — la carte de l'agenda, et son seul
+                      signe distinctif : le quantième se lit SUR la photo, en
+                      gros, le mois collé à son pied, la catégorie en regard à
+                      droite. La loi du 2026-10-27 (« les assombrissements sont
+                      retirés des photos SAUF sur les événements ») tient ici :
+                      la bande de 46 % ne couvre pas la scène, elle monte du
+                      pied de l'image jusqu'au bloc d'écriture, et c'est ce qui
+                      rend le chiffre lisible sur une photo de nuit comme sur
+                      une photo de jour. Elle s'éteint de 768 à 1 023 px, où la
+                      photo n'est plus qu'une vignette de 300 px : le chiffre y
+                      serait plus grand que la scène. */}
+                  <div className="
+                    absolute inset-x-0 bottom-0 h-[46%]
+                    bg-gradient-to-t from-noir via-noir/70 to-transparent
+                    md:hidden
+                    lg:block
+                  " />
+
+                  <div className="
+                    absolute inset-x-0 bottom-0 flex items-end justify-between
+                    p-5
+                    md:hidden
+                    lg:flex
+                  ">
+                    <div className="flex items-end gap-2">
+                      <span className="font-revolve text-5xl leading-none text-metal">
+                        {event.chiffre}
+                      </span>
+
+                      <span className="pb-1 text-[12px] uppercase tracking-[0.25em] text-lumiere">
+                        {event.mois}
+                      </span>
+                    </div>
+
+                    {event.category ? (
+                      <span className="text-[11px] uppercase tracking-[0.3em] text-ivoire/60">
+                        {event.category}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Le filet de survol se repose sur le bleu de l'agenda, pas
+                      sur l'or de l'agence : la loi du 2026-10-06 ne laisse pas
+                      sortir une seconde couleur de sa portée, et `lumiere` vaut
+                      déjà ici le bleu nuit mesuré de la flèche. */}
+                  <div className="
+                    absolute bottom-0 left-0 h-[2px] w-0 bg-lumiere
+                    transition-all duration-700 group-hover:w-full
+                    md:hidden
+                    lg:block
+                  " />
 
                 </div>
                 )}
@@ -417,9 +525,35 @@ export function EventsSection() {
                     `/60` d'encre tombait à 5,1 et un `/50` à 3,5 — sous le
                     plancher de la maison. */}
 
-                <div className="w-full md:w-auto">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-metal">
-                    {event.rendezVous}
+                <div className="w-full py-6 md:w-auto md:py-0 lg:py-6">
+                  {/* LA LIGNE DU TEMPS — sur la carte, la date entière et les
+                      horaires se font face aux deux bouts du bloc ; sur la
+                      tablette en ligne, ils tiennent dans un seul libellé,
+                      « 19 SEPT · 18 — 23 », comme avant. Le contenu est le
+                      même, la coupe suit le cadre.
+
+                      Chaque face nomme les trois points de rupture : `md:`
+                      éteint, et `lg:` rallume. Oublier le `lg:inline` ne se
+                      voit pas dans le code — la ligne disparaît du PC sans que
+                      rien ne casse, et seule la capture la révèle. */}
+                  <p className="
+                    flex items-center justify-between gap-4
+                    text-[12px] font-medium uppercase tracking-[0.2em] text-metal
+                    md:block md:tracking-[0.25em]
+                    lg:flex lg:items-center
+                  ">
+                    <span className="md:hidden lg:inline">
+                      {event.dateLongue}
+                    </span>
+                    <span className="hidden md:inline lg:hidden">
+                      {event.rendezVous}
+                    </span>
+
+                    {event.horaires ? (
+                      <span className="md:hidden lg:inline">
+                        {event.horaires}
+                      </span>
+                    ) : null}
                   </p>
 
                   <h3
@@ -433,7 +567,7 @@ export function EventsSection() {
                     {event.title}
                   </h3>
 
-                  <p className="mt-4 max-w-lg text-sm leading-7 text-encre/70 lg:line-clamp-3">
+                  <p className="mt-4 max-w-lg text-base leading-8 text-encre/70 lg:line-clamp-3">
                     {event.description}
                   </p>
 
@@ -441,10 +575,17 @@ export function EventsSection() {
                       2026-10-27, « classez les événements par lieu ». La
                       rangée étant un rendez-vous par espace, c'est son
                       espace qui dit lequel on regarde ; le type de soirée
-                      répond après lui. */}
+                      répond après lui. Sur la carte, la catégorie est déjà
+                      montée sur la photo à droite du quantième : le bloc du
+                      bas ne rend donc que le lieu, et ne la redit pas. */}
                   {(event.place || event.category) && (
-                    <p className="mt-3 text-xs leading-6 text-encre/70">
-                      {[event.place, event.category].filter(Boolean).join(" · ")}
+                    <p className="mt-3 text-[14px] leading-6 text-encre/70">
+                      <span className="md:hidden lg:inline">{event.place}</span>
+                      <span className="hidden md:inline lg:hidden">
+                        {[event.place, event.category]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
                     </p>
                   )}
                 </div>
@@ -465,7 +606,7 @@ export function EventsSection() {
 
                 <div
                   className="
-                    flex h-11 w-11 shrink-0
+                    hidden h-11 w-11 shrink-0
                     items-center justify-center
                     border border-encre/15
                     text-encre/60
@@ -473,7 +614,7 @@ export function EventsSection() {
                     group-hover:border-lumiere
                     group-hover:bg-lumiere
                     group-hover:text-blanc
-                    lg:hidden
+                    md:flex lg:hidden
                   "
                 >
                   <ArrowUpRight className="h-4 w-4" />
@@ -648,7 +789,7 @@ export function GallerySection() {
         <div className="mb-14 grid gap-8 text-center md:grid-cols-12 md:items-end md:text-left">
           <div className="md:col-span-7">
             <span className="nubi-etiquette">
-              03 / Galerie
+              Galerie
             </span>
 
             <h2
@@ -669,7 +810,7 @@ export function GallerySection() {
           </div>
 
           <div className="md:col-span-4 md:col-start-9">
-            <p className="mx-auto max-w-sm text-sm leading-7 text-encre/70 md:mx-0">
+            <p className="mx-auto max-w-sm text-base leading-8 text-encre/70 md:mx-0">
               Un aperçu du lieu, pris sur place. Les cadres tournent dans les
               trois univers, du dehors à la piste.
             </p>
@@ -678,7 +819,7 @@ export function GallerySection() {
               href="/galerie"
               className="
                 mt-7 inline-flex items-center gap-3
-                text-[10px] uppercase
+                text-[12px] uppercase
                 tracking-[0.25em]
                 text-ivoire/75
                 transition-colors
@@ -852,7 +993,7 @@ function useDeuxFrames(actif: boolean, surFin: () => void) {
 /* Les deux portées de la colonne de droite, dans l'écritures des champs du
    reste du site (`contact` pose exactement ces deux classes). */
 const champAvis = "nubi-saisie w-full px-4 py-3.5 text-sm";
-const etiquetteAvis = "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
+const etiquetteAvis = "mb-3 block text-[12px] uppercase tracking-[0.2em] text-ivoire/60";
 
 export function ReviewsSection() {
   const [testimonials, setTestimonials] = useState<
@@ -1055,7 +1196,7 @@ export function ReviewsSection() {
             <div className="text-center lg:text-left">
 
               <span className="nubi-etiquette">
-                05 / Avis
+                Avis
               </span>
 
               <h2
@@ -1074,7 +1215,7 @@ export function ReviewsSection() {
 
               {/* Le propos qui fermait la bande remonte en note de tête : la
                   colonne de droite a pris la place du pied. */}
-              <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/70 lg:mx-0">
+              <p className="mx-auto mt-8 max-w-md text-base leading-8 text-ivoire/70 lg:mx-0">
                 Une expérience se raconte rarement en quelques mots.
                 Merci à celles et ceux qui viennent vivre <span className="font-revolve">NUBI</span>.
               </p>
@@ -1247,7 +1388,7 @@ export function ReviewsSection() {
                               );
                             })}
 
-                            <span className="ml-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+                            <span className="ml-3 text-[12px] uppercase tracking-[0.25em] text-ivoire/60">
                               {item.stars},0 / 5
                             </span>
 
@@ -1273,9 +1414,9 @@ export function ReviewsSection() {
                               seule au milieu de la carte. */}
                           <p className="
                             mt-6 max-w-[33ch] text-balance
-                            text-base leading-7
+                            text-lg leading-8
                             text-ivoire
-                            sm:max-w-[48ch] sm:text-lg sm:leading-8
+                            sm:max-w-[48ch] sm:text-xl sm:leading-9
                           ">
                             {item.quote}
                           </p>
@@ -1293,11 +1434,11 @@ export function ReviewsSection() {
                               : "transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 220ms, opacity 420ms ease-out 220ms",
                           }}
                         >
-                          <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/80">
+                          <span className="text-[12px] uppercase tracking-[0.25em] text-ivoire/80">
                             {item.author}
                           </span>
 
-                          <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                          <span className="text-[12px] uppercase tracking-[0.2em] text-ivoire/60">
                             {item.type}
                           </span>
                         </footer>
@@ -1349,7 +1490,7 @@ export function ReviewsSection() {
                     </div>
                   )}
 
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 tabular-nums">
+                  <span className="text-[12px] uppercase tracking-[0.2em] text-ivoire/60 tabular-nums">
                     {String(dessus + 1).padStart(2, "0")} /{" "}
                     {String(total).padStart(2, "0")}
                   </span>
@@ -1427,7 +1568,7 @@ function ReviewForm() {
   if (envoye) {
     return (
       <div className="nubi-glass-jour p-7 sm:p-8">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-lumiere">
+        <p className="text-[12px] uppercase tracking-[0.2em] text-lumiere">
           Merci
         </p>
 
@@ -1435,7 +1576,7 @@ function ReviewForm() {
           Votre avis rejoint la file de lecture.
         </h3>
 
-        <p className="mt-4 text-sm leading-7 text-ivoire/70">
+        <p className="mt-4 text-base leading-8 text-ivoire/70">
           Il est noté, relu par l&apos;équipe, puis publié sur cette page. Rien
           n&apos;apparaît ici avant cette relecture — c&apos;est ce qui garde
           les avis du lieu crédibles.
@@ -1446,7 +1587,7 @@ function ReviewForm() {
           onClick={() => setEnvoye(false)}
           className="
             mt-7 inline-flex items-center gap-3
-            text-[10px] uppercase tracking-[0.25em]
+            text-[12px] uppercase tracking-[0.25em]
             text-ivoire/75 transition-colors
             hover:text-metal
           "
@@ -1461,7 +1602,7 @@ function ReviewForm() {
 
   return (
     <form onSubmit={sendReview} noValidate className="nubi-glass-jour p-7 sm:p-8">
-      <p className="text-[10px] uppercase tracking-[0.2em] text-lumiere">
+      <p className="text-[12px] uppercase tracking-[0.2em] text-lumiere">
         Vous étiez au <span className="font-revolve">NUBI</span>
       </p>
 
@@ -1510,7 +1651,7 @@ function ReviewForm() {
               </button>
             ))}
 
-            <span className="ml-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/60 tabular-nums">
+            <span className="ml-2 text-[12px] uppercase tracking-[0.2em] text-ivoire/60 tabular-nums">
               {rating} / 5
             </span>
           </div>
@@ -1548,7 +1689,7 @@ function ReviewForm() {
           disabled={isSending}
           className="
             nubi-bouton group inline-flex items-center justify-center gap-3
-            px-8 py-4 text-[10px] uppercase tracking-[0.2em]
+            px-8 py-4 text-[12px] uppercase tracking-[0.2em]
             disabled:cursor-not-allowed disabled:opacity-50
           "
         >
@@ -1557,7 +1698,7 @@ function ReviewForm() {
           {isSending ? "Envoi..." : "Envoyer mon avis"}
         </button>
 
-        <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+        <span className="text-[12px] uppercase tracking-[0.2em] text-ivoire/60">
           Publication après relecture.
         </span>
       </div>
@@ -1726,26 +1867,119 @@ export default function NubiHome() {
         {/* BACKGROUND — le fondu est abrogé : une seule photographie, posée
             nette, sans rotation.
 
-            CHANGÉE LE 2026-10-27 — brief « remplace la première photo ». La
-            façade de plain-pied cède la place à l'entrée de soirée : même lieu,
-            même nuit, mais le cadre s'ouvre sur la porte plutôt que sur le
-            mur, et le visiteur entre par l'image avant d'entrer par la porte.
-            La mesure du bandeau de lecture (35 → 70 % de la hauteur, médiane
-            de luminance) passe de 1/255 à 22/255 : l'ivoire de la marque y
-            tient encore 16:1, et les tubulures de néon restent les seuls
-            pixels au-dessus de 200/255 (0,7 % de la surface). Le `scale` et la
-            coupe à 78 % de la façade ne se reportent pas sur un cadrage plus
-            bas : la photo se pose centrée, sans agrandissement. */}
+            CHANGÉE LE 2026-10-28 — brief « change certaines images pour le fond
+            du hero », sur le dépôt de `public/new_img/`. La porte d'entrée du
+            27 cède la place à la piste : le visiteur ne voit plus le lieu de
+            dehors, il le voit plein, deux convives serrés sous les tubulures.
+
+            Le choix s'est fait à la MESURE, sur les deux bandes du fronton —
+            lecture (35 → 70 % de la hauteur) et console (78 → 96 %) — rendues
+            dans leurs deux cadres (1 440 × 900 et 390 × 756, `object-cover`,
+            position 54/46 sous 768 px), et non à l'œil. Le probe est
+            `tmp-check/new-img/hero-bandes.py`. Six cadres du dépôt y sont
+            passés ; celui-ci est le SEUL à faire mieux que la photographie
+            qu'il remplace sur la bande de lecture :
+
+            · moyenne brute de la bande : 28/255 au PC et 42/255 au portable,
+            contre 38 et 46 avant l'échange — la loi d'acceptation demande
+            moins de ~171 ;
+            · contraste de l'ivoire contre la médiane de la bande : 17,2:1 au
+            PC et 16,8:1 au portable, contre 16,6 et 14,8 ;
+            · pixels au-dessus de 200/255 : 0,6 % au lieu de 1,1 %, et ce sont
+            encore les seules tubulures de néon, jamais une masse claire.
+
+            Ce que les cinq autres cadres perdaient, et c'est dit pour qu'on n'y
+            revienne pas à l'œil : `nuit-facade-danseurs` est le plus beau plan
+            du dépôt mais sa façade blanche rend 137/255 sous le mot et
+            n'y laisse que 2,98:1 au pied du portable — sous le plancher de 3 ;
+            `nuit-couples-face-facade` tient le mot (14,1:1) mais porte la
+            flaque de lumière au sol sous les portes (4,14:1 à 390) ;
+            `nuit-piste-foule` et `nuit-terrasse-haute` montent à 74 et 66/255
+            avec un grain (écart-type 54 et 53) qui mangent la lettre ;
+            `table-toasts-pergola` dépasse le plafond (201/255 sous la console).
+
+            Ce que ce cadre coûte, et il se voit : au milieu du plan, un convive
+            porte un t-shirt noir imprimé de lettres blanches. Il tombe pile
+            dans la bande de lecture. La loi du 21-10 (« rien n'est peint sur la
+            photographie ») interdit d'aller le voiler, et la garde des visuels
+            fournis interdit de le recadrer hors de l'image : il reste, et il se
+            lit. À redire si le visiteur le trouve trop présent. */}
 
         <img
-          src={NUBI_IMAGES.exterieurSoiree}
-          alt="L'entrée du NUBI en soirée, sa lumière et ses convives"
+          src={NUBI_IMAGES.nuitCouplesFaceFacade}
+          alt="Deux convives dansent sur la piste du NUBI, sous les tubulures de néon de la terrasse"
           className="
             absolute inset-0
             h-full w-full
             object-cover
           "
         />
+
+        {/* LE REEL EN FOND — ORDRE DU 2026-10-28 : « met ca en fond de
+            l'acceuil (hero) ». Le clip est la ligne `NUBI_VIDEO_HERO` de
+            `lib/nubi/media.ts` ; le mettre ici ne se discute que sur trois
+            points, et les trois sont écrits dessous.
+
+            — IL SE POSE SUR LA PHOTOGRAPHIE, il ne la remplace pas. Le `<img>`
+            du dessus reste : il est le `poster` du clip, il est ce que l'écran
+            montre pendant que les premiers octets arrivent, et il est ce que
+            voit un navigateur qui refuse une lecture automatique. Il se montre
+            PARTOUT depuis le 2026-10-28, portable compris — la garde des 768 px
+            est levée, et le cadre qu'elle protégeait est repris par le
+            `object-position` noté sous la `<source>`.
+
+            — IL EST MUET ET SANS CONTRÔLES : `muted` + `playsInline` sont la
+            seule condition qu'un navigateur accepte de le démarrer seul, et
+            `loop` ce que le regard verra le plus. `aria-hidden` et `tabIndex`
+            le tiennent hors de la lecture et hors du tab : ce qu'il montre,
+            l'`alt` de la photographie le dit déjà.
+
+            — LA MESURE EST CELLE DE LA LOI D'ACCEPTATION (20-10) : la bande
+            derrière les écritures doit rester sous ~171/255 de moyenne brute.
+            Le plan pris dans le reel (12,60 → 17,76 s, le chemin éclairé et
+            l'entrée) y rend 29 à 50/255 seconde par seconde, et 0 à 2 % de ses
+            pixels au-dessus du plafond — les tubulures de néon et les
+            lampadaires, jamais une masse claire. L'ivoire du mot, de l'accroche
+            et des portes ne change donc pas d'encre : la scène reste une nuit,
+            et c'est la raison pour laquelle aucun voile n'est venu s'ajouter
+            pour la tenir.
+
+            Ce que l'échange coûte, et il est dit : le clip est en 16/9 et son
+            `object-cover` rogne 85 px de chaque côté sur le fronton rendu
+            (1 425 × 900 mesurés dans le DOM, soit 6,7 % à droite et à gauche),
+            là où la photographie se montrait en entier. */}
+        {NUBI_VIDEO_HERO ? (
+          <video
+            className="absolute inset-0 h-full w-full object-cover object-[54%_46%] md:object-center"
+            poster={NUBI_IMAGES.nuitCouplesFaceFacade}
+            muted
+            autoPlay
+            loop
+            playsInline
+            aria-hidden="true"
+            tabIndex={-1}
+            disablePictureInPicture
+          >
+            {/* LA SOURCE SE DONNE PARTOUT — loi renversée le 2026-10-28 sur le
+                brief « la video dois etre joue sur mobile aussi (la video de
+                l'acceuil) ». Elle était sélectée par `media="(min-width:
+                768px)"` parce qu'un `hidden md:block` seul cache le clip à
+                l'écran sans empêcher sa descente : mesuré au portable,
+                `readyState` y était déjà à 4 et les 474 ko arrivaient pour rien.
+                Le `media` tombe donc avec la raison qu'il servait.
+
+                Ce que le portable perdait à cette garde, et qu'il gagne : le
+                cadre. Le clip est en 16/9 et le fronton mobile en 390 × 844,
+                si bien que `object-cover` ne laisse voir que 26 % de la
+                largeur de l'image — 334 px sur 1 280. Recentré, ce bandeau
+                tombait sur la allée vide et le bord d'une épaule ; il est
+                calé à 54 % par la classe ci-dessus pour tenir les deux
+                convives qui marchent vers le néon. À 768 px et au-dessus le
+                cadre est large et `md:object-center` reprend le centrage
+                mesuré du PC. */}
+            <source src={NUBI_VIDEO_HERO} type="video/mp4" />
+          </video>
+        ) : null}
 
         {/* LES TROIS BOUQUETS FLUS SONT RETIRÉS — c'est eux que le regard
               nommait « un blur blanc bizarre ». Les trois divs ci-dessous
@@ -1869,7 +2103,7 @@ export default function NubiHome() {
 
             <div>
 
-              <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/70">
+              <span className="text-[12px] uppercase tracking-[0.35em] text-ivoire/70">
                 Cotonou · Route des Pêches · Bénin
               </span>
 
@@ -1923,7 +2157,7 @@ export default function NubiHome() {
 
             <div className="max-w-xl">
 
-              <p className="text-base leading-8 text-ivoire/70 md:text-lg">
+              <p className="text-lg leading-8 text-ivoire/70 md:text-xl">
                 Une table singulière, une mixologie créative et l&apos;art des
                 soirées suspendues.
               </p>
@@ -1969,7 +2203,7 @@ export default function NubiHome() {
               href="#worlds"
               className="
                 group flex items-center gap-4
-                text-[10px] uppercase
+                text-[12px] uppercase
                 tracking-[0.28em]
                 text-ivoire
               "
@@ -2022,10 +2256,11 @@ export default function NubiHome() {
           veut qu'une bande se pose sur le fond de la page, pas qu'elle le
           peigne.
 
-          Ce qui tient la couture n'a pas change : `nubi-couture`, le filet
-          dissous aux deux bords, la mesure des bandes de jour de l'accueil. Le
-          surtitrage est ecrit sur ce jour : `nubi-jour` rend l'ivoire a
-          l'encre et `text-noir` donne a l'accent sa valeur profonde.
+          Ce qui tenait la couture n'a plus lieu d'être cité : `nubi-couture`,
+          le filet dissous aux deux bords, est retiré le 2026-10-28 avec toutes
+          les barres de séparation de l'accueil. Le surtitrage est ecrit sur ce
+          jour : `nubi-jour` rend l'ivoire a l'encre et `text-noir` donne a
+          l'accent sa valeur profonde.
 
           Instruction du 2026-10-16 (« la facon dont les 3 univers sont
           presentes sur nubi-blanc, on va la faire de la meme maniere mais
@@ -2040,7 +2275,6 @@ export default function NubiHome() {
         className="
           relative
           overflow-clip
-          nubi-couture
           px-6 py-14
           md:px-12 md:py-20
           lg:px-20
@@ -2090,7 +2324,7 @@ export default function NubiHome() {
             <div className="md:col-span-7">
 
               <span className="nubi-etiquette">
-                02 / Les univers
+                Les univers
               </span>
 
               <h2
@@ -2109,7 +2343,7 @@ export default function NubiHome() {
               </h2>
 
               <p className="
-                mx-auto mt-7 max-w-lg text-sm leading-7 text-ivoire/70
+                mx-auto mt-7 max-w-lg text-base leading-8 text-ivoire/70
                 md:mx-0
               ">
                 Chaque univers garde son entrée, sa lumière et son horaire. On
@@ -2121,7 +2355,7 @@ export default function NubiHome() {
 
             <div className="md:col-span-4 md:col-start-9">
 
-              <p className="mx-auto max-w-sm text-sm leading-7 text-ivoire/70 md:mx-0">
+              <p className="mx-auto max-w-sm text-base leading-8 text-ivoire/70 md:mx-0">
                 Une table ouverte sur les terrasses, un comptoir, une piste
                 après minuit.
               </p>
@@ -2130,7 +2364,7 @@ export default function NubiHome() {
                 href="/privatisation"
                 className="
                   mt-7 inline-flex items-center gap-3
-                  text-[10px] uppercase tracking-[0.25em]
+                  text-[12px] uppercase tracking-[0.25em]
                   text-ivoire/75 transition-colors
                   hover:text-metal
                 "
@@ -2144,25 +2378,17 @@ export default function NubiHome() {
 
           </div>
 
-          {/* TROIS CARREAUX EGAUX, separes d'un seul filet — la loi de la
-            composition d'origine : les trois univers tiennent a parts egales,
-            et le decalage ne se fait plus par la taille. La version precedente
-            (4 colonnes, puis 3, puis 5) racontait une hierarchie entre la
-            terrasse, la table et la piste ; le lieu, lui, les vend au meme
-            prix.
+          {/* TROIS CARREAUX EGAUX — la loi de la composition d'origine : les
+            trois univers tiennent a parts egales, et le decalage ne se fait
+            plus par la taille. La version precedente (4 colonnes, puis 3,
+            puis 5) racontait une hierarchie entre la terrasse, la table et la
+            piste ; le lieu, lui, les vend au meme prix.
 
-            Le filet est porte par la grille, jamais par la marge : `gap-px` sur
-            un fond de ligne, plus un bord au ras du bloc. Une rangee
-            incomplete ne peut donc laisser de trou gris, et les trois cadres
-            se touchent sans se toucher — le pixel de ligne est la seule
-            gouttiere.
-
-            Le filet s'ecrit desormais en `encre/12` et non plus `ivoire/12`.
-            La bande est posee sur le blanc de la page, et `nubi-jour` ne
-            proxy que l'ecriture (`text-ivoire`, `text-blanc`) : une gouttiere
-            d'ivoire sur fond blanc ne se voyait plus, les trois cadres
-            collaient. A 12 % d'encre sur le blanc de la marque la ligne rend
-            #e1e1e1 — un filet, pas un cadre.
+            Les deux paragraphes qui suivaient reglaient le filet entre les
+            carreaux et le cadre du bloc ; ils sont abroges le 2026-10-28 (« les
+            barres de separation des sections, retire aussi ») et remplaces par
+            la note « LE FILET DE LA GRILLE, ABROGE » plus bas. La geometrie,
+            elle, n'a pas bouge : le `gap-px` tient toujours la rangee.
 
             L'ecriture se cale sur la meme ligne de base d'un carreau a l'autre
             par la reserve de deux lignes sous le propos : sans elle, la
@@ -2192,6 +2418,14 @@ export default function NubiHome() {
             une hauteur (300 / 360 / 420 px selon le pas) et la légende prend le
             reste de la carte.
 
+            LE FILET DE LA GRILLE, ABROGÉ LE 2026-10-28 (« les barres de
+            séparation des sections, retire aussi ») : la grille des trois
+            carreaux se passe de cadre et de traits entre les lieux ; les `li`
+            gardent leur `bg-blanc` et le `gap-px` sa mesure, donc la bande ne
+            bouge d'un pixel. La note qui suit reste vraie pour toute grille de
+            jour et pour tout filet proxy — elle est la preuve du piège, plus la
+            règle d'aucun filet.
+
             LE FILET DE LA GRILLE, DIT À L'IVOIRE — un piège relevé le
             2026-10-21 sur cette page : la liste qui rend l'ivoire à sa lumière
             sous une surface sombre (`globals.css`, `[class*="bg-encre"]`)
@@ -2206,7 +2440,7 @@ export default function NubiHome() {
 
           <ul
             className="
-              grid gap-px border border-encre/12 bg-ivoire/12
+              grid gap-px
               md:grid-cols-3
               lg:grid-rows-1
             "
@@ -2248,9 +2482,11 @@ export default function NubiHome() {
                       marque). Le carreau n'est plus marqué `nubi-nuit` : il
                       n'a plus de surface sombre à déclarer. */}
                   <div className="flex flex-1 flex-col px-5 pb-6 pt-6 md:px-6">
-                    <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.28em] text-metal">
-                      <span className="tabular-nums">{world.number}</span>
-
+                    {/* NUMÉROTATION RETIRÉE LE 2026-10-28 (« les 01, 02, 03 de
+                        l'accueil, retire »), la même passe que les étiquettes de
+                        section. Le filet reste : il tenait la ligne, pas le
+                        chiffre, et les trois carreaux gardent leur pied commun. */}
+                    <span className="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-metal">
                       <span
                         aria-hidden="true"
                         className="h-px w-5 bg-current opacity-45"
@@ -2289,33 +2525,31 @@ export default function NubiHome() {
                         et c'est ce qui aligne le pied des trois carreaux. */}
 
                     {world.description && (
-                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-xs leading-6 text-ivoire/70">
+                      <p className="mt-4 line-clamp-2 min-h-[3rem] max-w-[34ch] text-[14px] leading-6 text-ivoire/70">
                         {world.description}
                       </p>
                     )}
 
-                    {/* « Découvrir » prend la couleur du lieu survolé — les
-                        trois valeurs que le site se donne, jamais une teinte de
-                        plus. Au repos, la ligne reste à l'encre voilée de 70 %
-                        (7,4:1 sur le blanc de la marque). L'effet sous la main
-                        est tout en ligne : le filet qui précède le mot se tend
-                        de 24 à 48 px et la flèche s'échappe en diagonale. */}
+                    {/* ORDRE DU 2026-10-28 — « retire les tirets devant
+                        "Découvrir" aussi. et Découvrir mets-le avec la couleur
+                        de la page au hover ». Le filet qui précédait le mot
+                        tombe : c'est la loi du surtitre rejouée ici, un appel
+                        se lit seul, et la flèche qui suit tient déjà la place
+                        du geste. La teinte de survol n'est plus celle du lieu
+                        mais celle de la PAGE — `text-or` est un rôle, pas une
+                        couleur : sur l'accueil de jour il rend le bleu
+                        d'écriture, et les trois carreaux se survolent donc de
+                        la même valeur que tout ce qui se lit ici. Au repos, la
+                        ligne reste à l'encre voilée de 70 % (7,4:1 sur le blanc
+                        de la marque). L'effet sous la main n'est plus qu'en
+                        couleur, la flèche s'échappant toujours en diagonale. */}
 
                     <div className={`
                       mt-auto flex items-center gap-3
-                      pt-6 text-[9px] uppercase tracking-[0.25em]
+                      pt-6 text-[11px] uppercase tracking-[0.25em]
                       text-ivoire/70 transition-colors
-                      ${world.tone}
+                      group-hover:text-or
                     `}>
-                      <span
-                        aria-hidden="true"
-                        className="
-                          h-px w-6 shrink-0 bg-current opacity-50
-                          transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
-                          group-hover:w-12 group-hover:opacity-90
-                        "
-                      />
-
                       Découvrir
 
                       <ArrowUpRight
@@ -2449,7 +2683,10 @@ export default function NubiHome() {
             sur la page. Elle prend la mesure de toutes les autres. */}
         <div className="mx-auto max-w-[1500px]">
 
-          <div className="border-t border-ivoire/10 pt-8 md:pt-12">
+          {/* BARRE RETIRÉE LE 2026-10-28, même passe que les autres : la
+              dernière bande s'ouvrait d'un filet plein. Sa garde devient la
+              seule mesure — `pt-8` / `md:pt-12`, inchangés. */}
+          <div className="pt-8 md:pt-12">
 
             {/* L'étiquette était restée en anglais (« Your next experience »)
                 alors que le titre qu'elle annonce est « ENTREZ CHEZ NUBI. » : la
@@ -2502,7 +2739,7 @@ export default function NubiHome() {
                     jour, elle prend l'ivoire d'écriture (l'encre) et non plus
                     l'ivoire éteint : le mauve à 70 % sur `bg-blanc` ne montait
                     qu'à 2,5:1, quand l'encre à 70 % y tient 7,4:1. */}
-                <p className="mb-7 max-w-sm text-sm leading-7 text-ivoire/70">
+                <p className="mb-7 max-w-sm text-base leading-8 text-ivoire/70">
                   Choisissez votre univers.
                   Les terrasses, le restaurant gastronomique ou la boîte de
                   nuit.
@@ -2514,7 +2751,7 @@ export default function NubiHome() {
                     nubi-bouton
                     group inline-flex items-center gap-5
                     px-7 py-5
-                    text-[10px] uppercase
+                    text-[12px] uppercase
                     tracking-[0.25em]
                   "
                 >

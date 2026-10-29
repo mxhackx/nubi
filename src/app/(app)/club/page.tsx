@@ -275,42 +275,33 @@ export default function NubiNightPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
         </div>
 
-        <Glow color={COLORS.vert} opacity="45" size={400} className="left-[-15%] top-[15%]" />
-        <Glow color={COLORS.or} opacity="22" size={350} className="right-[-10%] top-[25%]" />
-        <Glow color={COLORS.lumiere} opacity="12" size={400} className="bottom-[-15%] left-[40%]" />
+        {/* LES CERCLES DU FRONTON SONT RETIRÉS — ordre du 2026-10-28 (« les
+            cercles et carrés bizarres sur le hero »). Les trois bouquets de
+            lumière (`Glow`) sont des disques de couleur flous de 350 à 400 px,
+            posés APRÈS la photographie : un vert à gauche, un or à droite, un
+            bleu-blanc en bas. Ils ne décorent pas le cadre, ils le tachent, et
+            la loi « ne pas assombrir ni laver les images » les condamnait déjà.
+            Le fronton n'a plus que sa nappe directionnelle, du côté du titre. */}
 
-        <motion.div
-          animate={{
-            rotate: 360,
-            scale: [1, 1.04, 1],
-          }}
-          transition={{
-            rotate: {
-              duration: 25,
-              repeat: Infinity,
-              ease: "linear",
-            },
-            scale: {
-              duration: 5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            },
-          }}
-          className="absolute right-[-80px] top-[18%] hidden h-[280px] w-[280px] rounded-full border border-ivoire/20 md:block"
-        >
-          <div
-            className="absolute left-1/2 top-[-8px] h-4 w-4 -translate-x-1/2 rounded-full bg-argent shadow-[0_0_30px_#CDD8E2]"
-            aria-hidden="true"
-          />
+        {/* LES ANIMATIONS DU FRONTON SONT RETIRÉES — ordre du 2026-10-28
+            (« retire les animations bizarres sur le hero de la page boite de
+            nuit »). Cinq objets ne servaient qu'à cela et tournaient ou
+            respiraient à l'infini, par-dessus la photographie : un anneau de
+            280 px en rotation complète (25 s) et à l'échelle qui pulse (5 s),
+            porté de deux pastilles en orbite ; un cercle de trait de 112 px
+            tournant sur lui-même (12 s) ; un carré cyan qui montait de 15 px
+            et basculait de 20° (4 s) ; une pastille d'argent grossissant de 40
+            % et s'éteignant (1,5 s) ; et la flèche de bas de cadre qui
+            sautillait de 8 px (1,5 s). Les quatre premiers sont supprimés avec
+            leurs pastilles : ils n'existaient que pour bouger. La flèche reste,
+            immobile, et le point d'appel de la ligne « Cotonou · Bénin » reste
+            aussi, sans son `animate-pulse`.
 
-          <div
-            className="absolute bottom-[-8px] left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-lumiere shadow-[0_0_30px_#46BCE4]"
-            aria-hidden="true"
-          />
-
-          <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ivoire shadow-[0_0_20px_#EEF3F7]" />
-        </motion.div>
-
+            Ce qui demeure du fronton : la photographie de la file de nuit, sa
+            nappe directionnelle, le point d'or de la ligne d'appel, la
+            signature verticale en bas à droite, la flèche immobile, et les
+            apparitions simples (`initial`/`animate` sur l'opacité et la
+            montée) qui ne jouent qu'une fois à l'entrée. */}
         <div className="nubi-shell relative z-10 w-full pt-36 md:pt-28">
           <div className="max-w-[1200px]">
             <motion.div
@@ -318,7 +309,7 @@ export default function NubiNightPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-10 flex items-center gap-4"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-or shadow-[0_0_20px_#B155DD]" />
+              <span className="h-2 w-2 rounded-full bg-or shadow-[0_0_20px_#B155DD]" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
                 Cotonou · Bénin · Tous les soirs
@@ -348,7 +339,11 @@ export default function NubiNightPage() {
                   rotate={2}
                   className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
                 >
-                  TOMBÉE
+                  {/* RANGÉE RENDUE LE 2026-10-28 (« met NUBI AFTER DARK au lieu
+                      de NUBI TOMBÉE DE NUIT »). Le mot de la marque reste chef,
+                      l'expression de l'heure cède la place du nom de la soirée ;
+                      la casse haute et les trois rangées gardent leur allure. */}
+                  AFTER
                 </StrangeWord>
               </div>
 
@@ -358,56 +353,14 @@ export default function NubiNightPage() {
                   rotate={-1}
                   className="font-revolve text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
                 >
-                  DE NUIT
+                  DARK
                 </StrangeWord>
-
-                <motion.span
-                  animate={{
-                    scale: [1, 1.4, 1],
-                    opacity: [0.7, 1, 0.7],
-                  }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                  }}
-                  className="absolute right-[-15px] top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-argent shadow-[0_0_40px_#CDD8E2] md:block"
-                  aria-hidden="true"
-                />
               </div>
 
-              <motion.div
-                animate={{
-                  rotate: [0, 180, 360],
-                  x: [0, 10, 0],
-                }}
-                transition={{
-                  duration: 12,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                className="absolute right-[18%] top-[25%] h-20 w-20 rounded-full border border-argent/60 md:h-28 md:w-28"
-                aria-hidden="true"
-              />
-
-              <motion.div
-                animate={{
-                  y: [0, -15, 0],
-                  rotate: [0, 20, 0],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute bottom-[4%] right-[25%] hidden h-5 w-5 bg-lumiere shadow-[0_0_30px_#46BCE4] md:block"
-                aria-hidden="true"
-              />
-
-              <div
-                className="absolute left-[48%] top-[14%] h-4 w-4 rounded-full bg-or shadow-[0_0_30px_#B155DD]"
-                aria-hidden="true"
-              />
-
+              {/* Le point d'or isolé à 48 % / 14 % — un cercle de 16 px posé
+                  sur la photographie, sans attache avec le texte — est retiré
+                  le même jour : « les cercles et carrés bizarres sur le hero ».
+                  Il ne restait que lui de ces formes flottantes. */}
               <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-ivoire/60 md:block">
                 No sleep / No rules / Just{" "}
                 <span className="font-revolve">NUBI</span>
@@ -440,13 +393,10 @@ export default function NubiNightPage() {
           </div>
         </div>
 
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
-        >
+        {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
+        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
           <ArrowDown className="text-ivoire/60" />
-        </motion.div>
+        </div>
       </section>
 
       {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
@@ -633,7 +583,13 @@ export default function NubiNightPage() {
 
             Le clip est monté depuis les photos de nuit du lieu (voir
             `src/lib/nubi/media.ts`) ; le jour où le reel est téléchargé, il
-            se pose par-dessus le même chemin et cette page ne bouge plus. */}
+            se pose par-dessus le même chemin et cette page ne bouge plus.
+            Ce jour est venu le 2026-10-28 : le fichier de `NUBI_VIDEO_CLUB`
+            est le reel « Des moments qui comptent » en entier, et il porte sa
+            bande son — la première fois que cette section tient la loi du 21-10
+            jusqu'au bout, puisque le clip d'ambiance n'avait qu'une piste
+            vidéo. Aucun `muted` n'est ajouté ici : la lecture est déclenchée
+            par le clic, donc le geste autorise le son. */}
         <img
           src={NUBI_IMAGES.soireeNeon6}
           alt=""
@@ -854,7 +810,7 @@ export default function NubiNightPage() {
         className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
       >
         <div className="nubi-shell relative z-10">
-          <Eyebrow rule tone="ivoire" className="mb-6">
+          <Eyebrow tone="ivoire" className="mb-6">
             Le prochain soir
           </Eyebrow>
 
@@ -871,7 +827,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="grid gap-12 md:grid-cols-2 md:items-center">
             <div>
-              <Eyebrow rule tone="ivoire" className="mb-6">
+              <Eyebrow tone="ivoire" className="mb-6">
                 Trouver NUBI
               </Eyebrow>
 

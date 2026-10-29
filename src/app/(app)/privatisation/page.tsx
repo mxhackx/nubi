@@ -53,7 +53,7 @@ export default function PrivatisationPage() {
       <PageHero
         image={NUBI_IMAGES.salleNeonEscaliers}
         alt="La salle du NUBI vue d'en bas : le bar éclairé de violet, ses marches lumineuses et le sigle NUBI projeté au sol"
-        eyebrow="NUBI · Privatisation"
+        eyebrow="Privatisation"
         title="Le lieu,"
         accent="rien que pour vous."
         lead="Passé dix convives, ce n'est plus une table à réserver mais une soirée à organiser : la terrasse, la salle ou la boîte s'ouvrent en exclusivité."

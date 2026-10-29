@@ -15,7 +15,7 @@ export function CarteIntrovable({
     <main className="nubi-jour bg-blanc text-encre">
       <section className="px-6 py-40 md:px-10 md:py-56">
         <div className="nubi-shell">
-          <Eyebrow className="mb-8">NUBI · La carte</Eyebrow>
+          <Eyebrow className="mb-8">La carte</Eyebrow>
 
           <h1 className="font-revolve text-[clamp(3rem,8vw,7rem)] leading-[0.9] tracking-[-0.03em] text-ivoire">
             {title} <span className="text-or">{accent}</span>

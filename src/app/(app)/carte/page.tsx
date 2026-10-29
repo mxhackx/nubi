@@ -93,14 +93,27 @@ function CardList({ items }: { items: MenuItem[] }) {
             />
           </div>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-noir via-noir/25 to-transparent" />
-
-          <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
+          {/* ORDRE DU 2026-10-28 — « n'assombris pas les plats et autres sur le
+              menu ». La nappe couvrait la TUILE ENTIÈRE (`inset-0`, `from-noir`
+              au bord, `via-noir/25` à mi-course) : le plat se lisait sous une
+              marée noire sur toute sa moitié basse, et jusqu'à 25 % de noir
+              partout ailleurs. La loi de la maison est pourtant écrite depuis
+              le 21-10 pour les heroes — une nappe qui tient un texte ne tient
+              QUE ce texte. La protection descend donc DANS le bloc d'écriture :
+              le dégradé devient son propre fond, il s'arrête où le texte
+              commence, et son bandeau se règle tout seul à chaque largeur sans
+              pourcentage à ressaisir (mesure du bloc : 126 px sur une tuile de
+              405 à 1 440, 156 sur 266 à 768 et à 1 024). Le `pt` rendu au
+              double du corps laisse la photo respirer au-dessus ; le halo local
+              de `.nubi-inscription` (1 px + 10 px) fait le reste du travail.
+              Le plat se voit donc à sa valeur vraie sur les deux tiers hauts du
+              cadre au bureau, et plus du tout noyé sous une nappe de page. */}
+          <div className="nubi-inscription absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-4 pt-6 sm:p-5 sm:pt-14 md:p-6 md:pt-16">
             <h3 className="font-revolve text-xl leading-tight text-ivoire md:text-2xl">
               {item.name}
             </h3>
 
-            <p className="mt-2 text-[11px] leading-5 text-ivoire/60">
+            <p className="mt-2 hidden text-[11px] leading-5 text-ivoire/60 sm:block">
               {item.description}
             </p>
           </div>
@@ -134,21 +147,34 @@ export default function CartePage() {
 
   return (
     <main className="nubi-jour bg-blanc text-encre">
+      {/* ORDRE DU 2026-10-28 — « met [la tablée] en fond du hero de La carte et
+          trouve un moyen de faire en sorte que le contenu textuel soit centré
+          et en haut mais pas trop haut ». Le cadre est celui de la table
+          partagée, rendu dans sa partie haute (`table-partage-nuit`) ;
+          `texte="haut"` centre le bloc et le pose sur la réserve de 144 px du
+          cadre — 17 % mesurés à 1 440, soit sous le bandeau et loin du ciel du
+          cadre. La bande qui protège l'écriture suit le bloc en haut, là où la
+          photographie est déjà noire ; le marbre et les assiettes, au pied du
+          cadre, gardent leurs valeurs vraies. */}
       <PageHero
-        image={NUBI_IMAGES.plateauFruitsDeMer}
-        alt="Un plateau de fruits de mer posé au centre d'une table du NUBI, à partager"
-        eyebrow="NUBI · La carte"
+        image={NUBI_IMAGES.tablePartageNuit}
+        alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde de marbre du NUBI, dans le noir de la salle"
+        eyebrow="La carte"
         title="Ce que nous"
         accent="servons."
-        lead="Dix-sept cocktails signatures, une cuisine de produits et de partage. La carte complète est remise sur place."
+        /* ORDRE DU 2026-10-28 (« retire "Dix huit ..." ») : le fronton de la
+           carte ne dit plus le détail du service — la page EST la carte, et sa
+           première bande de visuels le montre mieux qu'une phrase. Il porte
+           donc l'eyebrow, le titre et la seule porte, centrée sous lui. */
         cta="Le lieu en images"
         ctaHref="/galerie"
-        footer={
-          <>
-            <span>Togbin · Route des Pêches · Cotonou</span>
-            <span className="hidden md:block">Service jusqu&#39;à 03:00</span>
-          </>
-        }
+        texte="haut"
+        /* ORDRE DU 2026-10-28 (« retire la barre avec togbin et tout ») : la
+           ligne de pied du fronton est retirée ici, mot pour mot. Elle ne
+           disait que l'adresse et l'heure de service, et le pied de page de la
+           maison les porte déjà sur toutes les routes — une ligne qui redit le
+           pied au pied d'un fronton n'est pas une information, c'est un filet
+           de plus sur la photographie. */
       />
 
       {/* =========================================================
@@ -191,9 +217,14 @@ export default function CartePage() {
                 </Cta>
               )}
 
-              <Cta href="/restaurant" variant="ghost">
-                L&#39;univers restaurant
-              </Cta>
+              {/* « L'univers restaurant » est RETIRÉ d'ici — ORDRE DU
+                  2026-10-28 (« retire l'univers Restaurant au niveau de la
+                  section plats sur la page de la carte »). La porte de
+                  l'univers reste ouverte dans le bandeau du haut : le déroulant
+                  « L'expérience » et le tiroir mobile la nomment tous les deux
+                  (`experienceLinks`, dans `restaurant-ui.tsx`). La répéter à
+                  chaque bande de carte ne faisait que partager l'attention de la
+                  sélection. */}
             </div>
           </div>
 

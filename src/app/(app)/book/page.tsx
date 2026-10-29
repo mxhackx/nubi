@@ -590,7 +590,7 @@ export default function BookPage() {
         <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
 
         <div className="nubi-shell relative z-10 flex min-h-[calc(52vh_+_88px)] flex-col justify-end pb-14 pt-[216px]">
-          <Eyebrow rule>NUBI · Réservation</Eyebrow>
+          <Eyebrow>Réservation</Eyebrow>
 
           <h1 className="mt-7 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em] text-ivoire">
             Réservez
@@ -1493,7 +1493,7 @@ export default function BookPage() {
       <section className="border-t border-ivoire/10">
         <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
-            <Eyebrow rule>NUBI · Cotonou</Eyebrow>
+            <Eyebrow>NUBI · Cotonou</Eyebrow>
 
             <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
               Une question

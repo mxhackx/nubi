@@ -39,7 +39,7 @@ export default function AboutPage() {
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
         alt="La façade du NUBI illuminée, vue large depuis la rue de nuit"
-        eyebrow="NUBI · À propos"
+        eyebrow="À propos"
         title="Un lieu."
         accent="Une culture."
         lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
@@ -65,7 +65,7 @@ export default function AboutPage() {
         <div className="nubi-shell relative">
           <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="or" rule>
+              <Eyebrow tone="or">
                 L&apos;esprit NUBI
               </Eyebrow>
 
@@ -171,7 +171,7 @@ export default function AboutPage() {
             </div>
 
             <div>
-              <Eyebrow tone="or" rule className="mb-8">
+              <Eyebrow tone="or" className="mb-8">
                 Une culture vivante
               </Eyebrow>
 
@@ -217,7 +217,7 @@ export default function AboutPage() {
         <div className="nubi-shell relative z-10 flex min-h-[85vh] flex-col justify-end py-28">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <Eyebrow tone="or" rule className="mb-8">
+              <Eyebrow tone="or" className="mb-8">
                 Le lieu
               </Eyebrow>
 

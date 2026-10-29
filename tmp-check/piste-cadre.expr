@@ -1,0 +1,21 @@
+(() => {
+  const bouton = document.querySelector('button[aria-label="Lire la vidéo de la piste"]');
+  if (!bouton) return "PAS DE BOUTON";
+  const section = bouton.closest("section");
+  section.scrollIntoView({ block: "center" });
+  bouton.click();
+  const v = section.querySelector("video");
+  const r = section.getBoundingClientRect();
+  const q = v ? v.getBoundingClientRect() : null;
+  const ratioCadre = r.width / r.height;
+  const ratioSource = 952 / 720;
+  let perte;
+  if (ratioCadre > ratioSource) {
+    const hauteurEchelle = r.width / ratioSource;
+    perte = `largeur pleine, ${Math.round(((hauteurEchelle - r.height) / hauteurEchelle) * 100)} % rogne en haut+bas`;
+  } else {
+    const largeurEchelle = r.height * ratioSource;
+    perte = `hauteur pleine, ${Math.round(((largeurEchelle - r.width) / largeurEchelle) * 100)} % rogne a gauche+droite`;
+  }
+  return `cadre=${Math.round(r.width)}x${Math.round(r.height)} (${ratioCadre.toFixed(2)}) video=${q ? Math.round(q.width) + "x" + Math.round(q.height) : "aucune"} echelle=${q ? (q.width / 952).toFixed(2) : "?"} ${perte}`;
+})()

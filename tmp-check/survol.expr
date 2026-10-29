@@ -1,0 +1,44 @@
+/* Ce que « Découvrir » prendra au survol : la règle est `color:var(--nubi-or)`,
+   donc la couleur rendue = la valeur de `--nubi-or` portée par la tuile. */
+
+const sondes = [...document.querySelectorAll("div,a,span,p,li")]
+  .filter((el) => el.textContent.trim() === "Découvrir")
+  .map((el) => {
+    const p = document.createElement("span");
+    p.style.color = "var(--nubi-or)";
+    p.textContent = "x";
+    el.appendChild(p);
+    const rendue = getComputedStyle(p).color;
+    p.remove();
+
+    const tuile = el.closest("a") || el.parentElement;
+    const titre = tuile?.querySelector("h1,h2,h3,h4")?.textContent.trim().slice(0, 30) ?? "";
+    const r = el.getBoundingClientRect();
+
+    return {
+      titre,
+      nubiOr: getComputedStyle(el).getPropertyValue("--nubi-or").trim(),
+      auSurvol: rendue,
+      auRepos: getComputedStyle(el).color,
+      filetRestant: [...el.children].filter((c) => /\bh-px\b/.test(String(c.getAttribute("class") || ""))).length,
+      x: Math.round(r.left),
+      y: Math.round(r.top + window.scrollY),
+      w: Math.round(r.width),
+      mediaHover: window.matchMedia("(hover: hover)").matches,
+    };
+  });
+
+/* Et sur une surface sombre de la même page (bande NUIT), la même sonde. */
+const nuit = [...document.querySelectorAll('[class*="bg-noir"]')]
+  .filter((el) => /bg-noir/.test(String(el.className)) && el.querySelector("h1,h2,h3"))
+  .slice(0, 3)
+  .map((el) => {
+    const p = document.createElement("span");
+    p.style.color = "var(--nubi-or)";
+    el.appendChild(p);
+    const c = getComputedStyle(p).color;
+    p.remove();
+    return { cls: String(el.className).replace(/\s+/g, " ").slice(0, 50), or: c };
+  });
+
+return { nb: sondes.length, sondes, nuit };

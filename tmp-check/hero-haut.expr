@@ -1,0 +1,9 @@
+const s = document.querySelector("main > section");
+const rect = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.x + r.width / 2) }; };
+const out = { cadre: { h: Math.round(s.getBoundingClientRect().height), cw: document.documentElement.clientWidth } };
+const b = s.querySelector(".nubi-inscription"); if (b) out.bloc = rect(b);
+const h1 = s.querySelector("h1"); if (h1) out.titre = rect(h1);
+const p = b ? b.querySelector("p") : null; if (p) out.lead = rect(p);
+const a = [...s.querySelectorAll("a")].find((x) => /trois albums|lieu en images/i.test(x.textContent)); if (a) out.porte = rect(a);
+const f = s.querySelector("div[class*='border-t']"); if (f) { out.pied = rect(f); out.pied.display = getComputedStyle(f).display; out.pied.texte = f.textContent.trim().slice(0, 48); }
+return out;

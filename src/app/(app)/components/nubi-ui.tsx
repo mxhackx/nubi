@@ -147,12 +147,10 @@ export function enMarque(texte: ReactNode): ReactNode {
 export function Eyebrow({
   children,
   tone = "or",
-  rule = false,
   className = "",
 }: {
   children: ReactNode;
   tone?: "or" | "lumiere" | "rouge" | "ivoire";
-  rule?: boolean;
   className?: string;
 }) {
   /* La clé `or` reste le nom historique de l'appel du lieu, mais un
@@ -170,17 +168,15 @@ export function Eyebrow({
     ivoire: "text-ivoire/60",
   };
 
-  const rules = {
-    or: "bg-metal",
-    lumiere: "bg-lumiere",
-    rouge: "bg-rouge",
-    ivoire: "bg-ivoire/40",
-  };
-
+  /* LE TIRET EST RETIRÉ — ORDRE DU 2026-10-28 (« retire les tirets quadratins »,
+     et déjà « retirer les tirets devant les surtitres » du 2026-10-20). Une
+     barre de 56 px avant une étiquette n'est pas une ponctuation du lieu : la
+     ligne de pied du fronton, le filet du bandeau et le grain du marbre portent
+     déjà les séparations. La prop `rule` et sa barre disparaissent de la
+     primitive, et les treize appels la perdaient avec elle : un surtitre se lit
+     seul. */
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
-      {rule && <span className={`h-px w-14 ${rules[tone]}`} />}
-
+    <div className={`flex items-center ${className}`}>
       <span
         className={`text-[10px] font-medium uppercase tracking-[0.32em] ${tones[tone]}`}
       >
@@ -330,6 +326,7 @@ export function PageHero({
   ctaHref,
   tone = "or",
   footer,
+  texte = "bas",
 }: {
   image: string;
   /* LOI DU 2026-10-18 : le hero d'une page NUBI n'est pas du décor. C'est la
@@ -346,6 +343,15 @@ export function PageHero({
   ctaHref?: string;
   tone?: "or" | "rouge" | "lumiere";
   footer?: ReactNode;
+  /* LOI DU 2026-10-28 — « mets [la tablée] en fond du hero de La carte et
+     trouve un moyen de faire en sorte que le contenu textuel soit centré et en
+     haut mais pas trop haut ». Le bloc se cale donc en HAUT du cadre, sur sa
+     propre réserve de 144 px (`pt-36`, 17 % du cadre mesuré à 1 440), et non
+     plus au pied ; il se centre, et la bande qui le protège suit son bord —
+     elle tombe du haut, là où la photographie est déjà noire, au lieu de
+     peser sur la table. Par défaut `"bas"` : les dix autres heroes ne bougent
+     pas d'un pixel. */
+  texte?: "bas" | "haut";
 }) {
   /* LOI DU 2026-10-22 — UN TITRE NE SE PEINT PAS DE DEUX COULEURS. La clé
      `or` reste l'appel historique, mais sur une surface de nuit son accent de
@@ -412,7 +418,23 @@ export function PageHero({
       à 45 % fait le reste du travail sans toucher aux 42 % du haut. Le cadre
       du lieu se voit donc à sa valeur vraie sur plus de la moitié de sa
       surface. */}
-      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
+      {texte === "bas" ? (
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
+      ) : (
+        /* La même bande, au bord d'en haut : elle ne tient plus que le bloc
+           d'écriture, et ce bord de la photographie est déjà noir — le marbre
+           et les assiettes, eux, restent à leur valeur vraie.
+
+           Sa hauteur se lit sur le bloc le plus long que cette portée reçoive :
+           `/galerie`, dont la phrase d'accueil et la porte descendent à 75 % du
+           cadre et la console à 85 %. À 74 % et un plateau de 55 %, la bande
+           n'était plus qu'à 10-15 % de noir à ce niveau : la phrase y tombait à
+           1,32 dans ses pixels les plus clairs et la plaque à 2,07. Elle court
+           donc jusqu'à 80 %, avec un plateau à 60 % — et s'arrête là : le bas du
+           cadre reste à la valeur vraie de la photo. `/carte` (bloc à 63 %) et
+           `/blog` (fond noir jusqu'au bord) y gagnent sans y perdre. */
+        <div className="absolute inset-x-0 top-0 h-[80%] bg-gradient-to-b from-noir/85 via-noir/60 to-transparent" />
+      )}
 
       {/* Le halo du hero est retiré, et c'est à lire comme une loi : posé
           APRÈS l'image, ce cercle de 500 px en `var(--nubi-halo)` à 22 %
@@ -434,12 +456,17 @@ export function PageHero({
           bouge au pied. */}
       <div
         className={`
-          nubi-shell relative z-10 flex flex-col justify-end pb-16 md:pb-20
+          nubi-shell relative z-10 flex flex-col pb-16 md:pb-20
+          ${texte === "bas" ? "justify-end" : "justify-start"}
           ${porteLeFronton ? "min-h-[calc(92vh_+_88px)] pt-[232px]" : "min-h-[92vh] pt-36"}
         `}
       >
-        <div className="nubi-inscription max-w-5xl">
-          <Eyebrow tone={tone} className="mb-8">
+        <div
+          className={`nubi-inscription max-w-5xl ${
+            texte !== "bas" ? "mx-auto text-center" : ""
+          }`}
+        >
+          <Eyebrow tone={tone} className={texte !== "bas" ? "mb-8 justify-center" : "mb-8"}>
             {eyebrow}
           </Eyebrow>
 
@@ -464,13 +491,34 @@ export function PageHero({
           </h1>
 
           {(lead || cta) && (
-            <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            /* ORDRE DU 2026-10-28 (« centre le bouton et met le un peu plus
+               bas », puis « fais le sur galerie aussi ») : sur la portée
+               `"haut"`, la rangée devient une COLONNE centrée sur l'axe du bloc.
+               C'est mesuré : tant qu'elle restait en ligne, le bloc shrink-to-fit
+               se dimensionnait exactement sur `lead + gap + porte` (778 px à
+               1 440 sur `/galerie`), `md:justify-center` n'avait plus un pixel
+               libre, et la porte retombait à droite (centre 993 pour un axe à
+               713). Pile et centrée, la porte est sur l'axe (713) sous sa phrase
+               — et `/carte`, qui n'a plus de phrase, garde sa porte seule au
+               centre. Les dix autres heroes gardent leurs deux colonnes en ligne
+               et leurs 48 px. */
+            <div
+              className={
+                texte !== "bas"
+                  ? "mt-20 flex flex-col items-center gap-8"
+                  : "mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
+              }
+            >
               {/* Et le sous-titre monte : même loi, sens inverse. À 14/28 il
                   faisait la moitié du corps d'un titre de 158 px et se lisait
                   comme une note de bas de page ; à 16/32 sur une colonne de
                   512 px, il tient son rôle de phrase d'accueil. */}
               {lead && (
-                <p className="max-w-lg text-base leading-8 text-ivoire/60">
+                <p
+                  className={`max-w-lg text-base leading-8 text-ivoire/60 ${
+                    texte !== "bas" ? "mx-auto" : ""
+                  }`}
+                >
                   {enMarque(lead)}
                 </p>
               )}
@@ -481,7 +529,22 @@ export function PageHero({
         </div>
 
         {footer && (
-          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+          /* `pr-12` — ORDRE DU 2026-10-28, mesuré : la pastille WhatsApp est
+             fixée en bas à droite sur toute l'application (x 1337-1393 à 1 440),
+             et la ligne de pied du fronton court jusqu'à x 1361. Les deux
+             derniers centimètres se recouvraient de 24 px : le toponyme du pied
+             de fronton tombait SOUS la pastille sur les dix routes. La réserve
+             est rendue ici, à la ligne, et non pas en poussant la pastille —
+             elle doit rester atteignable au pouce. */
+          /* Une ligne de pied se montre partout, et se lit partout : c'est sa
+             photographie qui la porte, plus son niveau dans le cadre. `/carte`
+             ne la rend plus du tout depuis l'ordre du 28-10 (« retire la barre
+             avec togbin et tout ») — l'adresse et le service sont déjà au pied
+             de la maison. Elle porte `nubi-inscription` comme le bloc au-dessus
+             d'elle : à 390 sur `/blog`, sa dernière ligne frôle la rampe de
+             néon du bar (L 0,49 dans les 5 % de pixels les plus clairs de sa
+             bande) — l'ombre locale la porte sans toucher la photographie. */
+          <div className="nubi-inscription mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 pr-12 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
             {enMarque(footer)}
           </div>
         )}

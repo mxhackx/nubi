@@ -1,0 +1,13 @@
+(() => {
+  const v = document.querySelector("section[data-nubi-chrome='fronton'] video");
+  if (!v) return "PAS DE VIDEO";
+  const cs = getComputedStyle(v);
+  const r = v.getBoundingClientRect();
+  return [
+    `display=${cs.display} rect=${Math.round(r.width)}x${Math.round(r.height)}`,
+    `currentSrc=${v.currentSrc || "(aucune source choisie)"}`,
+    `networkState=${v.networkState} (0=vide 1=chargement 2=chargé) readyState=${v.readyState}`,
+    `paused=${v.paused} currentTime=${v.currentTime.toFixed(2)} duree=${(v.duration||0).toFixed(2)} taille=${v.videoWidth}x${v.videoHeight}`,
+    `err=${v.error ? v.error.code : "aucune"}`,
+  ].join("\n");
+})()

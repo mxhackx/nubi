@@ -1,38 +1,37 @@
-(() => {
-  /* Où se pose le chrome : la page dit une portée sur son `<main>`, le
-     bandeau et le pied en portent une autre. Le jeton qui compte est
-     `--nubi-or` (l'accent d'écriture) et `--nubi-ivoire` (l'écriture de
-     repos) : s'ils divergent entre la page et son chrome, le chrome ment
-     sur le lieu qu'il encadre. */
-  const lit = (el) => {
-    if (!el) return null;
-    const cs = getComputedStyle(el);
-    const fond = [];
-    let p = el;
-    while (p && fond.length < 8) {
-      const f = getComputedStyle(p).backgroundColor;
-      if (f && f !== "rgba(0, 0, 0, 0)") fond.unshift(f);
-      p = p.parentElement;
-    }
-    return {
-      classe: (el.getAttribute("class") || "").replace(/\s+/g, " ").slice(0, 70),
-      fond: fond[fond.length - 1] || "none",
-      ecriture: cs.color,
-      or: cs.getPropertyValue("--nubi-or").trim(),
-      ivoire: cs.getPropertyValue("--nubi-ivoire").trim(),
-      plaque: cs.getPropertyValue("--nubi-plaque").trim(),
-    };
-  };
-  const nav = document.querySelector("header nav a, header nav button");
-  return JSON.stringify(
-    {
-      page: location.pathname,
-      main: lit(document.querySelector("main")),
-      header: lit(document.querySelector("header")),
-      nav: lit(nav),
-      footer: lit(document.querySelector("footer")),
-    },
-    null,
-    1,
-  );
-})()
+/* Portées de couleur sur l'accueil : qui peint l'accent, et où. */
+
+const racines = {
+  html: document.documentElement.className,
+  body: document.body.className,
+  main: document.querySelector("main")?.className ?? "",
+};
+
+const tuile = [...document.querySelectorAll("li")].find((l) =>
+  [...l.querySelectorAll("div,a,span,p")].some((e) => e.textContent.trim() === "Découvrir"),
+);
+const section = tuile?.closest("section") ?? tuile?.parentElement?.closest("div");
+
+const chaine = [];
+let n = tuile;
+while (n) {
+  const cls = String(n.className).replace(/\s+/g, " ");
+  chaine.push({
+    tag: n.tagName.toLowerCase(),
+    or: getComputedStyle(n).getPropertyValue("--color-or").trim(),
+    lumiere: getComputedStyle(n).getPropertyValue("--nubi-lumiere").trim(),
+    table: getComputedStyle(n).getPropertyValue("--nubi-table").trim(),
+    fond: cls.match(/\bbg-[\w/\[\]-]+/g)?.join(",") ?? "",
+    cls: cls.slice(0, 60),
+  });
+  n = n.parentElement;
+}
+
+const autres = [...document.querySelectorAll('[class*="text-or"]')]
+  .slice(0, 8)
+  .map((el) => ({
+    cls: String(el.className).replace(/\s+/g, " ").slice(0, 80),
+    couleur: getComputedStyle(el).color,
+    fond: getComputedStyle(el.closest("section,main,div") || el).backgroundColor,
+  }));
+
+return { racines, sectionCls: String(section?.className).slice(0, 90), chaine, autres };

@@ -36,7 +36,7 @@ export default function RestaurantBientotPage() {
       <section className="nubi-shell grid min-h-[calc(100dvh-88px)] gap-14 py-20 md:py-28 lg:grid-cols-2 lg:gap-16 lg:py-0">
         <div className="flex max-w-2xl flex-col justify-center">
           <Eyebrow tone="or" className="mb-8">
-            NUBI · Restaurant gastronomique
+            Restaurant gastronomique
           </Eyebrow>
 
           {/* L'échelle des pages secondaires : 104 px à 1440, 52 sous 640

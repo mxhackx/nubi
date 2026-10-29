@@ -1,0 +1,12 @@
+(() => {
+  const lignes = [];
+  const vus = new Set();
+  [...document.querySelectorAll("main p, main h1, main h2, main h3")].forEach((e) => {
+    const s = getComputedStyle(e);
+    const t = `${e.tagName.toLowerCase()} ${s.fontSize}/${s.lineHeight}`;
+    if (vus.has(t)) return;
+    vus.add(t);
+    lignes.push(`${t.padEnd(22)} ${(e.textContent || "").trim().slice(0, 34)}`);
+  });
+  return lignes.join("\n");
+})()

@@ -2370,6 +2370,23 @@ body {
   }
 }
 
+/* LE CLIP DU FRONTON SE COUPE SUR LE MÊME RÉGLAGE — loi du 2026-10-28.
+   Le fond animé de l'accueil est un clip muet en boucle ; un visiteur qui a
+   demandé que le mouvement se réduise ne doit pas le subir. La règle ne
+   l'arrête pas, elle le RETIRE : `display: none` laisse la `<img>` du dessous
+   se montrer, et cette image est exactement la première frame du geste — la
+   photographie du lieu en soirée. Le cadre ne se vide donc jamais, il passe du
+   mouvement au repos, et l'écriture, elle, ne bouge pas d'un pixel.
+
+   Le sélecteur nomme le fronton (`data-nubi-chrome="fronton"`) et non une
+   classe de décor : c'est la surface que la page déclare, et elle est déjà ce
+   que lit le bandeau du haut (loi du 2026-10-20). */
+@media (prefers-reduced-motion: reduce) {
+  section[data-nubi-chrome="fronton"] > video {
+    display: none;
+  }
+}
+
 /* Une planche qui prend toute la largeur de l'écran, même posée dans
    une colonne : elle déborde de la gouttière de part et d'autre. */
 .nubi-bleed {

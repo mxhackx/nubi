@@ -111,7 +111,7 @@ export default function ContactPage() {
       <PageHero
         image={NUBI_IMAGES.facadeNuit2}
         alt="La façade du NUBI la nuit, enseigne allumée sur la rue"
-        eyebrow="Contact · NUBI"
+        eyebrow="Contact"
         title="Parlons"
         accent="ensemble."
         lead="Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue."
@@ -287,7 +287,7 @@ export default function ContactPage() {
       <section className="border-t border-ivoire/10">
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
-            <Eyebrow rule>Message</Eyebrow>
+            <Eyebrow>Message</Eyebrow>
 
             <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em]">
               Une question ?

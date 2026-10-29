@@ -1,0 +1,21 @@
+(() => {
+  const h = document.querySelector("header");
+  if (!h) return "aucun header";
+  const cs = getComputedStyle(h);
+  const r = h.getBoundingClientRect();
+  const y = Math.round(r.bottom);
+  // Les elements qui peignent encore une ligne a la hauteur du bas du bandeau.
+  const suspects = [...document.querySelectorAll("*")]
+    .filter((e) => {
+      const q = e.getBoundingClientRect();
+      if (Math.abs(q.bottom - y) > 2 || q.width < 200) return false;
+      const s = getComputedStyle(e);
+      return parseFloat(s.borderBottomWidth) > 0 || s.boxShadow !== "none";
+    })
+    .slice(0, 4)
+    .map((e) => {
+      const s = getComputedStyle(e);
+      return `${e.tagName.toLowerCase()}.${(e.className || "").toString().slice(0, 34)} bb=${s.borderBottomWidth} ${s.borderBottomColor} shadow=${s.boxShadow.slice(0, 40)}`;
+    });
+  return `header bb=${cs.borderBottomWidth} ${cs.borderBottomColor} shadow=${cs.boxShadow} h=${Math.round(r.height)} bas@${y}\nvoisins: ${suspects.length ? "\n  " + suspects.join("\n  ") : "aucun filet ni ombre a cette hauteur"}`;
+})()

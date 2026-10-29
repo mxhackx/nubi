@@ -179,7 +179,12 @@ const dateDuRendezVous = (news: ApiNews) => {
   if (!instant) return "";
 
   const date = new Date(instant);
-  const debut = news.eventStartAt ? heure.format(date).slice(0, 2) : "";
+
+  /* ORDRE DU 2026-10-28 : l'heure se lit ENTIÈRE. Elle était rognée à deux
+     caractères (`slice(0, 2)` sur « 20:00 »), ce qui rendait
+     « 31 OCT · 20 » — un nombre nu, qu'on prend pour une troncature. La
+     minute est ce qui distingue « 20 » de « 20:30 », donc elle reste. */
+  const debut = news.eventStartAt ? heure.format(date) : "";
 
   return [
     `${quantieme.format(date)} ${mois.format(date).replace(".", "").toUpperCase()}`,
@@ -253,7 +258,7 @@ export function RendezVousDuLieu({
           <Link
             href={`/events/${item.slug}`}
             className={`group block ${
-              enTraversee ? "md:grid md:grid-cols-2 md:items-center md:gap-12" : ""
+              enTraversee ? "md:grid md:grid-cols-2 md:items-start md:gap-12" : ""
             }`}
           >
             <div
@@ -274,25 +279,44 @@ export function RendezVousDuLieu({
               )}
             </div>
 
-            <p className="mt-5 text-[10px] uppercase tracking-[0.25em] text-metal">
-              {dateDuRendezVous(item)}
-            </p>
+            {/* ORDRE DU 2026-10-28 (« la section Le prochain soir sur la page
+                boîte de nuit, revoie un peu, il a des trucs invisibles ») : le
+                texte entre dans UNE seule colonne de grille.
 
-            <h3 className="mt-2 font-revolve text-2xl leading-tight text-ivoire">
-              {item.title}
-            </h3>
+                Avant : la grille `md:grid-cols-2` était portée par le `<a>`,
+                qui a CINQ enfants (cadre, date, titre, extrait, porte). Le
+                placement automatique les distribue deux par deux, donc la
+                date tombait en colonne 2, le TITRE en colonne 1 rangée 2 —
+                sous la photographie — et la porte en colonne 1 rangée 3.
+                Mesuré à 1 440 : date y=6665, titre y=6953, porte y=7047, soit
+                288 px de vide entre la date et son titre, et deux lignes
+                écrites dans le noir de la marge sous l'image. `md:items-center`
+                centrait chaque rangée et creusait encore l'écart.
 
-            {item.excerpt && (
-              <p className="mt-2 line-clamp-2 text-sm leading-6 text-metal">
-                {item.excerpt}
+                Maintenant : deux enfants exactement — le cadre, puis ce bloc —
+                et la colonne de lecture tient la date, le titre, l'extrait et
+                sa porte dans cet ordre, calée en haut (`md:items-start`). */}
+            <div className={enTraversee ? "md:-mt-5" : ""}>
+              <p className="mt-5 text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
+                {dateDuRendezVous(item)}
               </p>
-            )}
 
-            <span className="mt-4 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-metal transition-colors group-hover:text-or">
-              Le rendez-vous
+              <h3 className="mt-2 font-revolve text-2xl leading-tight text-ivoire">
+                {item.title}
+              </h3>
 
-              <ArrowRight className="h-3.5 w-3.5" />
-            </span>
+              {item.excerpt && (
+                <p className="mt-2 line-clamp-2 max-w-[460px] text-sm leading-6 text-metal">
+                  {item.excerpt}
+                </p>
+              )}
+
+              <span className="mt-4 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors group-hover:text-or">
+                Le rendez-vous
+
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
           </Link>
         </li>
       ))}
