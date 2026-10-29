@@ -1,0 +1,47 @@
+window.scrollTo(0, 600);
+
+return new Promise((resolve) => {
+  setTimeout(() => {
+    const plaque = document.querySelector(".nubi-resa button");
+
+    if (!plaque) return resolve({ erreur: "plaque absente" });
+
+    plaque.click();
+
+    setTimeout(() => {
+      const panneau = document.querySelector('[role="dialog"]');
+
+      if (!panneau) return resolve({ erreur: "panneau absent" });
+
+      const boutons = [...panneau.querySelectorAll("button")];
+
+      const lectures = boutons.map((b) => {
+        const s = getComputedStyle(b);
+
+        return {
+          texte: b.textContent.trim().slice(0, 28),
+          classe: b.className.replace(/\s+/g, " ").trim().slice(0, 60),
+          fond: s.backgroundColor,
+          ecriture: s.color,
+          densite: s.getPropertyValue("--densite"),
+          glace: s.getPropertyValue("--glace"),
+          lit: s.getPropertyValue("--nubi-givre-lit"),
+          or: s.getPropertyValue("--nubi-or"),
+          plaque: s.getPropertyValue("--nubi-plaque"),
+        };
+      });
+
+      const p = getComputedStyle(panneau);
+
+      return resolve({
+        panneau: {
+          fond: p.backgroundColor,
+          ecriture: p.color,
+          largeur: panneau.getBoundingClientRect().width,
+          hauteur: panneau.getBoundingClientRect().height,
+        },
+        lectures,
+      });
+    }, 600);
+  }, 900);
+});

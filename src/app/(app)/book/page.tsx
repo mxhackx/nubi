@@ -37,17 +37,15 @@ import {
   type SpaceType as ReservationSpace,
 } from "@/lib/nubi/api";
 import { formatAmount } from "@/lib/nubi/money";
+import {
+  ESPACES,
+  MAX_ONLINE_GUESTS,
+  SPACE_API_VALUES,
+  TIME_SLOTS,
+  type SpaceType,
+} from "@/lib/nubi/reservation";
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
-
-type SpaceType = "terrasse" | "gastro" | "boite";
-
-/* L'API enregistre l'espace avec les valeurs de l'enum côté serveur. */
-const SPACE_API_VALUES: Record<SpaceType, ReservationSpace> = {
-  terrasse: "TERRASSE",
-  gastro: "RESTAURANT",
-  boite: "BOITE",
-};
 
 interface GuestInfo {
   name: string;
@@ -56,79 +54,21 @@ interface GuestInfo {
   notes: string;
 }
 
-/* La réservation en ligne s'arrête à dix couverts. Au-delà, la table ne se
-   prend pas sur le site : elle se négocie avec l'équipe. C'est la
-   privatisation — aucune ligne en base, aucun acompte en ligne. */
-const MAX_ONLINE_GUESTS = 10;
-
-const SPACE_OPTIONS: Array<{
-  id: SpaceType;
-  label: string;
-  description: string;
-  icon: typeof Building2;
-}> = [
-  {
-    id: "terrasse",
-    label: "Les terrasses",
-    description: "Un espace extérieur, calme et convivial.",
-    icon: Building2,
-  },
-  {
-    id: "gastro",
-    label: "Restaurant gastronomique",
-    description: "Notre espace gastronomique principal.",
-    icon: UtensilsCrossed,
-  },
-  {
-    id: "boite",
-    label: "Boîte de nuit",
-    description: "Une ambiance nocturne, musicale et festive.",
-    icon: MoonStar,
-  },
-];
-
-const TIME_SLOTS: Record<SpaceType, string[]> = {
-  terrasse: [
- "12:00",
- "12:30",
- "13:00",
- "13:30",
- "14:00",
- "14:30",
- "19:00",
- "19:30",
- "20:00",
- "20:30",
- "21:00",
-  ],
-  gastro: [
- "12:00",
- "12:30",
- "13:00",
- "13:30",
- "14:00",
- "14:30",
- "19:00",
- "19:30",
- "20:00",
- "20:30",
- "21:00",
- "21:30",
-  ],
-  boite: [
- "20:00",
- "20:30",
- "21:00",
- "21:30",
- "22:00",
- "22:30",
- "23:00",
- "23:30",
- "00:00",
- "00:30",
- "01:00",
-  ],
+/* Les icônes restent la affaire de la page. Les libellés, les descriptions,
+   les heures ouvertes et le plafond des dix couverts se lisent en revanche
+   dans `src/lib/nubi/reservation.ts` : c'est la table que partagent ce
+   parcours en six étapes et la porte de réservation rapide posée dans le
+   chrome. Deux listes recopiées finissent par dire des heures différentes. */
+const SPACE_ICONS: Record<SpaceType, typeof Building2> = {
+  terrasse: Building2,
+  gastro: UtensilsCrossed,
+  boite: MoonStar,
 };
+
+const SPACE_OPTIONS = ESPACES.map((espace) => ({
+  ...espace,
+  icon: SPACE_ICONS[espace.id],
+}));
 
 const OCCASIONS = [
  "Aucune occasion particulière",
@@ -303,6 +243,74 @@ export default function BookPage() {
       date.getDate()
     );
   }, []);
+
+  /* LA MAIN MISE PAR LA PORTE RAPIDE.
+
+     Le chrome pose en haut à droite une réservation express : l'espace, la
+     date, les couverts et l'heure s'y choisissent, et `/book` s'ouvre avec —
+     `/book?space=terrasse&date=2026-11-02&guests=4&time=20:30`. Le visiteur ne
+     refait pas les étapes qu'il vient de passer : le parcours reprend à la
+     première qui lui reste.
+
+     La lecture se fait dans un effet, jamais à l'initialisation des états :
+     `window.location.search` n'existe pas au rendu serveur, et un état initial
+     qui dépendrait du navigateur ferait diverger le HTML rendu et l'écran.
+
+     Rien n'est deviné. Une date absente ou passée laisse la page s'ouvrir à
+     l'étape 01, comme une visite ordinaire ; un espace hors liste n'est pas
+     choisi « quand même » ; une heure que l'espace ne serve pas — un 12:00 à la
+     boîte — n'est pas retenue. La porte rapide ne peut donc pas faire entrer le
+     visiteur dans une réservation qu'elle aurait inventée. */
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+
+    const dateClé = query.get("date") ?? "";
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateClé)) return;
+
+    const [annee = 0, mois = 0, jour = 0] = dateClé.split("-").map(Number);
+
+    const date = new Date(annee, mois - 1, jour);
+
+    /* Le aller-retour par `toDateKey` rejette le 32 novembre comme le 13e
+       mois : construits à la main, ils décaleraient silencieusement la date
+       d'un rang dans le calendrier. */
+    if (toDateKey(date) !== dateClé || date < today) return;
+
+    setSelectedDate(date);
+    setCalendarDate(new Date(annee, mois - 1, 1));
+
+    const espace = query.get("space") as SpaceType | null;
+
+    if (!espace || !ESPACES.some((option) => option.id === espace)) return;
+
+    setSelectedSpace(espace);
+
+    const heure = query.get("time") ?? "";
+
+    if (!TIME_SLOTS[espace].includes(heure)) {
+      setStep(3);
+
+      return;
+    }
+
+    setSelectedTime(heure);
+
+    const couverts = Number(query.get("guests"));
+
+    if (
+      !Number.isInteger(couverts) ||
+      couverts < 1 ||
+      couverts > MAX_ONLINE_GUESTS
+    ) {
+      setStep(4);
+
+      return;
+    }
+
+    setGuests(couverts);
+    setStep(5);
+  }, [today]);
 
   const selectedSpaceData = SPACE_OPTIONS.find(
     (space) => space.id === selectedSpace

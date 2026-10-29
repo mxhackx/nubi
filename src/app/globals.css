@@ -3737,6 +3737,51 @@ html[data-nubi-porche="1"] body {
   border-color: var(--whatsapp-nu);
 }
 
+/* --- La porte d'en haut : la réservation rapide (ordre du 2026-10-29) ---
+
+   Le bandeau du haut n'est plus `fixed` depuis le 27-10 : il tient ses 88 px
+   au sommet du DOCUMENT et s'en va avec la page. Passé cette bande, le site
+   n'a donc plus de porte de réservation à portée de pouce — le pied est dix
+   écrans plus bas. La plaque du coin haut droit prend ce relais, et elle
+   n'existe que pour lui : le composant ne la rend qu'une fois la bande sortie
+   de l'écran, jamais là où le bandeau montre déjà sa propre plaque.
+
+   `z-index: 58` : au-dessus du bandeau (50), sous le tiroir du menu (60/62).
+   Le tiroir est plein hauteur et peint depuis le bord droit ; une plaque de
+   réservation posée PAR-DESSUS son panneau de navigation retombe dans le piège
+   du 28-10 (le tiroir `z-[62]` mangeait les 88 px du bandeau et cachait sa
+   propre croix). Le tray de la carte (75) et la popup (80) restent devant :
+   l'un est cloué en bas à droite, l'autre est la fenêtre que cette porte
+   ouvre.
+
+   L'entrée se joue en `translate` et non en `transform` : la plaque n'a
+   aucune autre translation à composer, et le geste du survol garde la main. */
+@keyframes nubi-resa-entree {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.nubi-resa {
+  position: fixed;
+  z-index: 58;
+  top: clamp(1rem, 4vw, 1.5rem);
+  right: clamp(1rem, 4vw, 2rem);
+  animation: nubi-resa-entree 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nubi-resa {
+    animation: none;
+  }
+}
+
 /* --- La grille de plats : aucun rang plus court que le premier ---
 
    Une sélection se lit comme une tablée. Si la dernière ligne a un couvert
