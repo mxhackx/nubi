@@ -21,7 +21,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
-import { porteeChrome, porteeSurFronton } from "@/lib/nubi/chrome";
+import { porteeChrome, porteeSurFronton, reservationOuverte } from "@/lib/nubi/chrome";
 import { Instagram } from "./marques";
 import { Monogramme } from "./nubi-ui";
 
@@ -252,9 +252,10 @@ const yellow = "#46BCE4";
    `--nubi-chrome` rend le déroulant et le tiroir à l'encre — des panneaux
    sombres, posés sur une scène sombre. La valeur de chaque route est mesurée
    zone par zone sur les 88 px du haut, dans `src/lib/nubi/chrome.ts` :
-   `porteeSurFronton` rend `null` sur une bande métrise (`/restaurant`, seule
-   depuis le 28-10 — `/carte` est passée au fronton avec sa tablée), et le
-   bandeau y garde sa pierre. Le filet du bas reste à
+   `porteeSurFronton` rend `null` sur une bande métrise (`/restaurant` l'était,
+   et elle y gardait sa pierre). Depuis le dépouillement de cette page le
+   2026-10-29 au soir, elle est au fronton comme les autres : la pierre ne
+   reste que là où la table ne nomme aucune route. Le filet du bas reste à
    7 % d'ivoire : sur le fronton d'accueil la photographie rend une luminance
    médiane de 0,002 (16/255) et l'ivoire y tient 20,3:1 ; 7 % de blanc sur un
    tel fond ne se lit pas, et une bande de tête n'a pas de couture à marquer.
@@ -267,10 +268,10 @@ const yellow = "#46BCE4";
    CE QUE LE VISITEUR PERD, ET IL FAUT LE DIRE : depuis cet ordre, la
    navigation — et la porte « Réserver » du chrome — n'existe qu'aux 88
    premiers rangs du document. Sur une page de 5 555 px, les 98 % d'après se
-   lisent sans elle, et la seule porte qui reste à portée de pouce est le
-   floquant WhatsApp du bas. C'est ce qui a été demandé ; le rappel se fait
-   par les portes du corps de page (`ReserveBanner`, les portes de lieu), pas
-   par un bandeau qui reviendrait en fixe. */
+   lisent sans elle. Depuis le 2026-10-29, la réservation rapide prend le
+   relais passé cette bande, et la plaque WhatsApp du bas a disparu. Le
+   rappel se fait par les portes du corps de page (`ReserveBanner`, les
+   portes de lieu), pas par un bandeau qui reviendrait en fixe. */
 
 /* =========================================================
    HEADER
@@ -287,6 +288,21 @@ export function Header() {
      table suffit : le bandeau est dans le document, il n'a plus à suivre sa
      bande du coin de l'œil. */
   const portee = porteeSurFronton(pathname) ?? porteeChrome(pathname);
+  /* Loi du 2026-10-29 (soir) : « le header du resto est différent des autres,
+     change ». Les portes de réservation rentrent dans la rangée — la liste
+     `ROUTES_SANS_RESERVATION` de `chrome.ts` est vide, et le bandeau de
+     `/restaurant` porte les mêmes deux plaques que les dix autres. Le corps de
+     la page a perdu ses quatre bandes le même soir : c'est le hero qui dit
+     l'ouverture prochaine. */
+  const reservationPossible = reservationOuverte(pathname);
+  /* Le tiroir parcourt la liste entière, « Privatisation » comprise. Une page
+     fermée à la privatisation ne la garde donc pas là : ç'aurait été la même
+     porte, dessinée une rangée plus bas. */
+  const autresLiens = mainNavLinks
+    .slice(1)
+    .filter(
+      (lien) => reservationPossible || lien.href !== navPrivatisation.href
+    );
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -752,6 +768,7 @@ export function Header() {
                 deux surfaces rendent un carré violet, plus ou moins éclairé.
             ===================================================== */}
 
+            {reservationPossible && (
             <div className="ml-1 flex items-center gap-4">
 
               {/* PRIVATISATION */}
@@ -803,6 +820,7 @@ export function Header() {
               </Link>
 
             </div>
+            )}
           </div>
 
           {/* =====================================================
@@ -813,6 +831,7 @@ export function Header() {
 
             {/* RESERVER */}
 
+            {reservationPossible && (
             <Link
               href="/book"
               className="
@@ -828,6 +847,7 @@ export function Header() {
             >
               Réserver
             </Link>
+            )}
 
             {/* MENU */}
 
@@ -1034,7 +1054,7 @@ export function Header() {
 
               {/* AUTRES LIENS */}
 
-              {mainNavLinks.slice(1).map(
+              {autresLiens.map(
                 ({ name, href, icon: Icon }) => {
 
                   const active = pathname === href;
@@ -1068,6 +1088,7 @@ export function Header() {
 
               {/* RESERVATION */}
 
+              {reservationPossible && (
               <Link
                 href="/book"
                 onClick={() => setOpen(false)}
@@ -1093,6 +1114,7 @@ export function Header() {
                 <ArrowRight className="h-4 w-4" />
 
               </Link>
+              )}
 
             </div>
           </div>
@@ -1107,27 +1129,46 @@ export function Header() {
 ========================================================= */
 
 export function Footer() {
+  /* 12ᵉ ORDRE, LE 2026-10-29 (soir) — « le footer ne le met pas en noir. tu
+     dois trouver une manière de faire en sorte qu'il soit cohérent avec le
+     reste de la page. »
+
+     LE PIED REPREND LA SURFACE DE SA PAGE. Le socle d'encre du 11ᵉ ordre
+     (daté du même jour) est abrogé : sur onze routes de jour il coupait la
+     page par une plaque noire, et l'arête nette se lisait comme un second
+     site posé dessous. Il porte donc de nouveau les classes de portée de la
+     page qu'il ferme — les mêmes que le bandeau, lues dans `chrome.ts` — et
+     la séparation revient au filet du haut, à la valeur de la page.
+
+     Deux conséquences, tenues ici :
+     · les écritures de repos ne peuvent plus être `text-ivoire` en dur. Sur
+       une racine claire, ce jeton est dans la liste de nuit de `globals.css`
+       et redéclare le scope sombre sur l'élément — la page entière
+       s'éteindrait. Elles prennent donc `text-encre/70` le jour et
+       `text-ivoire/70` la nuit, par la variable `corps` ;
+     · le pied garde sa grille (`md:px-10`, loi du 2026-10-21) et ses
+       hauteurs (6ᵉ, 7ᵉ, 8ᵉ, 10ᵉ ordres) : seul le papier change, aucune
+       mesure ne bouge.
+
+     Il reste ACHROMATIQUE dans ses accents — métal aux étiquettes, l'argent
+     à la porte — parce qu'un pied parle la plaque de la maison, pas la
+     couleur d'une pièce ; mais cette plaque est maintenant lue SUR le papier
+     de la page, comme le reste. */
   const pathname = usePathname();
-  /* Le pied prend la même portée que le bandeau : une page de nuit se ferme
-     sur sa nuit, une page de jour sur sa pierre.
-
-     Il ne prête plus rien au fronton depuis l'ordre du 2026-10-27 : la
-     réserve de nuit ne se lit que dans les 88 px du haut, et le pied ne monte
-     jamais jusque-là. La demande du 2026-10-21 disait « le header ET le
-     footer » parce que la bande sombre était à mi-descente et que le pied
-     pouvait la toucher ; cette bande est retirée, et le fronton, lui, ne
-     quitte jamais le haut de l'écran. */
   const portee = porteeChrome(pathname);
-
-  /* FILET DU PIED, SUR L'ACCUEIL SEULE — ordre du 2026-10-28 (« les barres de
-     séparation des sections, retire aussi — sur la page d'accueil »). La loi du
-     2026-10-21 ouvrait la zone par un `border-t` à 8 % d'ivoire, parce que sur
-     les pages de nuit le pied et la page ont la même surface et que rien ne les
-     distinguait. L'accueil n'est pas ce cas : il est de jour, sa dernière bande
-     est blanche, et son pied l'est aussi — le trait ne séparait rien, il
-     rayait la page. Il tombe donc ici, et ici seulement ; les dix autres routes
-     gardent le leur, où il ouvre une nuit. */
-  const filet = pathname === "/" ? "" : "border-t border-ivoire/[0.08]";
+  /* Le jour s'écrit `text-encre`, la nuit `text-ivoire` : c'est ce que dit
+     la table de `chrome.ts`, et c'est le seul discriminant dont le pied ait
+     besoin. */
+  const nuit = !portee.includes("text-encre");
+  const corps = nuit ? "text-ivoire/70" : "text-encre/70";
+  const filet = nuit ? "border-ivoire/10" : "border-encre/12";
+  const separateur = nuit ? "text-ivoire/40" : "text-encre/40";
+  const survol = nuit ? "hover:text-ivoire" : "hover:text-encre";
+  /* La porte de réservation du pied suit la même règle que le bandeau : la
+     table `ROUTES_SANS_RESERVATION` de `chrome.ts`, vide depuis l'ordre du
+     2026-10-29 au soir (« le header du resto est différent des autres,
+     change »). Le pied de `/restaurant` rend donc sa porte comme les autres. */
+  const reservationPossible = reservationOuverte(pathname);
 
   return (
     <footer
@@ -1135,82 +1176,37 @@ export function Footer() {
         ${portee}
         relative
         overflow-hidden
-        ${filet}
-        px-6 py-9
-        md:px-10
-        transition-colors duration-500
+        border-t ${filet}
+        px-6 pt-14 pb-11
+        md:px-10 md:pt-20
       `}
     >
 
-      {/* LOI DU 2026-10-21 (5e ordre, ABROGÉ LE MÊME JOUR) — LE PIED GARDE SA
-          PROPRE GRILLE. J'avais étendu la loi de la surface à la garde : le
-          pied empruntant la couleur de sa page, il en eût pris aussi le
-          gutter, et l'accueil — large à `lg:px-20` (80 → 1 345) — l'eût fait
-          rentrer de 40 px des deux côtés, pour ne plus décrocher de la bande
-          « ENTER NUBI. ». Arbitrage rendu sur la mesure : « blanc, mais sa
-          garde d'avant ». La surface du pied se prête, sa grille ne se prête
-          pas — elle reste `md:px-10` (40 → 1 385) sur les onze routes.
-          Le décroché de 40 px à la couture est donc voulu et assumé : le pied
-          est un meuble de la maison, pas une bande de la page.
+      {/* L'ÉCHELLE DES ORDRES DE COMPACITÉ, GARDÉE EN MÉMOIRE (2026-10-21 et
+          22-10). Mesure d'avant le 2ᵉ ordre : 905 px de haut à 1 440 et
+          1 729 px à 390. Ce qui fut rogné, et lui seul — aucune écriture,
+          aucun lien retirés : 48 → 20 px de padding de pied, 40 → 24 autour
+          de la grille et sous elle, 20 → 12 sous la marque ; 12 → 6 entre
+          deux lignes d'heure, les heures ramenées de deux lignes à UNE
+          (« Mardi — Jeudi 18:00 – 01:00 » tenait 8 rangs, il en tient 4) ;
+          16 → 12 sous la ligne de pied. Les 6ᵉ et 8ᵉ ordres (22-10) ont
+          réglé le bas à `pb-11` — 44 px, tenu ici — et le 10ᵉ (28-10) a
+          centré le bloc dans sa hauteur, ce que le passage au socle rend
+          sans objet : l'encre n'a plus de milieu à équilibrer avec la page.
 
-          6ᵉ ORDRE, LE LENDEMAIN (2026-10-22) — « une légère marge de 5 px de
-          plus pour le footer, finalement ». L'appel se prend au sommet du pied,
-          jamais en marge extérieure : une `mt` de 5 px découvrirait le fond du
-          `body` et tracerait un filet noir sous les pages de nuit. Le padding
-          du haut passe de 20 à 25 px, sur les onze routes.
+          LA GARDE LATÉRALE NE SE PRÊTE PAS (2026-10-21, 5ᵉ ordre) : le pied
+          reste à `md:px-10` (40 → 1 385) là où l'accueil est à `lg:px-20`
+          (80 → 1 345). Le décroché de 40 px à la couture est voulu — le pied
+          est un meuble de la maison, pas une bande de la page. Depuis le
+          2026-10-29 il en porte aussi la matière.
 
-          7ᵉ ORDRE, LE MÊME JOUR — « met un peu d'espace en bas du footer ». La
-          ligne de pied (sceau, ©, Contact, Réserver) collait à 20 px du bord
-          bas. Le bas respire à son tour, par le même levier et au même endroit
-          : `pb` 20 → 32 px (+12), une classe sur le `<footer>`, les onze routes,
-          aucune écriture ni aucun filet touchés. Le haut reste à 25 px — le
-          pied se pose sur la page, il ne la ferme pas d'un trait symétrique.
+          PAS DE HALO D'ATMOSPHÈRE (loi du 2026-10-20) : une nappe violette
+          floutée ne se peint pas sur la pierre ; la nuit du club a la sienne
+          dans son hero, le socle n'en a pas besoin.
 
-          8ᵉ ORDRE, LE LENDEMAIN — « la margin-bottom augmente légèrement ».
-          Même levier, même pas de 12 px : `pb-8` (32) → `pb-11` (44 px). La
-          demande se lit toujours en `padding`, jamais en `margin` : une `mb`
-          sur le `<footer>` découvrirait le fond du `body` sous la dernière
-          écriture, et sur les pages de nuit ce fond est noir — le pied
-          gagnerait un filet de couleur qui n'est pas le sien.
-
-          9ᵉ ORDRE, LE 2026-10-27 (« redesign le footer ») — LE PIED PASSE DE
-          TROIS ÉTAGES À DEUX, ET SA GARDE NE BOUGE PAS. `pt` 25 px, `pb-11`
-          (44 px) : les mesures des 6ᵉ, 7ᵉ et 8ᵉ ordres tiennent. Ce qui tombe
-          est l'étage d'appel du milieu, et la ligne de pied se range à gauche
-          pour ne plus passer sous le flot — voir ses deux lois plus bas. Le
-          pied prend en échange le filet que sa loi annonçait déjà : la
-          séparation d'avec la dernière bande « se lit au filet du haut, pas à
-          une teinte » (2026-10-20) — il n'était pas tracé. Sur les pages de
-          nuit, où le pied et la page ont la même surface, rien n'ouvrait donc
-          la zone ; `border-t` à 8 % d'ivoire la ferme des deux faces, à la
-          valeur des filets internes du pied. */}
-
-      {/* Le pied n'a plus de halo d'atmosphère (loi du 2026-10-20) : une nappe
-          violette floutée ne se peint pas sur la pierre blanche, et la nuit
-          du club a déjà la sienne dans son hero. La séparation d'avec la
-          dernière bande se lit au filet du haut, pas à une teinte.
-
-          LOI DU 2026-10-20 bis — le pied est DIMINUÉ, pas redessiné : la
-          colonne « L'expérience » est retirée (ses six portes sont déjà dans
-          le bandeau) et la marque garde `max-w-[1500px]`.
-
-          LOI DU 2026-10-21 (2e ordre) — « les espacements du footer, tu vas
-          les réduire de ouf, je veux un footer compact ». Mesure d'avant :
-          905 px de haut à 1440 et 1 729 px à 390. Ce qui est rogné, et lui
-          seul — aucune couleur, aucune écriture, aucune matière, aucun lien
-          retirés :
-          · 48 → 20 px de padding de pied, 40 → 24 autour de la grille ;
-          · 40 → 24 entre les colonnes et sous la grille, 20 → 12 sous la
-            marque et sous un titre de colonne ;
-          · 12 → 6 entre deux lignes d'heure, et les heures passent de deux
-            lignes à UNE : « Mardi — Jeudi 18:00 – 01:00 » tenait 8 rangs, il
-            en tient 4, pour le même texte ;
-          · 80 → 40 autour de l'appel, 48/72 → 30/36 pour son titre ;
-          · 16 → 12 sous la ligne de pied, 28 → 16 entre ses deux groupes.
-
-          ABROGATION PARTIELLE, LE 2026-10-27 (« redesign le footer ») — les
-          deux dernières mesures ne portent plus sur rien : l'appel est retiré,
-          le pied passe de trois étages à deux. Voir l'étage ci-dessous. */}
+          LE PIED EST DIMINUÉ, PAS REDESSINÉ (2026-10-20 bis) : la colonne
+          « L'expérience » est retirée — ses six portes sont déjà dans le
+          bandeau — et la marque garde `max-w-[1500px]`. */}
 
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -1219,22 +1215,29 @@ export function Footer() {
         ===================================================== */}
 
         <div
-          className="
-            grid gap-6
-            border-b
-            border-ivoire/[0.08]
-            pb-6
+          className={`
+            grid gap-10
+            border-b ${filet}
+            pb-10
             text-center
             sm:grid-cols-2 sm:text-left
-            lg:grid-cols-[1.4fr_1fr_1fr]
-          "
+            lg:grid-cols-[1.5fr_0.9fr_0.9fr] lg:gap-16
+          `}
         >
 
           {/* ===================================================
               BRAND
           =================================================== */}
 
-          <div className="sm:col-span-2 lg:col-span-1 lg:pr-12">
+          {/* LA COLONNE DE MARQUE SE TEND, ELLE NE SE TASSE PAS (11ᵉ ordre,
+              2026-10-29). La marque montait à gauche et l'adresse la suivait
+              de 20 px : les deux colonnes de droite, elles, tenaient 151 px,
+              et le socle laissait donc un vide de 96 px sous la rue — le
+              déséquilibre se voyait d'autant plus que le pied est plus haut.
+              Le logo garde le haut, la rue descend au bas de la colonne, sur
+              la ligne du dernier horaire : les trois colonnes ferment sur la
+              même horizontale, juste au-dessus du filet. */}
+          <div className="flex h-full flex-col items-center sm:col-span-2 sm:items-start lg:col-span-1">
 
             <Link
               href="/"
@@ -1245,13 +1248,18 @@ export function Footer() {
               "
             >
               {/* Le mot du pied suit la même source que celui du bandeau :
-                  vectorielle, donc nette à la taille où le rend ce cadre de
-                  36 px de haut (rapport 2,3 → 83 px de large). */}
+                  vectorielle, donc nette à la taille où la rend ce cadre.
+                  48 px de haut sur le téléphone, 80 au large (rapport 2,3 →
+                  110 et 184 px de large). Le pied auparavant le posait à
+                  36 px : ce n'était pas une signature, c'était une vignette,
+                  et il ne restait rien pour ouvrir la zone. Ordre du
+                  2026-10-29. */}
               <img
                 src="/logo.svg"
                 alt="NUBI"
                 className="
-                  h-9 w-auto object-contain
+                  h-12 w-auto object-contain
+                  md:h-20
                   [filter:var(--nubi-marque,none)]
                 "
               />
@@ -1266,16 +1274,16 @@ export function Footer() {
                 marque ne garde donc qu'une ligne : la rue, la ville, le pays —
                 le pays que seul le hero portait jusqu'ici. */}
             <div
-              className="
-                mt-4
+              className={`
+                mt-5
                 flex items-center justify-center gap-3
                 text-[10px]
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                text-ivoire/70
-                sm:justify-start
-              "
+                ${corps}
+                sm:mt-auto sm:justify-start sm:pt-8
+              `}
             >
               <MapPin className="h-4 w-4 text-metal" />
 
@@ -1299,10 +1307,10 @@ export function Footer() {
 
             <h2
               className="
-                text-[9px]
+                text-[10px]
                 font-semibold
                 uppercase
-                tracking-[0.3em]
+                tracking-[0.32em]
                 text-metal
               "
             >
@@ -1310,14 +1318,14 @@ export function Footer() {
             </h2>
 
             <div
-              className="
-                mt-3
-                flex flex-col gap-1.5
-                text-[11px]
-                leading-5
-                tracking-[0.05em]
-                text-ivoire/70
-              "
+              className={`
+                mt-4
+                flex flex-col gap-2
+                text-[12px]
+                leading-6
+                tracking-[0.03em]
+                ${corps}
+              `}
             >
 
               {/* Le jour et son heure tiennent une ligne, pas deux : c'est la
@@ -1325,7 +1333,7 @@ export function Footer() {
               {HOURS.map((slot) => (
                 <span key={slot.days} className="flex flex-wrap justify-center gap-x-2 sm:justify-start">
                   <span>{slot.days}</span>
-                  <span className="text-ivoire/40">·</span>
+                  <span className={separateur}>·</span>
                   <span className="tabular-nums">{slot.time}</span>
                 </span>
               ))}
@@ -1341,10 +1349,10 @@ export function Footer() {
 
             <h2
               className="
-                text-[9px]
+                text-[10px]
                 font-semibold
                 uppercase
-                tracking-[0.3em]
+                tracking-[0.32em]
                 text-metal
               "
             >
@@ -1352,26 +1360,26 @@ export function Footer() {
             </h2>
 
             <div
-              className="
-                mt-3
-                flex flex-col gap-1.5
-                text-[11px]
-                leading-5
-                tracking-[0.05em]
-                text-ivoire/70
-              "
+              className={`
+                mt-4
+                flex flex-col gap-2
+                text-[12px]
+                leading-6
+                tracking-[0.03em]
+                ${corps}
+              `}
             >
 
               <a
                 href="tel:+2290167210332"
-                className="transition-colors hover:text-ivoire"
+                className={`transition-colors ${survol}`}
               >
                 +229 01 67 21 03 32
               </a>
 
               <Link
                 href="/contact"
-                className="transition-colors hover:text-ivoire"
+                className={`transition-colors ${survol}`}
               >
                 Nous contacter
               </Link>
@@ -1383,12 +1391,12 @@ export function Footer() {
                 href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="
+                className={`
                   flex items-center justify-center gap-2
                   transition-colors
-                  hover:text-ivoire
+                  ${survol}
                   sm:justify-start
-                "
+                `}
               >
                 <MapPin className="h-4 w-4 shrink-0 text-metal" />
 
@@ -1401,16 +1409,16 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram NUBI"
-                className="
+                className={`
                   mt-1
                   inline-flex
                   items-center
                   justify-center
                   gap-2
                   transition-colors
-                  hover:text-ivoire
+                  ${survol}
                   sm:justify-start
-                "
+                `}
               >
                 <Instagram className="h-4 w-4 text-metal" />
 
@@ -1450,10 +1458,10 @@ export function Footer() {
             posé x 1 337 → 1 393 dans les 88 px qui précèdent le bas de
             l'écran : mesuré à 1 440, le lien « Réserver » tenait x 1 311 →
             1 385 et perdait 48 px de ses 74 sous le bouton, sur les onze
-            routes. Le coin du bas à droite appartient au flot : la ligne de
-            pied n'y a rien à y disputer, elle se range à gauche et son
-            second groupe suit le premier à 40 px. C'est le seul mouvement —
-            aucune écriture, aucune couleur, aucune garde ajoutée.
+            routes. Le flot est retiré le 2026-10-29 ; la ligne reste rangée
+            à gauche — c'est sa composition, et son second groupe suit le
+            premier à 40 px. Aucune écriture, aucune couleur, aucune garde
+            ajoutée.
 
             10ᵉ ORDRE, LE 2026-10-28 (« non, centre ça sur la HAUTEUR ») — LE
             PIED SE LIT À PLAT DANS SA PROPRE HAUTEUR. Mesure d'avant, à 1 440
@@ -1466,31 +1474,45 @@ export function Footer() {
             côtés (`py-9`), soit l'air total conservé à 2 px près (70 → 72) et
             le pied à 259 px au lieu de 257. La garde latérale `md:px-10` et
             l'alignement des colonnes ne bougent pas.
+
+            11ᵉ ORDRE, LE 2026-10-29 — le socle d'encre change deux choses ici.
+            La ligne monte à 10 px (9 px était un timbre sur du blanc, une
+            inscription sur du noir), et elle garde son `ivoire/70`, qui vaut
+            11,3 sur l'encre. La porte « Réserver » ne peut plus écrire en
+            `or` : sur cette surface le rôle rend le bleu du jour à 3,06 —
+            sous le plancher. Elle prend `lumiere`, l'argent clair, qui est
+            la seconde température de la maison depuis le 2026-10-06.
         ===================================================== */}
 
         <div
-          className="
+          className={`
             flex flex-col items-center gap-3 text-center
-            pt-4
-            text-[9px]
+            pt-6
+            text-[10px]
             uppercase
-            tracking-[0.15em]
-            text-ivoire/70
+            tracking-[0.14em]
+            ${corps}
             sm:flex-row
             sm:items-center
             sm:justify-start
             sm:gap-10
-          "
+          `}
         >
 
-          <div className="flex items-center gap-3.5">
+          <div className="flex flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5">
             {/* Le sceau ferme le pied à la taille d'un favicon. À 18 px,
                 l'anneau ne se tracerait plus (0,4 px) : le « N » se pose
                 seul, ce que la charte autorise explicitement. Il hérite de
-                la couleur de la ligne — il ne se teint pas lui-même. */}
+                la couleur de la ligne — il ne se teint pas lui-même.
+
+                À 390, il monte d'une ligne (11ᵉ ordre) : la phrase légale
+                mesure 321 px à son interligne de 0,14 em, il ne reste que
+                295 à côté du sceau, et le groupe se cassait en un « N »
+                orphelin au bord suivi de deux lignes centrées. Empilé, il
+                se lit comme un cachet — puis la phrase, puis les portes. */}
             <Monogramme anneau={false} className="h-[18px] w-[18px] shrink-0" />
 
-            <span>
+            <span className="text-balance">
               © 2026 <span className="font-revolve">NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>
           </div>
@@ -1499,24 +1521,26 @@ export function Footer() {
 
             <Link
               href="/contact"
-              className="transition-colors hover:text-ivoire"
+              className={`transition-colors ${survol}`}
             >
               Contact
             </Link>
 
+            {reservationPossible && (
             <Link
               href="/book"
-              className="
+              className={`
                 flex items-center gap-2
-                text-or
+                text-lumiere
                 transition-colors
-                hover:text-ivoire
-              "
+                ${survol}
+              `}
             >
               Réserver
 
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+            )}
 
           </div>
 

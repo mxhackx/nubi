@@ -402,6 +402,24 @@ export async function sendContactMessage(input: {
   return apiPost("/api/contact", input);
 }
 
+/* --- Inscriptions aux événements --- */
+
+/* La route garde elle-même la règle du « certains événements »
+   (`surInscription`) : le formulaire n'a pas à savoir lesquels, il est
+   posé là où la fiche a jugé l'inscription ouverte. */
+export async function registerForEvent(
+  slug: string,
+  input: {
+    name: string;
+    phone: string;
+    email?: string;
+    guests: number;
+    message?: string;
+  }
+): Promise<{ message: string; contact: { id: string } }> {
+  return apiPost(`/api/events/${encodeURIComponent(slug)}/register`, input);
+}
+
 /* --- Avis --- */
 
 /* La route publique écrit toujours un avis en `PENDING` : ce qui se lit sur

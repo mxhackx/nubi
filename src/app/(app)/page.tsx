@@ -309,6 +309,11 @@ export function EventsSection() {
         "
       />
 
+      {/* LE PLAN, RETIRÉ LE 2026-10-29 (« retire les trucs bizarres qui sont
+          en bas des trois espaces et en bas des 3 events »). La bande finit
+          de nouveau sur son air seul ; `components/nubi-plan.tsx` et son
+          `nubi-plan` de `globals.css` restent en place, sans appel. */}
+
       {/* `text-noir` est le déclencheur : c'est lui qui rend les rôles `or` et
           `lumiere` à leur valeur de jour dans toute la bande. */}
 
@@ -395,7 +400,15 @@ export function EventsSection() {
             chaque ligne et un aux deux bouts de la rangée en dessous de 1 024 px,
             et un de colonne au-dessus. Les trois rendez-vous se séparent
             désormais par leur seul `py-8` — la maison range, elle ne grille pas. */}
-        <ul className="lg:grid lg:grid-cols-3 lg:gap-x-10">
+        {/* LA CARTE, ORDRE DU 2026-10-29 — « une sorte de carte qui contient
+            l'image et les textes de l'image ». La photo et son écriture ne
+            flottent plus l'une sous l'autre : elles tiennent dans une seule
+            boîte au filet d'encre, l'image à l'arête, le texte à l'intérieur.
+            La carte n'existe pas sur la tablette, qui garde sa LIGNE (photo de
+            300 px, écriture à droite) : `md:border-0` l'éteint, `lg:border` la
+            rallume. Les cartes se séparent ensuite par le `gap-y-10` de la
+            liste, pas par un trait. */}
+        <ul className="grid gap-y-10 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-0">
 
           {upcomingEvents.map((event) => (
             <li key={event.slug}>
@@ -419,12 +432,14 @@ export function EventsSection() {
                   lecture change. */}
               <article
                 className="
-                  flex flex-col gap-y-0 py-8 text-left
+                  flex flex-col gap-y-0 py-0 text-left
+                  border border-encre/12
                   md:grid md:grid-cols-[minmax(0,300px)_minmax(0,1fr)_auto]
                   md:items-center
                   md:gap-8
+                  md:border-0
                   md:py-10
-                  lg:flex lg:items-start lg:py-0
+                  lg:flex lg:items-start lg:border lg:py-0
                 "
               >
 
@@ -525,7 +540,7 @@ export function EventsSection() {
                     `/60` d'encre tombait à 5,1 et un `/50` à 3,5 — sous le
                     plancher de la maison. */}
 
-                <div className="w-full py-6 md:w-auto md:py-0 lg:py-6">
+                <div className="w-full px-5 py-6 md:w-auto md:px-0 md:py-0 lg:px-6 lg:py-6">
                   {/* LA LIGNE DU TEMPS — sur la carte, la date entière et les
                       horaires se font face aux deux bouts du bloc ; sur la
                       tablette en ligne, ils tiennent dans un seul libellé,
@@ -666,18 +681,18 @@ export function EventsSection() {
 
 const CADRES_D_APERCU = 12;
 
-/* Douze cadres dès que la surface le permet, trois en portrait. La grille de
-   mobile est a deux colonnes : la premiere rangee partage la largeur en deux
-   moities (50 / 50) et la derniere la prend entiere (100) — trois cadres, pas
-   quatre. Un quatrieme en portrait n'apporte rien : il ne ferait que repeter
-   une rangee de deux, et la bande cesserait de montrer le lieu pour le repeter.
-   Les douze reviennent des `md` (768 px), en trois files de quatre : la fenetre
-   d'un bureau etroite est un `md`, pas un `lg`, et n'y montrer que quatre
-   cadres laisserait les deux tiers de l'aperçu cachees sur un poste fixe. Les
+/* Quatre cadres en portrait — ordre du 2026-10-29 : « pour la galerie sur
+   mobile mets 4-5 images ». Quatre tient la grille à deux colonnes en deux
+   rangées pleines (2 × 2), sans le cadre orphelin qui prenait toute la
+   largeur. Cinq aurait laissé une rangée finale dépareillée, six aurait
+   doublé la bande pour ne plus rien montrer de nouveau.
+   Les douze reviennent des `md` (768 px), en trois files de quatre : la fenêtre
+   d'un bureau étroite est un `md`, pas un `lg`, et n'y montrer que quatre
+   cadres laisserait les deux tiers de l'aperçu cachés sur un poste fixe. Les
    cadres de trop restent dans le DOM — une page d'accueil se sert au premier
    rendu, et un `matchMedia` qui les ajouterait après coup ferait sauter la
    montée de `nubi-cascade`. */
-const CADRES_SUR_MOBILE = 3;
+const CADRES_SUR_MOBILE = 4;
 
 /* DIX sur le PC, en deux files de cinq — loi du 2026-10-22, qui rogne les
    douze de la loi du 2026-10-21.
@@ -844,7 +859,6 @@ export function GallerySection() {
                 hover:border-metal/40
                 ${index >= CADRES_SUR_MOBILE ? "hidden md:block" : ""}
                 ${index >= CADRES_EN_TRAVEE ? "lg:hidden" : ""}
-                ${index === CADRES_SUR_MOBILE - 1 ? "col-span-2 md:col-span-1" : ""}
               `}
             >
               {/* Pas de `loading="lazy"` sur un cadre que le navigateur voit
@@ -1822,11 +1836,11 @@ export default function NubiHome() {
           filtre. Le `<main>` reste `nubi-jour` : la bande suivante, le chrome et
           le pied ne bougent pas d'un pixel.
 
-          Deux choses ne se règlent pas seules et sont retouchées à la main : la
-          `nubi-inscription-jour` (un halo blanc écrit pour tenir une écriture
-          claire sur une photo claire ; sur une nuit, il ne fait que voiler le
-          mot) et le cadrage, qui reprend la coupe de la façade. Ni `opacity`,
-          ni nappe : la photographie se montre à sa valeur mesurée. Ce qui est
+          Une chose ne se règle pas toute seule et est retouchée à la main : le
+          cadrage, qui reprend la coupe de la façade. Le halo blanc de jadis
+          (`nubi-inscription-jour`) est retiré le 2026-10-29 avec toute ombre
+          d'écriture. Ni `opacity`, ni nappe : la photographie se montre à sa
+          valeur mesurée. Ce qui est
           perdu dans l'échange est dit — le fronton n'est plus de la couleur de
           la page. */}
 
@@ -2281,6 +2295,10 @@ export default function NubiHome() {
         "
       >
 
+        {/* Le même plan ferme la bande : deux vues d'une seule carte, celle
+            du quartier. Ordre du 2026-10-29, retiré le même jour — voir la
+            note de la bande des rendez-vous. */}
+
         <div className="relative mx-auto flex w-full max-w-[1500px] flex-col">
 
           {/* TETE — surtitre, phrase du lieu a gauche, note et appel a droite :
@@ -2436,18 +2454,26 @@ export default function NubiHome() {
             invisibles, et la bande se vidait sous les photos. Le filet d'une
             grille de jour se dit à l'ivoire — la portée `nubi-jour` du `<main>`
             le rend à l'encre, même trait mesuré (encre à 12 % sur le blanc de
-            la marque), et la nuit ne se déclare plus là où il n'y a que du jour. */}
+            la marque), et la nuit ne se déclare plus là où il n'y a que du jour.
+
+            LA CARTE, ORDRE DU 2026-10-29 — « une sorte de carte qui contient
+            l'image et les textes de l'image ». Chaque carreau devient une boîte
+            au filet d'encre (`border-encre/12`, un `border`, pas un `bg-encre` :
+            la portée de nuit ne se déclenche pas) qui tient la photo ET sa
+            légende. Le `gap-px` cède la place à un vrai blanc — 24 px, 32 px
+            dès 768 : la séparation se lit dans l'air, pas dans le trait. Aucune
+            photo ne change de valeur, la légende garde son encre. */}
 
           <ul
             className="
-              grid gap-px
-              md:grid-cols-3
+              grid gap-6
+              md:grid-cols-3 md:gap-8
               lg:grid-rows-1
             "
           >
 
             {worldCards.map((world) => (
-              <li key={world.title} className="bg-blanc">
+              <li key={world.title} className="border border-encre/12 bg-blanc">
                 <Link
                   href={world.href}
                   className="
@@ -2686,7 +2712,7 @@ export default function NubiHome() {
           {/* BARRE RETIRÉE LE 2026-10-28, même passe que les autres : la
               dernière bande s'ouvrait d'un filet plein. Sa garde devient la
               seule mesure — `pt-8` / `md:pt-12`, inchangés. */}
-          <div className="pt-8 md:pt-12">
+          <div className="flex flex-col items-center pt-8 text-center md:pt-12">
 
             {/* L'étiquette était restée en anglais (« Your next experience »)
                 alors que le titre qu'elle annonce est « ENTREZ CHEZ NUBI. » : la
@@ -2696,7 +2722,14 @@ export default function NubiHome() {
               Entrée
             </span>
 
-            <div className="mt-6 flex flex-col justify-between gap-6 md:mt-8 md:flex-row md:items-end md:gap-8">
+            {/* ORDRE DU 2026-10-29 — « centre le final CTA de l'accueil ».
+                Le bloc se composait en deux colonnes (le titre à gauche, le
+                propos et la porte à droite) : la dernière scène de la page
+                s'ouvrait donc en biais et sa porte pendait au bord. Elle se
+                centre d'un seul axe — étiquette, titre, propos, porte — et
+                garde ses mesures : le titre monte toujours à 9 rem, la porte
+                reste la plaque de la maison. */}
+            <div className="mt-6 flex flex-col items-center gap-8 md:mt-8">
 
               <h2
                 className="
@@ -2726,12 +2759,9 @@ export default function NubiHome() {
                 </span>
               </h2>
 
-              {/* La colonne de droite se pose au ras du bord : sa porte et son
-                  propos ferment sur le même axe que la porte du pied, à 1 345
-                  à 1 440. Le paragraphe garde son écriture à gauche — une
-                  porte qui pend à droite ne se justifie que par le bord de la
-                  page, pas par une ligne de texte ragée. */}
-              <div className="md:flex md:flex-col md:items-end">
+              {/* Le propos et la porte ferment le même axe centré que le
+                  titre, sous lui. */}
+              <div className="flex flex-col items-center">
 
                 {/* `/70` et non plus `/50` : c'est la ligne qui nomme les trois
                     univers, et à 50 % sur le noir elle tombait à 3,9:1 — sous
@@ -2739,7 +2769,7 @@ export default function NubiHome() {
                     jour, elle prend l'ivoire d'écriture (l'encre) et non plus
                     l'ivoire éteint : le mauve à 70 % sur `bg-blanc` ne montait
                     qu'à 2,5:1, quand l'encre à 70 % y tient 7,4:1. */}
-                <p className="mb-7 max-w-sm text-base leading-8 text-ivoire/70">
+                <p className="mx-auto mb-7 max-w-md text-balance text-base leading-8 text-ivoire/70">
                   Choisissez votre univers.
                   Les terrasses, le restaurant gastronomique ou la boîte de
                   nuit.

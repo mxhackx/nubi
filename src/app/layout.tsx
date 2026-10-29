@@ -55,13 +55,15 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-/* LA CHAÎNE D'ÉCRITURE — REVOLVE MÈNE (état du 2026-10-22, soir).
+/* LA CHAÎNE D'ÉCRITURE — CREATORS TYPE MÈNE, REVOLVE RESTE POUR LA MARQUE
+   (2026-10-29, soir).
 
-   La même journée avait vu le display passer à Creators Type — la police que
-   le brief réclamait depuis le début (voir la note de
-   `.font-revolve` dans `globals.css`) et que Revolve rendait faute de fichier.
-   Le fichier a été posé, la face déclarée, et le rendu n'a pas plu :
-   « remet revolve ». `--font-display` est donc revenu sur `--font-revolve`.
+   La même journée du 22-10 avait vu le display passer à Creators Type — la
+   police que le brief réclamait depuis le début — puis revenir à Revolve le
+   soir (« remet revolve »). Le 2026-10-29 la bascule est rejouée sur le même
+   fichier (« remplace revolve par Creators Display ») : `--font-display`
+   commence par `"Creators Type"` et Revolve en sort ; Poppins ferme la
+   chaîne (elle se lit dans `globals.css`).
 
    La face Creators n'est PAS déclarée par `next/font` : ce dernier ne sait
    pas poser de `unicode-range`, et il en faut un. Mesure sur
@@ -74,15 +76,22 @@ export const viewport: Viewport = {
    les lettres ASCII, la virgule, le point, l'espace — rend l'accident
    impossible : le navigateur passe à la police suivante de `--font-display`.
 
-   Revolve est chargée ici, et c'est elle qui mène aujourd'hui : display du
-   titre, et porteuse d'accents pour Creators Type si l'essai est rejoué. La
-   chaîne se lit dans `globals.css` (`--font-display` : revolve, poppins, sans
-   repli), la face Creators et son `unicode-range` en tête de la même feuille.
+   Creators Type mène le titre depuis le 2026-10-29 ; Poppins dessine ce que
+   la démo ne trace pas — accents, chiffres, ponctuation.
 
-   Le nom du jeton — `--font-revolve`, et la classe `font-revolve` qu'il
-   porte — reste : ~80 usages dans 20 fichiers pour un gain purement
-   nominatif. Ce que la classe rend se lit ici et dans `globals.css`, pas
-   dans son nom.
+   REVOLVE REVIENT, MAIS POUR LA MARQUE SEULE (« sur la boîte de nuit met
+   revolve. la petite animation de l'accueil aussi. ainsi que le loading. »,
+   le même soir). Elle est rechargée par `localFont` sous `--font-revolve`,
+   et `--font-enseigne` (`globals.css`) la fait passer devant Poppins pour
+   trois moments seulement : le mot du porche, le nom sur `/loading`, et
+   tout le display de `/club`. Le reste du site garde Creators Type. Son
+   fichier est amputé comme celui de Creators — Revolve dessine l'ASCII et
+   compose ses accents ; d'où Poppins en second.
+
+   Le nom de la classe — `font-revolve` — reste : ~80 usages dans 20 fichiers
+   pour un gain purement nominatif. Ce qu'elle rend se lit dans
+   `--font-display` (`globals.css`), pas dans son nom. La marque, elle, passe
+   par `font-enseigne` — un nom qui dit ce qu'elle sert.
 
    À savoir avant la publication : le fichier est sous licence « Personal Use
    Only » (`public/creators-type-license.txt`) et sa table est amputée. La
@@ -120,13 +129,10 @@ export default function RootLayout({
       className={`${revolve.variable} ${poppins.variable} ${anton.variable}`}
     >
       <head>
-        {/* Le display est revenu à Revolve le 2026-10-22 (« remet revolve »),
-            donc plus rien ne se précharge ici : `--font-display` (voir
-            `globals.css`) ne nomme plus Creators Type, et un `preload` sur une
-            police que la chaîne n'appelle pas serait 196 Ko demandés à chaque
-            visite pour rien. La face `@font-face` et son `unicode-range`
-            restent déclarées en tête de feuille de styles : l'essai se rejoue
-            à une valeur de chaîne, pas à un fichier. */}
+        {/* Creators Type mène le display depuis le 2026-10-29 et se charge par
+            sa `@font-face` de `globals.css` — rien à précharger ici : le
+            navigateur ne la demande qu'au premier titre qu'elle sert, et son
+            `unicode-range` ne réclame que l'ASCII qu'elle dessine. */}
 
         {/* Le lieu ne s'ouvre qu'une fois par séance. Ce marquage court
             avant le premier tracé, donc le store d'encre n'apparaît

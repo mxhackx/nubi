@@ -28,7 +28,7 @@ import {
   UnderlineLink,
 } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT } from "@/lib/nubi/brand";
 import {
   createReservation,
   fetchSpaces,
@@ -38,7 +38,7 @@ import {
 } from "@/lib/nubi/api";
 import { formatAmount } from "@/lib/nubi/money";
 import {
-  ESPACES,
+  ESPACES_OUVERTS,
   MAX_ONLINE_GUESTS,
   SPACE_API_VALUES,
   TIME_SLOTS,
@@ -65,7 +65,7 @@ const SPACE_ICONS: Record<SpaceType, typeof Building2> = {
   boite: MoonStar,
 };
 
-const SPACE_OPTIONS = ESPACES.map((espace) => ({
+const SPACE_OPTIONS = ESPACES_OUVERTS.map((espace) => ({
   ...espace,
   icon: SPACE_ICONS[espace.id],
 }));
@@ -282,7 +282,7 @@ export default function BookPage() {
 
     const espace = query.get("space") as SpaceType | null;
 
-    if (!espace || !ESPACES.some((option) => option.id === espace)) return;
+    if (!espace || !ESPACES_OUVERTS.some((option) => option.id === espace)) return;
 
     setSelectedSpace(espace);
 
@@ -607,8 +607,8 @@ export default function BookPage() {
           </h1>
 
           <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
-            Une date, un univers, une heure. La terrasse, la table ou la
-            nuit — votre expérience NUBI se compose ici, à Cotonou.
+            Une date, un univers, une heure. La terrasse ou la nuit — votre
+            expérience NUBI se compose ici, à Cotonou.
           </p>
         </div>
       </section>
@@ -774,7 +774,7 @@ export default function BookPage() {
                   sub={formattedDate}
                 />
 
-                <div className="grid max-w-3xl gap-4 md:grid-cols-3">
+                <div className="grid max-w-3xl gap-4 md:grid-cols-2">
                   {SPACE_OPTIONS.map((space) => {
                     const Icon = space.icon;
                     const selected = selectedSpace === space.id;
@@ -963,7 +963,7 @@ export default function BookPage() {
                 <StepHeading
                   number="Étape 04"
                   title="Le lieu, rien que pour vous"
-                  sub="Au-delà de 10 couverts, NUBI ouvre en exclusivité : la terrasse, la table ou la boîte, selon votre soirée. Le format, les horaires et le budget se discutent avec l'équipe — rien n'est enregistré ici et aucun acompte ne vous est demandé."
+                  sub="Au-delà de 10 couverts, NUBI ouvre en exclusivité : la terrasse ou la boîte, selon votre soirée. Le format, les horaires et le budget se discutent avec l'équipe — rien n'est enregistré ici et aucun acompte ne vous est demandé."
                 />
 
                 <div className="max-w-2xl border border-ivoire/15 bg-blanc">
@@ -1495,94 +1495,12 @@ export default function BookPage() {
         </div>
       </div>
 
-      {/* CONTACT — horaires et coordonnées : la fin de page garde le blanc de
-          la page, l'argent (#cdd8e2) est retiré du site ; seul le filet du
-          haut la sépare du parcours. */}
-      <section className="border-t border-ivoire/10">
-        <div className="nubi-shell grid gap-14 py-28 md:py-32 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <Eyebrow>NUBI · Cotonou</Eyebrow>
-
-            <Display className="mt-6 text-[clamp(2.4rem,5.5vw,4.2rem)]">
-              Une question
-              <br />
-              <span className="text-or">avant de réserver ?</span>
-            </Display>
-
-            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
-              {CONTACT.address.district} · {CONTACT.address.street},{" "}
-              {CONTACT.address.city}, {CONTACT.address.country}. L&apos;équipe
-              NUBI vous répond du mardi au dimanche.
-            </p>
-
-            <div className="mt-9 flex flex-col items-start gap-6">
-              <UnderlineLink href="/contact">Écrire à l&apos;équipe</UnderlineLink>
-
-              <UnderlineLink href="/carte">Découvrir la carte</UnderlineLink>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-              Horaires
-            </p>
-
-            <div className="mt-5 border-t border-ivoire/10">
-              {HOURS.map((hour) => (
-                <div
-                  key={hour.days}
-                  className="flex items-center justify-between border-b border-ivoire/10 py-3.5"
-                >
-                  <span className="text-[13px] text-ivoire/60">
-                    {hour.days}
-                  </span>
-
-                  <span
-                    className={
-                      hour.time === "Fermé"
-                        ? "text-[13px] text-ivoire/60"
-                        : "text-[13px] text-or"
-                    }
-                  >
-                    {hour.time}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-              Coordonnées
-            </p>
-
-            <div className="mt-5 space-y-4">
-              <a
-                href={`tel:${CONTACT.phoneDial}`}
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
-              >
-                {CONTACT.phoneDisplay}
-              </a>
-
-              <a
-                href={`mailto:${CONTACT.email}`}
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
-              >
-                {CONTACT.email}
-              </a>
-
-              <a
-                href={CONTACT.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-sm text-ivoire/70 transition-colors hover:text-or"
-              >
-                Instagram
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* LA BANDE « CONTACT » EST RETIRÉE LE 2026-10-29 (« retire ça sur la
+          page de réservation : NUBI · Cotonou / Une question avant de
+          réserver ? / horaires / coordonnées / Instagram »). Le parcours de
+          réservation se termine sur sa confirmation ; l'adresse, les horaires
+          et les coordonnées restent sur `/contact`, et le pied de page les
+          porte déjà. Le filet du haut disparaît avec elle. */}
     </main>
   );
 }

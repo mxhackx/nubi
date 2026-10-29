@@ -1,0 +1,54 @@
+const f = [...document.querySelectorAll("footer")].pop();
+const INK = "rgb(8,9,11)";
+const comp = (c) => {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 1;
+  const g = cv.getContext("2d");
+  g.fillStyle = INK;
+  g.fillRect(0, 0, 1, 1);
+  g.fillStyle = c;
+  g.fillRect(0, 0, 1, 1);
+  const d = g.getImageData(0, 0, 1, 1).data;
+  return [d[0], d[1], d[2]];
+};
+const lum = (c) => {
+  const [r, g, b] = comp(c).map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+  const A = lum(a);
+  const B = lum(b);
+  const hi = Math.max(A, B) + 0.05;
+  const lo = Math.min(A, B) + 0.05;
+  return Math.round((hi / lo) * 100) / 100;
+};
+const fb = f.getBoundingClientRect();
+const h2 = [...f.querySelectorAll("h2")];
+const firstList = f.querySelector("h2 + div");
+const valSpan = [...firstList.querySelectorAll("span")].find((s) => /Mardi/.test(s.textContent));
+const tel = f.querySelector('a[href^="tel:"]');
+const door = [...f.querySelectorAll("a")].find((a) => a.textContent.trim() === "Réserver");
+const addr = [...f.querySelectorAll("div")].filter(
+  (d) => d.className.includes("uppercase") && d.textContent.includes("Route des Pêches"),
+)[0];
+const books = [...document.querySelectorAll('a[href="/book"]')].filter(
+  (a) => a.getBoundingClientRect().bottom <= fb.top + 1 && a.getBoundingClientRect().top > fb.top - 1200,
+);
+const btn = books.sort((a, b) => a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom).pop();
+const bb = btn.getBoundingClientRect();
+return {
+  labels: h2.map((e) => e.textContent.trim()),
+  label: { c: getComputedStyle(h2[0]).color, r: ratio(getComputedStyle(h2[0]).color, INK) },
+  body: { c: getComputedStyle(valSpan).color, r: ratio(getComputedStyle(valSpan).color, INK) },
+  door: { c: getComputedStyle(door).color, r: ratio(getComputedStyle(door).color, INK) },
+  addr: { c: getComputedStyle(addr).color, r: ratio(getComputedStyle(addr).color, INK) },
+  footerTop: Math.round(fb.top),
+  footerH: Math.round(fb.height),
+  btnBottom: Math.round(bb.bottom),
+  gapBtnToFooter: Math.round(fb.top - bb.bottom),
+  addrBottom: Math.round(addr.getBoundingClientRect().bottom),
+  lastRowBottom: Math.round(firstList.getBoundingClientRect().bottom),
+};

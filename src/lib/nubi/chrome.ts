@@ -1,6 +1,6 @@
 /* La portée que le chrome emprunte à la page.
 
-   Le bandeau du haut, son déroulant, le tiroir mobile et le pied ne sont pas
+   Le bandeau du haut, son déroulant et le tiroir mobile ne sont pas
    dans le `<main>` : ce sont des frères de lui, posés par le gabarit du
    groupe `(app)`. Rien de ce que la page déclare sur sa racine ne leur
    descend donc dessus par l'héritage, et le seul lien qui reste entre la
@@ -8,8 +8,15 @@
 
    Loi du 2026-10-20 : « sur les pages blanches ce soit blanc, et sur les
    pages noires ou avec les couleurs — comme ceux des espaces — tu utilises
-   la couleur de la page ». Le chrome porte DONC les classes de portée de la
+   la couleur de la page ». Le bandeau porte DONC les classes de portée de la
    page qu'il encadre, mot pour mot, et non une couleur inventée pour lui.
+
+   LE PIED N'EST PLUS DANS CETTE LOI (11ᵉ ordre, 2026-10-29) : il est
+   devenu le SOCLE d'encre de la maison sur les onze routes (`bg-noir
+   text-ivoire`, achromatique), pour que la fin de page se lise à la valeur
+   et non à un trait. Il ne consulte donc plus cette table — voir le
+   commentaire de `Footer` dans `restaurant-ui.tsx`, et la divergence
+   attendue du pied dans `tmp-check/portees.expr`.
 
    La valeur de chaque ligne est celle du `<main>` de la page correspondante
    — `/terrasse` : `nubi-jour nubi-terrasse bg-blanc text-encre` ;
@@ -18,7 +25,8 @@
    Le contrôle se lit dans le DOM rendu : `tmp-check/portees.expr` compare
    `--nubi-or` et `--nubi-ivoire` du `<main>` à ceux du `header` et du
    `footer`, route par route. Une divergence n'est pas une nuance, c'est un
-   chrome qui ment sur le lieu qu'il encadre.
+   chrome qui ment sur le lieu qu'il encadre — sauf au pied, où elle est
+   désormais choisie.
 
    Deux pièges, mesurés avant d'écrire cette table :
 
@@ -45,10 +53,10 @@ const PORTEES: Record<string, string> = {
   /* Les terrasses : le jour, et l'accent du dehors (l'or #8a6a1e, jamais le
      violet — loi du 2026-10-06 sur cette portée). */
   "/terrasse": "nubi-jour nubi-terrasse bg-blanc text-encre",
-  /* La salle : le jour. Son bandeau et son pied ne portent PAS l'accent de la
-     braise. Loi du 2026-10-21 : « la page resto gastro, je préfère que son
-     header et son footer soit comme on le faisait avant » — le corps de la
-     page garde `nubi-table` et son rouge, le chrome revient au jour de la
+  /* La salle : le jour. Son bandeau porte le jour de la marque, pas l'accent
+     de la braise. Loi du 2026-10-21 : « la page resto gastro, je préfère que
+     son header et son footer soit comme on le faisait avant » — le corps de
+     la page garde `nubi-table` et son rouge, le chrome revient au jour de la
      marque. Le `nubi-table` n'est donc plus repris ici. */
   "/restaurant": JOUR,
   /* La boîte : la nuit du site, poussée vers le bleu de la piste, et le
@@ -66,10 +74,11 @@ const PORTEES: Record<string, string> = {
 };
 
 /**
- * Les classes de portée que le bandeau et le pied doivent porter sur la page
- * courante. La correspondance se fait au segment de route, et non à l'égalité :
- * une rubrique porte la surface de son parent, sauf à le dire elle-même — d'où
- * la plus longue clé gagnante (`/carte/` sur `/carte`).
+ * Les classes de portée que le bandeau doit porter sur la page courante (le
+ * pied n'en prend plus, cf. l'en-tête). La correspondance se fait au segment
+ * de route, et non à l'égalité : une rubrique porte la surface de son parent,
+ * sauf à le dire elle-même — d'où la plus longue clé gagnante (`/carte/` sur
+ * `/carte`).
  */
 export function porteeChrome(chemin: string): string {
   const cle = Object.keys(PORTEES)
@@ -79,6 +88,37 @@ export function porteeChrome(chemin: string): string {
     .sort((a, b) => b.length - a.length)[0];
 
   return PORTEES[cle] ?? JOUR;
+}
+
+/* =========================================================
+   LES PAGES OÙ LA MAISON NE PREND PAS DE RÉSERVATION
+========================================================= */
+
+/* LISTE VIDÉE LE 2026-10-29 (soir) — « et le header du resto est différent des
+   autres, change ». Le retrait des portes avait été posé le même jour pour la
+   table gastronomique, qui n'ouvre pas encore. Il faisait du bandeau de
+   `/restaurant` le seul sans « Privatisation » ni « Réserver » : une barre
+   reconnaissable à ce qui lui manque. L'ordre du soir le remet dans la rangée
+   des onze autres, et c'est désormais le corps de la page qui dit l'ouverture
+   prochaine (elle n'a plus que son hero).
+
+   Ce qui reste de la loi de la journée est tenu plus bas, là où il doit
+   l'être : l'espace gastro ne figure plus dans `ESPACES_OUVERTS` (voir
+   `reservation.ts`), et les deux API de réservation répondent 409. La plaque
+   « Réserver » mène donc à `/book`, où la salle ne se choisit simplement pas —
+   une porte ouverte sur un parcours qui n'offre pas encore cette table.
+
+   La mécanique est gardée : c'est le seul point de lecture du chrome (bandeau,
+   déroulant, tiroir, pied, pastille rapide), et une route peut y rentrer d'un
+   mot le jour où une autre table ferme. Elle se lit au segment, comme
+   `porteeChrome` : une sous-page ferme ses portes avec son parent. */
+const ROUTES_SANS_RESERVATION: string[] = [];
+
+/** Le chrome peut-il ouvrir ses portes de réservation sur cette route ? */
+export function reservationOuverte(chemin: string): boolean {
+  return !ROUTES_SANS_RESERVATION.some(
+    (route) => chemin === route || chemin.startsWith(`${route}/`)
+  );
 }
 
 /* =========================================================
@@ -108,35 +148,48 @@ export function porteeChrome(chemin: string): string {
      fruits de mer) : la marque tombait sur une nappe de tissu blanc (L 0,566,
      l'ivoire y tenait 1,71) pendant que la file des liens tombait sur
      l'ardoise du plat (L 0,010). Elle est passée au fronton le 2026-10-28 avec
-     la tablée rendue dans sa partie haute ;
-     `/restaurant` : la moitié gauche du bandeau est le blanc de la page
-     (L 1,000), la droite la photo de la salle (L 0,073). Aucune des deux
-     écritures ne tient la bande entière, et aucune nappe ne sera peinte sur
-     la photo pour l'obtenir — loi du 21-10.
+     la tablée rendue dans sa partie haute.
 
-   `nubi-inscription` est l'ombre locale des écritures de nuit : les mêmes
-   zones tiennent 13,5 à 20,7:1 à la médiane mais retombent à 1,8 dans leurs
-   5 % de pixels les plus clairs — un néon, une lampe. C'est l'outil que les
-   onze frontons utilisent déjà pour écrire sur une photo ; il ne touche pas
-   l'image, il porte l'écriture. Le ciel de `/terrasse` n'a pas de pixel
+   `/restaurant` A REJOINT CETTE TABLE LE 2026-10-29 (soir) — « met la photo du
+   hero en fond du header ». Sa bande a été REMESURÉE, et elle n'est plus
+   métisse : la page ayant été dépouillée de ses quatre bandes le même soir,
+   son frame est son hero, dont les 20 premiers pour cent sont la salle noire
+   (8 bits 15 à 40 à 1 440, 3 à 7 à 390 — voir la mesure dans
+   `restaurant/page.tsx`). L'ivoire y tient de loin. La moitié gauche blanche
+   qui rendait la bande métisse n'existe plus : le bandeau n'a plus de pierre
+   au-dessus de lui, seulement la photographie.
+
+   L'OMBRE LOCALE EST RETIRÉE (ordre du 2026-10-29, « retire l'effet de
+   shadow des textes »). Les onze frontons portaient `nubi-inscription` :
+   les mêmes zones tiennent 13,5 à 20,7:1 à la médiane mais retombent à 1,8
+   dans leurs 5 % de pixels les plus clairs — un néon, une lampe. L'ombre de
+   1 px + 10 px rattrapait ce pire sans toucher l'image ; elle est partie
+   avec l'effet. Ce qui porte désormais l'écriture est la bande du fronton,
+   à sa valeur mesurée : ces chiffres restent ici pour dire jusqu'où la
+   bande ne doit pas être rabotée. Le ciel de `/terrasse` n'a pas de pixel
    sombre où cette loi s'appliquerait. */
 const PORTEES_SUR_FRONTON: Record<string, string> = {
-  "/": "nubi-nuit text-ivoire nubi-inscription",
+  "/": "nubi-nuit text-ivoire",
   "/terrasse": "nubi-jour nubi-terrasse text-encre",
-  "/club": "nubi-club nubi-nuit text-ivoire nubi-inscription",
-  "/blog": "nubi-agenda nubi-nuit text-ivoire nubi-inscription",
-  "/events": "nubi-agenda nubi-nuit text-ivoire nubi-inscription",
-  "/galerie": "nubi-nuit text-ivoire nubi-inscription",
-  "/privatisation": "nubi-nuit text-ivoire nubi-inscription",
-  "/about": "nubi-nuit text-ivoire nubi-inscription",
-  "/contact": "nubi-nuit text-ivoire nubi-inscription",
-  "/book": "nubi-nuit text-ivoire nubi-inscription",
+  "/club": "nubi-club nubi-nuit text-ivoire",
+  "/blog": "nubi-agenda nubi-nuit text-ivoire",
+  "/events": "nubi-agenda nubi-nuit text-ivoire",
+  "/galerie": "nubi-nuit text-ivoire",
+  "/privatisation": "nubi-nuit text-ivoire",
+  "/about": "nubi-nuit text-ivoire",
+  "/contact": "nubi-nuit text-ivoire",
+  "/book": "nubi-nuit text-ivoire",
   /* `/carte` est entrée ici le 2026-10-28, avec sa photographie neuve : la
      tablée rendue dans sa partie haute ouvre le cadre sur le noir de la salle
      du bord d'en haut, là où le bandeau pose la marque, les liens et les
      plaques. Elle y était MÉTRISE sous l'ancien fond (plateau de fruits de
      mer), dont la nappe de tissu blanc tombait pile sous le logo. */
-  "/carte": "nubi-nuit text-ivoire nubi-inscription",
+  "/carte": "nubi-nuit text-ivoire",
+  /* Entré le 2026-10-29 (soir) avec l'ordre « met la photo du hero en fond du
+     header ». Le corps de la page porte encore `nubi-table` et son vin, mais
+     le bandeau, lui, ne prend plus la pâleur du lieu : il prend la nuit de sa
+     photographie, comme l'accueil et les galeries. */
+  "/restaurant": "nubi-nuit text-ivoire",
 };
 
 /**

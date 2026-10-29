@@ -20,15 +20,18 @@ export default function LoadingPage() {
           la page de loading en haut »). L'attente se lit donc sur le nom seul,
           comme elle se lisait avant l'ajout du sceau. */}
       <div className="relative">
-        {/* Le nom éteint : le repère où la lumière vient se poser. */}
-        <span className="font-revolve block select-none text-[clamp(3.4rem,11vw,8rem)] leading-[0.86] tracking-[0.1em] text-ivoire/20">
+        {/* Le nom éteint : le repère où la lumière vient se poser.
+            `font-enseigne` — Revolve — depuis le 2026-10-29 au soir : le nom
+            de l'attente est l'un des trois moments de marque, comme le porche
+            et `/club`. */}
+        <span className="font-enseigne block select-none text-[clamp(3.4rem,11vw,8rem)] leading-[0.86] tracking-[0.1em] text-ivoire/20">
           NUBI
         </span>
 
         {/* Le même nom, allumé par la bande qui traverse. */}
         <span
           aria-hidden="true"
-          className="nubi-eclaire font-revolve pointer-events-none absolute inset-0 block select-none text-[clamp(3.4rem,11vw,8rem)] leading-[0.86] tracking-[0.1em]"
+          className="nubi-eclaire font-enseigne pointer-events-none absolute inset-0 block select-none text-[clamp(3.4rem,11vw,8rem)] leading-[0.86] tracking-[0.1em]"
         >
           NUBI
         </span>

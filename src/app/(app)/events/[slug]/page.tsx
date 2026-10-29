@@ -17,6 +17,8 @@ import {
   fetchNewsBySlug,
   type ApiNews,
 } from "@/lib/nubi/api";
+import { surInscription } from "@/lib/nubi/inscriptions";
+import { InscriptionEvenement } from "../../components/inscription-evenement";
 import {
   Display,
   Eyebrow,
@@ -170,6 +172,10 @@ export default function EventPage({
   const { slug } = use(params);
 
   const [event, setEvent] = useState<EventDetail | null>(null);
+  /* La donnée brute de la soirée, gardée à côté du détail mis en forme :
+     l'inscription se juge sur la rubrique et la date (`surInscription`),
+     pas sur les chaînes déjà formatées. */
+  const [source, setSource] = useState<ApiNews | null>(null);
   const [related, setRelated] = useState<ApiNews[]>([]);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +185,10 @@ export default function EventPage({
 
     fetchNewsBySlug(slug)
       .then((news) => {
-        if (!cancelled) setEvent(toEventDetail(news));
+        if (!cancelled) {
+          setSource(news);
+          setEvent(toEventDetail(news));
+        }
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
@@ -238,6 +247,11 @@ export default function EventPage({
   if (error) return <EventError message={error} />;
   if (!event) return <EventSkeleton />;
 
+  /* « Certains événements » : la règle est celle de `surInscription`, et
+     la route d'inscription la rejoue de son côté. Le fronton ne propose
+     donc l'inscription que là où elle existe vraiment. */
+  const inscriptionOuverte = source ? surInscription(source) : false;
+
   const currentIndex = related.findIndex((item) => item.slug === event.slug);
 
   const previousEvent =
@@ -260,8 +274,8 @@ export default function EventPage({
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}
-        cta="Nous trouver"
-        ctaHref="/contact"
+        cta={inscriptionOuverte ? "S'inscrire" : "Nous trouver"}
+        ctaHref={inscriptionOuverte ? "#inscription" : "/contact"}
         footer={
           <>
             <Link
@@ -391,6 +405,39 @@ export default function EventPage({
           </div>
         </div>
       </section>
+
+      {/* L'INSCRIPTION — une soirée qui prend des noms ouvre son formulaire
+          ici, après les faits et avant la navigation. Rien ne se paie : la
+          ligne part dans la boîte de l'équipe, qui rappelle pour
+          confirmer. */}
+      {inscriptionOuverte && source && (
+        <section
+          id="inscription"
+          className="nubi-shell scroll-mt-24 border-b border-ivoire/10 py-24 md:py-32"
+        >
+          <div className="mx-auto max-w-3xl">
+            <div className="flex flex-col items-center text-center">
+              <Eyebrow className="justify-center">Inscription</Eyebrow>
+
+              <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                Posez
+                <br />
+                <span className="text-or">un nom.</span>
+              </h2>
+
+              <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                Le nombre de convives nous suffit pour tenir la table.
+                L&apos;équipe vous rappelle sur le numéro laissé pour
+                confirmer la soirée.
+              </p>
+            </div>
+
+            <div className="mt-14 border-t border-ivoire/10 pt-10">
+              <InscriptionEvenement slug={source.slug} avecNote />
+            </div>
+          </div>
+        </section>
+      )}
 
       {previousEvent && nextEvent && (
         <section className="nubi-shell border-b border-ivoire/10 py-10">

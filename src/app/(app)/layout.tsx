@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Footer, Header } from "./components/restaurant-ui";
 import { Grain } from "./components/nubi-ui";
-import { BoutonWhatsApp } from "./components/nubi-flotte";
 import { ReservationRapide } from "./components/reservation-rapide";
 import { pageMeta } from "@/lib/nubi/site";
 import {
@@ -34,7 +33,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <NubiJauge />
       <NubiTraversee />
       <NubiOuverture />
-      <BoutonWhatsApp />
 
       {/* La porte d'en haut : réserver sans descendre (ordre du 2026-10-29).
           Elle est montée ici, hors du `<main>`, parce que c'est du chrome :

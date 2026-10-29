@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 /* =========================================================
-   LA FACE CREATORS TYPE — DÉCLARÉE, PLUS MENÉE
+   LA FACE CREATORS TYPE — DÉCLARÉE, ET MÈNE
    =========================================================
 
    Elle a été le display du lieu le temps d'une journée (2026-10-22), puis
-   rendue à Revolve sur ordre (« remet revolve »). La face reste déclarée ici,
-   avec son `unicode-range`, pour que la chaîne de `--font-display` soit seule
-   à rejouer l'essai.
+   rendue à Revolve sur ordre (« remet revolve »). Le 2026-10-29 elle
+   reprend la tête (« remplace revolve par Creators Display ») ; le fichier
+   fourni est octet pour octet celui du 22-10.
 
    Déclarée à la main, et non par `next/font` : le localFont de Next ne sait
    pas poser de `unicode-range`, et il en faut un.
@@ -1310,13 +1310,7 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
 }
 
 /* =========================================================
-   LE BOUTON FLOTTANT PREND LA COULEUR DU LIEU
-
-   Le bandeau du haut, celui du pied et la plaque flottante du coin bas
-   droit étaient les seuls éléments communs aux trois univers, et ils
-   écoutaient les tokens de la page qu'ils encadraient : la terrasse
-   blanche s'ouvrait sous un header violet, le restaurant sous un header
-   de vin.
+   LE CHROME NE PREND PLUS LA COULEUR DU LIEU
 
    LOI DU 2026-10-20 : « on va mettre le header et le footer en blanc ».
    Le chrome est devenu une surface de jour sur les onze pages, donc il ne
@@ -1327,36 +1321,10 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    sept écritures du pied en `rgb(255,255,255)` sur `#ffffff`, et le lien
    « Réserver » en or #e2c47b à 1,69.
 
-   Il ne reste donc dans ces blocs que `.nubi-flotte`, la plaque du coin :
-   elle n'est pas une surface, c'est une porte posée sur le lieu, et sa
-   glace suit toujours l'espace traversé. Le fil du haut (`.nubi-jauge`) et
-   la sélection tiennent par leurs règles propres, plus bas.
+   La plaque WhatsApp était la dernière pièce à suivre encore le lieu ;
+   elle est retirée le 2026-10-29 (« retire le whatsapp ») avec ses trois
+   blocs de tokens. Le fil du haut, lui, garde le sien.
 ========================================================= */
-
-/* Le dehors : la plaque du coin ne dit plus que l'or du sunset — le bleu de
-   mer en réponse de survol est retiré avec le reste de la famille (loi du
-   2026-10-22). Une seule valeur s'y lit : l'or clair sur la nuit de mer
-   (9,4), et sa lumière #c9a349 en réponse de survol (6,7). */
-body:has(main.nubi-terrasse) .nubi-flotte,
-body:has(main.nubi-terrasse) .nubi-flotte * {
-  --nubi-noir: var(--nubi-nuit-mer);
-  --nubi-noir-profond: #071a22;
-  --nubi-panneau: #0f2c39;
-  --nubi-cloison: #0f2c39;
-  --nubi-ivoire: var(--nubi-blanc);
-  --nubi-ivoire-eteint: var(--nubi-perle);
-  --nubi-or: var(--nubi-dore-clair);
-  --nubi-plaque: var(--nubi-dore-clair);
-  --nubi-lumiere: var(--nubi-dore-clair);
-  --nubi-vert: var(--nubi-dore);
-  --nubi-vert-profond: var(--nubi-nuit-mer);
-  --nubi-ecriture-accent: var(--nubi-encre);
-  --nubi-table: var(--nubi-dore-clair);
-  --nubi-table-nu: var(--nubi-dore);
-  --nubi-dehors: var(--nubi-dore-clair);
-  --nubi-dehors-nu: var(--nubi-dore-clair);
-  --nubi-reflet: rgb(238 243 247 / 0.34);
-}
 
 /* Le fil du haut, la jauge de lecture : il descendait du violet vers le
    bleu, il descend de l'or sombre vers l'or clair — la couleur du lieu se
@@ -1369,51 +1337,12 @@ body:has(main.nubi-terrasse) .nubi-jauge {
   );
 }
 
-/* Les tables : la nuit se teinte de vin et l'accent prend la braise. Le
-   chrome du restaurant ne dit plus rien d'autre que la salle. */
-body:has(main.nubi-table) .nubi-flotte,
-body:has(main.nubi-table) .nubi-flotte * {
-  --nubi-noir: var(--nubi-nuit-vin);
-  --nubi-noir-profond: #120709;
-  --nubi-panneau: #241013;
-  --nubi-cloison: #241013;
-  --nubi-ivoire: var(--nubi-blanc);
-  --nubi-ivoire-eteint: var(--nubi-perle);
-  --nubi-or: var(--nubi-rouge-clair);
-  --nubi-plaque: var(--nubi-rouge-clair);
-  --nubi-lumiere: var(--nubi-rouge);
-  --nubi-vert: var(--nubi-rouge-profond);
-  --nubi-vert-profond: var(--nubi-nuit-vin);
-  --nubi-ecriture-accent: var(--nubi-encre);
-  --nubi-table: var(--nubi-rouge-clair);
-  --nubi-table-nu: var(--nubi-rouge);
-  --nubi-dehors: var(--nubi-rouge-clair);
-  --nubi-dehors-nu: var(--nubi-rouge);
-  --nubi-reflet: rgb(238 243 247 / 0.34);
-}
-
 body:has(main.nubi-table) .nubi-jauge {
   background-image: linear-gradient(
     90deg,
     var(--nubi-rouge-vin),
     var(--nubi-rouge-clair)
   );
-}
-
-/* La boîte : les murs relevés sur la photo, bleu-noirs, et le néon pour
-   seule écriture d'accent. C'est la nuit du site, poussée d'un cran vers
-   le bleu de la piste. */
-body:has(main.nubi-club) .nubi-flotte,
-body:has(main.nubi-club) .nubi-flotte * {
-  --nubi-noir: var(--nubi-nuit);
-  --nubi-noir-profond: var(--nubi-nuit-profond);
-  --nubi-panneau: var(--nubi-violet-profond);
-  --nubi-cloison: var(--nubi-violet-profond);
-  --nubi-or: var(--nubi-violet-clair);
-  --nubi-plaque: var(--nubi-violet-clair);
-  --nubi-lumiere: var(--nubi-ciel-clair);
-  --nubi-vert: var(--nubi-violet);
-  --nubi-vert-profond: var(--nubi-violet-profond);
 }
 
 /* La sélection suit le lieu, elle aussi : deux mots surlignés sur la
@@ -1513,14 +1442,17 @@ body:has(main.nubi-table)::selection {
   --radius-carte: 0rem;
   --radius-cadre: 0rem;
 
-  /* REVOLVE MÈNE, COMME AVANT (retour du 2026-10-22, « remet revolve »). La
-     chaîne était passée à Creators Type le matin même ; elle revient à sa
-     porteuse d'origine, Poppins en dernier lit. `Creators Type` n'est plus
-     appelée ici : sa face `@font-face` reste déclarée en tête de feuille, et
-     son `unicode-range` ne demanderait que les 62 glyphes réellement dessinés
-     de la démo — une ligne à remettre en tête de cette chaîne pour rejouer
-     l'essai. */
-  --font-display: var(--font-revolve), var(--font-poppins), sans-serif;
+  /* CREATORS TYPE REMPLACE REVOLVE (« remplace revolve par Creators
+     Display », 2026-10-29). Le fichier fourni est octet pour octet la « Free
+     Demo » déjà posée sous `public/creators-type-demo.otf` : seule la chaîne
+     change. Revolve n'y figure plus ; Poppins reste le dernier lit. */
+  --font-display: "Creators Type", var(--font-poppins), sans-serif;
+  /* L'ENSEIGNE — Revolve, rechargée le soir du 2026-10-29 (« sur la boîte de
+     nuit met revolve. la petite animation de l'accueil aussi. ainsi que le
+     loading. »). Elle ne mène que les trois moments de la marque : le mot du
+     porche, le nom de l'attente, et le display de `/club`. Partout ailleurs
+     c'est `--font-display` qui écrit. */
+  --font-enseigne: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-impact: var(--font-anton), var(--font-poppins), sans-serif;
 }
@@ -1578,18 +1510,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* REVOLVE MÈNE DE NOUVEAU (retour du 2026-10-22, « remet revolve »). La
-   même journée avait vu le display passer à Creators Type ; le fichier est
-   posé, la face déclarée, et le rendu n'a pas plu. `--font-display` est
-   revenu sur `--font-revolve`, et la face Creators Type reste déclarée en
-   tête de feuille — un seul nom à replacer dans la chaîne pour rejouer
-   l'essai, et rien de plus.
+/* CREATORS TYPE EST LE DISPLAY (« remplace revolve par Creators Display »,
+   2026-10-29). L'essai du 22-10 est rejoué ; Revolve sort de la chaîne.
 
-   Ce que la tentative laisse derrière elle, et qui n'est pas un détail : le
-   démo free de Creators Type N'ALIE PAS les accents sur les lettres nues
-   (« l'expérience » rendait « l'experience »). Si l'essai est rejoué, le
-   `unicode-range` restrictif de sa `@font-face` doit rester — et il ne peut
-   pas être posé par `next/font/local`, qui ne le connaît pas.
+   Le démo free de Creators Type N'ALIE PAS les accents sur les lettres nues
+   (`U+00E9` pointe sur le glyphe `e`) : son `unicode-range` ne revendique
+   donc que l'ASCII nu, et les accents, les chiffres et la ponctuation
+   descendent d'un cran sur Poppins. Sans cette restriction, « l'expérience »
+   s'écrirait « l'experience ». Elle ne peut pas être posée par
+   `next/font/local`, qui ne connaît pas `unicode-range`.
 
    Le nom du jeton reste `--font-revolve` — et donc la classe `font-revolve` —
    parce que le renommer serait une réécriture de ~80 usages pour un gain
@@ -1597,6 +1526,21 @@ body {
    pas dans son nom. */
 .font-revolve {
   font-family: var(--font-display);
+}
+
+/* L'ENSEIGNE — REVOLVE POUR LES TROIS MOMENTS DE LA MARQUE (2026-10-29,
+   soir : « sur la boîte de nuit met revolve. la petite animation de
+   l'accueil aussi. ainsi que le loading. »). Le mot du porche, le nom de
+   l'attente et tout le display de `/club` passent par ici ; le reste du
+   site continue de lire Creators Type. La règle ne prend que le `<main>` de
+   la boîte : la bande « La boîte de nuit » de `/galerie` porte aussi
+   `nubi-club`, mais c'est une section, et elle reste au display commun. */
+.font-enseigne {
+  font-family: var(--font-enseigne);
+}
+
+main.nubi-club .font-revolve {
+  font-family: var(--font-enseigne);
 }
 
 /* =========================================================
@@ -2839,42 +2783,15 @@ select:focus-visible {
   filter: blur(0.35px);
 }
 
-/* =========================================================
-   L'ÉCRITURE POSÉE SUR UNE SCÈNE — les noms des trois univers
+/* L'OMBRE DES ÉCRITURES EST RETIRÉE (ordre du 2026-10-29, « retire l'effet
+   de shadow des textes »). Plus aucun `text-shadow` ne porte une écriture
+   de lecture : ni l'ombre sombre de 1 px + 10 px posée sur les photos, ni
+   son halo blanc de jour. Ce qui tient un texte sur une image est la bande
+   du fronton, à sa valeur mesurée, et rien d'autre.
 
-   Loi du 2026-10-21, second ordre : « les textes qui étaient sur les 3
-   photos, remets-les — mais avec une petite animation, et sans voile ».
-   Aucun voile, donc aucune nappe sous le texte : la photo garde ses pixels.
-   Ce qui reste est l'ombre des lettres elles-mêmes, serrée à 2 px — elle
-   ne lave pas la scène, elle détache le glyph de son voisinage immédiat.
-
-   La mesure du besoin, sur les trois photos rendues (zone de lecture en
-   bas à gauche, moyenne 200×200) : terrasses 164 /255, table 141, piste
-   68. Du blanc plein sur 164 ne tient pas à 12 px ; porté de cette ombre,
-   il tient. La venue, elle, est réglée dans le bloc `.nubi-quai` — le
-   carreau monte, puis l'écriture monte après lui.
-========================================================= */
-.nubi-inscription {
-  text-shadow:
-    0 1px 2px rgb(8 9 11 / 0.8),
-    0 3px 10px rgb(8 9 11 / 0.45);
-}
-
-/* Le même geste au jour : une écriture d'ENCRE posée sur une photographie
-   claire lève un halo de LUMIÈRE, jamais une ombre. Loi du 2026-10-21 : le
-   fronton de l'accueil est passé du côté du jour et ses photos ne se
-   colorent plus d'aucun voile — la ligne d'accroche, elle, traverse au
-   portable le garde-corps de la terrasse (390 × 844, un fichier portrait
-   couvre toute la hauteur, aucune position verticale ne le déplace) et ses
-   traits retombaient sous 2:1 dans les trous sombres de la rambarde. Le halo
-   ne se pose QUE sur cette ligne de 18 px : le mot de 208 px et les portes
-   sont sur le ciel ou sur leur propre plaque, et un halo sur une écriture
-   qui n'en a pas besoin n'est plus une correction, c'est du décor. */
-.nubi-inscription-jour {
-  text-shadow:
-    0 0 8px rgb(255 255 255 / 0.9),
-    0 1px 3px rgb(255 255 255 / 0.75);
-}
+   Seule reste la lumière des deux animations de marque — `nubi-enseigne`
+   et `nubi-eclaire` : ce ne sont pas des ombres, ce sont des allumages, et
+   ils n'accompagnent aucune lecture. */
 
 @keyframes nubi-disc-spin {
   from {
@@ -3680,62 +3597,14 @@ html[data-nubi-porche="1"] body {
   }
 }
 
-/* --- La porte de côté : le bouton qui reste dans l'angle ---
+/* --- La plaque de WhatsApp a été retirée (ordre du 2026-10-29) ---
 
-   C'est du chrome, pas du contenu. Elle est montée AU-DESSUS du store
-   d'ouverture (70) : la porte se voit dès la première venue, pendant que
-   l'enseigne s'allume. Le tray de sélection de la carte, lui, passe devant
-   (75) — une assiette posée dans l'angle ne se laisse pas masquer par un
-   bouton. */
-
-.nubi-flotte {
-  /* LE VERT DE LA PORTE, PORTÉE NOMMÉE (second ordre, 2026-10-21).
-     « Le whatsapp met le en vert comme on le fait d'habitude. » La teinte
-     est celle de la marque (143°), descendue de `#25d366` (valeur 49) à
-     valeur 38 pour que le glyph blanc se lise : mesuré, le vert vif ne
-     rendait que 1,98 avec le blanc — invisible sur une plaque pleine —
-     là où `#1aa850` donne 3,11 et sa nuance d'appui 4,43.
-     Elle est déclarée ICI, sur la flotte, et nulle part dans la palette :
-     le vert reste banni du site (loi des deux températures), seul ce
-     bouton-là le porte, parce que c'est la couleur de la porte extérieure,
-     pas une couleur de NUBI. */
-  --whatsapp: #1aa850;
-  --whatsapp-nu: #0e8a45;
-
-  position: fixed;
-  right: clamp(1rem, 4vw, 2rem);
-  bottom: clamp(1rem, 4vw, 2rem);
-  z-index: 72;
-  display: grid;
-  place-items: center;
-}
-
-/* Plaque pleine, écriture blanche, cerne de la même nuance : une surface
-   se dit en aplats, pas en `opacity` ni en voile. `--densite: 0` éteint la
-   glace de `.nubi-bouton` — sans cela le dégradé blanc de la glace
-   lavait le vert en dessus. La règle est reprise sur le survol et le
-   focus : sans elle, `.nubi-bouton` rendait sa couleur d'écriture à la
-   première attention de la main. */
-.nubi-flotte .nubi-bouton,
-.nubi-flotte .nubi-bouton:hover,
-.nubi-flotte .nubi-bouton:focus-visible {
-  --glace: var(--whatsapp);
-  --glace-nu: var(--whatsapp-nu);
-  --densite: 0;
-
-  color: var(--nubi-blanc);
-  background-color: var(--whatsapp);
-  border-color: var(--whatsapp);
-  box-shadow: 0 16px 38px -16px rgb(8 9 11 / 0.42);
-}
-
-/* Sous la main, la porte descend d'une nuance — c'est là qu'elle s'allume,
-   la glace étant déjà éteinte à l'état repos. */
-.nubi-flotte .nubi-bouton:hover,
-.nubi-flotte .nubi-bouton:focus-visible {
-  background-color: var(--whatsapp-nu);
-  border-color: var(--whatsapp-nu);
-}
+   Elle tenait l'angle bas droit sur toutes les pages, avec son `z-index: 72`
+   au-dessus du store d'ouverture et son vert de marque. L'ordre — « retire
+   le whatsapp » — emporte le bouton, ses trois blocs de tokens de lieu et
+   sa teinte : le vert n'a plus aucune exception dans la feuille. Le lien
+   d'écriture reste dans le contenu de `/privatisation` et de `/book` ; ce
+   qui disparaît est la porte flottante, pas le numéro. */
 
 /* --- La porte d'en haut : la réservation rapide (ordre du 2026-10-29) ---
 
@@ -3780,6 +3649,26 @@ html[data-nubi-porche="1"] body {
   .nubi-resa {
     animation: none;
   }
+}
+
+/* =========================================================
+   LE PLAN — le fond des bandes « événements » et « univers »
+
+   Ordre du 2026-10-29 : « tu vois le bas des events et des espaces,
+   j'aimerais que tu fasses un fond pour que ça ressemble à une carte ».
+   Le dessin est dans `components/nubi-plan.tsx` ; ne vit ici que ce qui
+   ne peut pas s'écrire en attributs : le trait.
+
+   `vector-effect` n'est PAS héritée : la poser sur le `<svg>` ne fait
+   rien, chaque forme la reprend. Le plan est étiré (`slice`) et le
+   téléphone n'en montre qu'un centre à 0,77 ; sans cette règle un trait
+   de 1 unité tomberait à 0,3 px sur mobile — la carte s'effacerait au
+   moment où elle doit rester lisible. La couleur vient de `text-or` :
+   le bleu du jour, jamais une hexagonale dans le markup.
+========================================================= */
+
+.nubi-plan svg :is(path, rect, circle) {
+  vector-effect: non-scaling-stroke;
 }
 
 /* --- La grille de plats : aucun rang plus court que le premier ---
@@ -4136,22 +4025,6 @@ html[data-nubi-porche="1"] body {
 
     .nubi-quai-abroge .nubi-cascade.nubi-rangees > :nth-child(n + 7) {
       --rang: 1;
-    }
-
-    /* L'écriture posée sur une photo monte APRÈS son carreau : la même
-       valeur de quai, retardée d'un cran de plus. Le cadre arrive, la
-       scène se montre, puis le nom se pose dessus — c'est le « petit truc »
-       demandé, et il ne coûte aucune ligne de JS. `--rang` est hérité du
-       carreau, donc les trois légendes restent décalées l'une derrière
-       l'autre comme les cadres qui les portent. */
-    .nubi-quai-abroge .nubi-inscription {
-      --venue-nom: clamp(
-        0,
-        (var(--quai-entree) - var(--rang) * 0.09 - 0.14) * 3,
-        1
-      );
-      translate: 0 calc((1 - var(--venue-nom)) * 18px);
-      opacity: var(--venue-nom);
     }
   }
 }

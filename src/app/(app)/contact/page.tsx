@@ -2,7 +2,6 @@
 
 import {
   ArrowUpRight,
-  Clock3,
   Mail,
   MapPin,
   Phone,
@@ -35,18 +34,27 @@ const details = [
     label: "Nous trouver",
     title: `${CONTACT.address.city}, ${CONTACT.address.country}`,
     description: `${CONTACT.address.district} · ${CONTACT.address.street}`,
+    action: "Itinéraire",
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`,
+    externe: true,
   },
   {
     icon: Phone,
     label: "Nous appeler",
     title: CONTACT.phoneDisplay,
     description: "Du mardi au dimanche",
+    action: "Appeler",
+    href: `tel:${CONTACT.phoneDial}`,
+    externe: false,
   },
   {
     icon: Mail,
     label: "Nous écrire",
     title: CONTACT.email,
     description: "Nous répondons rapidement",
+    action: "Écrire",
+    href: `mailto:${CONTACT.email}`,
+    externe: false,
   },
 ] as const;
 
@@ -120,16 +128,35 @@ export default function ContactPage() {
         footer={
           <>
             <span>{CONTACT.address.full}</span>
-            <span className="hidden md:block">Togbin · Cotonou</span>
+            {/* Le complément de droite ne redit pas la ville : elle est déjà
+                dans l'adresse complète, mot pour mot. Sur la page qui sert à
+                joindre le lieu, il porte le numéro. */}
+            <span className="hidden md:block">{CONTACT.phoneDisplay}</span>
           </>
         }
       />
 
-      {/* COORDONNÉES */}
-      <section className="nubi-shell relative border-t border-ivoire/10 py-28 md:py-40">
+      {/* =========================================================
+          LES COORDONNÉES — REFONTE DU 2026-10-29
+
+          Ordre du jour : « redesign la page contact (la structure est bonne
+          mais le design non) ». La structure ne bouge pas — trois
+          coordonnées, les horaires, la carte, le message ; c'est leur
+          dessin qui change.
+
+          Ce qui part : la grille de fiches à `gap-px` et son damier de
+          filets, qui faisait trois cases dans une boîte. Ce qui vient : une
+          ligne de trois entrées séparées par l'air, chacune ouverte par un
+          filet, son surtitre et son icône — puis la coordonnée écrite en
+          Revolve (c'est elle le sujet, pas un paragraphe de plus), sa
+          précision, et sa porte. Le numéro `01/02/03` tombe avec les cases :
+          une adresse n'est pas une étape.
+      ========================================================= */}
+
+      <section className="nubi-shell relative border-t border-ivoire/10 py-24 md:py-32">
         <div className="nubi-halo-jour pointer-events-none absolute -left-40 -top-16 h-[520px] w-[520px] rounded-full blur-[150px]" />
 
-        <div className="mb-16 grid gap-10 md:grid-cols-12 md:items-end">
+        <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <SectionHeading
               eyebrow="Informations"
@@ -138,82 +165,94 @@ export default function ContactPage() {
             />
           </div>
 
-          <p className="max-w-sm text-sm leading-7 text-ivoire/60 md:col-span-5">
+          <p className="max-w-sm text-sm leading-7 text-ivoire/60 md:col-span-4 md:col-start-9">
             Trois façons de rejoindre NUBI — sur place, par téléphone ou par
             message. Nous répondons à toutes les demandes.
           </p>
         </div>
 
-        {/* Les trois fiches étaient des panneaux d'encre posés en travers
-            d'une page blanche : la page se lisait alors par trois trous noirs.
-            Elles prennent le fond de la page et le blanc pur au survol —
-            l'argent (#cdd8e2) est retiré du site, la nuance d'une fiche à
-            l'autre se fait par la lumière, pas par une teinte métallique. Le
-            survol de la pastille garde une écriture claire — loi du
-            2026-10-06 : sur le jour, `lumiere` vaut l'argent profond
-            (#4A5661) et le blanc s'y lit à 7,5:1, alors que l'encre sur ce
-            même bleu ne montait qu'à 2,1. */}
-        <div className="grid gap-px overflow-hidden border border-ivoire/10 bg-ivoire/10 sm:grid-cols-3">
-          {details.map(({ icon: Icon, label, title, description }, index) => (
-            <div
-              key={label}
-              className="group bg-blanc p-8 transition-colors duration-500 hover:bg-white md:p-10"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center border border-ivoire/15 text-or transition-colors duration-500 group-hover:bg-lumiere group-hover:text-blanc">
-                  <Icon className="h-4 w-4 stroke-[1.5]" />
+        <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-3">
+          {details.map(
+            ({ icon: Icon, label, title, description, action, href, externe }) => (
+              <li key={label} className="group border-t border-ivoire/15 pt-7">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[10px] uppercase tracking-[0.28em] text-or">
+                    {label}
+                  </span>
+
+                  <Icon className="h-4 w-4 shrink-0 text-ivoire/40 stroke-[1.5]" />
                 </div>
 
-                <span className="text-[9px] tracking-[0.2em] text-ivoire/60">
-                  0{index + 1}
-                </span>
-              </div>
+                <p className="mt-9 break-words font-revolve text-[clamp(1.45rem,2.1vw,1.9rem)] leading-[1.05] tracking-[-0.01em] text-ivoire">
+                  {title}
+                </p>
 
-              <p className="mt-9 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
-                {label}
-              </p>
+                <p className="mt-3 text-sm leading-6 text-ivoire/60">
+                  {description}
+                </p>
 
-              <p className="mt-3 break-words text-sm text-ivoire">
-                {title}
-              </p>
-
-              <p className="mt-2 text-xs leading-6 text-ivoire/60">
-                {description}
-              </p>
-            </div>
-          ))}
-        </div>
+                <a
+                  href={href}
+                  {...(externe
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="mt-6 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-500 hover:text-or"
+                >
+                  {action}
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </li>
+            )
+          )}
+        </ul>
       </section>
 
-      {/* HORAIRES — une bande de filet sur le blanc, pas un bandeau d'encre :
-          la page est écrite sur la glace, le noir ne revient que par les
-          cadres photo et le bandeau final. */}
+      {/* =========================================================
+          LES HORAIRES — une page de registre, pas une rangée de pastilles
+
+          Les sept horaires s'écrivaient en `flex-wrap` sur une seule ligne
+          qui cassait au hasard de la largeur. Ils se lisent maintenant comme
+          le registre du lieu : un titre à gauche, les jours en colonne à
+          droite, chaque jour fermé par son filet et son heure. La porte de
+          la réservation reste à l'arête droite.
+      ========================================================= */}
+
       <section className="border-y border-ivoire/10">
-        <div className="nubi-shell flex flex-col gap-10 py-12 md:flex-row md:items-center md:justify-between md:py-14">
-          <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-or/40 text-or">
-              <Clock3 className="h-4 w-4 stroke-[1.5]" />
-            </div>
+        <div className="nubi-shell grid gap-10 py-14 md:grid-cols-12 md:items-start md:py-16">
+          <div className="md:col-span-4">
+            <Eyebrow>Horaires</Eyebrow>
 
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
-                Horaires d&apos;ouverture
-              </p>
-
-              <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-                {HOURS.map((hour) => (
-                  <p key={hour.days} className="text-xs text-ivoire/60">
-                    {hour.days}{" "}
-                    <span className={hour.time === "Fermé" ? "text-ivoire/60" : "text-or"}>
-                      {hour.time}
-                    </span>
-                  </p>
-                ))}
-              </div>
-            </div>
+            <h2 className="mt-5 font-revolve text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[0.9] tracking-[-0.02em]">
+              La maison
+              <br />
+              <span className="text-or">ouvre.</span>
+            </h2>
           </div>
 
-          <UnderlineLink href="/book">Réserver une table</UnderlineLink>
+          <dl className="md:col-span-5 md:col-start-6">
+            {HOURS.map((hour) => (
+              <div
+                key={hour.days}
+                className="flex items-baseline justify-between gap-6 border-b border-ivoire/10 py-3 first:border-t first:border-ivoire/10"
+              >
+                <dt className="text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+                  {hour.days}
+                </dt>
+
+                <dd
+                  className={`text-xs ${
+                    hour.time === "Fermé" ? "text-ivoire/60" : "text-or"
+                  }`}
+                >
+                  {hour.time}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="md:col-span-3 md:col-start-10 md:justify-self-end">
+            <UnderlineLink href="/book">Réserver une table</UnderlineLink>
+          </div>
         </div>
       </section>
 
@@ -248,31 +287,32 @@ export default function ContactPage() {
                 rien à tenir sur la carte — seulement 60 % d'encre en plus
                 sur les trois quarts de la surface. */}
 
-            {/* La plaque d'adresse se dit `nubi-nuit` : son fond est un
-                `bg-noir-profond/95`, et la variante d'opacité n'est pas le
-                jeton exact `bg-noir-profond` — sans la marque de nuit, ses
-                rôles métalliques restaient ceux du jour et le surtitre
-                `text-metal` tombait à 2,52:1 sur l'encre. */}
-            <div className="nubi-nuit absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-xs border border-ivoire/15 bg-noir-profond/95 p-5 backdrop-blur-sm sm:bottom-7 sm:left-7">
-              <div className="flex items-start justify-between gap-5">
-                <div>
-                  <Eyebrow>
-                    <span className="font-revolve">NUBI</span>
-                  </Eyebrow>
+            {/* La plaque reprend le langage des coordonnées : un surtitre,
+                le nom du quartier en Revolve, les deux lignes de l'adresse
+                et sa porte. Le carré d'icône tombe — la carte dit déjà où
+                l'on est, et le lien dit comment y aller. */}
+            <div className="nubi-nuit absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-sm border border-ivoire/15 bg-noir-profond/95 p-6 backdrop-blur-sm sm:bottom-7 sm:left-7">
+              <Eyebrow tone="lumiere">L&apos;adresse</Eyebrow>
 
-                  <p className="mt-3 text-sm text-ivoire">
-                    {CONTACT.address.district} · {CONTACT.address.street}
-                  </p>
+              <p className="mt-3 font-revolve text-2xl leading-tight tracking-[-0.01em] text-ivoire">
+                {CONTACT.address.district}
+              </p>
 
-                  <p className="mt-1 text-xs leading-5 text-ivoire/60">
-                    {CONTACT.address.city} · {CONTACT.address.country}
-                  </p>
-                </div>
+              <p className="mt-2 text-xs leading-5 text-ivoire/70">
+                {CONTACT.address.street}
+                <br />
+                {CONTACT.address.city} · {CONTACT.address.country}
+              </p>
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-blanc text-noir">
-                  <MapPin className="h-4 w-4" />
-                </div>
-              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-lumiere transition-colors duration-500 hover:text-or"
+              >
+                Itinéraire
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
             </div>
           </div>
         </div>
@@ -301,14 +341,23 @@ export default function ContactPage() {
               répond.
             </p>
 
+            {/* La porte de la réservation est déjà dans les horaires, au-
+                dessus, et dans le chrome : la redire ici faisait une
+                troisième plaque. Ce qui manque au visiteur pressé, c'est le
+                téléphone — il prend donc la place, avec son cadran pour
+                symbole. */}
             <div className="mt-12 border-t border-ivoire/10 pt-6">
               <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-                Pour une réservation
+                Le plus rapide
               </p>
 
-              <UnderlineLink href="/book" className="mt-4">
-                Réserver directement
-              </UnderlineLink>
+              <a
+                href={`tel:${CONTACT.phoneDial}`}
+                className="mt-4 inline-flex w-fit items-center gap-4 border-b border-ivoire/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-or hover:text-or"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                {CONTACT.phoneDisplay}
+              </a>
             </div>
           </div>
 

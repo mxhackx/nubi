@@ -5,7 +5,6 @@ import { ArrowUpRight } from "lucide-react";
 import { CONTACT } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { Cta, Display, Eyebrow, Glow, Grain } from "./nubi-ui";
-import { BoutonWhatsApp } from "./nubi-flotte";
 
 /* Les quatre portes de secours : une page qu'on ne trouve pas doit mener
    ailleurs sans qu'on ait à rouvrir le menu. Les trois univers ne sont pas
@@ -34,13 +33,8 @@ export function Page404({ isole = false }: { isole?: boolean }) {
       }`}
     >
       {isole && (
-        <>
-          {/* Le grain et la porte de WhatsApp : hors gabarit, la page ne les
-              reçoit de personne. */}
-          <Grain />
-
-          <BoutonWhatsApp />
-        </>
+        /* Le grain : hors gabarit, la page ne le reçoit de personne. */
+        <Grain />
       )}
 
       <img

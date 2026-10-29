@@ -104,11 +104,12 @@ function CardList({ items }: { items: MenuItem[] }) {
               commence, et son bandeau se règle tout seul à chaque largeur sans
               pourcentage à ressaisir (mesure du bloc : 126 px sur une tuile de
               405 à 1 440, 156 sur 266 à 768 et à 1 024). Le `pt` rendu au
-              double du corps laisse la photo respirer au-dessus ; le halo local
-              de `.nubi-inscription` (1 px + 10 px) fait le reste du travail.
+              double du corps laisse la photo respirer au-dessus ; depuis le
+              retrait de l'ombre locale (2026-10-29), la bande est la seule à
+              porter l'écriture.
               Le plat se voit donc à sa valeur vraie sur les deux tiers hauts du
               cadre au bureau, et plus du tout noyé sous une nappe de page. */}
-          <div className="nubi-inscription absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-4 pt-6 sm:p-5 sm:pt-14 md:p-6 md:pt-16">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-4 pt-6 sm:p-5 sm:pt-14 md:p-6 md:pt-16">
             <h3 className="font-revolve text-xl leading-tight text-ivoire md:text-2xl">
               {item.name}
             </h3>

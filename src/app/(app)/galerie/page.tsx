@@ -16,8 +16,6 @@ import {
 } from "@/lib/nubi/api";
 import { CONTACT } from "@/lib/nubi/brand";
 import {
-  Display,
-  Eyebrow,
   PageHero,
   ReserveBanner,
   SectionHeading,
@@ -99,13 +97,16 @@ const BANDEAUX: Bandeau[] = [
     joint: "border-noir/10",
     cellule: "bg-noir-profond border-noir/10 hover:border-metal",
     fallback: TERRACE_GALLERY,
+    /* Six cadres, trois rangées de douze colonnes, et le grand cadre change
+       de côté d'une rangée à l'autre : la mosaïque s'ouvre à gauche et se
+       referme en deux moitiés égales. */
     cells: [
-      "col-span-2 aspect-[1.4] md:col-span-12 md:aspect-[2.15]",
-      "col-span-1 aspect-[0.9] md:col-span-6 md:aspect-[1.6]",
-      "col-span-1 aspect-[0.9] md:col-span-6 md:aspect-[1.6]",
-      "col-span-1 aspect-[0.85] md:col-span-4",
-      "col-span-1 aspect-[0.85] md:col-span-4",
-      "col-span-2 aspect-[1.4] md:col-span-4 md:aspect-[0.85]",
+      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
+      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
+      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
     ],
     heading: { title: "Le dehors", accent: "en plein jour." },
   },
@@ -123,13 +124,15 @@ const BANDEAUX: Bandeau[] = [
     joint: "border-noir/10",
     cellule: "bg-noir-profond border-noir/10 hover:border-metal",
     fallback: TABLE_GALLERY,
+    /* La même trame, renversée : le grand cadre ouvre à droite, la rangée
+       du milieu le porte à gauche, la dernière se partage en deux. */
     cells: [
-      "col-span-1 aspect-[0.82] md:col-span-4",
-      "col-span-1 aspect-[1.1] md:col-span-8 md:aspect-[1.9]",
-      "col-span-2 aspect-[1.4] md:col-span-8 md:aspect-[1.9]",
-      "col-span-2 aspect-[0.82] md:col-span-4",
-      "col-span-1 aspect-[0.9] md:col-span-6 md:aspect-[1.35]",
-      "col-span-1 aspect-[0.9] md:col-span-6 md:aspect-[1.35]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-1 aspect-[3/4] md:col-span-8 md:aspect-[16/10]",
+      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
+      "col-span-2 aspect-[4/3] md:col-span-6 md:aspect-[4/3]",
     ],
     heading: { title: "La table", accent: "et le partage." },
   },
@@ -143,17 +146,21 @@ const BANDEAUX: Bandeau[] = [
     linkLabel: "Voir la boîte de nuit",
     href: "/club",
     scope: "nubi-club",
-    surface: "bg-blanc text-encre",
-    joint: "border-noir/10",
-    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
+    /* La dernière bande descend sur la nuit du lieu : la page tient sa
+       promesse de traversée, et le néon de la boîte retrouve son fond. */
+    surface: "bg-noir text-ivoire",
+    joint: "border-ivoire/10",
+    cellule: "bg-noir-profond border-ivoire/15 hover:border-or",
     fallback: NIGHT_GALLERY,
+    /* Une seule grande image ouvre la nuit sur toute la largeur, puis une
+       rangée de trois, puis deux moitiés : la bande s'ouvre et se ferme. */
     cells: [
-      "col-span-1 aspect-[0.8] md:col-span-4 md:aspect-[0.78]",
-      "col-span-1 aspect-[0.8] md:col-span-4 md:aspect-[0.78]",
-      "col-span-2 aspect-[1.4] md:col-span-4 md:aspect-[0.78]",
-      "col-span-1 aspect-[0.95] md:col-span-6 md:aspect-[1.25]",
-      "col-span-1 aspect-[0.95] md:col-span-6 md:aspect-[1.25]",
-      "col-span-2 aspect-[1.5] md:col-span-12 md:aspect-[2.3]",
+      "col-span-2 aspect-[4/3] md:col-span-12 md:aspect-[21/9]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
+      "col-span-2 aspect-[4/3] md:col-span-4 md:aspect-[3/4]",
+      "col-span-1 aspect-square md:col-span-6 md:aspect-[4/3]",
+      "col-span-1 aspect-square md:col-span-6 md:aspect-[4/3]",
     ],
     heading: { title: "La nuit", accent: "jusqu'au bout." },
   },
@@ -374,97 +381,66 @@ export default function GaleriePage() {
       />
 
       {/* =========================================================
-          LE SOMMAIRE — les trois albums, en trois pas
-
-          Bande du site, pas bande d'un lieu : elle reste à l'argent, et
-          l'or n'y est pas appelé. Le visiteur choisit où il descend.
-      ========================================================= */}
-
-      <section className="relative border-t border-ivoire/10 py-24 md:py-32">
-        <div className="nubi-shell">
-          <div className="mb-14 grid gap-10 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-7">
-              <Eyebrow tone="lumiere">NUBI · Trois albums</Eyebrow>
-
-              <Display className="mt-6 text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                Du jour
-                <br />
-                <span className="text-lumiere">à la piste.</span>
-              </Display>
-            </div>
-
-            <p className="max-w-sm text-base leading-8 text-ivoire/70 md:col-span-4 md:col-start-9">
-              Les photos ne quittent jamais le lieu : la terrasse le jour, la
-              salle au service, la boîte à son heure. Une image s&apos;agrandit
-              d&apos;un clic, et l&apos;on glisse dans l&apos;album avec les
-              flèches du clavier.
-            </p>
-          </div>
-
-          <div className="nubi-cascade grid grid-cols-1 gap-px border border-ivoire/10 bg-ivoire/10 md:grid-cols-3">
-            {bandes.map((bande) => (
-              <a
-                key={bande.id}
-                href={`#${bande.id}`}
-                className="group relative bg-blanc px-6 py-8 transition-colors duration-500 hover:bg-noir/5 md:px-8"
-              >
-                <span className="flex items-baseline justify-between gap-4 text-[9px] uppercase tracking-[0.28em] text-metal">
-                  {bande.number}
-                  <span className="text-ivoire/60">
-                    {bande.photos.length} images
-                  </span>
-                </span>
-
-                <span className="mt-6 block font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire">
-                  {bande.title}
-                </span>
-
-                <span className="mt-5 block h-px w-0 bg-metal transition-all duration-500 group-hover:w-full" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
           LES TROIS BANDES — la traversée
+
+          ORDRE DU 2026-10-29 — « retire ca sur la page de gallerie : NUBI ·
+          Trois albums / Du jour à la piste … 0110 images … 0311 images La
+          boîte de nuit. et redesign la page de gallerie. » Le sommaire de
+          trois cartes est donc retiré : il annonçait trois descentes qui
+          sont juste en dessous, et ses cartes s'écrivaient en ivoire de nuit
+          sur le blanc (les numéros seuls étaient visibles, les titres non).
+
+          Ce qui le remplace : chaque bande porte sa propre ouverture —
+          surtitre, titre, propos, porte, centrés — puis sa mosaïque
+          asymétrique de SIX cadres alternée d'une bande à l'autre (grand
+          cadre à gauche, puis à droite, puis bandeau large). Les albums de
+          la base comptent dix et onze images : les six premières se
+          montrent, la fenêtre les fait toutes défiler.
+
+          ET LA DESCENTE SE VOIT ENFIN : les terrasses et la table restent
+          sur le blanc de la marque, la boîte prend sa nuit. Le commentaire
+          d'en-tête de la page promettait ce passage « par les couleurs » ;
+          il n'avait jamais eu lieu, les trois bandes étaient blanches. Ici
+          la dernière bande passe sur `bg-noir`, son néon tient 4,9 et
+          l'argent 14 — rien n'est teinté, c'est la portée du lieu.
       ========================================================= */}
 
       {bandes.map((bande, index) => (
         <section
           key={bande.id}
           id={bande.id}
-          className={`relative scroll-mt-24 border-t border-ivoire/10 py-28 md:py-40 ${bande.scope} ${bande.surface}`}
+          className={`relative scroll-mt-24 border-t border-ivoire/10 py-24 md:py-32 ${bande.scope} ${bande.surface}`}
         >
           <div className="nubi-shell">
-            <div className="mb-14 grid gap-10 md:grid-cols-12 md:items-end">
-              <div className="md:col-span-7">
-                <SectionHeading
-                  eyebrow={`${bande.number} / ${bande.title}`}
-                  title={bande.heading.title}
-                  accent={bande.heading.accent}
-                  tone="or"
-                />
-              </div>
+            <div className="flex flex-col items-center text-center">
+              <SectionHeading
+                eyebrow={`${bande.number} / ${bande.title} · ${bande.photos.length} images`}
+                title={bande.heading.title}
+                accent={bande.heading.accent}
+                tone="or"
+                align="center"
+              />
 
-              <div className="md:col-span-4 md:col-start-9">
-                <p className="text-sm leading-7 text-ivoire/70">{bande.line}</p>
+              <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/70">
+                {bande.line}
+              </p>
 
-                <UnderlineLink href={bande.href} className="mt-8">
+              <div className="mt-8 flex justify-center">
+                <UnderlineLink href={bande.href}>
                   {bande.linkLabel}
                 </UnderlineLink>
               </div>
             </div>
 
-            <div className="nubi-cascade grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
-              {bande.photos.map((photo, photoIndex) => (
+            <div className="mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-12 md:gap-4">
+              {bande.photos.slice(0, bande.cells.length).map((photo, photoIndex) => (
                 <button
                   key={`${bande.id}-${photo.src}-${photoIndex}`}
                   type="button"
                   onClick={(event) => ouvrir(index, photoIndex, event.currentTarget)}
                   aria-label={`Agrandir : ${photo.alt ?? `${bande.title}, image ${photoIndex + 1}`}`}
                   className={`group relative overflow-hidden border transition-colors duration-500 ${bande.cellule} ${
-                    bande.cells[photoIndex % bande.cells.length]
+                    bande.cells[photoIndex]
                   }`}
                 >
                   <Image

@@ -1,91 +1,53 @@
-import Image from "next/image";
-import Link from "next/link";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { Display, Eyebrow } from "../components/nubi-ui";
+import { PageHero } from "../components/nubi-ui";
 
-/* LOI DU 2026-10-27 (« mets une page "À bientôt" au lieu du restaurant
-   gastronomique ») : la table gastronomique n'ouvre pas encore, et sa page
-   faisait déjà comme si elle servait — trois gestes, une galerie, sa carte.
-   La page le dit maintenant. Elle garde la portée `nubi-table` pour que le
-   chrome (header, déroulant, pied) reste à la couleur du lieu.
+/* =========================================================
+   LE RESTAURANT GASTRONOMIQUE — DÉPOUILLEMENT DU 2026-10-29
 
-   Aucune écriture n'est peinte sur la photographie, et aucune écriture n'est
-   figée : `Display` pose `text-ivoire` et la portée `.nubi-jour` rend ce
-   jeton à l'encre. C'est la convention des pages de jour.
+   Ordre du jour, mot pour mot : « retire tout ça sur la page du restaurant
+   gastronomique », puis la liste entière des quatre bandes — `01 / Le
+   projet` avec son cadre et ses légendes, `02 / Les gestes` et ses trois
+   lignes, `03 / Les soirées` et son inscription, `04 / Le lieu` avec ses
+   portes, son « Ouverture prochaine » et son bouton. Rien de cette liste ne
+   reste.
 
-   COMPOSITION DU MÊME JOUR, après première mesure : la page était une colonne
-   de texte surmontant une image pleine largeur. À 1 440 × 900, l'écran ne
-   montrait que le texte — la moitié droite de la scène restait blanche et la
-   salle ne se voyait qu'en descendant. Les deux se regardent donc côte à
-   côte : l'aveu à gauche, la salle à droite, la droite remplissant la hauteur
-   de l'écran jusqu'au pied de la page. Sous 1 024, la colonne se reforme et
-   la photographie reprend toute la largeur, bord à bord.
+   LA PAGE EST DONC UNE IMAGE ET UNE PHRASE. Ce qui la dit est le fronton :
+   la salle, dressée, et « Bientôt à table. ». La table gastro n'ouvre pas
+   encore — le chrome a retrouvé ses portes le même jour, mais le parcours
+   de `/book` ne propose toujours pas la salle (`ESPACES_OUVERTS`), et les
+   deux routes d'API répondent 409. La page ne promet donc rien de plus que
+   ce qu'elle montre.
 
-   L'ancienne page est archivée à côté, dans `page.tsx.avant-bientot-27-10` :
-   rien n'est supprimé, tout est rejouable quand le service ouvrira. */
+   L'INSCRIPTION AUX ÉVÉNEMENTS ne se perd pas : elle reste sur la fiche de
+   chaque rendez-vous (`/events/[slug]`), où `InscriptionEvenement` et la
+   règle `surInscription` ouvrent le formulaire dans la section
+   « Inscription ». Rien n'a été supprimé du disque.
 
-const PORTE =
-  "nubi-bouton inline-flex items-center px-8 py-4 text-[10px] font-medium uppercase tracking-[0.22em]";
+   L'ancienne page en quatre temps est gardée telle quelle :
+   `page.tsx.avant-depouillement-29-10`.
+========================================================= */
 
-const PORTE_FRUSTE =
-  "nubi-bouton nubi-bouton-fruste inline-flex items-center px-8 py-4 text-[10px] font-medium uppercase tracking-[0.22em]";
-
-export default function RestaurantBientotPage() {
+export default function RestaurantPage() {
   return (
     <main className="nubi-jour nubi-table bg-blanc text-encre">
-      <section className="nubi-shell grid min-h-[calc(100dvh-88px)] gap-14 py-20 md:py-28 lg:grid-cols-2 lg:gap-16 lg:py-0">
-        <div className="flex max-w-2xl flex-col justify-center">
-          <Eyebrow tone="or" className="mb-8">
-            Restaurant gastronomique
-          </Eyebrow>
-
-          {/* L'échelle des pages secondaires : 104 px à 1440, 52 sous 640
-              (loi du 2026-10-22). Un seul ton : le titre ne se peint pas de
-              deux couleurs. */}
-          <Display
-            as="h1"
-            className="text-[52px] tracking-[-0.035em] sm:text-[64px] md:text-[86px] lg:text-[104px]"
-          >
-            Bientôt
-            <br />
-            à table.
-          </Display>
-
-          <p className="mt-10 max-w-lg text-[16px] leading-8 text-ivoire/70">
-            Le restaurant gastronomique du <span className="font-revolve">NUBI</span>{" "}
-            prépare son ouverture : sa carte, sa salle et son service ne sont
-            pas encore servis. Les Terrasses et la boîte de nuit, elles,
-            ouvrent leurs portes chaque soir.
-          </p>
-
-          <div className="mt-12 flex flex-wrap items-center gap-5">
-            <Link href="/terrasse" className={PORTE}>
-              Les Terrasses
-            </Link>
-
-            <Link href="/club" className={PORTE_FRUSTE}>
-              La boîte de nuit
-            </Link>
-          </div>
-        </div>
-
-        {/* La salle se montre sans rien promettre : l'image remplit sa
-            colonne, aucun texte posé dessus. À 1 024 et au-dessus la cellule
-            prend la hauteur de la rangée, donc celle de l'écran, et elle
-            saigne jusqu'au bord droit de la fenêtre — les `-mx` annulent la
-            gouttière de `nubi-shell` (24 / 40 / 64 px), jamais une mesure
-            inventée. Sous 1 024, la photographie reprend toute la largeur,
-            bord à bord, sous le texte. */}
-        <div className="relative -mx-6 min-h-[340px] md:-mx-10 lg:ml-0 lg:-mr-16">
-          <Image
-            src={NUBI_IMAGES.evenementGrandeTable}
-            alt="La grande table du NUBI, dressée pour le dîner"
-            fill
-            sizes="(min-width: 1024px) 46vw, 100vw"
-            className="nubi-photo nubi-crop-centre object-cover"
-          />
-        </div>
-      </section>
+      <PageHero
+        image={NUBI_IMAGES.evenementDecorFleurs}
+        alt="La salle du NUBI, table dressée et bougies allumées"
+        eyebrow="Restaurant gastronomique"
+        title="Bientôt"
+        accent="à table."
+        /* MESURÉ LE 2026-10-29 SUR `evenement-decor-fleurs`, BANDE PAR BANDE :
+           le haut du cadre est la salle noire (valeur 15 à 40 sur les 20
+           premiers pour cent, 3 à 7 à 390), mais la nappe et les fleurs
+           montent à 85-170 dès le quart, et le pied de la photo est le lin
+           blanc (118 à 130 à 1 440, 144 à 168 à 390). Aucune écriture ne
+           peut donc descendre sous le titre sans se poser sur du clair :
+           une phrase y tenait 3,2 puis 2,0 sur les pixels qu'elle
+           traversait, et la ligne de pied tombait sur la broderie rose.
+           Le hero ne garde que le surtitre et le titre, sur la salle. Rien
+           n'est assombri. */
+        texte="haut"
+      />
     </main>
   );
 }

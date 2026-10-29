@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getOrCreateUser } from "@/lib/users/get-or-create-user";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
+import { ESPACES_FERMES_API } from "@/lib/nubi/reservation";
 
 const RESERVATION_SPACES = [
   "TERRASSE",
@@ -513,6 +514,22 @@ export async function POST(request: Request) {
             RESERVATION_SPACES,
         },
         { status: 400 }
+      );
+    }
+
+    /* Loi du 2026-10-29 : « ça ne devrait pas être possible de réserver ou
+       privatiser sur le restaurant gastro ». La table gastronomique n'ouvre
+       pas encore ; `/book` ne la propose plus, mais une requête forgée la
+       nomme encore. Le refus vit donc ici, pas dans l'écran qui appelle —
+       la liste des espaces fermés se lit dans `reservation.ts`. */
+    if (ESPACES_FERMES_API.includes(spaceValue)) {
+      return NextResponse.json(
+        {
+          message:
+            "Cet espace ne prend pas encore de réservation.",
+          closedSpaces: ESPACES_FERMES_API,
+        },
+        { status: 409 }
       );
     }
 

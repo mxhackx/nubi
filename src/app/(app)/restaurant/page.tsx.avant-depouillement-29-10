@@ -1,0 +1,431 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { CONTACT } from "@/lib/nubi/brand";
+import { fetchNews, type ApiNews } from "@/lib/nubi/api";
+import { surInscription } from "@/lib/nubi/inscriptions";
+import {
+  Cta,
+  Display,
+  Eyebrow,
+  PageHero,
+  SectionHeading,
+  UnderlineLink,
+} from "../components/nubi-ui";
+import { InscriptionEvenement } from "../components/inscription-evenement";
+
+/* =========================================================
+   LE RESTAURANT GASTRONOMIQUE — REFONTE DU 2026-10-29
+
+   Ordre du jour : « redesign la page du resto gastro. il faut rajouter la
+   possibilite de s'inscrire a certains evenements. »
+
+   LA PAGE NE PROMET TOUJOURS RIEN. La table n'ouvre pas encore (loi du
+   2026-10-27) : la page le dit, et `reservationOuverte("/restaurant")` a
+   déjà retiré ses portes de réservation du chrome. Ce que la refonte
+   change, c'est la façon de le dire — le constat d'une page d'attente
+   devient un projet en quatre temps :
+
+     01 · Le projet    la salle, en un cadre et sa légende dessous
+     02 · Les gestes   ce qu'un service tiendra : la salle, la carte, la nuit
+     03 · Les soirées  les rendez-vous du restaurant, et leur inscription
+     04 · Le lieu      l'adresse, puis les deux portes ouvertes ce soir
+
+   LES INSCRIPTIONS passent par `surInscription` (une seule règle, écrite
+   dans `lib/nubi/inscriptions.ts`) : un dîner, un plateau, une table
+   privée prennent des noms ; une nuit ouverte n'en prend pas. La bande
+   est pilotée par la base — sans rendez-vous ouvert à l'inscription, elle
+   dit son vide au lieu de montrer un cadre vide.
+
+   TROIS LOIS TENUES : aucune photographie assombrie, aucune écriture
+   posée sur une image, chaque bande centrée sur son axe depuis la refonte
+   de `/terrasse` (2026-10-29), et l'accent de la salle — le vin de la
+   table gastro — vient de la portée `.nubi-table`, jamais d'un hex.
+========================================================= */
+
+const TIME_ZONE = "Africa/Porto-Novo";
+
+const quantieme = new Intl.DateTimeFormat("fr-FR", {  timeZone: TIME_ZONE,
+  day: "2-digit",
+});
+
+const moisCourt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "short",
+});
+
+const heure = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const instant = (iso: string | null) =>
+  iso ? new Date(iso).getTime() : 0;
+
+const estPasse = (news: ApiNews) => {
+  const fin = news.eventEndAt ?? news.eventStartAt;
+
+  if (!fin) return false;
+
+  return new Date(fin).getTime() < Date.now();
+};
+
+function dateDuRendezVous(news: ApiNews) {
+  const source = news.eventStartAt ?? news.publishedAt;
+
+  if (!source) return { quantieme: "", mois: "", heure: "" };
+
+  const date = new Date(source);
+
+  return {
+    quantieme: quantieme.format(date),
+    mois: moisCourt.format(date).replace(".", "").toUpperCase(),
+    heure: news.eventStartAt ? heure.format(date) : "",
+  };
+}
+
+const GESTES = [
+  {
+    number: "01",
+    title: "La salle",
+    text: "Une salle tenue à la fois, des tables espacées, le service qui prend son temps — le dîner ne se presse pas, la nuit l'attend.",
+  },
+  {
+    number: "02",
+    title: "La carte",
+    text: "Courte et changeante. Ce que la mer remonte le matin et ce que le marché donne décident de l'assiette, pas une liste imprimée des mois à l'avance.",
+  },
+  {
+    number: "03",
+    title: "La nuit",
+    text: "Le dernier service se lève de table et descend au club. La table gastro et la piste sont le même lieu, à deux heures d'écart.",
+  },
+] as const;
+
+export default function RestaurantPage() {
+  const [rendezVous, setRendezVous] = useState<ApiNews[] | null>(null);
+  const [ouvert, setOuvert] = useState<string | null>(null);
+
+  useEffect(() => {
+    let annule = false;
+
+    fetchNews("RESTAURANT")
+      .then((news) => {
+        if (!annule) setRendezVous(news);
+      })
+      .catch(() => {
+        if (!annule) setRendezVous([]);
+      });
+
+    return () => {
+      annule = true;
+    };
+  }, []);
+
+  /* Seules les soirées à venir prennent la bande : une soirée passée n'est
+     pas une inscription possible, et six lignes barrées de « Terminé »
+     feraient de cette page un registre. L'archive se lit sur À la une. */
+  const rangee = [...(rendezVous ?? [])]
+    .filter((news) => !estPasse(news))
+    .sort(
+      (gauche, droite) =>
+        instant(gauche.eventStartAt ?? gauche.publishedAt) -
+        instant(droite.eventStartAt ?? droite.publishedAt)
+    )
+    .slice(0, 6);
+
+  return (
+    <main className="nubi-jour nubi-table bg-blanc text-encre">
+      <PageHero
+        image={NUBI_IMAGES.evenementDecorFleurs}
+        alt="La salle du NUBI, table dressée et bougies allumées"
+        eyebrow="Restaurant gastronomique"
+        title="Bientôt"
+        accent="à table."
+        /* MESURÉ LE 2026-10-29 SUR `evenement-decor-fleurs`, BANDE PAR BANDE :
+           le haut du cadre est la salle noire (valeur 15 à 40 sur les 20
+           premiers pour cent, 3 à 7 à 390), mais la nappe et les fleurs
+           montent à 85-170 dès le quart, et le pied de la photo est le lin
+           blanc (118 à 130 à 1 440, 144 à 168 à 390). Aucune écriture ne
+           peut donc descendre sous le titre sans se poser sur du clair :
+           la phrase passait à 1 200-2 000 — mesurée à 3,2 et 2,0 sur les
+           pixels qu'elle traversait — et la ligne de pied, encore plus bas,
+           tombait sur la broderie rose. Le hero ne garde que le surtitre et
+           le titre, qui restent sur la salle. L'ouverture prochaine et
+           l'adresse sont dites deux fois plus bas (`01 / Le projet`,
+           `04 · Le lieu`), là où elles se lisent. Rien n'est assombri. */
+        texte="haut"
+      />
+
+      {/* 01 · LE PROJET — la salle se montre sans rien promettre : UN cadre,
+          légende dessous, l'écriture au centre de l'axe. Il n'y en a qu'un
+          parce que le hero porte déjà la table aux fleurs : deux fois la
+          même photographie sur la même page ne dit rien de plus. */}
+      <section className="nubi-shell border-t border-ivoire/10 py-24 md:py-32">
+        <div className="flex flex-col items-center text-center">
+          <SectionHeading
+            eyebrow="01 / Le projet"
+            title="La salle"
+            accent="se prépare."
+            align="center"
+          />
+
+          <p className="mt-7 max-w-lg text-sm leading-7 text-ivoire/60">
+            Le restaurant prendra place dans la salle du lieu, entre les
+            terrasses et la piste. On y viendra pour un service tenu, une
+            carte courte et le temps qu&apos;il faut.
+          </p>
+        </div>
+
+        <figure className="mx-auto mt-16 max-w-4xl">
+          <div className="relative aspect-[4/5] overflow-hidden bg-noir-profond md:aspect-[4/3]">
+            <Image
+              src={NUBI_IMAGES.evenementGrandeTable}
+              alt="La grande table dressée, sous les lumières de la salle"
+              fill
+              sizes="(min-width: 896px) 896px, 100vw"
+              className="object-cover"
+            />
+          </div>
+
+          <figcaption className="mt-5 border-t border-ivoire/10 pt-4 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+            La grande table, dressée pour le dîner
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* 02 · LES GESTES — trois lignes numérotées, pas de cartes : la
+          page énonce un projet, elle ne vend pas une prestation. */}
+      <section className="border-y border-ivoire/10">
+        <div className="nubi-shell py-20 md:py-28">
+          <div className="flex flex-col items-center text-center">
+            <Eyebrow tone="or" className="justify-center">
+              02 / Les gestes
+            </Eyebrow>
+
+            <h2 className="mt-6 font-revolve text-[clamp(2rem,4.6vw,3.8rem)] leading-[0.9] tracking-[-0.02em] text-encre">
+              Ce qu&apos;un service
+              <br />
+              <span className="text-or">tiendra.</span>
+            </h2>
+          </div>
+
+          <ol className="mx-auto mt-16 max-w-3xl">
+            {GESTES.map((geste) => (
+              <li
+                key={geste.number}
+                className="grid gap-4 border-t border-ivoire/10 py-8 last:border-b sm:grid-cols-[auto_1fr] sm:gap-10"
+              >
+                <span className="font-revolve text-[11px] tracking-[0.24em] text-or">
+                  {geste.number}
+                </span>
+
+                <div>
+                  <h3 className="font-revolve text-[1.45rem] leading-tight text-encre">
+                    {geste.title}
+                  </h3>
+
+                  <p className="mt-3 max-w-xl text-sm leading-7 text-ivoire/60">
+                    {geste.text}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 03 · LES SOIRÉES — la base décide. Une soirée qui prend des noms
+          ouvre son formulaire dans la ligne ; une soirée passée se lit
+          sans porte ; et sans aucun rendez-vous, la bande dit son vide. */}
+      <section
+        id="soirees"
+        className="nubi-shell scroll-mt-24 py-24 md:py-32"
+      >
+        <div className="flex flex-col items-center text-center">
+          <Eyebrow tone="or" className="justify-center">
+            03 / Les soirées
+          </Eyebrow>
+
+          <h2 className="mt-6 font-revolve text-[clamp(2rem,4.6vw,3.8rem)] leading-[0.9] tracking-[-0.02em] text-encre">
+            Les tables
+            <br />
+            <span className="text-or">à l&apos;affiche.</span>
+          </h2>
+
+          <p className="mt-7 max-w-lg text-sm leading-7 text-ivoire/60">
+            Les dîners, les plateaux et les tables privées du restaurant.
+            L&apos;inscription pose un nom sur la liste — l&apos;équipe
+            rappelle pour confirmer, rien ne se paie en ligne.
+          </p>
+        </div>
+
+        {rendezVous === null ? (
+          <div className="mx-auto mt-16 max-w-3xl space-y-4">
+            {[0, 1].map((cle) => (
+              <div
+                key={cle}
+                className="h-24 animate-pulse border-t border-ivoire/10 bg-ivoire/5"
+              />
+            ))}
+          </div>
+        ) : rangee.length === 0 ? (
+          <div className="mx-auto mt-16 max-w-xl border-t border-ivoire/10 pt-8 text-center">
+            <p className="text-sm leading-7 text-ivoire/60">
+              Aucune table n&apos;est encore à l&apos;affiche. Les
+              rendez-vous du restaurant s&apos;annoncent sur À la une, et
+              l&apos;inscription s&apos;ouvre avec eux.
+            </p>
+
+            <div className="mt-6 flex justify-center">
+              <UnderlineLink href="/blog">
+                Les rendez-vous du lieu
+              </UnderlineLink>
+            </div>
+          </div>
+        ) : (
+          <ul className="mx-auto mt-16 max-w-3xl">
+            {rangee.map((news) => {
+              const date = dateDuRendezVous(news);
+              const passe = estPasse(news);
+              const inscription = !passe && surInscription(news);
+              const deplie = ouvert === news.slug;
+
+              return (
+                <li
+                  key={news.slug}
+                  className="border-t border-ivoire/10 last:border-b"
+                >
+                  <div className="grid gap-4 py-7 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-8">
+                    <p className="flex items-baseline gap-2 font-revolve text-encre">
+                      <span className="text-2xl leading-none">
+                        {date.quantieme}
+                      </span>
+
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-or">
+                        {date.mois}
+                      </span>
+                    </p>
+
+                    <div className="min-w-0">
+                      <h3 className="font-revolve text-[1.35rem] leading-tight text-encre">
+                        {news.title}
+                      </h3>
+
+                      <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                        {[news.category, date.heure]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+
+                    {inscription ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOuvert(deplie ? null : news.slug)
+                        }
+                        aria-expanded={deplie}
+                        aria-controls={`inscription-${news.slug}`}
+                        className="group inline-flex w-fit items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-or transition-colors hover:text-encre"
+                      >
+                        {deplie ? "Fermer" : "S'inscrire"}
+
+                        <ArrowRight
+                          className={`h-3.5 w-3.5 transition-transform duration-500 ${
+                            deplie ? "rotate-90" : ""
+                          }`}
+                        />
+                      </button>
+                    ) : (
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-ivoire/40">
+                        {passe ? "Terminé" : "Entrée libre"}
+                      </span>
+                    )}
+                  </div>
+
+                  {inscription && deplie && (
+                    <div
+                      id={`inscription-${news.slug}`}
+                      className="border-t border-ivoire/10 pb-10 pt-8"
+                    >
+                      <InscriptionEvenement
+                        slug={news.slug}
+                        avecNote
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* 04 · LE LIEU — l'adresse seule sur son axe, puis les deux portes
+          réellement ouvertes ce soir. Pas de `ReserveBanner` : la
+          réservation est fermée pour cette table, et le dernier appel
+          n'a pas à promettre une porte condamnée. */}
+      <section className="border-t border-ivoire/10">
+        <div className="nubi-shell flex flex-col items-center pb-20 pt-24 text-center md:pb-24 md:pt-32">
+          <Eyebrow tone="or" className="justify-center">
+            04 / Le lieu
+          </Eyebrow>
+
+          <Display className="mt-6 text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[0.92] tracking-[-0.02em]">
+            Togbin,
+            <br />
+            Cotonou.
+          </Display>
+
+          <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/60">
+            Le restaurant prendra place au NUBI, Route des Pêches. En
+            attendant son premier service, la maison ne ferme pas.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-t border-ivoire/10 pt-8">
+            <Link
+              href="/terrasse"
+              className="group inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-encre transition-colors hover:text-or"
+            >
+              Les Terrasses
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+            </Link>
+
+            <Link
+              href="/club"
+              className="group inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-encre transition-colors hover:text-or"
+            >
+              La Boîte de nuit
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+            </Link>
+
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.22em] text-encre transition-colors hover:text-or"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              L&apos;itinéraire
+            </a>
+          </div>
+
+          <p className="mt-10 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+            Ouverture prochaine
+          </p>
+
+          <Cta href="/blog" className="mt-10">
+            L&apos;agenda du lieu
+          </Cta>
+        </div>
+      </section>
+    </main>
+  );
+}

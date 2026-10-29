@@ -190,9 +190,11 @@ export function SelectionTray() {
     return null;
   }
 
-  /* `z-[75]` : la sélection passe devant la plaque WhatsApp flottante (72),
-     qui passe elle-même devant le store d'ouverture (70). Une assiette posée
-     dans l'angle ne se laisse pas masquer par un bouton. */
+  /* `z-[75]` : la sélection passe devant le store d'ouverture (70). Une
+     assiette posée dans l'angle ne se laisse pas masquer par un bouton. La
+     réservation rapide reste au-dessus (fond 78, tiroir 80) : elle prend
+     tout l'écran, la sélection n'a rien à y faire. Depuis le 2026-10-29 il
+     n'y a plus de plaque WhatsApp à 72 pour arbitrer sous elle. */
   return (
     <div className="fixed inset-x-0 bottom-0 z-[75] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="nubi-nuit mx-auto max-w-[680px] border border-metal/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">

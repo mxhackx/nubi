@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
@@ -150,55 +148,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden py-28 md:py-40">
-        <div className="nubi-shell relative">
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            {/* Le cadre photo declare son propre fond d'encre : c'est ce qui
-                rend l'ivoire a l'etiquette posee en bas de l'image, alors que
-                toute la page autour est ecrite a l'encre. */}
-            <div className="relative aspect-[4/5] overflow-hidden bg-noir">
-              <img
-                src={NUBI_IMAGES.comptoirService}
-                alt="La cuisine de NUBI"
-                className="h-full w-full object-cover transition duration-1000 hover:scale-105"
-              />
+      {/* LA BANDE « UNE CULTURE VIVANTE » EST RETIRÉE LE 2026-10-29 (« retire
+          ça sur la page à propos : Une culture vivante / Une cuisine qui
+          évolue / NUBI imagine une cuisine libre… / La carte évolue au fil
+          des envies… ainsi que la photo juste en haut »). La photographie du
+          comptoir part avec le texte qu'elle illustrait : la bande des trois
+          principes, juste au-dessus, dit déjà la cuisine, la musique et la
+          rencontre. `comptoirService` reste sur `/galerie` et dans l'album de
+          la salle. */}
 
-              <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/75 to-transparent" />
-
-              <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                {CONTACT.address.district} · {CONTACT.address.city}
-              </span>
-            </div>
-
-            <div>
-              <Eyebrow tone="or" className="mb-8">
-                Une culture vivante
-              </Eyebrow>
-
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                Une cuisine
-                <br />
-                <span className="text-or">qui évolue.</span>
-              </Display>
-
-              <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
-                NUBI imagine une cuisine libre, généreuse et contemporaine,
-                inspirée par son environnement, ses produits et les personnes
-                qui la font vivre.
-              </p>
-
-              <p className="mt-5 max-w-md text-sm leading-7 text-ivoire/60">
-                La carte évolue au fil des envies, des saisons et des
-                expériences que nous voulons partager.
-              </p>
-
-              <UnderlineLink href="/carte" className="mt-10">
-                Découvrir la carte
-              </UnderlineLink>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="relative min-h-[85vh] overflow-hidden bg-noir">
         <img
@@ -280,38 +238,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Cette bande de lien était une bande d'encre : sur la page de jour,
-          le titre sans classe de couleur héritait de l'encre et disparaissait
-          sur le noir. Elle avait pris l'argent, l'argent est retiré du site :
-          elle reprend le blanc de la page et le filet du haut suffit à la
-          séparer. Le titre dit sa couleur lui-même (`text-noir`) et le survol
-          garde une écriture claire, parce que `--nubi-or` vaut le violet
-          profond sur le jour et que l'encre ne s'y lit pas (2,9). */}
-      <section className="border-t border-ivoire/10">
-        <div className="nubi-shell">
-          <Link
-            href="/events"
-            className="group flex items-center justify-between py-10"
-          >
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-metal">
-                Découvrez
-              </p>
-
-              <p className="mt-3 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[0.9] tracking-[-0.02em] text-noir">
-                Les événements NUBI
-              </p>
-            </div>
-
-            <div className="flex h-12 w-12 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-blanc">
-              <ArrowUpRight
-                size={19}
-                className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </div>
-          </Link>
-        </div>
-      </section>
+      {/* LA BANDE « DÉCOUVREZ / LES ÉVÉNEMENTS NUBI » EST RETIRÉE LE
+          2026-10-29 (« retire ça aussi : Découvrez / Les événements NUBI »).
+          L'agenda garde sa porte dans le bandeau du haut ; la page se ferme
+          désormais sur son bandeau de sortie, sans un second lien seul en
+          travers du blanc. */}
 
       {/* La page se ferme sur les images du lieu : la réservation occupe déjà
           le header et le pied, et l'histoire se voit mieux qu'elle ne se promet. */}

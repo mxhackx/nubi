@@ -1,0 +1,15 @@
+  const h = document.querySelector('header');
+  const m = document.querySelector('main');
+  const f = [...document.querySelectorAll('footer')].pop();
+  const of = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return {x:Math.round(r.left), y:Math.round(r.top + scrollY), w:Math.round(r.width), h:Math.round(r.height)}; };
+  const doors = [...document.querySelectorAll('a[href="/book"], a[href*="privatisation"]')].map(a => ({
+    text: (a.textContent||'').trim().replace(/\s+/g,' ').slice(0,40),
+    href: a.getAttribute('href'),
+    zone: a.closest('header') ? 'header' : a.closest('footer') ? 'footer' : 'body',
+    rendered: !!(a.offsetWidth || a.offsetHeight),
+  }));
+  const parlent = [...document.querySelectorAll('a, button, span, p, h1, h2, h3, li')]
+    .filter(e => !e.children.length && /réserver|privatis/i.test(e.textContent||''))
+    .map(e => ({tag:e.tagName, text:(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,50), zone: e.closest('header')?'header':e.closest('footer')?'footer':'body'}));
+  const rapide = [...document.querySelectorAll('button')].filter(b => /réserver/i.test(b.textContent||'')).map(b => ({vis:!!(b.offsetWidth||b.offsetHeight), text:(b.textContent||'').trim().slice(0,30)}));
+  return {route: location.pathname, zones:{header:of(h), main:of(m), footer:of(f)}, doors, parlent, boutonsReserver: rapide, headerHeight: h ? Math.round(h.getBoundingClientRect().height) : null};

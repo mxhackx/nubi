@@ -93,8 +93,11 @@ export function NubiOuverture() {
       <div className="nubi-porche-scene">
         {/* Le nom d'abord, en Revolve — le visage de la marque, pas celui
             d'une phrase. Ses lettres partent espacées et floues, et se
-            resserrent en tenant : c'est le mot qui se met au point. */}
-        <span className="nubi-porche-nom font-revolve">NUBI</span>
+            resserrent en tenant : c'est le mot qui se met au point.
+            `font-enseigne` depuis le 2026-10-29 au soir : le porche est l'un
+            des trois moments qui gardent Revolve, le display du site étant
+            passé à Creators Type. */}
+        <span className="nubi-porche-nom font-enseigne">NUBI</span>
 
         <span className="nubi-porche-baseline">
           <i />

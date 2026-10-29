@@ -28,6 +28,17 @@ export interface Espace {
   id: SpaceType;
   label: string;
   description: string;
+
+  /* L'espace prend-il des réservations aujourd'hui ?
+
+     LOI DU 2026-10-29 — « ça ne devrait pas être possible de réserver ou
+     privatiser sur le restaurant gastro ». La table gastronomique prépare
+     son ouverture (`/restaurant` le dit, et le site le dit depuis le
+     2026-10-27) : elle reste dans cette table — son nom, son icône, ses
+     heures — mais fermée, elle sort des deux portes de réservation, et le
+     serveur la refuse. Le jour où elle sert, on repasse ce drapeau à `true`
+     et rien d'autre ne bouge. */
+  ouvert: boolean;
 }
 
 export const ESPACES: Array<Espace> = [
@@ -35,21 +46,41 @@ export const ESPACES: Array<Espace> = [
     id: "terrasse",
     label: "Les terrasses",
     description: "Un espace extérieur, calme et convivial.",
+    ouvert: true,
   },
   {
     id: "gastro",
     label: "Restaurant gastronomique",
     description: "Notre espace gastronomique principal.",
+    ouvert: false,
   },
   {
     id: "boite",
     label: "Boîte de nuit",
     description: "Une ambiance nocturne, musicale et festive.",
+    ouvert: true,
   },
 ];
 
+/* Ce que les deux portes de réservation rendent : `/book` et la réservation
+   rapide lisent CETTE liste, jamais `ESPACES` — sinon une carte fermée
+   revient dans le parcours au premier écran qui recopie la table. */
+export const ESPACES_OUVERTS: Array<Espace> = ESPACES.filter(
+  (espace) => espace.ouvert
+);
+
+/* Ce que le serveur refuse, dans les valeurs de son enum. Une route de
+   réservation ne se protège pas par l'écran qui l'appelle : `POST
+   /api/reservations` et le contrôle de disponibilité lisent cette liste, et
+   une URL forgée sur un espace fermé tombe comme les autres. */
+export const ESPACES_FERMES_API = ESPACES.filter(
+  (espace) => !espace.ouvert
+).map((espace) => SPACE_API_VALUES[espace.id]);
+
 /* Les heures ouvertes par espace. C'est la seule source des deux : `/book`
-   et la réservation rapide rendent la même rangée, au créneau près. */
+   et la réservation rapide rendent la même rangée, au créneau près. Les
+   heures de la table gastronomique restent écrites pour le jour de son
+   ouverture : c'est `ouvert` qui la retire, pas cette table. */
 export const TIME_SLOTS: Record<SpaceType, string[]> = {
   terrasse: [
     "12:00",

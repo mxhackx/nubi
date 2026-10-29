@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ESPACES_FERMES_API } from "@/lib/nubi/reservation";
 
 const RESERVATION_SPACES = [
   "TERRASSE",
@@ -55,6 +56,21 @@ export async function GET(request: Request) {
             RESERVATION_SPACES,
         },
         { status: 400 }
+      );
+    }
+
+    /* Un espace fermé n'a pas d'heures à rendre : la table gastronomique
+       n'ouvre pas encore (loi du 2026-10-29). Même liste que le POST — la
+       disponibilité d'un espace qu'on ne peut pas réserver est un mensonge
+       de plus, pas une information. */
+    if (ESPACES_FERMES_API.includes(space as ReservationSpace)) {
+      return NextResponse.json(
+        {
+          message:
+            "Cet espace ne prend pas encore de réservation.",
+          closedSpaces: ESPACES_FERMES_API,
+        },
+        { status: 409 }
       );
     }
 

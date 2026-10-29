@@ -12,9 +12,9 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { porteeChrome } from "@/lib/nubi/chrome";
+import { porteeChrome, reservationOuverte } from "@/lib/nubi/chrome";
 import {
-  ESPACES,
+  ESPACES_OUVERTS,
   MAX_ONLINE_GUESTS,
   TIME_SLOTS,
   type SpaceType,
@@ -79,6 +79,10 @@ export function ReservationRapide() {
   const dejasDedans = DEJA_A_LA_PORTE.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
+  /* La liste `ROUTES_SANS_RESERVATION` de `chrome.ts` est vide depuis l'ordre
+     du 2026-10-29 au soir : la pastille suit le bandeau, et tous deux
+     reviennent sur `/restaurant` avec les autres portes. */
+  const porteFermee = !reservationOuverte(pathname);
 
   /* Le seuil, mesuré à l'écoute du défilement et non à une classe : la bande
      de 88 px vit dans le document, c'est sa sortie d'écran qui décide.
@@ -90,7 +94,7 @@ export function ReservationRapide() {
      bandeau tout neuf de la suivante. La seconde lecture, 300 ms plus tard,
      prend le défilement après son retour au sommet. */
   useEffect(() => {
-    if (dejasDedans) return;
+    if (dejasDedans || porteFermee) return;
 
     function écoute() {
       setHorsBande(window.scrollY > BANDE);
@@ -106,7 +110,7 @@ export function ReservationRapide() {
       window.clearTimeout(reprise);
       window.removeEventListener("scroll", écoute);
     };
-  }, [dejasDedans, pathname]);
+  }, [dejasDedans, porteFermee, pathname]);
 
   /* Changer de page ferme la fenêtre : une porte de côté ne traverse pas
      le lieu. Le visiteur repart du seuil, la bande du haut étant revenue. */
@@ -138,7 +142,7 @@ export function ReservationRapide() {
     };
   }, [ouverte]);
 
-  if (dejasDedans) return null;
+  if (dejasDedans || porteFermee) return null;
 
   const heures = espace ? TIME_SLOTS[espace] : [];
 
@@ -260,14 +264,14 @@ export function ReservationRapide() {
                 </button>
               </div>
 
-              {/* L'ESPACE : trois portes, dans l'ordre de visite du lieu. */}
+              {/* L'ESPACE : les portes ouvertes, dans l'ordre de visite du lieu. */}
               <div className="mt-8">
                 <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                   Espace
                 </p>
 
                 <div className="mt-3 grid gap-2">
-                  {ESPACES.map((option) => {
+                  {ESPACES_OUVERTS.map((option) => {
                     const choisi = espace === option.id;
 
                     return (

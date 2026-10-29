@@ -413,11 +413,11 @@ export function PageHero({
       ne doit tenir QUE ce texte.
 
       Il reste DONC UNE bande, calée en bas, à la hauteur du bloc d'écriture
-      (58 % du cadre mesuré sur le `max-w-5xl` + son pied de page), et les
-      écritures portent `.nubi-inscription` : l'ombre locale de 1 px + 10 px
-      à 45 % fait le reste du travail sans toucher aux 42 % du haut. Le cadre
-      du lieu se voit donc à sa valeur vraie sur plus de la moitié de sa
-      surface. */}
+      (58 % du cadre mesuré sur le `max-w-5xl` + son pied de page). Depuis
+      le retrait de l'ombre locale (2026-10-29), c'est elle, et elle seule,
+      qui porte l'écriture : elle tient ce texte et laisse les 42 % du haut
+      à la photographie. Le cadre du lieu se voit donc à sa valeur vraie sur
+      plus de la moitié de sa surface. */}
       {texte === "bas" ? (
         <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
       ) : (
@@ -462,7 +462,7 @@ export function PageHero({
         `}
       >
         <div
-          className={`nubi-inscription max-w-5xl ${
+          className={`max-w-5xl ${
             texte !== "bas" ? "mx-auto text-center" : ""
           }`}
         >
@@ -529,22 +529,18 @@ export function PageHero({
         </div>
 
         {footer && (
-          /* `pr-12` — ORDRE DU 2026-10-28, mesuré : la pastille WhatsApp est
-             fixée en bas à droite sur toute l'application (x 1337-1393 à 1 440),
-             et la ligne de pied du fronton court jusqu'à x 1361. Les deux
-             derniers centimètres se recouvraient de 24 px : le toponyme du pied
-             de fronton tombait SOUS la pastille sur les dix routes. La réserve
-             est rendue ici, à la ligne, et non pas en poussant la pastille —
-             elle doit rester atteignable au pouce. */
-          /* Une ligne de pied se montre partout, et se lit partout : c'est sa
+          /* La réserve de `pr-12` est rendue : elle tenait la ligne hors de
+             la plaque WhatsApp (x 1337-1393 à 1 440), retirée le 2026-10-29
+             (« retire le whatsapp »). La ligne reprend toute la largeur du
+             bloc.
+
+             Une ligne de pied se montre partout, et se lit partout : c'est sa
              photographie qui la porte, plus son niveau dans le cadre. `/carte`
              ne la rend plus du tout depuis l'ordre du 28-10 (« retire la barre
              avec togbin et tout ») — l'adresse et le service sont déjà au pied
-             de la maison. Elle porte `nubi-inscription` comme le bloc au-dessus
-             d'elle : à 390 sur `/blog`, sa dernière ligne frôle la rampe de
-             néon du bar (L 0,49 dans les 5 % de pixels les plus clairs de sa
-             bande) — l'ombre locale la porte sans toucher la photographie. */
-          <div className="nubi-inscription mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 pr-12 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+             de la maison. Elle ne porte plus d'ombre locale : ce qui la
+             détache de la photo est la bande du fronton. */
+          <div className="mt-16 flex items-end justify-between border-t border-ivoire/10 pt-5 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
             {enMarque(footer)}
           </div>
         )}

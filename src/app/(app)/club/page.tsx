@@ -248,22 +248,32 @@ export default function NubiNightPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(20,19,18,0.7)_100%)]" />
       </div>
 
-      {/* ORDRE DU 2026-10-27 — « fais le sur toutes les pages » : la file de
-          nuit monte jusqu'à y = 0 et le bandeau la traverse (mesure : luminance
-          médiane 0,006 › 0,019 sur les 88 px du haut, l'ivoire y tient
-          17,6:1). Le marqueur est ce que le chrome observe, et la réserve de
-          88 px est DESCENDUE ici — le `pt` du cadre la reprend, donc la piste
-          centrée rend exactement la même ligne de pieds qu'avant, au rang
-          près. */}
+      {/* ORDRE DU 2026-10-29 — « retire les textes bizarres qui sont sur la
+          photo du fond du hero ». Ces textes sont IMPRIMÉS DANS L'IMAGE : le
+          tee-shirt noir d'un danseur porte six lignes d'anglais brouillé
+          (« NOT D… », « NT INFLUENCER », « I MAKE MY MONEY »), un reste de
+          génération qu'aucune règle de la feuille ne peut retirer. On ne
+          retouche pas une photographie : la file de nuit cède donc le cadre à
+          `nuit-piste-foule`, la piste pleine, qui ne porte aucune écriture
+          sur un vêtement. L'ancienne reste sur le disque — elle habite déjà
+          le cadre 9 de l'album de nuit, sous le nom `nuit-duo-sur-piste`.
+
+          Le fronton garde sa règle du 2026-10-27 : la photographie monte
+          jusqu'à y = 0 et le bandeau la traverse. La réserve de 88 px reste
+          donc DESCENDUE ici — le `pt` du cadre la reprend, et la ligne de
+          pieds ne bouge pas. `object-top` est un cadrage, pas un voile : il
+          ne coupe que 91 px de bas de photo et garde le ciel noir sous le
+          bandeau, où l'ivoire tient 18:1 — 9,7:1 au pire sixième, celui du
+          bâtiment éclairé à droite. */}
       <section
         data-nubi-chrome="fronton"
         className="relative flex min-h-[calc(100svh_+_88px)] items-center overflow-hidden pt-[88px]"
       >
         <div className="absolute inset-0">
           <img
-            src={NUBI_IMAGES.entreeFileDeNuit}
-            alt="La file d'attente devant l'entrée du NUBI, la nuit"
-            className="h-full w-full object-cover"
+            src={NUBI_IMAGES.nuitPisteFoule}
+            alt="La piste du NUBI pleine, un soir de nuit"
+            className="h-full w-full object-cover object-top"
           />
 
           {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
@@ -297,7 +307,7 @@ export default function NubiNightPage() {
             immobile, et le point d'appel de la ligne « Cotonou · Bénin » reste
             aussi, sans son `animate-pulse`.
 
-            Ce qui demeure du fronton : la photographie de la file de nuit, sa
+            Ce qui demeure du fronton : la photographie de la piste pleine, sa
             nappe directionnelle, le point d'or de la ligne d'appel, la
             signature verticale en bas à droite, la flèche immobile, et les
             apparitions simples (`initial`/`animate` sur l'opacité et la
