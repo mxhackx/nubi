@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  MapPin,
+} from "lucide-react";
 import { fetchMenu, fetchNews, type ApiNews, type SpaceType } from "@/lib/nubi/api";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 
@@ -19,8 +24,8 @@ import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 
    `RendezVousDuLieu` reste la bande des rendez-vous. La terrasse l'a
    rendue le 2026-10-29 avec sa section « 06 / Les rendez-vous du
-   dehors » ; la boîte de nuit la garde, en traversée, pour son prochain
-   soir.
+   dehors » ; la boîte de nuit la garde pour son prochain soir, dans la
+   section « 03 / Réservez votre nuit », en CARTE depuis le 2026-10-30.
 
    Ces bandes sont écrites UNE fois parce que la demande se répète d'un
    univers à l'autre : une carte, un rendez-vous. Un second gabarit par
@@ -243,6 +248,8 @@ export function RendezVousDuLieu({
   space,
   limit = LIMITE,
   enTraversee = false,
+  enCarte = false,
+  horsSlug,
 }: {
   space: SpaceType;
   limit?: number;
@@ -251,6 +258,16 @@ export function RendezVousDuLieu({
      l'image à gauche, l'écriture à droite — la mise en avant demandée pour
      la boîte : « mets en avant le prochain événement ». */
   enTraversee?: boolean;
+  /* ORDRE DU 2026-10-30 — « page /boite : mets l'event qui se situe en bas
+     de [la section 03] dans la section et redessine-le en style carte ».
+     Le rendez-vous n'est plus une traversée ouverte sur la page : il devient
+     une CARTE fermée, un cadre `bg-noir-profond` bordé, l'image d'un côté,
+     l'écriture de l'autre. Le gabarit ne sert qu'à `/club`. */
+  enCarte?: boolean;
+  /* Ordre du 2026-10-30 : la fiche d'un rendez-vous demande les AUTRES
+     soirées du même lieu. Le rendez-vous qu'on lit ne se redit pas lui-même
+     dans sa propre rangée — `horsSlug` le retire de la sélection. */
+  horsSlug?: string;
 }) {
   const [news, setNews] = useState<ApiNews[] | null>(null);
 
@@ -274,6 +291,7 @@ export function RendezVousDuLieu({
      puis les plus récentes d'entre elles. Le lieu est déjà trié par la
      route (`?space=`), il ne reste que le temps. */
   const rangee = [...(news ?? [])]
+    .filter((item) => item.slug !== horsSlug)
     .sort((left, right) => {
       const gauche = estVenue(left);
       const droite = estVenue(right);
@@ -290,10 +308,99 @@ export function RendezVousDuLieu({
 
   if (rangee.length === 0) return null;
 
+  /* LA CARTE DE LA BOÎTE — un cadre fermé, deux volets.
+
+     Ce qui fait la carte et non la traversée : le filet fait le tour, le fond
+     `bg-noir-profond` décolle le rendez-vous du vert de la section, et les
+     deux volets sont DANS le cadre. L'écriture ne se pose toujours pas sur la
+     photographie (loi du 2026-10-06) : la date, le titre et l'extrait vivent
+     dans la colonne de droite, et la porte ferme la carte sur son filet.
+
+     `mt-16` / `md:mt-20` : l'air entre les mots de « 03 / Réservez votre
+     nuit » et la carte. La marge vit ici parce que le composant rend `null`
+     quand la sélection est vide — une enveloppe de page laisserait alors un
+     vide de 80 px sous le texte. */
+  if (enCarte) {
+    return (
+      <ul className="mt-16 grid gap-y-10 md:mt-20">
+        {rangee.map((item) => (
+          <li key={item.slug}>
+            <Link
+              href={`/events/${item.slug}`}
+              className="
+                group grid overflow-hidden border border-ivoire/15
+                bg-noir-profond transition-colors duration-500
+                hover:border-or/60 md:grid-cols-[1.1fr_1fr]
+              "
+            >
+              <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[340px]">
+                {item.image?.url && (
+                  <img
+                    src={item.image.url}
+                    alt={item.image.alt ?? item.title}
+                    className="
+                      absolute inset-0 h-full w-full object-cover
+                      transition-transform duration-700
+                      group-hover:scale-[1.03]
+                    "
+                  />
+                )}
+              </div>
+
+              <div className="flex flex-col justify-between p-7 sm:p-9 lg:p-10">
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-metal">
+                      {dateDuRendezVous(item)}
+                    </p>
+
+                    {item.category && (
+                      <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/50">
+                        {item.category}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-6 font-revolve text-[clamp(1.9rem,4vw,2.9rem)] leading-[0.95] text-ivoire">
+                    {item.title}
+                  </h3>
+
+                  {item.excerpt && (
+                    <p className="mt-4 line-clamp-3 max-w-[480px] text-sm leading-7 text-metal">
+                      {item.excerpt}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-8 flex items-center justify-between gap-4 border-t border-ivoire/10 pt-5">
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors group-hover:text-or">
+                    Le rendez-vous
+                  </span>
+
+                  <span className="flex h-9 w-9 items-center justify-center border border-ivoire/20 transition-colors duration-300 group-hover:border-or group-hover:text-or">
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  /* UNE SEULE CARTE NE SE POSE PAS DANS LE TIERS D'UNE RANGÉE DE TROIS : la
+     maison ne laisse pas un orphelin contre de la pierre vide (loi de la carte
+     du 2026-10-17). Quand la sélection ne tient qu'un rendez-vous, la rangée
+     prend donc la traversée — l'image et son écriture côte à côte. Les deux
+     appels qui précèdent l'ordre du 2026-10-30 (`/terrasse`, `/club`) ont
+     trois cartes ou demandent déjà la traversée : leur dessin ne bouge pas. */
+  const traverse = enTraversee || rangee.length === 1;
+
   return (
     <ul
       className={
-        enTraversee
+        traverse
           ? "grid gap-y-10"
           : "grid gap-x-8 gap-y-12 md:grid-cols-3"
       }
@@ -303,12 +410,12 @@ export function RendezVousDuLieu({
           <Link
             href={`/events/${item.slug}`}
             className={`group block ${
-              enTraversee ? "md:grid md:grid-cols-2 md:items-start md:gap-12" : ""
+              traverse ? "md:grid md:grid-cols-2 md:items-start md:gap-12" : ""
             }`}
           >
             <div
               className={`relative block w-full overflow-hidden border border-ivoire/15 ${
-                enTraversee ? "aspect-[16/10] md:aspect-[4/3]" : "aspect-[16/10]"
+                traverse ? "aspect-[16/10] md:aspect-[4/3]" : "aspect-[16/10]"
               }`}
             >
               {item.image?.url && (
@@ -341,7 +448,7 @@ export function RendezVousDuLieu({
                 Maintenant : deux enfants exactement — le cadre, puis ce bloc —
                 et la colonne de lecture tient la date, le titre, l'extrait et
                 sa porte dans cet ordre, calée en haut (`md:items-start`). */}
-            <div className={enTraversee ? "md:-mt-5" : ""}>
+            <div className={traverse ? "md:-mt-5" : ""}>
               <p className="mt-5 text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
                 {dateDuRendezVous(item)}
               </p>
@@ -370,3 +477,94 @@ export function RendezVousDuLieu({
 }
 
 const time = (iso: string | null) => (iso ? new Date(iso).getTime() : 0);
+
+/* =========================================================
+   LES FAITS D'UN RENDEZ-VOUS — la bande à trois carreaux
+========================================================= */
+
+/* ORDRE DU 2026-10-30 — « donne un peu plus de corps aux pages des
+   événements », et l'inscription devient une page à part. La fiche et sa page
+   d'inscription montrent les mêmes faits de la même soirée : si la bande est
+   écrite deux fois, l'heure d'un même rendez-vous peut se mettre à différer
+   d'une page à l'autre.
+
+   Les valeurs viennent toutes des colonnes de la base (`toEventDetail`), et
+   chaque ligne se retire quand sa colonne est vide : une durée non posée ne
+   s'invente pas, un lieu sans nom ne se devine pas. `space` et `duration` ne
+   sont donc pas des ornements de la rangée du bas — ce sont les deux colonnes
+   que la console peut laisser vides.
+
+   La rangée reste à trois carreaux (`sm:grid-cols-3`) et non quatre : le
+   quatrième serait une ligne bancale sous 640, et le compte des places se lit
+   déjà dans le formulaire, en une ligne écrite. */
+export function FaitsDuRendezVous({
+  date,
+  time,
+  duration,
+  location,
+  space,
+}: {
+  date: string;
+  time: string;
+  duration: string;
+  location: string;
+  space?: string;
+}) {
+  return (
+    <section className="nubi-shell py-16">
+      <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-6">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            Date
+          </p>
+
+          <div className="mt-3 flex items-start gap-3">
+            <CalendarDays className="mt-0.5 h-4 w-4 text-metal" />
+
+            <span className="text-sm capitalize text-ivoire">{date}</span>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            Horaires
+          </p>
+
+          <div className="mt-3 flex items-start gap-3">
+            <Clock3 className="mt-0.5 h-4 w-4 text-metal" />
+
+            <span className="text-sm text-ivoire">
+              {time}
+
+              {duration && (
+                <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                  {duration} de rendez-vous
+                </span>
+              )}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            Lieu
+          </p>
+
+          <div className="mt-3 flex items-start gap-3">
+            <MapPin className="mt-0.5 h-4 w-4 text-metal" />
+
+            <span className="text-sm text-ivoire">
+              {space && (
+                <span className="mb-1 block text-[10px] uppercase tracking-[0.2em] text-metal">
+                  {space}
+                </span>
+              )}
+
+              {location}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

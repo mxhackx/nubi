@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { porteeSurFronton } from "@/lib/nubi/chrome";
+import { porteePiedSurPhoto, porteeSurFronton } from "@/lib/nubi/chrome";
 
 /* =========================================================
    NUBI — PRIMITIVES DE MISE EN PAGE
@@ -327,6 +327,7 @@ export function PageHero({
   tone = "or",
   footer,
   texte = "bas",
+  align = "left",
 }: {
   image: string;
   /* LOI DU 2026-10-18 : le hero d'une page NUBI n'est pas du décor. C'est la
@@ -352,6 +353,12 @@ export function PageHero({
      peser sur la table. Par défaut `"bas"` : les dix autres heroes ne bougent
      pas d'un pixel. */
   texte?: "bas" | "haut";
+  /* ORDRE DU 2026-10-30 — « centre les textes du hero de la page about ».
+     `align` ne touche QUE l'axe horizontal : le bloc garde sa position
+     verticale (`texte`), sa réserve et sa bande de protection. Sans cette
+     prop, `PageHero` ne savait centrer qu'en montant le bloc (`texte="haut"`),
+     ce qui remontait aussi le titre et laissait le bas du cadre vide. */
+  align?: "left" | "center";
 }) {
   /* LOI DU 2026-10-22 — UN TITRE NE SE PEINT PAS DE DEUX COULEURS. La clé
      `or` reste l'appel historique, mais sur une surface de nuit son accent de
@@ -386,12 +393,26 @@ export function PageHero({
      navigateur, et le hero rendrait sa seule hauteur de contenu. */
   const porteLeFronton = porteeSurFronton(usePathname()) !== null;
 
+  /* ORDRE DU 2026-10-30 — « met le footer en fond de la photo du hero », pour
+     la page du restaurant gastronomique seul. Le pied sort du flux au-dessus de
+     1 024 et se cale au bord du bas de la page ; pour qu'il trouve de la
+     photographie à traverser — et non le titre du fronton — le cadre gagne en
+     bas la hauteur que le pied occupe : 360 px mesurés (le pied rend 383 px à
+     1 024 et 363 px de 1 280 à 1 920, `tmp-check/pied-hero.mjs`).
+
+     Ce n'est pas de l'air ajouté : la page ne grandit pas. À 1 440 × 900 elle
+     mesurait 1 279 px (916 de photo + 363 de pierre), elle en mesure 1 276 —
+     3 px de moins, et la bande de pierre est rentrée dans l'image. Sous
+     1 024, rien de cette réserve n'existe et le pied garde son papier. */
+  const porteLePied = porteePiedSurPhoto(usePathname()) !== null;
+
   return (
     <section
       {...(porteLeFronton ? { "data-nubi-chrome": "fronton" } : {})}
       className={`
         relative overflow-hidden bg-noir
         ${porteLeFronton ? "min-h-[calc(92vh_+_88px)]" : "min-h-[92vh]"}
+        ${porteLePied ? "lg:pb-[360px]" : ""}
       `}
     >
       <img
@@ -523,7 +544,22 @@ export function PageHero({
                 </p>
               )}
 
-              {cta && ctaHref && <Cta href={ctaHref}>{cta}</Cta>}
+              {/* ORDRE DU 2026-10-30 — « certains boutons sur les hero ne sont
+                  pas assez visibles corrige ca ». La porte du fronton était
+                  une glace au repos : fond transparent, un lavis d'accent à
+                  22 % et un filet à 38 %. Sur une photographie claire elle
+                  n'avait plus de contour, et l'on ne voyait qu'un mot blanc
+                  flottant. Elle prend donc la plaque PLEINE — le même état que
+                  la porte principale de l'accueil (`nubi-bouton-pleine`), où
+                  la couleur du lieu est posée d'emblée et l'écriture suit la
+                  loi des aplats (`--nubi-ecriture-accent` : encre sur le
+                  violet-clair de la nuit, blanc sur le violet du jour). Le
+                  survol garde son reflet et ses deux pixels de levée. */}
+              {cta && ctaHref && (
+                <Cta href={ctaHref} variant="pleine">
+                  {cta}
+                </Cta>
+              )}
             </div>
           )}
         </div>
@@ -690,7 +726,7 @@ export function ReserveBanner({
      de la surface. Le marqueur ne se pose que sur la bande de NUIT — la liste
      d'ancêtres sombres est impossible ici, la racine de l'application est
      `bg-noir` et elle colorerait les onze bandeaux de jour, dont l'accent est
-     le bleu d'écriture validé. La boîte, seule page à passer `surface="nuit"`,
+     le violet d'écriture validé. La boîte, seule page à passer `surface="nuit"`,
      reprend son néon par la portée `.nubi-club`. */
   const nuit = surface === "nuit";
   const accents = {
@@ -703,7 +739,7 @@ export function ReserveBanner({
      onze pages portent ce bandeau, il est donc corrigé une fois ici plutôt que
      onze fois là-bas. La portée `nubi-jour` est posée sur la bande elle-même,
      et non sur chaque écriture : l'ivoire y retombe à l'encre, le filet
-     `ivoire/10` à un filet d'encre, et l'accent `or` au bleu d'écriture — la
+     `ivoire/10` à un filet d'encre, et l'accent `or` au violet d'écriture — la
      maison ne choisit pas la couleur du texte, elle choisit la surface.
      Le `Glow` part avec le fond sombre : un bouquet flouté de 560 px n'a
  jamais été qu'une teinte peinte sur une surface, et sur le blanc il ne dit
@@ -717,12 +753,18 @@ export function ReserveBanner({
      d'une descente sombre. Le bandeau reprend donc sa surface d'avant —
      `bg-noir-profond`, son halo de 560 px et ses 112 / 160 px — sur place,
      par une valeur de prop, sans que les dix autres pages bougent. Une
-     surface ne se redit pas page par page : elle se demande. */
+     surface ne se redit pas page par page : elle se demande.
+
+     ORDRE DU 2026-10-30 — « retire les lignes séparatrices de sections sur
+     toutes les pages » : le bandeau ne porte plus de filet en tête. Le blanc
+     (`nubi-jour bg-blanc`) ou le noir (`bg-noir-profond`) suffit à le
+     détacher de la section qui précède ; sur la boîte, c'est la fin du noir
+     qui fait la couture. */
 
   return (
     <section
       className={`
-        relative overflow-hidden border-t border-ivoire/10
+        relative overflow-hidden
         ${
           nuit
             ? "bg-noir-profond px-6 py-28 md:px-10 md:py-40"

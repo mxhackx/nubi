@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { surInscription } from "@/lib/nubi/inscriptions";
+import {
+  phraseDesPlaces,
+  placesRestantes,
+  surInscription,
+} from "@/lib/nubi/inscriptions";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
 /* =========================================================
@@ -12,15 +16,26 @@ import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit"
    prennent des noms ; une nuit ouverte et un coucher de soleil n'en
    prennent pas.
 
-   PAS DE TABLE NOUVELLE, donc pas de migration à passer : une
-   inscription est un message. Elle se range dans `Contact` — la boîte que
-   l'équipe lit déjà — avec le rendez-vous, le nombre de convives et la
-   note dans le corps du message. Rien à joindre, rien à relancer.
+   PAS DE TABLE NOUVELLE : une inscription est un message. Elle se range
+   dans `Contact` — la boîte que l'équipe lit déjà — avec le rendez-vous
+   (`newsId`), le nombre de convives (`guests`) et la note dans le corps
+   du message. Rien à joindre, rien à relancer. La jauge du 2026-10-30 a
+   ajouté ces deux colonnes (migration
+   `20261030075057_add_event_registration_capacity`), pas un second
+   fichier d'inscrits à tenir en parallèle de la boîte.
 
    L'e-mail de `Contact` est obligatoire en base ; quand le visiteur n'en
    donne pas, l'adresse est dérivée dans un domaine réservé (RFC 2606) et
    n'est donc jamais délivrable — le téléphone reste le seul contact réel,
    comme pour les réservations.
+
+   LA JAUGE (ordre du 2026-10-30, « s'inscrire à certains événements avec
+   des limites de personnes ») : `News.registrationCapacity` fixe le total
+   de personnes, convives compris ; `Contact.guests` dit ce qui est déjà
+   pris. Les deux se lisent DANS UNE TRANSACTION, sous verrou de la ligne
+   `News` : sans lui, deux inscriptions simultanées liraient le même
+   « restant » et la table déborderait d'un convive. Le refus est un 409,
+   pas un 500 — la soirée est pleine, elle n'est pas cassée.
 ========================================================= */
 
 const CONVIVES_MIN = 1;
@@ -171,29 +186,75 @@ export async function POST(
       );
     }
 
-    const contact = await prisma.contact.create({
-      data: {
-        name,
-        phone,
-        email:
-          email ||
-          `${digitsOf(phone)}@${INSCRIPTION_DOMAIN}`,
-        message: corpsDeLInscription({
-          title: news.title,
-          slug: news.slug,
+    /* La jauge et l'écriture, dans la même transaction. Le verrou de ligne
+       tient les inscriptions concurrentes en file : chacune lit un restant
+       à jour, la dernière refusée est refusée pour de vrai. */
+    const resultat = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "News" WHERE id = ${news.id} FOR UPDATE`;
+
+      const somme = await tx.contact.aggregate({
+        _sum: { guests: true },
+        where: { newsId: news.id },
+      });
+
+      const places = placesRestantes(
+        news.registrationCapacity,
+        somme._sum.guests ?? 0
+      );
+
+      if (
+        places.complet ||
+        (places.restantes !== null && guests > places.restantes)
+      ) {
+        return { refus: true as const, places };
+      }
+
+      const contact = await tx.contact.create({
+        data: {
+          name,
+          phone,
+          email:
+            email ||
+            `${digitsOf(phone)}@${INSCRIPTION_DOMAIN}`,
+          message: corpsDeLInscription({
+            title: news.title,
+            slug: news.slug,
+            guests,
+            note,
+            eventStartAt: news.eventStartAt,
+          }),
+          newsId: news.id,
           guests,
-          note,
-          eventStartAt: news.eventStartAt,
-        }),
-      },
+        },
+      });
+
+      return { refus: false as const, contact, places };
     });
+
+    if (resultat.refus) {
+      const { places } = resultat;
+
+      return NextResponse.json(
+        {
+          message: places.complet
+            ? "Cette soirée est complète"
+            : `Il ne reste que ${phraseDesPlaces(places)}`,
+          complet: places.complet,
+          restantes: places.restantes,
+          capacite: places.capacite,
+        },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json(
       {
         message: "Inscription enregistrée",
+        restantes: resultat.places.restantes,
+        capacite: resultat.places.capacite,
         contact: {
-          id: contact.id,
-          createdAt: contact.createdAt,
+          id: resultat.contact.id,
+          createdAt: resultat.contact.createdAt,
         },
       },
       { status: 201 }

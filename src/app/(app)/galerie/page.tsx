@@ -9,37 +9,37 @@ import {
   TABLE_GALLERY,
   TERRACE_GALLERY,
 } from "@/lib/nubi/images";
-import {
-  fetchGallery,
-  type ApiGalleryAlbum,
-  type SpaceType,
-} from "@/lib/nubi/api";
-import { CONTACT } from "@/lib/nubi/brand";
-import {
-  PageHero,
-  ReserveBanner,
-  SectionHeading,
-  UnderlineLink,
-} from "@/app/(app)/components/nubi-ui";
+import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
+import { PageHero } from "@/app/(app)/components/nubi-ui";
 
 /* =========================================================
-   GALERIE — LA TRAVERSÉE
+   GALERIE — UNE SEULE PLANCHE
 
-   Le lieu ne se photographie qu'au lieu même : trois albums, pris ici,
-   qui suivent l'ordre de la visite (le dehors, la table, la piste).
-   Rien d'extérieur, rien de rapporté.
+   ORDRE DU 2026-10-30 — « retire les textes les terrasses le restaurant
+   gastronomique et la boite de nuit. concentre toi sur mettre les photos et
+   les arranges sur la page. donc une seule section ».
 
-   La page est noire de bout en bout, mais elle ne se peint pas elle-même :
-   chaque bande porte la PORTÉE de son lieu (`nubi-terrasse`, `nubi-table`,
-   `nubi-club`) et le proxy `text-ivoire` rend alors l'accent de ce lieu —
-   l'or du dehors, le vin de la salle, le néon de la boîte. La traversée
-   descend donc du jour vers la nuit par les couleurs, sans qu'aucune
-   classe de couleur ne soit écrite ici.
+   Les trois bandeaux titrés (le dehors, la table, la nuit) sont donc retirés :
+   plus de surtitre, plus de propos, plus de porte vers l'univers. Il reste UNE
+   section, noire de bout en bout, qui ne porte qu'une planche de photos.
 
-   Deuxième loi, celle du 2026-10-06 sur le texte : aucune écriture sur une
-   photo. Une image est un cadre, jamais un fond — la légende, le compteur
-   et les commandes ont leur propre bandeau.
-========================================================= */
+   Ce qui n'a pas changé et qu'il faut lire ici :
+
+   · les albums de la base sont toujours lus (`fetchGallery`), mais ils ne
+     composent plus trois files : leurs images sont DÉVIDÉES en alternance
+     (une de la terrasse, une de la table, une de la nuit, puis on recommence).
+     La planche respire ainsi sans jamais annoncer ses chapitres ;
+
+   · la mosaïque est une trame de rangées de douze colonnes qui se referment
+     toujours. Trois gabarits tournent — `[6, 3, 3]`, `[3, 3, 3, 3]`,
+     `[3, 3, 6]` — et la dernière rangée se partage sur ce qu'il reste, si bien
+     qu'aucun trou ne s'ouvre, quel que soit le nombre d'images servies par la
+     base. Toutes les cellules d'une rangée ont la MÊME hauteur : les aspects
+     sous chaque largeur sont calculés pour cela (6 → 4/3, 3 → 2/3, 12 → 8/3).
+
+   · aucun texte ne se pose sur une photo (loi du 2026-10-06). La légende et le
+     compteur vivent dans les bandeaux de la fenêtre, pas dans le cadre.
+======================================================== */
 
 type Photo = {
   src: string;
@@ -47,179 +47,157 @@ type Photo = {
   caption: string | null;
 };
 
-type Bandeau = {
-  space: SpaceType;
-  number: string;
-  /* L'ancre du sommaire et l'`id` de la bande. */
-  id: string;
-  title: string;
-  /* Le propos de bande, à droite du titre. */
-  line: string;
-  /* La légende servie quand l'album de la base n'en porte aucune. */
-  caption: string;
-  /* Le nom tel qu'il s'écrit dans le lieu, pour le lien de sortie. */
-  linkLabel: string;
-  href: string;
-  /* La portée du lieu : c'est elle qui peint la bande. */
-  scope: string;
-  surface: string;
-  /* Le liseré du grille et le cadre d'une cellule, dans l'encre ou le blanc
-     de la bande. Le cadre porte aussi SON SOL (`bg-noir-profond`, la teinte
-     haute du lieu sous sa portée) : une photo qui n'est pas encore arrivée —
-     chargement paresseux, optimiseur froid, media absent — ne doit jamais
-     ouvrir un trou dans la mosaïque, mais une plaque. Une fois l'image posée,
-     elle est opaque et couvre la plaque : rien n'est assombri. */
-  joint: string;
-  cellule: string;
-  fallback: readonly string[];
-  /* La mosaïque : six cellules, deux par deux rangées sur le petit écran,
-     trois largeurs sur le grand. Chaque rangée se largeur à part ; la
-     hauteur vient de l'aspect, jamais d'un décalage. */
-  cells: readonly string[];
-  heading: { title: string; accent: string };
-};
+/* --- Le repli local, dévidé comme la base ---
+   Sans réponse de l'API, les trois répartitions de `images.ts` tiennent la
+   planche : mêmes fichiers que le seed, même alternance, aucune case vide. */
+const REPLI = (() => {
+  const listes = [TERRACE_GALLERY, TABLE_GALLERY, NIGHT_GALLERY] as const;
+  const plusLongue = Math.max(...listes.map((liste) => liste.length));
+  const planche: string[] = [];
 
-/* Les trois cadres dans l'ordre de la visite. Les titres et les propos de la
-   base (album.title, album.description) passent devant quand ils existent :
-   ce qui suit est le texte du lieu, pas un remplissage. */
-const BANDEAUX: Bandeau[] = [
-  {
-    space: "TERRASSE",
-    number: "01",
-    id: "dehors",
-    title: "Les terrasses",
-    line: "Le jour arrive par l'eau : cabanes, salons et tables dehors, face à la Route des Pêches.",
-    caption: "La terrasse, à l'heure pleine du jour.",
-    linkLabel: "Voir les terrasses",
-    href: "/terrasse",
-    scope: "nubi-jour nubi-terrasse",
-    surface: "bg-blanc text-encre",
-    joint: "border-noir/10",
-    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
-    fallback: TERRACE_GALLERY,
-    /* Six cadres, trois rangées de douze colonnes, et le grand cadre change
-       de côté d'une rangée à l'autre : la mosaïque s'ouvre à gauche et se
-       referme en deux moitiés égales. */
-    cells: [
-      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
-      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
-      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
-    ],
-    heading: { title: "Le dehors", accent: "en plein jour." },
-  },
-  {
-    space: "RESTAURANT",
-    number: "02",
-    id: "table",
-    title: "Le restaurant gastronomique",
-    line: "Les assiettes circulent, les tablées se remplissent, les fleurs tiennent la salle.",
-    caption: "Une table du restaurant, dressée pour la soirée.",
-    linkLabel: "Voir le restaurant",
-    href: "/restaurant",
-    scope: "nubi-jour nubi-table",
-    surface: "bg-blanc text-encre",
-    joint: "border-noir/10",
-    cellule: "bg-noir-profond border-noir/10 hover:border-metal",
-    fallback: TABLE_GALLERY,
-    /* La même trame, renversée : le grand cadre ouvre à droite, la rangée
-       du milieu le porte à gauche, la dernière se partage en deux. */
-    cells: [
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-1 aspect-[3/4] md:col-span-8 md:aspect-[16/10]",
-      "col-span-2 aspect-[4/3] md:col-span-8 md:aspect-[16/10]",
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-1 aspect-[3/4] md:col-span-6 md:aspect-[4/3]",
-      "col-span-2 aspect-[4/3] md:col-span-6 md:aspect-[4/3]",
-    ],
-    heading: { title: "La table", accent: "et le partage." },
-  },
-  {
-    space: "BOITE",
-    number: "03",
-    id: "nuit",
-    title: "La boîte de nuit",
-    line: "Néons, comptoir et silhouettes : la dernière heure du lieu n'appartient plus au soleil.",
-    caption: "La piste et son comptoir, au milieu de la nuit.",
-    linkLabel: "Voir la boîte de nuit",
-    href: "/club",
-    scope: "nubi-club",
-    /* La dernière bande descend sur la nuit du lieu : la page tient sa
-       promesse de traversée, et le néon de la boîte retrouve son fond. */
-    surface: "bg-noir text-ivoire",
-    joint: "border-ivoire/10",
-    cellule: "bg-noir-profond border-ivoire/15 hover:border-or",
-    fallback: NIGHT_GALLERY,
-    /* Une seule grande image ouvre la nuit sur toute la largeur, puis une
-       rangée de trois, puis deux moitiés : la bande s'ouvre et se ferme. */
-    cells: [
-      "col-span-2 aspect-[4/3] md:col-span-12 md:aspect-[21/9]",
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-[3/4]",
-      "col-span-2 aspect-[4/3] md:col-span-4 md:aspect-[3/4]",
-      "col-span-1 aspect-square md:col-span-6 md:aspect-[4/3]",
-      "col-span-1 aspect-square md:col-span-6 md:aspect-[4/3]",
-    ],
-    heading: { title: "La nuit", accent: "jusqu'au bout." },
-  },
-];
+  for (let rang = 0; rang < plusLongue; rang += 1) {
+    for (const liste of listes) {
+      const src = liste[rang];
 
-/* Un album de la base répond à son cadre par le type d'espace ; s'il n'en
-   porte pas, l'ordre de position suffit, parce que le seed suit la visite. */
-function photosDeAlbum(
-  album: ApiGalleryAlbum | undefined,
-  bandeau: Bandeau
-): Photo[] {
-  const db = (album?.images ?? [])
-    .slice()
-    .sort((left, right) => left.position - right.position)
-    .map((image) => ({
-      src: image.media?.url ?? "",
-      alt: image.alt,
-      caption: image.caption,
-    }))
-    .filter((photo) => photo.src !== "");
-
-  if (db.length > 0) {
-    return db;
+      if (src) {
+        planche.push(src);
+      }
+    }
   }
 
-  /* Sans réponse de l'API, le repli local tient la grille : mêmes fichiers
-     que le seed, même ordre, aucune case vide. */
-  return bandeau.fallback.map((src) => ({ src, alt: null, caption: null }));
+  return planche;
+})();
+
+const PHOTOS_DE_REPLI: Photo[] = REPLI.map((src) => ({
+  src,
+  alt: null,
+  caption: null,
+}));
+
+/* --- La trame ---
+   Trois gabarits de rangée, chacun sommant douze colonnes. La dernière rangée
+   partage ce qui reste : [12] pour une image, [6, 6] pour deux, [4, 4, 4]
+   pour trois. */
+
+const RANGEES = [
+  [6, 3, 3],
+  [3, 3, 3, 3],
+  [3, 3, 6],
+] as const;
+
+/* La largeur ET l'aspect de chaque colonne. L'aspect est choisi pour que
+   toutes les cellules d'une rangée rendent la même hauteur (3/8 de la
+   largeur de la planche) : la mosaïque ne se crénèle pas. Au portable, la
+   même largeur passe sur deux colonnes quand elle est large, sur une quand
+   elle est étroite. */
+const CADRES: Record<number, { mobile: string; desktop: string }> = {
+  12: {
+    mobile: "col-span-2 aspect-[4/3]",
+    desktop: "md:col-span-12 md:aspect-[8/3]",
+  },
+  8: {
+    mobile: "col-span-2 aspect-[16/10]",
+    desktop: "md:col-span-8 md:aspect-[16/9]",
+  },
+  6: {
+    mobile: "col-span-2 aspect-[16/10]",
+    desktop: "md:col-span-6 md:aspect-[4/3]",
+  },
+  4: {
+    mobile: "col-span-2 aspect-[16/10]",
+    desktop: "md:col-span-4 md:aspect-[8/9]",
+  },
+  3: {
+    mobile: "col-span-1 aspect-[4/5]",
+    desktop: "md:col-span-3 md:aspect-[2/3]",
+  },
+};
+
+function partage(reste: number): number[] {
+  if (reste <= 0) {
+    return [];
+  }
+
+  if (reste === 1) {
+    return [12];
+  }
+
+  if (reste === 2) {
+    return [6, 6];
+  }
+
+  return Array.from({ length: reste }, () => 12 / reste);
 }
 
-function bandeauxFromApi(albums: ApiGalleryAlbum[]): BandeAffichee[] {
-  const parPosition = [...albums].sort((left, right) => left.position - right.position);
+function cadres(total: number): string[] {
+  const colonnes: number[] = [];
+  let rang = 0;
 
-  return BANDEAUX.map((bandeau, index) => {
-    const album =
-      parPosition.find((candidate) => candidate.space?.type === bandeau.space) ??
-      parPosition[index];
+  while (colonnes.length < total) {
+    const gabarit = RANGEES[rang % RANGEES.length];
+    const reste = total - colonnes.length;
 
-    return {
-      ...bandeau,
-      title: album?.title ?? bandeau.title,
-      line: album?.description ?? bandeau.line,
-      photos: photosDeAlbum(album, bandeau),
-    };
+    if (gabarit.length <= reste) {
+      colonnes.push(...gabarit);
+    } else {
+      colonnes.push(...partage(reste));
+    }
+
+    rang += 1;
+  }
+
+  return colonnes.map((span) => {
+    const cadre = CADRES[span];
+
+    return `${cadre.mobile} ${cadre.desktop}`;
   });
 }
 
-/* Le type de `photos` vient du map ci-dessus, pas du `Bandeau` de littéral. */
-type BandeAffichee = Bandeau & { photos: Photo[] };
+/* --- Les photos de la base, dévidées ---
+   Les albums se lisent dans leur ordre de publication, leurs images dans leur
+   position, puis les files s'alternent rang par rang. */
+function photosDeLaGalerie(albums: ApiGalleryAlbum[]): Photo[] {
+  const files = [...albums]
+    .sort((gauche, droite) => gauche.position - droite.position)
+    .map((album) =>
+      (album.images ?? [])
+        .slice()
+        .sort((gauche, droite) => gauche.position - droite.position)
+        .map((image) => ({
+          src: image.media?.url ?? "",
+          alt: image.alt,
+          caption: image.caption,
+        }))
+        .filter((photo) => photo.src !== "")
+    )
+    .filter((file) => file.length > 0);
+
+  if (files.length === 0) {
+    return PHOTOS_DE_REPLI;
+  }
+
+  const planche: Photo[] = [];
+  const plusLongue = Math.max(...files.map((file) => file.length));
+
+  for (let rang = 0; rang < plusLongue; rang += 1) {
+    for (const file of files) {
+      const photo = file[rang];
+
+      if (photo) {
+        planche.push(photo);
+      }
+    }
+  }
+
+  return planche;
+}
 
 export default function GaleriePage() {
-  const [bandes, setBandes] = useState<BandeAffichee[]>(bandeauxFromApi([]));
+  const [photos, setPhotos] = useState<Photo[]>(PHOTOS_DE_REPLI);
 
-  /* L'ouverture est un couple (bande, image) : la glissière reste dans
-     l'album clicqué, on ne mélange pas le jour et la piste. */
-  const [ouverture, setOuverture] = useState<{
-    bande: number;
-    index: number;
-  } | null>(null);
+  /* L'ouverture n'est plus un couple (bande, image) : il n'y a plus de bandes.
+     C'est le rang dans la planche, et la glissière fait le tour de la planche. */
+  const [ouverture, setOuverture] = useState<number | null>(null);
 
   const dialogueRef = useRef<HTMLDivElement | null>(null);
   const boutonFermerRef = useRef<HTMLButtonElement | null>(null);
@@ -231,7 +209,7 @@ export default function GaleriePage() {
     fetchGallery()
       .then((albums) => {
         if (!annule) {
-          setBandes(bandeauxFromApi(albums));
+          setPhotos(photosDeLaGalerie(albums));
         }
       })
       .catch(() => {
@@ -243,9 +221,9 @@ export default function GaleriePage() {
     };
   }, []);
 
-  const ouvrir = (bande: number, index: number, source: HTMLButtonElement) => {
+  const ouvrir = (index: number, source: HTMLButtonElement) => {
     declencheurRef.current = source;
-    setOuverture({ bande, index });
+    setOuverture(index);
   };
 
   const fermer = useCallback(() => {
@@ -253,30 +231,29 @@ export default function GaleriePage() {
     declencheurRef.current?.focus();
   }, []);
 
-  const avancer = useCallback((pas: number) => {
-    setOuverture((courante) => {
-      if (!courante) {
-        return courante;
-      }
-
-      const total = bandes[courante.bande]?.photos.length ?? 0;
+  const avancer = useCallback(
+    (pas: number) => {
+      const total = photos.length;
 
       if (total === 0) {
-        return courante;
+        return;
       }
 
-      return { ...courante, index: (courante.index + pas + total) % total };
-    });
-  }, [bandes]);
+      setOuverture((courante) =>
+        courante === null ? courante : (courante + pas + total) % total
+      );
+    },
+    [photos]
+  );
 
-  /* Clavier et défilement : Échap ferme, les flèches glissent dans l'album,
+  /* Clavier et défilement : Échap ferme, les flèches glissent dans la planche,
      la Tab reste dans la fenêtre, et la page derrière ne bouge plus. */
   useEffect(() => {
-    if (!ouverture) {
+    if (ouverture === null) {
       return;
     }
 
-    const total = bandes[ouverture.bande]?.photos.length ?? 1;
+    const total = photos.length || 1;
 
     const auClavier = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -288,9 +265,7 @@ export default function GaleriePage() {
       if (event.key === "ArrowRight") {
         event.preventDefault();
         setOuverture((courante) =>
-          courante
-            ? { ...courante, index: (courante.index + 1) % total }
-            : courante
+          courante === null ? courante : (courante + 1) % total
         );
         return;
       }
@@ -298,9 +273,7 @@ export default function GaleriePage() {
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         setOuverture((courante) =>
-          courante
-            ? { ...courante, index: (courante.index - 1 + total) % total }
-            : courante
+          courante === null ? courante : (courante - 1 + total) % total
         );
         return;
       }
@@ -347,158 +320,94 @@ export default function GaleriePage() {
       document.removeEventListener("keydown", auClavier);
       document.body.style.overflow = derriere;
     };
-  }, [ouverture, bandes, fermer]);
+  }, [ouverture, photos, fermer]);
 
-  const bandeOuverte = ouverture ? bandes[ouverture.bande] : null;
-  const photoOuverte =
-    bandeOuverte && ouverture
-      ? bandeOuverte.photos[ouverture.index] ?? null
-      : null;
-
-  const totalImages = bandes.reduce((somme, bande) => somme + bande.photos.length, 0);
+  const photoOuverte = ouverture === null ? null : photos[ouverture] ?? null;
+  const trame = cadres(photos.length);
 
   return (
-    <main className="nubi-jour bg-blanc text-encre">
+    <main className="nubi-nuit bg-noir text-ivoire">
       <PageHero
         image={NUBI_IMAGES.exterieurSoiree}
         alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
         eyebrow="Cotonou · Galerie"
         title="Le lieu,"
         accent="en images."
-        lead="Trois albums pris ici, dans l'ordre de la visite : le dehors, la table, puis la piste."
-        cta="Les trois albums"
-        ctaHref="#dehors"
+        lead="Toutes les photos du lieu, prises ici, dans une seule planche."
+        cta="Voir les images"
+        ctaHref="#galerie"
         tone="lumiere"
-        /* ORDRE DU 2026-10-28 — « fais le sur galerie aussi », après `/carte` et
-           « À la une », puis « retire la barre … sur a la une et gallerie
-           aussi » : la traversée s'ouvre comme les deux autres frontons montés
-           haut — bloc centré sur sa réserve de 232 px, bande qui tombe du bord
-           d'en haut (le ciel de cette soirée est déjà noir), porte des albums
-           centrée sous le titre. SA LIGNE DE PIED EST RETIRÉE : « Cotonou · 31
-           images » et « Cliquer pour agrandir » se lisent déjà dans le pied de
-           la maison et sur les cadres eux-mêmes. */
         texte="haut"
       />
 
       {/* =========================================================
-          LES TROIS BANDES — la traversée
+          LA PLANCHE — une seule section, que des photos
 
-          ORDRE DU 2026-10-29 — « retire ca sur la page de gallerie : NUBI ·
-          Trois albums / Du jour à la piste … 0110 images … 0311 images La
-          boîte de nuit. et redesign la page de gallerie. » Le sommaire de
-          trois cartes est donc retiré : il annonçait trois descentes qui
-          sont juste en dessous, et ses cartes s'écrivaient en ivoire de nuit
-          sur le blanc (les numéros seuls étaient visibles, les titres non).
-
-          Ce qui le remplace : chaque bande porte sa propre ouverture —
-          surtitre, titre, propos, porte, centrés — puis sa mosaïque
-          asymétrique de SIX cadres alternée d'une bande à l'autre (grand
-          cadre à gauche, puis à droite, puis bandeau large). Les albums de
-          la base comptent dix et onze images : les six premières se
-          montrent, la fenêtre les fait toutes défiler.
-
-          ET LA DESCENTE SE VOIT ENFIN : les terrasses et la table restent
-          sur le blanc de la marque, la boîte prend sa nuit. Le commentaire
-          d'en-tête de la page promettait ce passage « par les couleurs » ;
-          il n'avait jamais eu lieu, les trois bandes étaient blanches. Ici
-          la dernière bande passe sur `bg-noir`, son néon tient 4,9 et
-          l'argent 14 — rien n'est teinté, c'est la portée du lieu.
+          Le compteur seul oriente : « 33 images du lieu ». Aucun titre de
+          chapitre, aucun propos, aucune porte de sortie. Les images de la
+          terrasse, de la table et de la nuit se suivent en alternance.
       ========================================================= */}
 
-      {bandes.map((bande, index) => (
-        <section
-          key={bande.id}
-          id={bande.id}
-          className={`relative scroll-mt-24 border-t border-ivoire/10 py-24 md:py-32 ${bande.scope} ${bande.surface}`}
-        >
-          <div className="nubi-shell">
-            <div className="flex flex-col items-center text-center">
-              <SectionHeading
-                eyebrow={`${bande.number} / ${bande.title} · ${bande.photos.length} images`}
-                title={bande.heading.title}
-                accent={bande.heading.accent}
-                tone="or"
-                align="center"
-              />
+      <section
+        id="galerie"
+        className="scroll-mt-24 px-6 pb-28 pt-16 md:px-10 md:pb-40 md:pt-24"
+      >
+        <div className="nubi-shell">
+          <p className="mb-10 text-center text-[10px] uppercase tracking-[0.28em] text-metal md:mb-14">
+            {photos.length} images du lieu
+          </p>
 
-              <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/70">
-                {bande.line}
-              </p>
-
-              <div className="mt-8 flex justify-center">
-                <UnderlineLink href={bande.href}>
-                  {bande.linkLabel}
-                </UnderlineLink>
-              </div>
-            </div>
-
-            <div className="mt-14 grid grid-cols-2 gap-3 md:mt-16 md:grid-cols-12 md:gap-4">
-              {bande.photos.slice(0, bande.cells.length).map((photo, photoIndex) => (
-                <button
-                  key={`${bande.id}-${photo.src}-${photoIndex}`}
-                  type="button"
-                  onClick={(event) => ouvrir(index, photoIndex, event.currentTarget)}
-                  aria-label={`Agrandir : ${photo.alt ?? `${bande.title}, image ${photoIndex + 1}`}`}
-                  className={`group relative overflow-hidden border transition-colors duration-500 ${bande.cellule} ${
-                    bande.cells[photoIndex]
-                  }`}
-                >
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt ?? `${bande.title} — image ${photoIndex + 1} sur ${bande.photos.length}`}
-                    fill
-                    sizes="(min-width: 768px) 55vw, 90vw"
-                    className="nubi-photo nubi-crop-centre transition duration-1000 hover:scale-[1.04]"
-                  />
-                </button>
-              ))}
-            </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
+            {photos.map((photo, index) => (
+              <button
+                key={`${photo.src}-${index}`}
+                type="button"
+                onClick={(event) => ouvrir(index, event.currentTarget)}
+                aria-label={`Agrandir : ${photo.alt ?? `image ${index + 1} sur ${photos.length}`}`}
+                className={`group relative overflow-hidden border border-ivoire/10 bg-noir-profond transition-colors duration-500 hover:border-or/60 ${trame[index]}`}
+              >
+                <Image
+                  src={photo.src}
+                  alt={
+                    photo.alt ??
+                    `Galerie du NUBI — image ${index + 1} sur ${photos.length}`
+                  }
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="nubi-photo nubi-crop-centre transition duration-1000 hover:scale-[1.04]"
+                />
+              </button>
+            ))}
           </div>
-        </section>
-      ))}
-
-      {/* =========================================================
-          LA FIN DE LA DESCENTE
-      ========================================================= */}
-
-      {/* La sortie de la galerie n'est pas une réservation — elle est déjà
-          dans le header et dans le pied : c'est le lieu même qu'elle propose,
-          puisque toute la page dit « pris ici ». */}
-      <ReserveBanner
-        eyebrow="NUBI · Cotonou"
-        title="Les images"
-        accent="attendent sur place."
-        lead="Le jour ne tient pas sur un écran, la nuit non plus. Venez voir la terrasse à l'heure pleine, la salle en service et la piste à son heure."
-        cta="Nous trouver"
-        ctaHref="/contact"
-      />
+        </div>
+      </section>
 
       {/* =========================================================
           LA FENÊTRE — une image, sa bande de texte, rien dessus
       ========================================================= */}
 
-      {ouverture && bandeOuverte && photoOuverte && (
+      {ouverture !== null && photoOuverte && (
         <div
           ref={dialogueRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`${bandeOuverte.title} — image ${ouverture.index + 1} sur ${bandeOuverte.photos.length}`}
+          aria-label={`Galerie — image ${ouverture + 1} sur ${photos.length}`}
           className="
             fixed inset-0 z-[90] flex flex-col
             nubi-nuit bg-noir/97 text-ivoire
             backdrop-blur-xl
           "
         >
-          {/* Bandeau du haut : l'album, le compteur, la sortie. */}
+          {/* Bandeau du haut : la galerie, le compteur, la sortie. */}
           <div className="flex shrink-0 items-center justify-between gap-6 border-b border-ivoire/10 px-6 py-5 md:px-10">
             <span className="flex items-baseline gap-4 text-[9px] uppercase tracking-[0.28em] text-metal">
-              {bandeOuverte.number}
-              <span className="text-ivoire/70">{bandeOuverte.title}</span>
+              Galerie
+              <span className="text-ivoire/70">NUBI</span>
             </span>
 
             <div className="flex items-center gap-6">
               <span className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
-                {ouverture.index + 1} / {bandeOuverte.photos.length}
+                {ouverture + 1} / {photos.length}
               </span>
 
               <button
@@ -521,7 +430,7 @@ export default function GaleriePage() {
               src={photoOuverte.src}
               alt={
                 photoOuverte.alt ??
-                `${bandeOuverte.title} — image ${ouverture.index + 1} sur ${bandeOuverte.photos.length}`
+                `Galerie du NUBI — image ${ouverture + 1} sur ${photos.length}`
               }
               fill
               sizes="100vw"
@@ -532,7 +441,7 @@ export default function GaleriePage() {
           {/* Bandeau du bas : la légende et la glissière. */}
           <div className="flex shrink-0 flex-col gap-5 border-t border-ivoire/10 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10">
             <p className="max-w-xl text-sm leading-7 text-ivoire/70">
-              {photoOuverte.caption ?? bandeOuverte.caption}
+              {photoOuverte.caption ?? photoOuverte.alt ?? "NUBI · Cotonou"}
             </p>
 
             <div className="flex items-center gap-3">

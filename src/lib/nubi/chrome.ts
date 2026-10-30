@@ -214,3 +214,72 @@ export function porteeSurFronton(chemin: string): string | null {
 
   return cle ? PORTEES_SUR_FRONTON[cle] : null;
 }
+
+/* =========================================================
+   LE PIED QUE LA MÊME PHOTOGRAPHIE TRAVERSE
+========================================================= */
+
+/* Ordre du 2026-10-30 — « met le footer en fond de la photo du hero », rendu
+   pour la page du restaurant gastronomique seul.
+
+   La bande de tête avait ouvert ce chemin le 2026-10-29 (« met la photo du
+   hero en fond du header ») : sur les routes listées là-haut, le chrome ne se
+   peint pas, la photographie le traverse. Ici c'est le PIED qui la traverse,
+   et il ne peut le faire qu'à une condition — que la page finisse sur la même
+   image qu'elle commence. Une seule la finit dessus aujourd'hui : `/restaurant`,
+   dépouillée de ses quatre bandes le 2026-10-29, qui n'est plus qu'un fronton.
+   Sur les dix autres routes, le pied ferme une page de pierre et garde son
+   papier.
+
+   LA VALEUR N'EST PAS DÉDUITE, ELLE EST MESURÉE. Le cadre se rend en
+   `object-cover` centré, et depuis le même ordre il porte la réserve du pied :
+   `min-h-[calc(92vh + 88px)]` plus `lg:pb-[360px]`, soit 1 276 px rendus à
+   1 440 × 900, 1 110 à 1 280 × 720 et 1 155 à 1 024 × 768 (`tmp-check/pied-hero.mjs`).
+   La bande que le pied occupe est donc le dernier tiers de ce cadre, coupé aux
+   trois colonnes de sa grille — marque, horaires, contact —, glyphe exclu, à la
+   médiane, plancher de la maison à 4,5 (`tmp-check/pied-photo.mjs`, largeurs
+   passées en `CADRES`) :
+
+   · `evenement-decor-fleurs`, LE CADRE RENDERU — la nappe et le service rendent
+     L 0,233 à gauche, 0,307 au centre, 0,343 à droite : l'ENCRE y lit 5,4 à
+     1 440, 5,2 à 1 280, 4,5 à 1 024. L'ivoire n'y lirait que 2,7 à 3,0. La
+     bande est donc tenue, et le pied s'écrit d'encre.
+   · Le CADRE NE CHANGE PAS. `evenement-grande-table` avait été pressenti quand
+     la mesure se faisait à 916 px de haut, sans la réserve ; rendue à la
+     géométrie neuve, elle relève le pied (encre 7,7) mais défait le bandeau du
+     haut, dont la colonne du milieu monte à L 0,074 — ivoire 8,5 à la médiane
+     et 2,1 dans ses pixels les plus clairs — parce que le portrait 1 200 × 1 800
+     ne montre plus que 59 % de sa largeur à 1 440. Une photographie qui porte
+     le pied ne peut pas ôter la nuit au bandeau : la maison garde la sienne.
+   · Le bandeau du haut est REMESURÉ SUR LE CADRE NEUF, et il n'a pas bougé :
+     L 0,000 à 0,002 sur ses trois zones, ivoire 20,3 à 1 440 comme à 1 280,
+     20,5 à 1 024. La loi du 2026-10-29 tient sous la réserve du 2026-10-30.
+
+   LA PASSE NE SE FAIT QU'À `lg`, ET C'EST UNE MESURE. Sous 1 024 le pied rend
+   531 px à 768 et 722 px à 390 ; une image de 1 800 × 1 200 qui les porterait
+   sur un cadre de 390 devrait se recadrer sur les 295 px du milieu — la scène
+   n'y serait plus. Sous ce seuil le pied garde donc le papier de sa page, et la
+   page mobile reste exactement ce qu'elle était.
+
+   LE PIED TRAVERSE LA PHOTOGRAPHIE EN ÉCRITURE D'ENCRE : la portée est celle du
+   jour, amputée de sa peinture. `nubi-jour` reste posé — c'est lui qui rend
+   `--nubi-marque` à l'aplomb d'encre et les rôles à leur valeur de jour. Cette
+   chaîne est la portée DECLARÉE ; Tailwind lit ses classes à l'écriture des
+   fichiers et ne les compose pas à l'exécution, aussi `Footer` la rend-il en
+   reprenant la pierre de la page et en lui ôtant son fond au palier `lg`
+   (`lg:bg-transparent`, `lg:border-transparent`) — même valeur lue, deux
+   écritures. */
+const PIEDS_SUR_PHOTO: Record<string, string> = {};
+
+/**
+ * La portée que le pied prend de la photographie qu'il traverse, ou `null`
+ * quand le pied ferme une page de pierre. Même lecture que `porteeChrome` :
+ * plus longue clé gagnante.
+ */
+export function porteePiedSurPhoto(chemin: string): string | null {
+  const cle = Object.keys(PIEDS_SUR_PHOTO)
+    .filter((route) => chemin === route || chemin.startsWith(`${route}/`))
+    .sort((a, b) => b.length - a.length)[0];
+
+  return cle ? PIEDS_SUR_PHOTO[cle] : null;
+}

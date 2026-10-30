@@ -180,6 +180,11 @@ export type ApiNews = {
   featured: boolean;
   eventStartAt: string | null;
   eventEndAt: string | null;
+  /* La jauge d'une soirée qui prend des inscriptions (null = pas de limite).
+     `registeredGuests` n'arrive que sur la fiche (`/api/news/<slug>`), qui la
+     calcule en base ; la liste n'additionne rien. */
+  registrationCapacity: number | null;
+  registeredGuests?: number;
   publishedAt: string | null;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   image: ApiMedia;

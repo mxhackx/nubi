@@ -1,0 +1,296 @@
+"use client";
+
+import Link from "next/link";
+import { use, useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { ApiError, fetchNewsBySlug, type ApiNews } from "@/lib/nubi/api";
+import { placesRestantes, surInscription } from "@/lib/nubi/inscriptions";
+import { toEventDetail, type EventDetail } from "@/lib/nubi/rendez-vous";
+import { FaitsDuRendezVous } from "../../../components/lieu-extraits";
+import { InscriptionEvenement } from "../../../components/inscription-evenement";
+import {
+  Cta,
+  Display,
+  Eyebrow,
+  PageHero,
+} from "../../../components/nubi-ui";
+
+/* -------------------------------------------------------------------------- */
+/*                          L'INSCRIPTION D'UN RENDEZ-VOUS                     */
+/* -------------------------------------------------------------------------- */
+
+/* ORDRE DU 2026-10-30 — « pour l'inscription je préfère une page distincte
+   d'inscription ». Le formulaire quitte la fiche du rendez-vous : la fiche
+   montre la soirée et ouvre cette porte, cette page tient la liste des noms.
+
+   CE QUE LA PAGE GARDE COMMUN AVEC LA FICHE : le même détail mis en forme
+   (`toEventDetail`) et la même bande de faits. Deux écritures d'une même
+   soirée sur deux pages étaient deux occasions de se contredire sur une heure.
+
+   POURQUOI UN FRONTON ICI : la table de portée de `chrome.ts` dit
+   `/events` en bande de tête mesurée — le bandeau du haut devient transparent
+   et pose ses écritures sur la page. Une route sous `/events/…` hérite de
+   cette portée, donc son sommet doit être une photographie sombre ; sans
+   `PageHero`, le header disparaîtrait dans le blanc de la marque.
+
+   LA RÈGLE D'OUVERTURE EST REJOUÉE ICI, PAS HÉRITÉE : `surInscription` juge la
+   rubrique et la date, et la route d'enregistrement la rejoue de son côté (409).
+   Une page atteinte par une URL collée sur une soirée qui ne prend pas de noms
+   le dit, et rend la main à la fiche. */
+
+/* -------------------------------------------------------------------------- */
+/*                              ÉTATS ATTENDUS                                */
+/* -------------------------------------------------------------------------- */
+
+function Chargement() {
+  return (
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
+      <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-36 md:py-44">
+        <div className="h-3 w-32 bg-ivoire/10" />
+        <div className="mt-8 h-16 w-2/3 bg-ivoire/10" />
+        <div className="mt-16 h-3 w-1/2 bg-ivoire/10" />
+      </section>
+    </main>
+  );
+}
+
+function Message({
+  message,
+  slug,
+}: {
+  message: string;
+  slug: string;
+}) {
+  return (
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
+      <section className="nubi-shell py-24">
+        <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+          {message}
+        </p>
+
+        <Link
+          href={`/events/${slug}`}
+          className="mt-8 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:text-or"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Retour au rendez-vous
+        </Link>
+      </section>
+    </main>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              INSCRIPTION PAGE                                */
+/* -------------------------------------------------------------------------- */
+
+export default function InscriptionPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = use(params);
+
+  const [event, setEvent] = useState<EventDetail | null>(null);
+  /* La donnée brute, gardée à côté du détail mis en forme : la règle
+     d'ouverture et la jauge se lisent sur les colonnes, pas sur les chaînes. */
+  const [source, setSource] = useState<ApiNews | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchNewsBySlug(slug)
+      .then((news) => {
+        if (!cancelled) {
+          setSource(news);
+          setEvent(toEventDetail(news));
+        }
+      })
+      .catch((reason: unknown) => {
+        if (cancelled) return;
+
+        const message =
+          reason instanceof Error ? reason.message : "Erreur inattendue.";
+
+        if (reason instanceof ApiError && message.includes("introuvable")) {
+          setMissing(true);
+          return;
+        }
+
+        setError(message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (missing) {
+    return (
+      <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
+        <section className="nubi-shell py-24">
+          <Eyebrow className="mb-8">Inscription</Eyebrow>
+
+          <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em]">
+            Ce rendez-vous est <span className="text-or">passé.</span>
+          </h1>
+
+          <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/50">
+            Cette actualité n&apos;est plus publiée, et sa liste de noms est
+            fermée. Tous les rendez-vous du NUBI restent visibles sur la page
+            à la une.
+          </p>
+
+          <Link
+            href="/events"
+            className="nubi-bouton nubi-bouton-fruste mt-10 inline-flex items-center gap-3 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
+          >
+            <ArrowLeft size={14} />
+            Tous les événements
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
+  if (error) return <Message message={error} slug={slug} />;
+  if (!event) return <Chargement />;
+
+  const inscriptionOuverte = source ? surInscription(source) : false;
+
+  /* La jauge est celle du formulaire : `placesRestantes` est le calcul que la
+     route applique, et le compteur se lit dans le champ même du formulaire. */
+  const places = placesRestantes(
+    source?.registrationCapacity ?? null,
+    source?.registeredGuests ?? 0,
+  );
+
+  return (
+    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
+      <PageHero
+        image={event.heroImage}
+        alt={`L'image de l'événement « ${event.title} » au NUBI`}
+        eyebrow={`Inscription · ${event.date}`}
+        title={event.title}
+        lead={event.subtitle}
+        cta="Poser un nom"
+        ctaHref="#formulaire"
+        footer={
+          <>
+            <Link
+              href={`/events/${event.slug}`}
+              className="flex items-center gap-2 transition-colors hover:text-or"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Retour au rendez-vous
+            </Link>
+
+            <span>{event.time}</span>
+          </>
+        }
+      />
+
+      {/* LES FAITS — la bande est la primitive de la fiche, telle quelle : la
+          date, les horaires, la durée et le lieu de la soirée pour laquelle on
+          laisse son nom. Elle se lit avant la saisie, jamais après. */}
+      <FaitsDuRendezVous
+        date={event.date}
+        time={event.time}
+        duration={event.duration}
+        location={event.location}
+        space={event.spaceName}
+      />
+
+      {/* LE FORMULAIRE — la page n'a qu'une saisie, elle est son objet : ni
+          rangée d'arguments ni bandeau de sortie. L'ancre `#formulaire` est la
+          porte du fronton. */}
+      {inscriptionOuverte && source ? (
+        <section
+          id="formulaire"
+          className="nubi-shell scroll-mt-24 border-b border-ivoire/10 py-24 md:py-32"
+        >
+          <div className="mx-auto max-w-3xl">
+            <div className="flex flex-col items-center text-center">
+              <Eyebrow className="justify-center">Inscription</Eyebrow>
+
+              <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                Posez
+                <br />
+                <span className="text-or">un nom.</span>
+              </h2>
+
+              <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                Le nombre de convives nous suffit pour tenir la table.
+                L&apos;équipe vous rappelle sur le numéro laissé pour confirmer
+                la soirée.
+              </p>
+            </div>
+
+            <div className="mt-14 border-t border-ivoire/10 pt-10">
+              <InscriptionEvenement
+                slug={source.slug}
+                avecNote
+                capacite={source.registrationCapacity}
+                inscrits={source.registeredGuests ?? 0}
+              />
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* FERMETURE — la soirée est passée, ou sa rubrique n'a jamais pris de
+           noms. Le formulaire ne s'affiche pas pour être refusé : la page le
+           dit et rouvre la fiche. La jauge reste lue (`places`) pour que la
+           phrase ne contredise pas une table pleine. */
+        <section className="nubi-shell border-b border-ivoire/10 py-24 md:py-32">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <Eyebrow className="justify-center">Inscription</Eyebrow>
+
+            <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+              {places.complet ? (
+                <>
+                  La table
+                  <br />
+                  <span className="text-or">est prise.</span>
+                </>
+              ) : (
+                <>
+                  Les noms ne
+                  <br />
+                  <span className="text-or">sont plus ouverts.</span>
+                </>
+              )}
+            </h2>
+
+            <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+              {places.complet
+                ? `Les ${places.capacite} places de cette soirée sont prises.`
+                : `« ${event.title} » n${
+                    event.title.startsWith("L") ? "e" : ""
+                  } prend pas de liste : on y entre, on ne s${
+                    event.title.startsWith("L") ? "y" : "'"
+                  }inscrit pas.`}{" "}
+              Le rendez-vous reste visible, et les autres soirées du lieu
+              aussi.
+            </p>
+
+            <Cta href={`/events/${event.slug}`} className="mt-10">
+              Retour au rendez-vous
+            </Cta>
+          </div>
+        </section>
+      )}
+
+      {/* La porte du bas est la même que celle du fronton, et elle ne se
+          redit donc pas une seconde fois : la bande de clôture est portée par
+          `Display` seul, sans plaque. */}
+      <section className="nubi-shell py-10">
+        <Display as="p" className="text-sm leading-7 text-ivoire/50">
+          L&apos;équipe vous rappelle sur le numéro laissé. Rien ne se paie à
+          l&apos;inscription.
+        </Display>
+      </section>
+    </main>
+  );
+}

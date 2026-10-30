@@ -1,15 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   CalendarDays,
-  ChevronDown,
   Clock3,
-  Search,
-  X,
 } from "lucide-react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
@@ -17,12 +13,12 @@ import {
   type ApiNews,
   type SpaceType,
 } from "@/lib/nubi/api";
+import { surInscription } from "@/lib/nubi/inscriptions";
 import {
   Display,
   Eyebrow,
   LogoDeMarque,
   PageHero,
-  ReserveBanner,
   SectionHeading,
 } from "../components/nubi-ui";
 
@@ -100,6 +96,7 @@ type EventItem = {
      est derrière nous. Faute d'horaire, elle reste au calendrier. */
   passed: boolean;
   startsAt: number;
+  canRegister: boolean;
 };
 
 /* Les libellés des lieux viennent du même ordre que la carte des univers :
@@ -144,40 +141,9 @@ function toEventItem(news: ApiNews): EventItem {
     featured: news.featured,
     passed: finale ? finale.getTime() < Date.now() : false,
     startsAt: startsAt ? startsAt.getTime() : date ? date.getTime() : 0,
+    canRegister: surInscription(news),
   };
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                CATEGORIES                                  */
-/* -------------------------------------------------------------------------- */
-
-const categoryFilters = [
-  { value: "all", label: "Toutes les catégories" },
-  { value: "sunset", label: "Sunset" },
-  { value: "live", label: "Live" },
-  { value: "dining", label: "Dining" },
-  { value: "private", label: "Private" },
-  { value: "special", label: "Special" },
-];
-
-const placeFilters: { value: string; label: string }[] = [
-  { value: "all", label: "Tous les lieux" },
-  ...(Object.keys(PLACE_LABELS) as SpaceType[]).map((place) => ({
-    value: place,
-    label: PLACE_LABELS[place],
-  })),
-];
-
-const weekdayFilters = [
-  { value: "all", label: "Tous les jours" },
-  { value: "Lundi", label: "Lundi" },
-  { value: "Mardi", label: "Mardi" },
-  { value: "Mercredi", label: "Mercredi" },
-  { value: "Jeudi", label: "Jeudi" },
-  { value: "Vendredi", label: "Vendredi" },
-  { value: "Samedi", label: "Samedi" },
-  { value: "Dimanche", label: "Dimanche" },
-];
 
 /* -------------------------------------------------------------------------- */
 /*                                EVENT CARD                                  */
@@ -185,63 +151,79 @@ const weekdayFilters = [
 
 function EventCard({ event }: { event: EventItem }) {
   return (
-    <Link href={`/events/${event.slug}`} className="group block">
-      <article>
-        <div className="relative aspect-[4/3] overflow-hidden bg-noir-profond">
-          <img
-            src={event.image}
-            alt={event.title}
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-          />
+    <div className="group block h-full">
+      <article className="flex h-full flex-col justify-between border border-encre/12 bg-white overflow-hidden transition-all duration-300 hover:border-or/60 hover:shadow-md">
+        <div>
+          <Link
+            href={`/events/${event.slug}`}
+            className="relative block aspect-[4/3] overflow-hidden bg-noir-profond"
+          >
+            <img
+              src={event.image}
+              alt={event.title}
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
 
-          {/* La date se suffit de la bande du bas : le `brightness-[0.8]` +
-              `saturate-[0.8]` et le voile plein cadre éteignaient l'affiche
-              d'une soirée sur une page de jour. */}
-          <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-noir via-noir/70 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-noir via-noir/70 to-transparent" />
 
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
-            <div className="flex items-end gap-2">
-              <span className="font-revolve text-5xl leading-none text-metal">
-                {event.day}
-              </span>
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
+              <div className="flex items-end gap-2">
+                <span className="font-revolve text-5xl leading-none text-metal">
+                  {event.day}
+                </span>
 
-              <span className="pb-1 text-[10px] uppercase tracking-[0.25em] text-lumiere">
-                {event.monthLabel}
+                <span className="pb-1 text-[10px] uppercase tracking-[0.25em] text-lumiere">
+                  {event.monthLabel}
+                </span>
+              </div>
+
+              <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
+                {event.categoryLabel}
               </span>
             </div>
 
-            <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
-              {event.categoryLabel}
-            </span>
-          </div>
+            <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-or transition-all duration-700 group-hover:w-full" />
+          </Link>
 
-          <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-or transition-all duration-700 group-hover:w-full" />
+          <div className="p-6">
+            <div className="mb-3 flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.2em] text-metal">
+              <span>{event.date}</span>
+              <span>{event.time}</span>
+            </div>
+
+            <Link href={`/events/${event.slug}`} className="block">
+              <Display className="text-2xl leading-none md:text-3xl text-encre hover:text-or transition-colors">
+                {event.title}
+              </Display>
+            </Link>
+
+            <Link href={`/events/${event.slug}`} className="block">
+              <p className="mt-4 text-sm leading-7 text-encre/70 line-clamp-3">
+                {event.description}
+              </p>
+            </Link>
+          </div>
         </div>
 
-        <div className="border-b border-ivoire/10 py-6">
-          <div className="mb-3 flex items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-            <span>{event.date}</span>
-            <span>{event.time}</span>
-          </div>
-
-          <Display className="text-3xl leading-none md:text-4xl">
-            {event.title}
-          </Display>
-
-          <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/60">
-            {event.description}
-          </p>
-
-          {/* Le lieu se lit sur la carte : c'est la première question d'une
-              soirée (« dehors, à table ou en boîte »). */}
-          {event.placeLabel && (
-            <p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-metal">
+        <div className="px-6 pb-6 pt-3 border-t border-encre/10 flex items-center justify-between gap-3">
+          {event.placeLabel ? (
+            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-encre/70">
               {event.placeLabel}
-            </p>
+            </span>
+          ) : <span />}
+
+          {event.canRegister && (
+            <Link
+              href={`/events/inscription?soiree=${event.slug}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
+            >
+              <span>S&apos;inscrire</span>
+              <ArrowRight size={13} />
+            </Link>
           )}
         </div>
       </article>
-    </Link>
+    </div>
   );
 }
 
@@ -251,51 +233,18 @@ function EventCard({ event }: { event: EventItem }) {
 
 function FeaturedEvent({ event }: { event: EventItem }) {
   return (
-    <Link href={`/events/${event.slug}`} className="group block">
-      <article className="grid overflow-hidden border border-ivoire/10 bg-blanc lg:grid-cols-[1.35fr_1fr]">
-        {/* LOI DU 2026-10-21 : « réduis un peu la taille de l'événement à la
-            une ». La carte commandait la page : 420 px de photo, un titre à
-            73 px (`6vw`), 48 px de respiration — elle pesait plus que deux
-            cartes ordinaires empilées, et le fil des rendez-vous ne
-            commençait qu'après un écran. Trois dimensions rendues, mesurées
-            sur la carte ordinaire (`EventCard`, 344 px de photo en
-            `aspect-[4/3]`, titre en `text-3xl`/`md:text-4xl`) :
-            — la photo à 300 px, entre la carte ordinaire et son excès ;
-            — le titre à `clamp(2.1rem,4.2vw,3.2rem)`, soit 39 px à 1440 là
-              où il en faisait 73 : l'écart avec une carte de `text-4xl`
-              (36 px) reste d'un cran, pas d'un facteur deux ;
-            — les respirations à 32/40 px au lieu de 40/48. La carte garde
-            donc sa place de une, sans occuper la page.
-
-            ROGNÉE LE 2026-10-28 (« diminue la hauteur de l'événement à la une,
-            c'est surtout sur PC »). La mesure a d'abord dit que la passe du 21
-            n'avait jamais porté, et où elle avait raté. Lus dans le DOM, carte
-            rendue (`getBoundingClientRect`, `tmp-check/mesure.mjs`) :
-            — à 1 440 : la carte à 1 118 px, et ses DEUX colonnes à 1 116 ;
-            — à 496 : la carte à 977 px, dont 647 pour la seule photo.
-            La cause est une ligne, et elle est la même des deux côtés : le
-            `<img>` était en `h-full w-full` dans un parent dont la hauteur
-            n'était bornée que par un `min-h`. `h-full` sur une hauteur
-            indéfinie ne se résout pas — l'image reprend son ratio à la largeur
-            du pan, 810 px de large en 3/4 font 1 080 px de haut, et c'est ELLE
-            qui décide de la hauteur de la ligne. Le texte, lui, s'étire pour
-            suivre. La carte de une mesurait donc la photo, pas son propos.
-            Deux corrections, et elles ne sont pas de la même nature :
-            — l'image se pose en `absolute inset-0` : elle ne dicte plus rien,
-            elle remplit ce que la ligne lui donne, et le plancher redevient un
-            plancher (`lg:min-h-[240px]`) ;
-            — la colonne de texte, qui devient enfin la mesure de la carte, se
-            resserre de 40/32/24 à 32/20/16. Le titre garde son `clamp` : c'est
-            ce qui fait une une, et ce n'est pas lui qui débordait. */}
-        <div className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]">
+    <div className="group block">
+      <article className="grid overflow-hidden border border-encre/12 bg-blanc lg:grid-cols-[1.35fr_1fr] transition-all duration-300 hover:border-or/60 hover:shadow-lg">
+        <Link
+          href={`/events/${event.slug}`}
+          className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]"
+        >
           <img
             src={event.image}
             alt={event.title}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
           />
 
-          {/* La pastille du bas porte son propre fond opaque : le voile
-              n'avait plus rien à tenir sur les trois quarts de l'image. */}
           <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/70 to-transparent" />
 
           <div className="absolute bottom-5 left-5 flex items-center gap-3 border border-ivoire/20 bg-noir/80 px-4 py-3 backdrop-blur-sm">
@@ -309,83 +258,66 @@ function FeaturedEvent({ event }: { event: EventItem }) {
               <p className="mt-1 text-sm text-ivoire">{event.date}</p>
             </div>
           </div>
-        </div>
+        </Link>
 
         <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-8">
           <div>
             <div className="mb-5 flex items-center justify-between">
               <Eyebrow>À la une</Eyebrow>
 
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-metal">
                 {event.categoryLabel}
               </span>
             </div>
 
-            <Display className="text-[clamp(2.1rem,4.2vw,3.2rem)]">
-              {event.title}
-            </Display>
+            <Link href={`/events/${event.slug}`} className="block">
+              <Display className="text-[clamp(2.1rem,4.2vw,3.2rem)] text-encre hover:text-or transition-colors">
+                {event.title}
+              </Display>
+            </Link>
 
-            <p className="mt-4 max-w-md text-sm leading-7 text-ivoire/60">
-              {event.description}
-            </p>
+            <Link href={`/events/${event.slug}`} className="block">
+              <p className="mt-4 max-w-md text-sm leading-7 text-encre/70">
+                {event.description}
+              </p>
+            </Link>
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-encre/10 pt-5">
             <div>
-              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-metal">
                 <Clock3 size={13} className="text-metal" />
                 Horaires
               </p>
 
-              <p className="mt-2 text-sm text-ivoire">{event.time}</p>
+              <p className="mt-2 text-sm text-encre font-medium">{event.time}</p>
             </div>
 
-            <span className="flex h-11 w-11 items-center justify-center border border-ivoire/10 text-ivoire/60 transition-all duration-500 group-hover:border-or group-hover:bg-or group-hover:text-blanc">
-              <ArrowRight
-                size={16}
-                strokeWidth={1.5}
-                className="transition-transform duration-500 group-hover:translate-x-1"
-              />
-            </span>
+            <div className="flex items-center gap-3">
+              {event.canRegister && (
+                <Link
+                  href={`/events/inscription?soiree=${event.slug}`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
+                >
+                  <span>S&apos;inscrire</span>
+                  <ArrowRight size={14} />
+                </Link>
+              )}
+
+              <Link
+                href={`/events/${event.slug}`}
+                className="flex h-11 w-11 items-center justify-center border border-encre/15 text-encre/60 transition-all duration-500 hover:border-or hover:bg-or hover:text-blanc"
+              >
+                <ArrowRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="transition-transform duration-500 group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
           </div>
         </div>
       </article>
-    </Link>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*                               SELECT FIELD                                 */
-/* -------------------------------------------------------------------------- */
-
-function SelectField({
-  value,
-  onChange,
-  options,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-}) {
-  return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="nubi-saisie h-12 w-full appearance-none px-4 pr-10 text-sm lg:min-w-[190px]"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-white text-encre">
-            {option.label}
-          </option>
-        ))}
-      </select>
-
-      <ChevronDown
-        size={16}
-        strokeWidth={1.4}
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-metal"
-      />
     </div>
   );
 }
@@ -396,7 +328,7 @@ function SelectField({
 
 function EventsSkeleton() {
   return (
-    <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-20 md:py-28">
+    <section className="nubi-shell animate-pulse py-20 md:py-28">
       <div className="mb-12">
         <div className="h-3 w-28 bg-ivoire/10" />
         <div className="mt-6 h-10 w-56 bg-ivoire/10" />
@@ -432,7 +364,7 @@ function EventsSkeleton() {
 
 function EventsError({ message }: { message: string }) {
   return (
-    <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+    <section className="nubi-shell py-20 md:py-28">
       <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
         {message}
       </p>
@@ -448,11 +380,9 @@ export default function EventsPage() {
   const [eventItems, setEventItems] = useState<EventItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState("");
-  const [month, setMonth] = useState("all");
-  const [weekday, setWeekday] = useState("all");
-  const [category, setCategory] = useState("all");
-  const [place, setPlace] = useState("all");
+  /* Les quatre états de tri (`month`, `weekday`, `category`, `place`) sont
+     retirés le 2026-10-30 avec la bande de filtres : plus rien ne les écrit.
+     Ne restent que les deux compteurs d'affichage, ceux des « voir plus ». */
 
   const [visibleCount, setVisibleCount] = useState(3);
   const [visiblePastCount, setVisiblePastCount] = useState(3);
@@ -479,78 +409,19 @@ export default function EventsPage() {
     };
   }, []);
 
-  /* LOI DU 2026-10-27 : le mois ne se durcit plus. Deux options figées
-     (« Septembre 2026 », « Octobre 2026 ») survivaient à la base et
-     disparaissaient dès qu'un rendez-vous d'un autre mois était publié ;
-     l'agenda propose maintenant les mois qu'il contient vraiment, du plus
-     proche au plus ancien. */
-  const monthFilters = useMemo(() => {
-    const mois = new Map<string, { cle: string; label: string; annee: number; mois: number }>();
+  /* LOI DU 2026-10-27 : le mois ne se durcissait plus — le sélecteur proposait
+     les mois que la base contient vraiment. La liste `monthFilters` part le
+     2026-10-30 avec les filtres ; le groupement par mois de la bande « À venir »
+     se calcule toujours, lui, sur les rendez-vous eux-mêmes. */
 
-    (eventItems ?? []).forEach((event) => {
-      if (!event.month || !event.year) return;
-
-      const cle = `${event.year}-${event.month}`;
-
-      if (!mois.has(cle)) {
-        mois.set(cle, {
-          cle,
-          label: `${event.monthLabel} ${event.year}`,
-          annee: event.year,
-          mois: event.month,
-        });
-      }
-    });
-
-    return [
-      { value: "all", label: "Tous les mois" },
-      ...[...mois.values()]
-        .sort((gauche, droite) => {
-          if (droite.annee !== gauche.annee) {
-            return droite.annee - gauche.annee;
-          }
-
-          return droite.mois - gauche.mois;
-        })
-        .map(({ cle, label }) => ({ value: cle, label })),
-    ];
-  }, [eventItems]);
-
-  const filteredEvents = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
-    return (eventItems ?? []).filter((event) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        event.title.toLowerCase().includes(normalizedSearch) ||
-        event.description.toLowerCase().includes(normalizedSearch) ||
-        event.categoryLabel.toLowerCase().includes(normalizedSearch) ||
-        event.placeLabel.toLowerCase().includes(normalizedSearch);
-
-      const matchesMonth =
-        month === "all" || `${event.year}-${event.month}` === month;
-
-      const matchesWeekday =
-        weekday === "all" || event.weekday === weekday;
-
-      const matchesCategory =
-        category === "all" || event.category === category;
-
-      const matchesPlace = place === "all" || event.place === place;
-
-      return (
-        matchesSearch &&
-        matchesMonth &&
-        matchesWeekday &&
-        matchesCategory &&
-        matchesPlace
-      );
-    });
-  }, [eventItems, search, month, weekday, category, place]);
+  /* L'agenda n'est plus filtré (ordre du 2026-10-30) : `liste` est la liste
+     telle que la base la publie. Le nom court, parce que « filteredEvents »
+    promettait un tri qui n'existe plus. */
+  const liste = eventItems ?? [];
 
   const featuredEvent =
-    filteredEvents.find((event) => event.featured) ??
-    filteredEvents[0];
+    liste.find((event) => event.featured) ??
+    liste[0];
 
   /* PHOTO DU FRONTON — ORDRE DU 2026-10-28 : « change la photo d'arrière-plan ».
 
@@ -596,7 +467,7 @@ export default function EventsPage() {
      se découpe par temps. Ce qui vient de passer ferme la page en
      rétrospective ; ce qui reste à venir garde son fil chronologique, groupé
      par mois. La une reste la une et ne se redit dans aucune des deux files. */
-  const reste = filteredEvents.filter(
+  const reste = liste.filter(
     (event) => event.id !== featuredEvent?.id
   );
 
@@ -638,23 +509,6 @@ export default function EventsPage() {
 
   const visiblesPasses = passes.slice(0, visiblePastCount);
 
-  const hasActiveFilters =
-    search !== "" ||
-    month !== "all" ||
-    weekday !== "all" ||
-    category !== "all" ||
-    place !== "all";
-
-  const resetFilters = () => {
-    setSearch("");
-    setMonth("all");
-    setWeekday("all");
-    setCategory("all");
-    setPlace("all");
-    setVisibleCount(3);
-    setVisiblePastCount(3);
-  };
-
   return (
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
@@ -684,6 +538,13 @@ export default function EventsPage() {
         ctaHref="/book"
       />
 
+      {/* ORDRE DU 2026-10-30 — « retire les lignes séparatrices des sections
+          sur la page "à la une" » : les bandes ne portent plus de filet bas
+          (`border-b`). L'air de `py-20` / `py-28` les détache, et le noir du
+          fronton fait la couture du haut. Les filets internes aux cartes
+          (la ligne de lieu et l'horaires de la une) restent, eux : ils
+          séparent deux informations dans un même cadre, pas deux sections. */}
+
       {!eventItems && !error && <EventsSkeleton />}
 
       {error && <EventsError message={error} />}
@@ -692,8 +553,14 @@ export default function EventsPage() {
         !error && (
           <>
             {featuredEvent && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-                <div className="mb-12">
+              <section className="nubi-shell py-20 md:py-28">
+                {/* ORDRE DU 2026-10-30 (« légers soucis d'espacements entre
+                    les sections ») : la respiration sous le titre était de
+                    48 px ici et de 56 px sur les deux sections suivantes.
+                    Elle passe à 56 partout — c'est le seul écart mesuré, et
+                    les surtitres numérotés (01 / 02 / 03) suffisent à dire la
+                    section sans qu'on remette un filet. */}
+                <div className="mb-14">
                   <SectionHeading
                     eyebrow="01 / Sélection"
                     title="À la une"
@@ -705,33 +572,26 @@ export default function EventsPage() {
               </section>
             )}
 
-            {filteredEvents.length === 0 && (
-              <section className="nubi-shell border-b border-ivoire/10 py-28 text-center md:py-36">
-                <Eyebrow className="justify-center">Aucun résultat</Eyebrow>
+            {liste.length === 0 && (
+              <section className="nubi-shell py-28 text-center md:py-36">
+                <Eyebrow className="justify-center">Aucun rendez-vous</Eyebrow>
 
                 <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
-                  Aucun événement
+                  L&apos;agenda est
                   <br />
-                  <span className="text-or">trouvé.</span>
+                  <span className="text-or">vide.</span>
                 </Display>
 
                 <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/60">
-                  Essayez de modifier vos filtres ou votre recherche
-                  pour découvrir d&apos;autres événements.
+                  Aucune soirée n&apos;est publiée pour l&apos;instant. La
+                  programmation du NUBI se lit aussi sur la page
+                  d&apos;accueil et au bandeau du haut.
                 </p>
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="nubi-bouton nubi-bouton-fruste mt-10 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
-                >
-                  Réinitialiser les filtres
-                </button>
               </section>
             )}
 
             {groupesAVenir.length > 0 && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+              <section className="nubi-shell py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
                     eyebrow="02 / Calendrier"
@@ -745,27 +605,11 @@ export default function EventsPage() {
                   </span>
                 </div>
 
-                {groupesAVenir.map((groupe, index) => (
-                  <div key={groupe.cle} className={index > 0 ? "mt-20" : ""}>
-                    <div className="mb-10 flex items-center gap-6">
-                      <h3 className="font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire sm:text-3xl">
-                        {groupe.titre}
-                      </h3>
-
-                      <span className="hidden font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire/45 sm:block">
-                        {groupe.annee}
-                      </span>
-
-                      <span className="h-px flex-1 bg-ivoire/10" />
-                    </div>
-
-                    <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                      {groupe.events.map((event) => (
-                        <EventCard key={event.id} event={event} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                  {visiblesAVenir.map((event) => (
+                    <EventCard key={event.id} event={event} />
+                  ))}
+                </div>
 
                 {aVenir.length > visiblesAVenir.length && (
                   <div className="mt-14 flex justify-center">
@@ -791,7 +635,7 @@ export default function EventsPage() {
                 pas de l'agenda : ils changent de bande et se lisent à rebours,
                 du plus récent au plus ancien. */}
             {visiblesPasses.length > 0 && (
-              <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
+              <section className="nubi-shell py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
                     eyebrow="03 / Rétrospective"
@@ -835,187 +679,39 @@ export default function EventsPage() {
           </>
         )}
 
-      <section className="nubi-shell border-b border-ivoire/10 py-20 md:py-28">
-        <div className="grid gap-12 lg:grid-cols-[0.45fr_1fr]">
-          <SectionHeading
-            eyebrow="04 / Univers"
-            title="Types"
-            accent="d'événements."
-            lead="Des expériences pensées autour de la table, de la musique, du mouvement et de la nuit."
-          />
-
-          <div className="grid border-t border-ivoire/10">
-            {[
-              { label: "Dining", value: "dining" },
-              { label: "Live", value: "live" },
-              { label: "Sunset", value: "sunset" },
-              { label: "Private", value: "private" },
-              { label: "Special", value: "special" },
-            ].map((item, index) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => {
-                  setCategory(item.value);
-                  setVisibleCount(3);
-
-                  document
-                    .getElementById("filtrer")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="group relative flex items-center justify-between border-b border-ivoire/10 py-6 text-left transition-all duration-500 hover:px-4"
-              >
-                <div className="flex items-center gap-5">
-                  <span className="text-[10px] tracking-[0.25em] text-metal">
-                    0{index + 1}
-                  </span>
-
-                  <Display className="text-3xl leading-none md:text-4xl">
-                    {item.label}
-                  </Display>
-                </div>
-
-                <ArrowUpRight
-                  size={20}
-                  strokeWidth={1.4}
-                  className="text-or transition-all duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
-                />
-
-                <div className="absolute bottom-0 left-0 h-px w-0 bg-or transition-all duration-500 group-hover:w-full" />
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* « 04 / Univers — Types d'événements » est retirée le 2026-10-30 avec
+          les filtres qu'elle servait : ses cinq lignes (Dining, Live, Sunset,
+          Private, Special) n'étaient que des raccourcis vers le sélecteur de
+          rubrique, et descendaient le visiteur jusqu'à l'ancre `#filtrer`.
+          Sans sélecteur, elles promettent un tri qui n'existe plus. Le
+          numéro 04 reste libre : la page se ferme sur sa rétrospective. */}
 
       {/* =========================================================
-          FILTRES — la bande de fin de parcours : choisir un genre de
-          soirée se fait après avoir vu la programmation.
+          FILTRES — ABROGÉS LE 2026-10-30.
+
+          « retire ça : NUBI · Filtres / Trouver sa soirée / 11 événements
+          trouvés / Rechercher un événement », puis « retire ça aussi : Tous
+          les lieux / Tous les mois / Tous les jours / Toutes les catégories »,
+          arbitré à la question : « tout retirer, plus aucun filtre ».
+
+          La bande sort du document entière : les quatre sélecteurs, le champ
+          libre, le compte et la ligne « Filtres actifs / Réinitialiser ». Les
+          états (`month`, `weekday`, `category`, `place`), leurs listes
+          d'options, `SelectField` et `resetFilters` sortent avec elle — un
+          reste sans porte d'appel serait du code qui ment sur ce que la page
+          sait faire.
+
+          CE QUE L'AGENDA DEVIENT : une lecture dans l'ordre où la base publie,
+          la une › ce qui vient › ce qui a été. Un rendez-vous se choisit en le
+          voyant, pas en le triant. Le `id="filtrer"` disparaît avec la bande,
+          et les cinq rubriques de « Types d'événements » partent avec lui :
+          elles n'étaient que des raccourcis vers ces sélecteurs.
       ========================================================= */}
 
-      <section id="filtrer" className="scroll-mt-32 border-t border-ivoire/10 bg-white">
-        <div className="nubi-shell py-14 md:py-16">
-          <div className="mb-9 flex flex-col gap-4 border-b border-ivoire/10 pb-7 md:flex-row md:items-end md:justify-between">
-            <div>
-              <Eyebrow>NUBI · Filtres</Eyebrow>
-
-              <h2 className="mt-5 font-revolve text-[clamp(1.8rem,3.2vw,2.6rem)] leading-none tracking-[-0.02em] text-ivoire">
-                Trouver sa soirée
-              </h2>
-            </div>
-
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              {filteredEvents.length} événement
-              {filteredEvents.length > 1 ? "s" : ""} trouvé
-              {filteredEvents.length > 1 ? "s" : ""}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
-            <div className="relative min-w-[220px] flex-1">
-              <Search
-                size={17}
-                strokeWidth={1.4}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-metal"
-              />
-
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setVisibleCount(3);
-                  setVisiblePastCount(3);
-                }}
-                placeholder="Rechercher un événement"
-                className="nubi-saisie h-12 w-full pl-11 pr-11 text-sm"
-              />
-
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  aria-label="Effacer la recherche"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ivoire/60 transition-colors hover:text-lumiere"
-                >
-                  <X size={15} strokeWidth={1.4} />
-                </button>
-              )}
-            </div>
-
-            {/* LOI DU 2026-10-27 (« filtre par lieu ») : le premier filtre de
-                l'agenda est le lieu, pas le genre de soirée. Un rendez-vous
-                se choisit d'abord dehors, à table ou en boîte. */}
-            <SelectField
-              value={place}
-              onChange={(value) => {
-                setPlace(value);
-                setVisibleCount(3);
-                setVisiblePastCount(3);
-              }}
-              options={placeFilters}
-            />
-
-            <SelectField
-              value={month}
-              onChange={(value) => {
-                setMonth(value);
-                setVisibleCount(3);
-                setVisiblePastCount(3);
-              }}
-              options={monthFilters}
-            />
-
-            <SelectField
-              value={weekday}
-              onChange={(value) => {
-                setWeekday(value);
-                setVisibleCount(3);
-                setVisiblePastCount(3);
-              }}
-              options={weekdayFilters}
-            />
-
-            <SelectField
-              value={category}
-              onChange={(value) => {
-                setCategory(value);
-                setVisibleCount(3);
-                setVisiblePastCount(3);
-              }}
-              options={categoryFilters}
-            />
-          </div>
-
-          {hasActiveFilters && (
-            <div className="mt-7 flex items-center justify-between border-t border-ivoire/10 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                Filtres actifs
-              </p>
-
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="text-xs font-medium uppercase tracking-[0.25em] text-ivoire underline underline-offset-4 transition-colors hover:text-lumiere"
-              >
-                Réinitialiser
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Sa sortie n'est pas « Réserver » — le header et le pied le disent
-          déjà. Sur la page des rendez-vous, la porte qui tient au sujet,
-          c'est la salle entière : la privatisation. */}
-      <ReserveBanner
-        eyebrow="NUBI · Événements"
-        title="Votre prochaine"
-        accent="expérience."
-        lead="Passé la table, il y a la soirée à organiser : la salle, une terrasse ou la boîte s'ouvrent en exclusivité."
-        cta="Privatiser une soirée"
-        ctaHref="/privatisation"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande « Votre prochaine expérience » est retirée :
+          l'agenda se ferme sur ses rendez-vous, et la privatisation est une
+          porte du bandeau du haut autant que du pied. */}
     </main>
   );
 }

@@ -1,29 +1,42 @@
 (() => {
-  const main = document.querySelector("main") || document.body;
-  const secs = [...main.querySelectorAll("section[id], section")].filter(
-    (s) => s.getBoundingClientRect().height > 40
-  );
-  const out = [];
-  let totalVide = 0;
-  let prev = null;
-  for (const s of secs) {
-    const r = s.getBoundingClientRect();
-    const st = getComputedStyle(s);
-    if (prev) {
-      const gap = Math.round(r.top + scrollY - (prev.el.getBoundingClientRect().bottom + scrollY));
-      totalVide += Math.max(0, gap);
-      out.push(
-        `jointure -> #${s.id || "(sans id)"} = ${gap}px  | ${prev.id || "(sans id)"} bas=${st.paddingTop}`
-      );
-    }
-    prev = { el: s, id: s.id };
-    out.push(
-      `#${s.id || "(sans id)"} h=${Math.round(r.height)} padTop=${st.paddingTop} padBot=${st.paddingBottom} top=${Math.round(r.top + scrollY)}`
+  const band = document.querySelector("section#contact");
+  // Sur `/`, le pied du site est le DERNIER `<footer>` : les carreaux de
+  // l'accueil en rendent un chacun.
+  const foot = [...document.querySelectorAll("footer")].pop();
+  const leaves = (root) =>
+    [...root.querySelectorAll("*")].filter(
+      (e) => e.children.length === 0 && (e.textContent || "").trim().length > 0,
     );
-  }
-  const docH = Math.round(main.getBoundingClientRect().height);
-  return [
-    `vw=${innerWidth} page=${docH}px sections=${secs.length} sommeJointures=${totalVide}px`,
-    ...out,
-  ].join("\n");
+  const bas = Math.max(
+    ...leaves(band).map((e) => e.getBoundingClientRect().bottom + scrollY),
+  );
+  const enHaut = leaves(foot)
+    .map((e) => ({
+      t: (e.textContent || "").trim().slice(0, 22),
+      tag: e.tagName,
+      y: Math.round(e.getBoundingClientRect().top + scrollY),
+    }))
+    .sort((a, b) => a.y - b.y)
+    .slice(0, 3);
+  const hautPied = enHaut[0].y;
+  const rb = band.getBoundingClientRect();
+  const rf = foot.getBoundingClientRect();
+  return {
+    url: location.pathname,
+    viewport: innerWidth,
+    bande: { basContenu: Math.round(bas), doc: Math.round(document.documentElement.scrollHeight) },
+    section: { y: Math.round(rb.top + scrollY), h: Math.round(rb.height), pb: getComputedStyle(band).paddingBottom },
+    pied: {
+      y: Math.round(rf.top + scrollY),
+      h: Math.round(rf.height),
+      pt: getComputedStyle(foot).paddingTop,
+      premieresEcritures: enHaut,
+    },
+    coudureTotale: Math.round(hautPied - bas),
+    decomposition: {
+      relaxationBande: Math.round(rb.top + scrollY + rb.height - bas),
+      paddingBasBande: Math.round(rb.bottom + scrollY - bas - (rb.bottom - rb.top - (rb.bottom - scrollY - scrollY - (rb.bottom - rb.top))) * 0) ,
+      piedAvantPremiereEcriture: Math.round(hautPied - (rf.top + scrollY)),
+    },
+  };
 })()

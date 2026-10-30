@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { formatPrice, itemHref } from "@/lib/nubi/menu";
-import { Cta, Eyebrow, PageHero, ReserveBanner } from "../../components/nubi-ui";
+import { Cta, Eyebrow, PageHero } from "../../components/nubi-ui";
 import { AddToSelection } from "../selection";
 import { CarteIntrovable } from "../introuvable";
 import { findSectionIn, useCarte } from "../use-carte";
@@ -134,7 +134,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
           RETOUR / SECTION SUIVANTE
       ========================================================= */}
 
-      <section className="border-t border-noir/10 px-6 py-16 md:px-10">
+      <section className="px-6 py-16 md:px-10">
         <div className="nubi-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
           <div>
             <Eyebrow className="mb-4">Continuer</Eyebrow>
@@ -157,16 +157,10 @@ export default function CarteCategoryView({ category }: { category: string }) {
         </div>
       </section>
 
-      {/* « Commander sur place » mène à l'adresse, pas au formulaire de
-          réservation, déjà dans le header et dans le pied. */}
-      <ReserveBanner
-        eyebrow={`NUBI · ${section.title}`}
-        title="Commander"
-        accent="sur place."
-        lead="Sélectionnez vos verres et vos plats, nous les retrouvons à votre table."
-        cta="Nous trouver"
-        ctaHref="/contact"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande « Commander sur place » est retirée : la
+          section se ferme sur la porte de la section suivante, déjà posée juste
+          au-dessus. */}
     </main>
   );
 }

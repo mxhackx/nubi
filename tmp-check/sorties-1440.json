@@ -1,0 +1,524 @@
+{
+ "largeur": 1440,
+ "hauteur": 900,
+ "routes": [
+  {
+   "url": "/",
+   "hauteurDoc": 5976,
+   "sections": 6,
+   "derniere": {
+    "titre": "ENTREZCHEZ NUBI.",
+    "xrect": {
+     "y": 4847,
+     "h": 767,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 4,
+   "plaquesDansLaDerniereSection": [
+    "Réserver"
+   ],
+   "plaquesEnSortie": [
+    "Réserver"
+   ],
+   "liensDeSortie": [
+    "Réserver"
+   ],
+   "pied": {
+    "position": "static",
+    "fond": "rgba(0, 0, 0, 0)",
+    "rect": {
+     "y": 4635,
+     "h": 35,
+     "w": 633
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 900,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/restaurant",
+   "hauteurDoc": 1276,
+   "sections": 1,
+   "derniere": {
+    "titre": "Bientôtà table.",
+    "xrect": {
+     "y": 0,
+     "h": 1276,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 0,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [],
+   "pied": {
+    "position": "absolute",
+    "fond": "rgba(0, 0, 0, 0)",
+    "rect": {
+     "y": 913,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 1276,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/terrasse",
+   "hauteurDoc": 6808,
+   "sections": 5,
+   "derniere": {
+    "titre": "Vingt minuteshors de la ville.",
+    "xrect": {
+     "y": 5705,
+     "h": 740,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 2,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "Voir l'itinéraire"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 6445,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/club",
+   "hauteurDoc": 8135,
+   "sections": 8,
+   "derniere": {
+    "titre": "ONSE VOITCHEZ NOUS.",
+    "xrect": {
+     "y": 7074,
+     "h": 699,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 2,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "Voir l'itinéraire"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(8, 9, 11)",
+    "rect": {
+     "y": 7772,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 988,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/carte",
+   "hauteurDoc": 4324,
+   "sections": 4,
+   "derniere": {
+    "titre": "Toutesles rubriques.",
+    "xrect": {
+     "y": 3148,
+     "h": 813,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 4,
+   "plaquesDansLaDerniereSection": [
+    "Voir toute la carte"
+   ],
+   "plaquesEnSortie": [
+    "Voir toute la carte"
+   ],
+   "liensDeSortie": [
+    "Voir toute la carte",
+    "01CocktailsSignatures, spritz ",
+    "02La tableBraisés, grillades &"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 3961,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/carte/la-table",
+   "hauteurDoc": 4734,
+   "sections": 3,
+   "derniere": {
+    "titre": "",
+    "xrect": {
+     "y": 4147,
+     "h": 224,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [
+    "Voir la section"
+   ],
+   "plaquesEnSortie": [
+    "Voir la section"
+   ],
+   "liensDeSortie": [
+    "Cocktails",
+    "Voir la section"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 4371,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/carte/cocktails/dragon-kiss",
+   "hauteurDoc": 3508,
+   "sections": 5,
+   "derniere": {
+    "titre": "Sur la carte.",
+    "xrect": {
+     "y": 2440,
+     "h": 705,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [
+    "Réserver"
+   ],
+   "liensDeSortie": [
+    "Toute la carte",
+    "PrécédentBowl végétauxLégumes ",
+    "SuivantNubi VibesLe cocktail m"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 3145,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/blog",
+   "hauteurDoc": 5084,
+   "sections": 6,
+   "derniere": {
+    "titre": "Trouver sa soirée",
+    "xrect": {
+     "y": 4401,
+     "h": 320,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 4721,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/blog",
+   "hauteurDoc": 5084,
+   "sections": 6,
+   "derniere": {
+    "titre": "Trouver sa soirée",
+    "xrect": {
+     "y": 4401,
+     "h": 320,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 4721,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/events/diner-a-quatre-mains",
+   "hauteurDoc": 4299,
+   "sections": 5,
+   "derniere": {
+    "titre": "NUBI Sunset",
+    "xrect": {
+     "y": 3812,
+     "h": 124,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "PrécédentNUBI Sunset",
+    "Tous les événements",
+    "SuivantNUBI Halloween"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 3936,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/privatisation",
+   "hauteurDoc": 3228,
+   "sections": 3,
+   "derniere": {
+    "titre": "Contactez-nous directementpour un événement privé.",
+    "xrect": {
+     "y": 1862,
+     "h": 1003,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 4,
+   "plaquesDansLaDerniereSection": [
+    "Écrire sur WhatsApp",
+    "Appeler NUBI",
+    "Écrire un message"
+   ],
+   "plaquesEnSortie": [
+    "Écrire sur WhatsApp",
+    "Appeler NUBI",
+    "Écrire un message"
+   ],
+   "liensDeSortie": [
+    "Écrire sur WhatsApp",
+    "Appeler NUBI",
+    "Écrire un message",
+    "+229 01 67 21 03 32",
+    "bonjour@nubi.bj",
+    "Réserver une table classique→"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 2865,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/galerie",
+   "hauteurDoc": 8034,
+   "sections": 4,
+   "derniere": {
+    "titre": "La nuitjusqu'au bout.",
+    "xrect": {
+     "y": 5433,
+     "h": 2238,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "Voir la boîte de nuit→"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 7671,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/about",
+   "hauteurDoc": 3290,
+   "sections": 4,
+   "derniere": {
+    "titre": "Retrouvez-nousà Cotonou.",
+    "xrect": {
+     "y": 2162,
+     "h": 765,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "Nous trouver→"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 2927,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  },
+  {
+   "url": "/contact",
+   "hauteurDoc": 4216,
+   "sections": 5,
+   "derniere": {
+    "titre": "Une question ?Écrivez-nous.",
+    "xrect": {
+     "y": 2934,
+     "h": 919,
+     "w": 1440
+    }
+   },
+   "plaquesTotal": 1,
+   "plaquesDansLaDerniereSection": [],
+   "plaquesEnSortie": [],
+   "liensDeSortie": [
+    "+229 01 67 21 03 32"
+   ],
+   "pied": {
+    "position": "relative",
+    "fond": "rgb(255, 255, 255)",
+    "rect": {
+     "y": 3853,
+     "h": 363,
+     "w": 1440
+    }
+   },
+   "heros": {
+    "rend": {
+     "y": 0,
+     "h": 916,
+     "w": 1440
+    }
+   }
+  }
+ ]
+}

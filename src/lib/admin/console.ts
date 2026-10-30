@@ -265,6 +265,11 @@ export type ConsoleNews = {
   publishedAt: string | null;
   eventStartAt: string | null;
   eventEndAt: string | null;
+  /* La jauge d'une soirée qui prend des noms : un total de PERSONNES, ou
+     `null` quand la soirée n'en a pas. La console est la seule écriture de
+     cette colonne ; le compteur que lit la fiche publique est une somme de
+     `Contact.guests`, pas un champ de cette ligne. */
+  registrationCapacity: number | null;
   createdAt: string;
   spaceId: string | null;
   space: { id: string; name: string; type: SpaceType } | null;

@@ -6,6 +6,7 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { CAPACITE_PLAFOND, lireCapacite } from "@/lib/nubi/inscriptions";
 
 const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -115,6 +116,7 @@ export async function POST(req: Request) {
       spaceId,
       category,
       featured,
+      registrationCapacity,
     } = body;
 
     /* La rubrique et la mise en avant sont deux colonnes lues par le site :
@@ -158,6 +160,21 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           message: "featured doit être un booléen",
+        },
+        { status: 400 }
+      );
+    }
+
+    /* La jauge d'une soirée (`registrationCapacity`) se pose ici comme elle se
+       lève : `null` ou une case vidée = pas de limite ; sinon un entier de
+       personnes, convives compris. `lireCapacite` est la même lecture que
+       `PATCH /api/news/[slug]` et que la fiche de la console. */
+    const capacite = lireCapacite(registrationCapacity);
+
+    if (!capacite.ok) {
+      return NextResponse.json(
+        {
+          message: `Les places doivent être un entier entre 1 et ${CAPACITE_PLAFOND}`,
         },
         { status: 400 }
       );
@@ -299,6 +316,8 @@ export async function POST(req: Request) {
 
         eventStartAt: startAt,
         eventEndAt: endAt,
+
+        registrationCapacity: capacite.valeur,
 
         status: finalStatus,
 

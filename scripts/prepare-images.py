@@ -204,6 +204,14 @@ ASSETS = {
     # salle tient tout le bloc d'écriture, et les deux verres, les fourchettes
     # qui se croisent et le bord de la table restent au cadre.
     "new_img/IMG_7037.JPG": ("table-partage-nuit", "hero", (0.0, 0.0, 1.0, 0.55)),
+    # --- Le fond du hero de l'inscription (ordre du 2026-10-30) ---
+    #
+    # « prend cette photo », fournie telle quelle : deux convives à une table de
+    # la terrasse, la nuit, les fourchettes levées. Le fichier est rendu entier,
+    # sans recadrage : le ciel noir du tiers haut tient l'écriture du fronton,
+    # et la nappe claire du bas reste à sa valeur vraie — c'est le cadre de la
+    # page, et non la photographie, qui se rogne (`object-cover`).
+    "new_img/IMG_6582.JPG": ("nuit-table-convives", "hero"),
     # --- Les plats et les verres lus dans une tablée ---
     #
     # Six recadrages, déclarés en fractions du cadre redressé. Le fichier

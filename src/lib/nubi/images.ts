@@ -92,6 +92,10 @@ export const NUBI_IMAGES = {
      et son cocktail, le couple éclatant de rire, l'homme au cocktail bleu, la
      tablée de trois âges, les toasts sous la pergola. */
   nuitFacadeDanseurs: src("nuit-facade-danseurs"),
+  /* Le fond du hero de `/events/inscription` depuis le 2026-10-30 : la table
+     de deux convives, les fourchettes levées, rendue entière par
+     `prepare-images.py`. */
+  nuitTableConvives: src("nuit-table-convives"),
   nuitTerrasseTables: src("nuit-terrasse-tables"),
   nuitEcranGeant: src("nuit-ecran-geant"),
   nuitTerrasseHaute: src("nuit-terrasse-haute"),
@@ -278,6 +282,7 @@ export const IMAGE_ALTS: Record<string, string> = {
   "soiree-bar-neon-4": "La salle du bar un soir de fermeture",
   "bar-neon-enseigne": "L'enseigne néon de la boîte",
   "nuit-facade-danseurs": "La façade éclairée, la piste devant",
+  "nuit-table-convives": "Deux convives à une table de la terrasse, les fourchettes levées",
   "nuit-piste-foule": "La piste remplie devant la façade",
   "nuit-duo-sur-piste": "Deux danseurs au milieu de la piste",
   "nuit-couples-face-facade": "Les couples face à la façade",

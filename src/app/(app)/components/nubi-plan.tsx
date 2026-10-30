@@ -20,8 +20,9 @@
    Tout est donc tracé à la main, rien n'est généré.
 
    Il obéit à trois lois mesurées de la maison. Un : c'est du DÉCOR au
-   sens de la palette — « ce qu'on lit est bleu », donc `text-or`, qui
-   vaut le bleu #2f5f9e sur le jour ; le violet reste aux portes. Deux :
+   sens de la palette — « ce qu'on lit est bleu », donc `text-or` ; depuis
+   l'ordre du 2026-10-30 `or` vaut le violet d'écriture #8b17d4 sur le jour
+   (le bleu #2f5f9e a été remplacé). Deux :
    pas de dégradé ni de masque — le plan se coupe net au bord de la
    bande, comme une carte imprimée se coupe à son cadre. Trois : des
    traits fins à `vector-effect: non-scaling-stroke` (la règle est dans

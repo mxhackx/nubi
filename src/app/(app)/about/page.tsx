@@ -6,7 +6,6 @@ import {
   Display,
   Eyebrow,
   PageHero,
-  ReserveBanner,
   UnderlineLink,
 } from "../components/nubi-ui";
 
@@ -34,6 +33,14 @@ const principles = [
 export default function AboutPage() {
   return (
     <main className="nubi-jour bg-blanc text-encre">
+      {/* LE HERO — ORDRE DU 2026-10-30 (« le hero [...] ne va pas »).
+          Sa ligne de pied portait l'adresse ET « Bar · Restaurant · Club » :
+          l'adresse est déjà dans la section « Le lieu », juste avant le pied
+          de page, et le triptyque dit les trois activités. La ligne est donc
+          retirée — le cadre respire, la photo reste seule avec son titre, sa
+          phrase et sa porte. La porte, elle, devient l'action de la page
+          (« Réserver une table ») : « Nous trouver » appartient à la section
+          du lieu, qui la porte à son adresse. */}
       <PageHero
         image={NUBI_IMAGES.facadeNuitLarge}
         alt="La façade du NUBI illuminée, vue large depuis la rue de nuit"
@@ -41,66 +48,60 @@ export default function AboutPage() {
         title="Un lieu."
         accent="Une culture."
         lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
-        cta="Nous trouver"
-        ctaHref="/contact"
+        cta="Réserver une table"
+        ctaHref="/book"
         tone="or"
-        footer={
-          <>
-            <span>{CONTACT.address.full}</span>
-            <span className="hidden md:inline">
-              Bar · Restaurant · Club
-            </span>
-          </>
-        }
       />
 
-      {/* Une page de jour ne porte pas de `Glow` : la veilleuse colorée est
-          un geste de nuit, sur le blanc elle ne fait qu'une tache. Le fond
-          prend le blanc de la marque (`--nubi-blanc`, #eef3f7) et les bandes
-          de photos restent des bandes de photos. */}
-      <section className="relative overflow-hidden py-28 md:py-40">
-
-        <div className="nubi-shell relative">
-          <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
+      {/* PREMIÈRE SECTION — L'ESPRIT ET LES TROIS IMAGES.
+          ORDRE DU 2026-10-30 (« le truc en bas du hero [...] ne va pas »).
+          Le bloc « L'esprit NUBI » ouvrait sur une seconde définition du lieu,
+          alors que la phrase du hero en donnait déjà une. Il ne répète plus :
+          il nomme les trois gestes du triptyque, puis la bande de photos lui
+          appartient — elle n'est plus une section à part. Deux blocs de texte
+          qui se répondent (le titre à gauche, la phrase à droite), puis les
+          trois temps en pleine largeur : une seule section, une seule idée.
+          La bande des trois photos est conservée telle quelle (validée). */}
+      <section
+        id="esprit"
+        className="relative overflow-hidden bg-blanc pt-20 md:pt-28"
+      >
+        <div className="nubi-shell">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
             <div className="lg:col-span-7">
-              <Eyebrow tone="or">
-                L&apos;esprit NUBI
-              </Eyebrow>
+              <Eyebrow tone="or">L&apos;esprit NUBI</Eyebrow>
 
-              <Display className="mt-8 text-[clamp(2.2rem,5.2vw,4.6rem)]">
-                NUBI est né d&apos;une idée simple : créer un endroit où
-                les choses se rencontrent naturellement.
+              <Display className="mt-7 text-[clamp(2.2rem,5.2vw,4.6rem)]">
+                Trois gestes,
+                <br />
+                <span className="text-or">un même lieu.</span>
               </Display>
             </div>
 
-            <div className="flex items-end lg:col-span-5">
-              <div>
-                <p className="text-sm leading-7 text-ivoire/60">
-                  La cuisine rencontre la musique. Le jour rencontre la
-                  nuit. Les traditions rencontrent les nouvelles façons de
-                  créer, de partager et de vivre.
-                </p>
+            <div className="lg:col-span-4 lg:col-start-9">
+              <p className="text-base leading-8 text-encre/70">
+                La cuisine rencontre la musique. Le jour rencontre la nuit.
+                Les traditions rencontrent les nouvelles façons de créer, de
+                partager et de vivre.
+              </p>
 
-                <p className="mt-6 text-sm leading-7 text-ivoire/60">
-                  Chaque détail de NUBI est pensé pour créer une expérience
-                  cohérente, de l&apos;assiette à l&apos;espace, de
-                  l&apos;accueil à l&apos;atmosphère.
-                </p>
-              </div>
+              <p className="mt-5 text-sm leading-7 text-encre/60">
+                Chaque détail de NUBI est pensé pour que ces mondes tiennent
+                ensemble, de l&apos;assiette à l&apos;espace, de l&apos;accueil
+                à l&apos;atmosphère.
+              </p>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* La bande des trois temps reste une bande de photos, mais elle
-          redevient des PHOTOS : à 30 % sur un fond noir, elles lisaient
-          « trois panneaux vides » au milieu d'une page blanche. Chaque cadre
-          declare son fond d'encre (`bg-noir`), ce qui rend l'ivoire a tout ce
-          qui s'ecrit dessus, et le titre le dit explicitement — un titre sans
-          classe de couleur herite de l'encre de la page et disparait sur la
-          photo. */}
-      <section className="border-y border-ivoire/10">
-        <div className="grid grid-cols-1 md:grid-cols-3">
+        {/* La bande des trois temps reste une bande de photos, mais elle
+            redevient des PHOTOS : à 30 % sur un fond noir, elles lisaient
+            « trois panneaux vides » au milieu d'une page blanche. Chaque cadre
+            declare son fond d'encre (`bg-noir`), ce qui rend l'ivoire a tout ce
+            qui s'ecrit dessus, et le titre le dit explicitement — un titre sans
+            classe de couleur herite de l'encre de la page et disparait sur la
+            photo. */}
+        <div className="mt-14 grid grid-cols-1 md:mt-20 md:grid-cols-3">
           {principles.map((item, index) => (
             <div
               key={item.number}
@@ -148,6 +149,86 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* DEUXIÈME SECTION — LE LIEU, AU JOUR.
+          ORDRE DU 2026-10-30 (« le truc juste avant le footer [...] ne va
+          pas »). L'ancienne bande de 85 vh répétait l'adresse et les horaires
+          sur une photo nocturne pleine largeur, comme un second hero. Elle
+          devient une section de jour : une photo contenue, l'adresse, les
+          horaires et la porte, dans la même grille que le reste du site. Le
+          fond de perle (`bg-perle`, la veinure claire de la dalle) sépare la
+          section sans filet — les séparateurs sont retirés partout.
+          Le comptoir de l'ancienne bande « Une culture vivante » n'est pas
+          repris : c'est la façade de jour qui ouvre le lieu, en écho au hero
+          de nuit, sans répéter les photos du triptyque. */}
+      <section id="le-lieu" className="relative overflow-hidden bg-perle">
+        <div className="nubi-shell py-20 md:py-28">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+            <div className="lg:col-span-6">
+              <Eyebrow tone="or">Le lieu</Eyebrow>
+
+              <Display className="mt-7 text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                Retrouvez-nous
+                <br />
+                <span className="text-or">à Cotonou.</span>
+              </Display>
+
+              <p className="mt-7 max-w-lg text-base leading-8 text-encre/70">
+                Le lieu a été imaginé comme un espace vivant, capable
+                d&apos;accueillir aussi bien un dîner qu&apos;une soirée,
+                une rencontre ou un événement privé.
+              </p>
+
+              <div className="mt-8 flex items-start gap-4">
+                <span className="mt-3 h-px w-8 bg-metal" />
+
+                <div>
+                  <p className="text-sm font-medium text-encre">
+                    {CONTACT.address.street}, {CONTACT.address.district}
+                  </p>
+
+                  <p className="mt-1 text-sm text-encre/60">
+                    {CONTACT.address.city}, {CONTACT.address.country}
+                  </p>
+                </div>
+              </div>
+
+              <UnderlineLink href="/contact" className="mt-9">
+                Nous trouver
+              </UnderlineLink>
+            </div>
+
+            <div className="lg:col-span-5 lg:col-start-8">
+              <div className="relative aspect-[4/3] overflow-hidden bg-noir">
+                <img
+                  src={NUBI_IMAGES.terrasseFacadeJour}
+                  alt="La façade du NUBI et sa terrasse vues de jour"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="mt-8 divide-y divide-encre/10 border-y border-encre/10">
+                {HOURS.map((row) => (
+                  <div
+                    key={row.days}
+                    className="flex items-center justify-between py-3.5 text-[10px] uppercase tracking-[0.2em]"
+                  >
+                    <span className="text-encre/60">{row.days}</span>
+
+                    <span
+                      className={
+                        row.time === "Fermé" ? "text-encre/60" : "text-or"
+                      }
+                    >
+                      {row.time}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* LA BANDE « UNE CULTURE VIVANTE » EST RETIRÉE LE 2026-10-29 (« retire
           ça sur la page à propos : Une culture vivante / Une cuisine qui
           évolue / NUBI imagine une cuisine libre… / La carte évolue au fil
@@ -157,104 +238,14 @@ export default function AboutPage() {
           rencontre. `comptoirService` reste sur `/galerie` et dans l'album de
           la salle. */}
 
-
-      <section className="relative min-h-[85vh] overflow-hidden bg-noir">
-        <img
-          src={NUBI_IMAGES.terrasseFacadeJour}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-
-        {/* Le voile plat `bg-noir/55` et le `brightness-[0.65]` cumules
-            eteignaient la facade sur toute la surface : l'unique appui du
-            texte est desormais la nappe de gauche, qui ne couvre que la
-            moitie ou le texte tombe. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/60 to-transparent" />
-
-        <div className="nubi-shell relative z-10 flex min-h-[85vh] flex-col justify-end py-28">
-          <div className="grid gap-14 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <Eyebrow tone="or" className="mb-8">
-                Le lieu
-              </Eyebrow>
-
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                Retrouvez-nous
-                <br />
-                <span className="text-metal-violet">à Cotonou.</span>
-              </Display>
-
-              <p className="mt-8 max-w-lg text-base leading-8 text-ivoire/60">
-                Le lieu a été imaginé comme un espace vivant, capable
-                d&apos;accueillir aussi bien un dîner qu&apos;une soirée,
-                une rencontre ou un événement privé.
-              </p>
-
-              <UnderlineLink href="/contact" className="mt-10">
-                Nous trouver
-              </UnderlineLink>
-            </div>
-
-            <div className="lg:col-span-5 lg:col-start-8 lg:pt-24">
-              <div className="border-t border-ivoire/15 pt-6">
-                <div className="flex items-start gap-4">
-                  <span className="mt-1 h-px w-8 bg-metal" />
-
-                  <div>
-                    <p className="text-sm font-medium text-ivoire">
-                      {CONTACT.address.street}, {CONTACT.address.district}
-                    </p>
-
-                    <p className="mt-1 text-sm text-ivoire/60">
-                      {CONTACT.address.city}, {CONTACT.address.country}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-8 divide-y divide-ivoire/10 border-y border-ivoire/10">
-                  {HOURS.map((row) => (
-                    <div
-                      key={row.days}
-                      className="flex items-center justify-between py-3.5 text-[10px] uppercase tracking-[0.2em]"
-                    >
-                      <span className="text-ivoire/60">{row.days}</span>
-
-                      <span
-                        className={
-                          row.time === "Fermé"
-                            ? "text-ivoire/60"
-                            : "text-or"
-                        }
-                      >
-                        {row.time}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* LA BANDE « DÉCOUVREZ / LES ÉVÉNEMENTS NUBI » EST RETIRÉE LE
-          2026-10-29 (« retire ça aussi : Découvrez / Les événements NUBI »).
-          L'agenda garde sa porte dans le bandeau du haut ; la page se ferme
-          désormais sur son bandeau de sortie, sans un second lien seul en
-          travers du blanc. */}
-
-      {/* La page se ferme sur les images du lieu : la réservation occupe déjà
-          le header et le pied, et l'histoire se voit mieux qu'elle ne se promet. */}
-      <ReserveBanner
-        eyebrow="NUBI · À propos"
-        title="Venez vivre"
-        accent="l'expérience."
-        lead="Une table, un verre, une soirée ou simplement l'envie de découvrir NUBI."
-        tone="or"
-        cta="Le lieu en images"
-        ctaHref="/galerie"
-      />
+          2026-10-29 (« retire ça aussi : Découvrez / Les événements NUBI »),
+          puis SON BANDEAU DE SORTIE LE 2026-10-30 (« retire tous les final CTA
+          sauf celui de la page d'accueil »). « Venez vivre l'expérience » et sa
+          porte « Le lieu en images » sont donc retirés à leur tour : la page
+          d'histoire se ferme sur son récit, et ses portes — l'agenda, la
+          galerie, la table — sont dans le bandeau du haut, la reprise rapide et
+          le pied. */}
     </main>
   );
 }

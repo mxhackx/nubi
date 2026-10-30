@@ -32,7 +32,6 @@ import {
   Display,
   Eyebrow,
   Glow,
-  ReserveBanner,
   SectionHeading,
   UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
@@ -388,7 +387,13 @@ export default function NubiNightPage() {
                 de Cotonou se rencontrent.
               </p>
 
-              <Cta href="/book">Entrer dans la nuit</Cta>
+              {/* ORDRE DU 2026-10-30 — même correction que le fronton commun
+                  (`PageHero`) : la porte de la nuit était une glace sans fond
+                  sur une photographie de néons, elle s'y dissolvait. Elle prend
+                  la plaque pleine, comme le bouton principal de l'accueil. */}
+              <Cta href="/book" variant="pleine">
+                Entrer dans la nuit
+              </Cta>
             </motion.div>
           </div>
         </div>
@@ -472,7 +477,7 @@ export default function NubiNightPage() {
 
       <section
         id="carte"
-        className="relative overflow-hidden border-t border-ivoire/10 bg-noir-profond py-28 md:py-40"
+        className="relative overflow-hidden bg-noir-profond py-28 md:py-40"
       >
         <Glow color={COLORS.lumiere} opacity="10" size={450} className="left-[-15%] top-[20%]" />
 
@@ -699,7 +704,7 @@ export default function NubiNightPage() {
 
       <section
         id="gallery"
-        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
+        className="relative overflow-hidden py-28 md:py-40"
       >
         <Glow color={COLORS.lumiere} opacity="12" size={400} className="right-[-10%] top-[10%]" />
 
@@ -749,7 +754,7 @@ export default function NubiNightPage() {
 
       <section
         id="book"
-        className="relative overflow-hidden border-t border-ivoire/10 bg-vert py-28 md:py-40"
+        className="relative overflow-hidden bg-vert py-28 md:py-40"
       >
         <Glow color={COLORS.or} opacity="18" size={500} className="left-[20%] top-[20%]" />
         <Glow color={COLORS.lumiere} opacity="10" size={400} className="bottom-[-10%] right-[10%]" />
@@ -801,36 +806,21 @@ export default function NubiNightPage() {
               </Link>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* =========================================================
-          LE PROCHAIN SOIR — brief du 2026-10-27 : « Mets en avant le prochain
-          événement ».
-
-          La boîte ne montre pas une liste, elle montre LE soir qui vient :
-          une traversée, l'image à gauche, l'écriture à droite. La donnée est
-          la même que l'agenda — `/api/news?space=BOITE`, triée à la source —
-          et le filtre « à venir d'abord » est dans le composant : les soirées
-          passées ne volent pas leur place.
-      ========================================================= */}
-
-      <section
-        id="prochain-soir"
-        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
-      >
-        <div className="nubi-shell relative z-10">
-          <Eyebrow tone="ivoire" className="mb-6">
-            Le prochain soir
-          </Eyebrow>
-
-          <RendezVousDuLieu space="BOITE" limit={1} enTraversee />
+          {/* LE PROCHAIN SOIR — brief du 2026-10-27 : « Mets en avant le
+              prochain événement ». ORDRE DU 2026-10-30 : il ne forme plus une
+              section à part sous celle-ci, il devient LA CARTE de « 03 /
+              Réservez votre nuit » (`enCarte`). La donnée est la même que
+              l'agenda — `/api/news?space=BOITE`, triée à la source — et le
+              filtre « à venir d'abord » reste dans le composant : les soirées
+              passées ne volent pas leur place. */}
+          <RendezVousDuLieu space="BOITE" limit={1} enCarte />
         </div>
       </section>
 
       <section
         id="location"
-        className="relative overflow-hidden border-t border-ivoire/10 py-28 md:py-40"
+        className="relative overflow-hidden py-28 md:py-40"
       >
         <Glow color={COLORS.argent} opacity="12" size={400} className="bottom-[-20%] right-[-10%]" />
 
@@ -884,17 +874,10 @@ export default function NubiNightPage() {
         </div>
       </section>
 
-      {/* La boîte ne referme pas sur une réservation, déjà dans le header et
-          dans le pied : elle propose sa porte à elle, la salle entière. */}
-      <ReserveBanner
-        eyebrow="NUBI · Cotonou · La nuit"
-        title="La nuit commence"
-        accent="ici."
-        lead="Une table, une musique, une énergie. La salle, la scène et les sons s'ouvrent aussi en exclusivité, pour vos nuits privées."
-        cta="Privatiser la boîte"
-        ctaHref="/privatisation"
-        surface="nuit"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande de sortie « La nuit commence ici » est
+          retirée : la piste ferme sur sa porte à elle — la salle entière, déjà
+          dans le bandeau du haut (« Privatisation ») et dans le pied. */}
     </main>
   );
 }

@@ -44,6 +44,14 @@
    et l'autre au violet-clair (#b155dd). Les fonds restent PLATS — le blanc de
    la dalle de jour, le noir de la dalle de nuit.
 
+   ORDRE DU 2026-10-30 — « remplace la couleur bleu sombre par une couleur
+   bleu violacé un peu sombre (celle qui s'affiche pour certains textes) »,
+   arbitré sur « #8B17D4 — violet du logo NUBI / des boutons ». L'écriture
+   d'accent du jour ne se lit donc plus en bleu : le token `--nubi-bleu`
+   prend la valeur du violet mesuré. Le nom reste, pour ne pas repeindre les
+   utilitaires `text-bleu` / `border-bleu` un par un ; c'est la VALEUR qui a
+   changé, pas le rôle.
+
    La passe du 19-10 a essayé deux fois de donner de la matière à ces fonds :
    d'abord une chaleur ambrée, puis un veinage de marbre en SVG. Les deux sont
    retirés sur ordre — « retire le marbre finalement c'est trop naze ». Leçon
@@ -76,10 +84,10 @@
    sont DONC NEUTRES — le rendre cuivré serait peindre la lampe sur le mur,
    exactement ce que le lieu ne fait pas.
 
-     sur le noir #08090b    bleu #2f5f9e → 3,06 — INTERDIT, une surface sombre
-                          ne prend jamais de bleu : la nuit écrit en
+     sur le noir #08090b    violet #8b17d4 → 3,01 — INTERDIT, une surface sombre
+                          ne prend jamais l'accent de jour : la nuit écrit en
                           violet-clair (#b155dd → 4,94), comme avant
-     sur le blanc           bleu #2f5f9e → 6,46   l'écriture d'accent du jour
+     sur le blanc           violet #8b17d4 → 6,62  l'écriture d'accent du jour
                           encre #08090b → 19,9   tout ce qui se lit
                           violet #8b17d4 → 6,62  la plaque, et à 72 % dans
                           l'encre elle porte l'écriture blanche à 9,82
@@ -175,20 +183,26 @@
   --nubi-ciel: #2d7f9d; /* encre de la terrasse */
   --nubi-ciel-clair: #46bce4; /* bleu de mer */
   --nubi-ciel-profond: #1b4a5c;
-  /* LE BLEU FONCÉ DU JOUR — loi du 2026-10-18. Instruction : « on va combiner
-     bleu foncé, violet et argent … le violet et le bleu surtout pour les
-     boutons et inputs … les textes en violets on va les mettre en bleu foncé
-     plutôt », arbitré « saisies en bleu, boutons en violet ». Le bleu est donc
-     la couleur d'ÉCRITURE et de FILET des surfaces claires ; le violet reste
-     la plaque des boutons et la couleur de la nuit.
-     Valeur mesurée : V 62 % (la bande des 60-65 % que le brief demande pour un
-     « bleu foncé » — jamais le navy à 20 % qu'on avait refusé), S 70 %.
-     · 5,78 sur le blanc de la marque (#EEF3F7, le fond de page) — les 4,5 de
-       AA, et 0,15 seulement sous le violet qu'il remplace (5,93) ;
-     · 4,52 sur la perle (#D2D9DC), le panneau clair — passe encore ;
-     · 3,06 sur l'encre et 2,85 sur la nuit bleue : TROP FAIBLE sur une surface
-       sombre. Le bleu ne sort donc jamais du jour ; la nuit garde `violet-clair`. */
-  --nubi-bleu: #2f5f9e;
+  /* LE BLEU FONCÉ DU JOUR — loi du 2026-10-18, valeur remplacée le 2026-10-30.
+     Instruction d'origine : « on va combiner bleu foncé, violet et argent … le
+     violet et le bleu surtout pour les boutons et inputs … les textes en
+     violets on va les mettre en bleu foncé plutôt », arbitré « saisies en
+     bleu, boutons en violet ». Le bleu était donc la couleur d'ÉCRITURE et de
+     FILET des surfaces claires ; le violet restait la plaque des boutons et la
+     couleur de la nuit.
+     ORDRE DU 2026-10-30 — « remplace la couleur bleu sombre par une couleur
+     bleu violacé un peu sombre », précisé « #8B17D4 — violet du logo NUBI /
+     des boutons ». L'écriture d'accent du jour reprend donc le violet mesuré :
+     écriture et plaque ne font plus qu'une famille, comme demandé. Le nom du
+     token ne bouge pas (les utilitaires `text-bleu`, `border-bleu`, `bg-bleu`
+     le lisent) ; seule la valeur change.
+     · 5,93 sur le blanc de la marque (#EEF3F7, le fond de page) — les 4,5 de
+       AA ;
+     · 4,64 sur la perle (#D2D9DC), le panneau clair — passe encore ;
+     · 3,01 sur l'encre et 2,78 sur la nuit bleue : TROP FAIBLE sur une surface
+       sombre. L'accent ne sort donc jamais du jour ; la nuit garde
+       `violet-clair`. */
+  --nubi-bleu: var(--nubi-violet);
   --nubi-nuit: #0d1329; /* nuit bleutée mesurée sur les murs de la boîte */
   --nubi-nuit-profond: #060a18;
 
@@ -393,13 +407,19 @@
 [class~="bg-argent"],
 [class~="text-noir"],
 .nubi-jour {
-  /* LOI DU 2026-10-18 : au jour, l'accent écrit en BLEU FONCÉ et la porte
-     reste VIOLETTE. `or` porte donc l'écriture d'accent — les surtitres, les
-     mots levés dans un titre, les icônes, les prix, les filets de saisie, les
-     anneaux de focus, les puces choisies — et `plaque` seul garde le violet
-     mesuré de la glace (72 % d'accent dans l'encre, 8,78 de séparation, écriture
-     blanche). Deux couleurs, une hiérarchie : ce qu'on lit est bleu, ce qu'on
-     pousse est violet.
+  /* LOI DU 2026-10-18, révisée le 2026-10-30 : au jour, l'accent écrit en
+     BLEU FONCÉ et la porte reste VIOLETTE. `or` porte donc l'écriture
+     d'accent — les surtitres, les mots levés dans un titre, les icônes, les
+     prix, les filets de saisie, les anneaux de focus, les puces choisies — et
+     `plaque` seul garde le violet mesuré de la glace (72 % d'accent dans
+     l'encre, 8,78 de séparation, écriture blanche).
+
+     ORDRE DU 2026-10-30 — « remplace la couleur bleu sombre par une couleur
+     bleu violacé un peu sombre », arbitré sur le violet du logo (#8B17D4).
+     `or` prend donc la valeur de `--nubi-bleu`, qui vaut désormais le violet
+     mesuré : écriture et plaque se répondent dans la même famille, et seule
+     la FORME les sépare (le mot contre la plaque). La mesure de chaque face
+     est tenue à la racine, token par token.
 
      LOI DU 2026-10-19, troisième arbitrage : le marbre ne change rien à cette
      hiérarchie. « Quand je parle de marbre blanc et noir, je parle surtout du
@@ -456,8 +476,8 @@
          sur la dalle · cerne violet plein
        · porte fruste  même aplat à 0,88 · cerne à 78 %
        · survol : le violet ENTIER (5,93 d'écriture), l'ombre levée, deux pixels
-       · `or` (bleu #2f5f9e) sur la dalle · **6,46** — l'écriture d'accent
-       · saisie : filet de bleu à 30 %, 58 % sous la main */
+       · `or` (violet #8b17d4) sur la dalle · **6,62** — l'écriture d'accent
+       · saisie : filet de violet à 30 %, 58 % sous la main */
   --nubi-givre-lit: var(--nubi-encre);
   --nubi-givre-tete: 72%;
   --nubi-givre-corps: 72%;
@@ -466,7 +486,7 @@
   --nubi-givre-rive-fruste: 78%;
   --nubi-givre-rive-nue: 30%;
   --nubi-givre-fruste: 0.88;
-  /* Le trait de la saisie se remonte à la densité du bleu (voir la note de
+  /* Le trait de la saisie se remonte à la densité de l'accent (voir la note de
      `--nubi-filet-saisie` à la racine) : 30 % au repos, 58 % sous la main. */
   --nubi-filet-saisie: 30%;
   --nubi-filet-survol: 58%;
@@ -503,7 +523,7 @@
 [class~="text-blanc"],
 .nubi-nuit {
   --nubi-or: var(--nubi-violet-clair);
-  /* Le bleu ne descend pas sur une surface sombre (3,06 sur l'encre) : dans ce
+  /* L'accent de jour ne descend pas sur une surface sombre (3,01 sur l'encre) : dans ce
      bandeau posé en pleine page de jour, l'écriture d'accent redevient le néon
      et la plaque sa valeur de nuit — le rôle suivi, jamais l'appel. */
   --nubi-plaque: var(--nubi-violet-clair);
@@ -540,8 +560,8 @@
   --nubi-givre-rive-nue: 16%;
   --nubi-givre-fruste: 0.55;
   --nubi-givre-ecriture: var(--nubi-ivoire);
-  /* Et le trait de la saisie reprend sa densité de nuit : le bleu, qui n'a
-     3,06 sur l'encre, n'y a plus rien à écrire. */
+  /* Et le trait de la saisie reprend sa densité de nuit : l'accent de jour,
+     qui n'a que 3,01 sur l'encre, n'y a plus rien à écrire. */
   --nubi-filet-saisie: 26%;
   --nubi-filet-survol: 52%;
   /* Le chrome est la nuit elle-même : un déroulant posé sur l'encre. */
@@ -669,7 +689,7 @@
 /* La bande sombre, et son écriture : mêmes valeurs que la liste globale,
    redites à deux marques pour battre le proxy de jour ci-dessus. Les classes
    sont en SOUS-CHAÎNE : une variante d'opacité (`bg-noir-profond/95`) n'est pas
-   le jour, et le proxy lui rendrait le bleu de la page. */
+   le jour, et le proxy lui rendrait le violet de la page. */
 .nubi-jour
   :is(
     [class*="bg-noir"],
@@ -779,8 +799,9 @@
    `/privatisation` « rien que pour vous. », `/book` « votre soirée. », et la
    sortie de `/club` « commence. »), pendant que leur propre surtitre était
    déjà argent. Le violet de `--nubi-or` est la couleur de ce qu'on POUSSE
-   (loi du 2026-10-18 : ce qu'on lit est bleu, ce qu'on pousse est violet) ;
-   sur une surface de nuit le bleu ne descend pas — 3,06 sur l'encre — et
+   (loi du 2026-10-18, révisée le 2026-10-30 : l'écriture d'accent et la
+   plaque sont du même violet) ; sur une surface de nuit l'accent ne descend
+   pas — 3,01 sur l'encre — et
    l'autre valeur de la maison sur ce fond est donc l'argent de `lumiere`,
    celui que `/galerie` employait déjà pour son accent, et que `/terrasse`
    rend à son or.
@@ -788,15 +809,16 @@
    La règle ne regarde que la SECONDE LIGNE d'un titre, marquée à
    `nubi-accent-titre` dans les primitives : les plaques, les filets de
    saisie, les survols et les pastilles `or` restent au violet, et le jour
-   garde son bleu — une surface claire ne porte pas ces frontons. Écrite hors
+   garde son violet — une surface claire ne porte pas ces frontons. Écrite hors
    couche, comme la règle du bouton plein juste au-dessus, elle tient devant
    l'utilitaire posé sur le même `span`.
 
    Elle ne se demande PAS par une liste d'ancêtres sombres. Mesuré le 22-10 :
    la racine de l'application porte `bg-noir` (`flex min-h-screen flex-col
    bg-noir text-ivoire`), donc toute liste de surfaces colorait aussi les onze
-   bandeaux de jour — leur accent passait du bleu validé `#2f5f9e` à l'argent
-   profond `#4a5661`, un fond clair n'ayant jamais dû porter ces frontons. Le
+   bandeaux de jour — leur accent passait du bleu alors validé `#2f5f9e` à
+   l'argent profond `#4a5661`, un fond clair n'ayant jamais dû porter ces
+   frontons. Le
    marqueur se pose donc À LA SOURCE, dans la primitive, et seulement là où la
    bande est sombre : `PageHero` (fronton de nuit par construction) et
    `ReserveBanner` quand `surface="nuit"`. */
@@ -1400,9 +1422,10 @@ body:has(main.nubi-table)::selection {
   --color-ciel: var(--nubi-ciel);
   --color-ciel-clair: var(--nubi-ciel-clair);
   --color-ciel-profond: var(--nubi-ciel-profond);
-  /* Le bleu foncé du jour, servi en tant que couleur à part : c'est une
-     VALEUR, jamais un rôle — il ne bascule avec aucune surface. Le rôle qui
-     l'emploie s'appelle `or`. */
+  /* L'accent d'écriture du jour, servi en tant que couleur à part : c'est une
+     VALEUR, jamais un rôle — elle ne bascule avec aucune surface. Le rôle qui
+     l'emploie s'appelle `or` ; depuis le 2026-10-30 cette valeur est le violet
+     du logo (#8b17d4). */
   --color-bleu: var(--nubi-bleu);
   --color-nuit: var(--nubi-nuit);
   --color-nuit-profond: var(--nubi-nuit-profond);
@@ -2633,8 +2656,9 @@ select:focus-visible {
    dépliante suivent alors les mêmes valeurs que partout ailleurs. */
 .phone-field-jour {
   /* Le champ de téléphone est une saisie comme les autres : depuis la loi du
-     2026-10-18, il prend le bleu foncé du jour et sa densité de trait (30 % /
-     58 %), non la plaque des boutons. */
+     2026-10-18, il prend l'accent d'écriture du jour — le violet mesuré
+     depuis le 2026-10-30 — et sa densité de trait (30 % / 58 %), non la
+     plaque des boutons. */
   --nubi-or: var(--nubi-bleu);
   --nubi-filet-saisie: 30%;
   --nubi-filet-survol: 58%;

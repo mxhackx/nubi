@@ -107,26 +107,39 @@ function toDateKey(date: Date) {
    bloc de commentaire n'est pas un commentaire mais du texte. Mesuré sur
    `/book` en HTML rendu, il sortait littéralement après chaque surtitre
    d'étape (« Étape 01/* Le titre de section est un… »), à l'écran, pour le
-   visiteur. */
+   visiteur.
+
+   `centered` est lu par l'étape 06 seule (ordre du 2026-10-30) : le surtitre
+   est un `flex`, donc `text-center` du parent ne le déplace pas — il lui faut
+   `justify-center` à lui. */
 function StepHeading({
   number,
   title,
   sub,
+  centered = false,
 }: {
   number: string;
   title: string;
   sub?: string;
+  centered?: boolean;
 }) {
   return (
-    <div className="mb-10">
-      <Eyebrow>{number}</Eyebrow>
+    <div className={centered ? "mb-10 text-center" : "mb-10"}>
+      <Eyebrow className={centered ? "justify-center" : ""}>{number}</Eyebrow>
 
       <Display className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">
         {title}
       </Display>
 
       {sub && (
-        <p className="mt-4 max-w-xl text-sm leading-7 text-ivoire/60">{sub}</p>
+        <p
+          className={[
+            "mt-4 max-w-xl text-sm leading-7 text-ivoire/60",
+            centered ? "mx-auto" : "",
+          ].join(" ")}
+        >
+          {sub}
+        </p>
       )}
     </div>
   );
@@ -563,7 +576,7 @@ export default function BookPage() {
           cloué et la jointure d'après rendent les mêmes rangs qu'avant. */}
       <section
         data-nubi-chrome="fronton"
-        className="relative overflow-hidden border-b border-ivoire/10 bg-noir"
+        className="relative overflow-hidden bg-noir"
       >
         {/* LE BANDEAU SE LIT AUSSI SUR CETTE PHOTO — mesure du 2026-10-27.
             Depuis que le bandeau est posé au sommet du document, la rangée des
@@ -614,10 +627,12 @@ export default function BookPage() {
       </section>
 
       {/* PROGRESS — la rangée des six chapitres garde le fond de la page :
-          l'argent (`--nubi-argent`, #cdd8e2) est retiré du site, la rangée
-          reste séparée du parcours par son liseré du bas. Les panneaux du
-          parcours, eux, se lisent déjà par leur liseré. */}
-      <section className="border-b border-ivoire/10">
+          l'argent (`--nubi-argent`, #cdd8e2) est retiré du site. ORDRE DU
+          2026-10-30 — les lignes séparatrices de sections sont retirées sur
+          tout le site : la rangée ne porte plus de liseré du bas, l'air de
+          `py-7` la détache seule. Les panneaux du parcours, eux, se lisent
+          toujours par leur propre liseré. */}
+      <section>
         <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
             {STEP_LABELS.map((item, index) => {
@@ -670,7 +685,21 @@ export default function BookPage() {
 
       {/* CONTENT */}
       <div className="nubi-shell py-16 md:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
+        {/* ÉTAPE 06 CENTRÉE — ordre du 2026-10-30 (« centre ce truc : Confirmez
+            votre réservation… »). Le récapitulatif latéral ne se rend qu'aux
+            étapes 1 à 5 (`step < 6`) ; à l'étape 06 la seconde piste de la
+            grille restait donc vide et le panneau de confirmation restait
+            coincé dans la piste de gauche, contre le bord de page. La grille
+            reprend une colonne unique, bornée à 36 rem, posée au milieu. Les
+            deux littéraux sont écrits ici : Tailwind ne compose pas une classe
+            à l'exécution, il faut qu'il les lise dans la source. */}
+        <div
+          className={
+            step === 6
+              ? "mx-auto grid w-full max-w-xl gap-10"
+              : "grid gap-10 lg:grid-cols-[1fr_360px]"
+          }
+        >
           <section>
             {/* STEP 1 — DATE */}
             {step === 1 && (
@@ -1200,6 +1229,7 @@ export default function BookPage() {
                 <StepHeading
                   number="Étape 06"
                   title="Confirmez votre réservation"
+                  centered
                   sub={
                     booking
                       ? "Votre réservation est enregistrée."
@@ -1207,7 +1237,10 @@ export default function BookPage() {
                   }
                 />
 
-                <div className="max-w-2xl border border-ivoire/15 bg-blanc">
+                {/* La plaque remplit la colonne centrée : `max-w-2xl` la
+                    collait au bord gauche de la piste, même largeur qu'aux
+                    étapes 1 à 5 où le récapitulatif latéral existait à côté. */}
+                <div className="border border-ivoire/15 bg-blanc">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
                       <span className="flex items-center gap-3 text-xs text-ivoire/60">
@@ -1377,12 +1410,26 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* BACK */}
-            {step > 1 && step < 6 && (
+            {/* BACK — ordre du 2026-10-30 : la porte de retour existait déjà
+                pour les étapes 2 à 5, mais l'étape 06 en était exclue
+                (`step < 6`) : arrivé sur le récapitulatif, le visiteur ne
+                pouvait plus remonter corriger une heure ou un nombre
+                d'invités, il ne lui restait que revalider tout le parcours.
+                La porte est donc rendue à l'étape 06 tant que rien n'est
+                enregistré (`!booking`) ; dès que la référence existe, elle se
+                retire — on ne « revient pas en arrière » sur une réservation
+                déjà prise, on repart par « Nouvelle réservation ».
+                À l'étape 06 la colonne est centrée : le lien, lui, est un
+                `flex`, donc son `mx-auto` ne suffit pas, il lui faut
+                `justify-center`. */}
+            {step > 1 && (step < 6 || !booking) && (
               <button
                 type="button"
                 onClick={goBack}
-                className="mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/60 transition-colors hover:text-or"
+                className={[
+                  "mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/60 transition-colors hover:text-or",
+                  step === 6 ? "mx-auto justify-center" : "",
+                ].join(" ")}
               >
                 <ArrowLeft className="h-4 w-4" />
                 Étape précédente

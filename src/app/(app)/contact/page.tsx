@@ -13,7 +13,6 @@ import "react-international-phone/style.css";
 import {
   Eyebrow,
   PageHero,
-  ReserveBanner,
   SectionHeading,
   UnderlineLink,
 } from "../components/nubi-ui";
@@ -153,7 +152,7 @@ export default function ContactPage() {
           une adresse n'est pas une étape.
       ========================================================= */}
 
-      <section className="nubi-shell relative border-t border-ivoire/10 py-24 md:py-32">
+      <section className="nubi-shell relative py-24 md:py-32">
         <div className="nubi-halo-jour pointer-events-none absolute -left-40 -top-16 h-[520px] w-[520px] rounded-full blur-[150px]" />
 
         <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
@@ -217,7 +216,7 @@ export default function ContactPage() {
           la réservation reste à l'arête droite.
       ========================================================= */}
 
-      <section className="border-y border-ivoire/10">
+      <section>
         <div className="nubi-shell grid gap-10 py-14 md:grid-cols-12 md:items-start md:py-16">
           <div className="md:col-span-4">
             <Eyebrow>Horaires</Eyebrow>
@@ -321,10 +320,11 @@ export default function ContactPage() {
       {/* MESSAGE — la grande plaque du formulaire était une bande d'argent
           (#cdd8e2) posée en travers de la page : l'argent est retiré du site,
           il ne reste que le blanc de la marque (`bg-blanc`, #eef3f7) pour tout
-          le jour et le noir pour les héros. La bande garde donc le fond de la
-          page et ne doit sa séparation qu'au filet du haut ; le formulaire a
-          déjà ses propres cloisons. */}
-      <section className="border-t border-ivoire/10">
+          le jour et le noir pour les héros. ORDRE DU 2026-10-30 — les lignes
+          séparatrices de sections sont retirées sur tout le site : la bande
+          ne doit plus sa séparation au filet du haut ; le formulaire a déjà
+          ses propres cloisons. */}
+      <section>
         <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
           <div>
             <Eyebrow>Message</Eyebrow>
@@ -488,16 +488,11 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Après le message, la porte est la programmation : réserver se fait
-          déjà dans le header et dans le pied, et il reste deux liens de
-          réservation contextuels plus haut dans la page. */}
-      <ReserveBanner
-        title="À bientôt"
-        accent="chez NUBI."
-        lead="La table, la terrasse ou la nuit — votre prochaine soirée commence ici, à Togbin."
-        cta="L'agenda des soirées"
-        ctaHref="/blog"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La sortie « À bientôt chez NUBI » est retirée : la
+          page se ferme sur le formulaire, qui EST sa porte. L'agenda, la table
+          et les coordonnées restent dans le bandeau du haut, la réservation
+          rapide et le pied. */}
     </main>
   );
 }

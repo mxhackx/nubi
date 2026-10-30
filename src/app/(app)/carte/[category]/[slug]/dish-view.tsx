@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { itemHref } from "@/lib/nubi/menu";
-import { Cta, Eyebrow, Glow, PageHero, ReserveBanner } from "../../../components/nubi-ui";
+import { Cta, Eyebrow, Glow, PageHero } from "../../../components/nubi-ui";
 import { AddToSelection } from "../../selection";
 import { CarteIntrovable } from "../../introuvable";
 import { findItemIn, useCarte } from "../../use-carte";
@@ -59,7 +59,7 @@ export default function DishView({
       ========================================================= */}
 
       {item.details && (
-        <section className="border-b border-ivoire/10 px-6 py-24 md:px-10 md:py-32">
+        <section className="px-6 py-24 md:px-10 md:py-32">
           <div className="nubi-shell grid gap-12 md:grid-cols-[0.35fr_1fr]">
             <Eyebrow>À propos du plat</Eyebrow>
 
@@ -143,7 +143,7 @@ export default function DishView({
           VOTRE SÉLECTION
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 px-6 py-20 md:px-10">
+      <section className="px-6 py-20 md:px-10">
         <div className="nubi-shell flex flex-col gap-8 border border-noir/15 px-8 py-8 sm:flex-row sm:items-center sm:justify-between md:p-10">
           <div>
             <Eyebrow>Votre sélection</Eyebrow>
@@ -169,7 +169,7 @@ export default function DishView({
           PRÉCÉDENT / SUIVANT
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 px-6 py-24 md:px-10 md:py-32">
+      <section className="px-6 py-24 md:px-10 md:py-32">
         <div className="nubi-shell">
           <div className="mb-12 flex items-end justify-between gap-8">
             <div>
@@ -248,16 +248,10 @@ export default function DishView({
         </div>
       </section>
 
-      {/* La fiche d'un plat renvoie à la carte entière : la réservation est
-          déjà dans le header et dans le pied. */}
-      <ReserveBanner
-        eyebrow={`NUBI · ${item.categoryLabel}`}
-        title="À table"
-        accent="maintenant."
-        lead={item.description}
-        cta="Voir toute la carte"
-        ctaHref="/carte"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande « À table maintenant » est retirée : la
+          fiche reste suivie de son voisin de carte, et « voir toute la carte »
+          se fait par le bandeau du haut. */}
     </main>
   );
 }

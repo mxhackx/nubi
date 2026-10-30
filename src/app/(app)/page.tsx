@@ -12,6 +12,7 @@ import {
 } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
+import { surInscription } from "@/lib/nubi/inscriptions";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -46,7 +47,7 @@ import {
    pour un fond SOMBRE — 3,6 et 4,0 sur le blanc de la marque, sous le plancher
    de la maison. Le rouge prend donc sa face de jour (`table`, le rouge-vin a
    9,2 deja valide sur la pierre) et la piste rend son neon a l'accent
-   d'ecriture du jour (`or`, rendu bleu par la portee `nubi-jour`, 6,6) : le
+   d'ecriture du jour (`or`, rendu violet par la portee `nubi-jour`, 6,6) : le
    violet plein ne redescend pas sur le blanc, il reste dans sa page et dans
    son halo. L'argent de la terrasse, lui, n'avait rien a changer — la portee
    du jour le rendait deja profond.
@@ -127,6 +128,67 @@ const yearFormatter = new Intl.DateTimeFormat("fr-FR", {
 const publishedTime = (news: ApiNews) =>
   news.publishedAt ? new Date(news.publishedAt).getTime() : 0;
 
+/* --- Le rang d'un rendez-vous dans la bande de l'accueil -----------------
+   ORDRE DU 2026-10-30 — « les événements à venir doivent être prioritaires
+   sur la page d'accueil … les événements proches puis les à la une puis les
+   autres s'il reste une place ». La bande ne se lit donc plus à l'ancienneté
+   de publication : elle se lit au temps qui reste.
+
+   Quatre étages, du plus digne d'une place au moins digne :
+     0 · il approche   — `eventStartAt` est maintenant ou plus tard ; le plus
+                         proche passe devant.
+     1 · il est à la une — `featured`, mais la soirée est déjà tenue.
+     2 · il est passé   — daté, ni à venir ni à la une.
+     3 · il n'a pas de date — il ne peut promettre aucun rendez-vous.
+
+   Un rendez-vous sans heure de fin est jugé sur sa seule heure de début. */
+const ETAGE_A_VENIR = 0;
+
+const debutDe = (news: ApiNews) =>
+  news.eventStartAt ? new Date(news.eventStartAt).getTime() : null;
+
+const finDe = (news: ApiNews) => {
+  const debut = debutDe(news);
+
+  if (debut === null) return null;
+
+  return news.eventEndAt ? new Date(news.eventEndAt).getTime() : debut;
+};
+
+function etageDuRendezVous(news: ApiNews, maintenant: number) {
+  const fin = finDe(news);
+
+  if (fin === null) return 3;
+  if (fin >= maintenant) return ETAGE_A_VENIR;
+  if (news.featured) return 1;
+
+  return 2;
+}
+
+const comparerRang =
+  (maintenant: number) => (left: ApiNews, right: ApiNews) => {
+    const etageGauche = etageDuRendezVous(left, maintenant);
+    const etageDroit = etageDuRendezVous(right, maintenant);
+
+    if (etageGauche !== etageDroit) return etageGauche - etageDroit;
+
+    const debutGauche = debutDe(left);
+    const debutDroit = debutDe(right);
+
+    /* À venir : la date la plus proche ouvre la rangée. Tous les autres
+       étages : la plus récente ferme la marche, à date de publication égale
+       si la soirée n'en porte pas. */
+    if (etageGauche === ETAGE_A_VENIR) {
+      if (debutGauche !== debutDroit) {
+        return (debutGauche ?? Infinity) - (debutDroit ?? Infinity);
+      }
+    } else if (debutGauche !== debutDroit) {
+      return (debutDroit ?? 0) - (debutGauche ?? 0);
+    }
+
+    return publishedTime(right) - publishedTime(left);
+  };
+
 /* L'heure du lieu, prise à l'heure près : « 18 — 23 ». */
 const hourFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
@@ -192,6 +254,7 @@ function toHomeEvent(news: ApiNews) {
     place: news.space?.name ?? "",
     description: news.excerpt ?? "",
     image: news.image?.url ?? "",
+    peutSinscrire: surInscription(news),
   };
 }
 
@@ -218,44 +281,52 @@ export function EventsSection() {
     };
   }, []);
 
-  /* UN RENDEZ-VOUS PAR LIEU — brief du 2026-10-27 : « classez les événements
-     par lieu (boîte de nuit, terrasses, restaurant) ».
+  /* UN RENDEZ-VOUS PAR LIEU, CLASSÉ AU TEMPS QUI RESTE — le brief du
+     2026-10-27 (« classez les événements par lieu ») tient : la travée montre
+     les trois univers du lieu, pas trois nuits de la même boîte. Ce qui change
+     le 2026-10-30, c'est QUELLE soirée représente un lieu et DANS QUEL ORDRE
+     elles se suivent — voir `comparerRang` : le plus proche d'abord, puis les
+     à la une, puis les autres.
 
-     La bande montrait trois cartes triées par date de publication : les trois
-     dernières nuits de la boîte s'y tenaient côte à côte, et le visiteur
-     croyait que NUBI ne programme qu'en salle. Le tri devient donc une
-     RÉPARTITION : on garde le tri par ancienneté, mais on ne retient que le
-     premier rendez-vous rencontré par espace. Les trois lieux du lieu sortent
-     donc chacun une carte, dans l'ordre de visite de la maison (dehors →
-     salle → piste), et chaque carte écrit son espace en tête de sa ligne de
-     méta — « Les terrasses · Sunset ».
+     Chaque lieu engage donc son mieux classé, non son dernier publié. S'il
+     reste une place libre — un lieu sans rendez-vous, ou moins de trois lieux
+     servis — elle est prise par le rendez-vous suivant du même rang, quitte à
+     montrer deux cartes du même univers plutôt que laisser la travée
+     incomplète. Un rendez-vous sans espace attaché ne vole toujours pas une
+     place à un lieu : il ne remplit qu'une place déjà libre.
 
-     Un rendez-vous sans espace attaché n'est pas classé : il ferme la rangée
-     plutôt que de voler une place à un lieu. `space.type` est la clé, jamais
-     le nom — le nom s'affiche, le type trie. */
+     L'ordre des cartes est celui du rang, plus celui de la visite
+     (`ORDRE_DE_VISITE`) : la maison a demandé « proches, puis à la une, puis
+     les autres », et cette phrase est un ordre de lecture. */
   const upcomingEvents = useMemo(() => {
-    const plusRecents = [...(news ?? [])].sort(
-      (left, right) => publishedTime(right) - publishedTime(left)
-    );
+    const maintenant = Date.now();
+    const rangés = [...(news ?? [])].sort(comparerRang(maintenant));
 
     const parLieu = new Map<string, ApiNews>();
-    const sansLieu: ApiNews[] = [];
 
-    for (const item of plusRecents) {
+    for (const item of rangés) {
       const type = item.space?.type;
 
-      if (!type) sansLieu.push(item);
-      else if (!parLieu.has(type)) parLieu.set(type, item);
+      if (type && !parLieu.has(type)) parLieu.set(type, item);
     }
 
-    const classes = ORDRE_DE_VISITE.map((type) => parLieu.get(type)).filter(
-      (item): item is ApiNews => item !== undefined
-    );
+    const choisis = new Set<ApiNews>();
+
+    for (const type of ORDRE_DE_VISITE) {
+      const item = parLieu.get(type);
+
+      if (item) choisis.add(item);
+    }
 
     /* Trois places, pas une de plus : la travée de la bande est en trois
-       colonnes. S'il manque un lieu, les non classés remontent en fin de
-       rangée pour que la bande ne se réduise pas à une. */
-    return [...classes, ...sansLieu].slice(0, 3).map(toHomeEvent);
+       colonnes. */
+    for (const item of rangés) {
+      if (choisis.size >= 3) break;
+
+      choisis.add(item);
+    }
+
+    return rangés.filter((item) => choisis.has(item)).slice(0, 3).map(toHomeEvent);
   }, [news]);
 
   return (
@@ -275,39 +346,24 @@ export function EventsSection() {
           2026-10-27) : elle était la seule de l'accueil à resserrer son air à
           48 px au-dessus de 1 024, quand ses six voisines tiennent 80. */}
 
-      {/* ATMOSPHERE — la bande porte `nubi-agenda` : c'est le royaume du ciel
-          hors des trois espaces, et loi du 2026-10-06 y veut que le bleu y
-          reste la seconde température. Les deux nappes la lisent donc par les
-          rôles — `lumiere` au premier plan, `halo` en second — et non par une
-          hexagonale : la page d'événements répond la même nappe, et la bande
-          de l'accueil ne peut plus se désaccorder d'elle. Le néon garde la
-          griffe (le titre d'appel), l'argent reprend le décor (le surtitre).
-          La bande se rogne en `overflow-clip` et non plus `overflow-hidden` :
-          une boîte `hidden` est un scrollport, et `view()` y rattachait ses
+      {/* ATMOSPHERE — LES DEUX NAPPES SONT RETIRÉES LE 2026-10-30 (ordre :
+          « dans au programme retire le dégradé de fond en gris »). La bande
+          portait deux disques flous, `bg-lumiere/[0.09]` sous 160 px de flou à
+          gauche, `bg-halo/[0.1]` sous 180 px en bas à droite. Sur le blanc de
+          la marque, le rôle `lumiere` de jour rend l'argent profond (#4a5661)
+          : ce que le visiteur voyait donc n'était pas une température mais une
+          traînée grise sur la pierre, et la maison ne peint pas de gris sur
+          son fond — loi du 23-10 sur les nappes, remise en main propre ce jour.
+
+          `nubi-agenda` reste sur la racine : c'est lui qui tient le ciel de
+          l'agenda pour les écritures d'accent, les filets et les cartes, et la
+          page `/events` répond le même rôle. Ce qui tombe est la décoration
+          posée par la bande, pas sa portée.
+
+          La bande se rogne toujours en `overflow-clip` et non `overflow-hidden`
+          : une boîte `hidden` est un scrollport, et `view()` y rattachait ses
           cartes, qui montaient donc sur une progression figée — voir la note
           du `<main>`. */}
-
-      <div
-        className="
-          pointer-events-none absolute
-          -left-40 top-1/3
-          h-[500px] w-[500px]
-          rounded-full
-          bg-lumiere/[0.09]
-          blur-[160px]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none absolute
-          right-[-20%] bottom-[-30%]
-          h-[600px] w-[600px]
-          rounded-full
-          bg-halo/[0.1]
-          blur-[180px]
-        "
-      />
 
       {/* LE PLAN, RETIRÉ LE 2026-10-29 (« retire les trucs bizarres qui sont
           en bas des trois espaces et en bas des 3 events »). La bande finit
@@ -412,59 +468,32 @@ export function EventsSection() {
 
           {upcomingEvents.map((event) => (
             <li key={event.slug}>
-            <Link
-              href={`/events/${event.slug}`}
-              className="group block"
-            >
-              {/* TROIS GABARITS, DEUX FACES — loi du 2026-10-28 (brief « la
-                  façon dont tu as affiché les events sur la page blog, je veux
-                  que sur pc tu les affiches comme ça sur la page d'accueil sur
-                  pc et phone, mais sur tablette tu conserves l'affichage
-                  actuel »). Le portable et le PC prennent donc la CARTE de
-                  l'agenda (`EventCard` de `/blog`) : la photo en 4/3 occupe
-                  toute la colonne, le quantième se pose dessus, l'écriture
-                  descend dessous. La tablette de 768 à 1 023 garde la LIGNE
-                  qu'elle tenait : photo de 300 px, écriture à droite, flèche.
-
-                  Les deux faces se partagent le même DOM par les seuls points
-                  de rupture : `md:` éteint ce que la carte allume, `lg:` le
-                  rallume. Rien n'est dupliqué en contenu, seul l'ordre de
-                  lecture change. */}
+            <div className="group block h-full">
               <article
                 className="
-                  flex flex-col gap-y-0 py-0 text-left
-                  border border-encre/12
+                  flex h-full flex-col justify-between text-left
+                  border border-encre/12 bg-white
                   md:grid md:grid-cols-[minmax(0,300px)_minmax(0,1fr)_auto]
                   md:items-center
                   md:gap-8
                   md:border-0
+                  md:bg-transparent
                   md:py-10
-                  lg:flex lg:items-start lg:border lg:py-0
+                  lg:flex lg:h-full lg:flex-col lg:justify-between lg:border lg:bg-white lg:py-0
                 "
               >
 
-                {/* IMAGE — 16/10 : à 300 px de large la ligne rend 188 px de
-                    photo, assez pour lire une scène sans qu'elle pèse plus
-                    lourd que le titre.
-                    Le voile de 20 % et le `brightness-[0.8]` de la version
-                    précédente sautent : loi de la maison, on n'assombrit pas
-                    une photo. La bande est déjà claire, rien derrière l'image
-                    ne demande à être repris.
-                    Le `saturate-[0.78]` saute avec lui : la rétention
-                    d'intensité est l'autre moitié du même geste — elle rendait
-                    78 % de la chroma de la scène, donc une photo lavée sur une
-                    page de jour. `saturate()` laisse la luminance intacte (la
-                    matrice conserve Y), aucun contraste d'écriture ne bouge ;
-                    il n'y avait donc aucune mesure à protéger ici. */}
-
+                {/* IMAGE */}
                 {event.image && (
-                <div className="
-                  relative block aspect-[4/3] w-full overflow-hidden
-                  bg-noir-profond
-                  md:aspect-[16/10] md:max-w-[300px]
-                  lg:aspect-[4/3] lg:max-w-none
-                ">
-
+                <Link
+                  href={`/events/${event.slug}`}
+                  className="
+                    relative block aspect-[4/3] w-full overflow-hidden
+                    bg-noir-profond
+                    md:aspect-[16/10] md:max-w-[300px]
+                    lg:aspect-[4/3] lg:max-w-none
+                  "
+                >
                   <img
                     src={event.image}
                     alt={event.title}
@@ -475,17 +504,6 @@ export function EventsSection() {
                     "
                   />
 
-                  {/* LE BANDEAU DE DATE — la carte de l'agenda, et son seul
-                      signe distinctif : le quantième se lit SUR la photo, en
-                      gros, le mois collé à son pied, la catégorie en regard à
-                      droite. La loi du 2026-10-27 (« les assombrissements sont
-                      retirés des photos SAUF sur les événements ») tient ici :
-                      la bande de 46 % ne couvre pas la scène, elle monte du
-                      pied de l'image jusqu'au bloc d'écriture, et c'est ce qui
-                      rend le chiffre lisible sur une photo de nuit comme sur
-                      une photo de jour. Elle s'éteint de 768 à 1 023 px, où la
-                      photo n'est plus qu'une vignette de 300 px : le chiffre y
-                      serait plus grand que la scène. */}
                   <div className="
                     absolute inset-x-0 bottom-0 h-[46%]
                     bg-gradient-to-t from-noir via-noir/70 to-transparent
@@ -516,110 +534,114 @@ export function EventsSection() {
                     ) : null}
                   </div>
 
-                  {/* Le filet de survol se repose sur le bleu de l'agenda, pas
-                      sur l'or de l'agence : la loi du 2026-10-06 ne laisse pas
-                      sortir une seconde couleur de sa portée, et `lumiere` vaut
-                      déjà ici le bleu nuit mesuré de la flèche. */}
                   <div className="
                     absolute bottom-0 left-0 h-[2px] w-0 bg-lumiere
                     transition-all duration-700 group-hover:w-full
                     md:hidden
                     lg:block
                   " />
-
-                </div>
+                </Link>
                 )}
 
-                {/* ÉCRITURE — le rendez-vous se lit dans l'étiquette du lieu,
-                    au-dessus du titre ; la catégorie et l'espace du lieu
-                    referment la ligne.
-                    L'étiquette est conduite par le rôle, jamais par une
-                    opacité : sous cette bande `nubi-jour nubi-agenda`,
-                    `text-metal` vaut argent-profond #4A5661, mesuré à 6,6:1
-                    sur le blanc de la marque. À 10 px capitales espacées, un
-                    `/60` d'encre tombait à 5,1 et un `/50` à 3,5 — sous le
-                    plancher de la maison. */}
-
-                <div className="w-full px-5 py-6 md:w-auto md:px-0 md:py-0 lg:px-6 lg:py-6">
-                  {/* LA LIGNE DU TEMPS — sur la carte, la date entière et les
-                      horaires se font face aux deux bouts du bloc ; sur la
-                      tablette en ligne, ils tiennent dans un seul libellé,
-                      « 19 SEPT · 18 — 23 », comme avant. Le contenu est le
-                      même, la coupe suit le cadre.
-
-                      Chaque face nomme les trois points de rupture : `md:`
-                      éteint, et `lg:` rallume. Oublier le `lg:inline` ne se
-                      voit pas dans le code — la ligne disparaît du PC sans que
-                      rien ne casse, et seule la capture la révèle. */}
-                  <p className="
-                    flex items-center justify-between gap-4
-                    text-[12px] font-medium uppercase tracking-[0.2em] text-metal
-                    md:block md:tracking-[0.25em]
-                    lg:flex lg:items-center
-                  ">
-                    <span className="md:hidden lg:inline">
-                      {event.dateLongue}
-                    </span>
-                    <span className="hidden md:inline lg:hidden">
-                      {event.rendezVous}
-                    </span>
-
-                    {event.horaires ? (
+                {/* ÉCRITURE */}
+                <div className="flex flex-1 flex-col justify-between w-full px-5 py-6 md:w-auto md:px-0 md:py-0 lg:px-6 lg:py-6">
+                  <div>
+                    <p className="
+                      flex items-center justify-between gap-4
+                      text-[12px] font-medium uppercase tracking-[0.2em] text-metal
+                      md:block md:tracking-[0.25em]
+                      lg:flex lg:items-center
+                    ">
                       <span className="md:hidden lg:inline">
-                        {event.horaires}
+                        {event.dateLongue}
                       </span>
-                    ) : null}
-                  </p>
-
-                  <h3
-                    className="
-                      mt-3 font-revolve
-                      text-3xl leading-none
-                      md:text-4xl
-                      lg:text-[1.7rem]
-                    "
-                  >
-                    {event.title}
-                  </h3>
-
-                  <p className="mt-4 max-w-lg text-base leading-8 text-encre/70 lg:line-clamp-3">
-                    {event.description}
-                  </p>
-
-                  {/* Le lieu se nomme AVANT la catégorie : brief du
-                      2026-10-27, « classez les événements par lieu ». La
-                      rangée étant un rendez-vous par espace, c'est son
-                      espace qui dit lequel on regarde ; le type de soirée
-                      répond après lui. Sur la carte, la catégorie est déjà
-                      montée sur la photo à droite du quantième : le bloc du
-                      bas ne rend donc que le lieu, et ne la redit pas. */}
-                  {(event.place || event.category) && (
-                    <p className="mt-3 text-[14px] leading-6 text-encre/70">
-                      <span className="md:hidden lg:inline">{event.place}</span>
                       <span className="hidden md:inline lg:hidden">
-                        {[event.place, event.category]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {event.rendezVous}
                       </span>
+
+                      {event.horaires ? (
+                        <span className="md:hidden lg:inline">
+                          {event.horaires}
+                        </span>
+                      ) : null}
                     </p>
-                  )}
+
+                    <Link href={`/events/${event.slug}`} className="block">
+                      <h3
+                        className="
+                          mt-3 font-revolve
+                          text-3xl leading-none
+                          hover:text-or transition-colors
+                          md:text-4xl
+                          lg:text-[1.7rem]
+                        "
+                      >
+                        {event.title}
+                      </h3>
+                    </Link>
+
+                    <Link href={`/events/${event.slug}`} className="block">
+                      <p className="mt-4 max-w-lg text-base leading-8 text-encre/70 lg:line-clamp-3">
+                        {event.description}
+                      </p>
+                    </Link>
+                  </div>
+
+                  {/* L'ESPACE MIS EN ÉVIDENCE & LE BOUTON À DROITE
+
+                      ORDRE DU 2026-10-30 — « il a un design particulier sur le
+                      premier event de la page d'accueil : espace en fond noir
+                      côté gauche, s'inscrire côté droit … fais pareil pour les
+                      2 autres », puis « par contre là où il n'a pas
+                      d'inscription, pas besoin d'en créer ».
+
+                      Le pied de carte ne se dessine donc plus en deux gabarits.
+                      TOUTES les cartes portent la même ligne : la plaque noire
+                      du lieu à gauche (le point orange ne s'allume que quand la
+                      liste est ouverte) et, à droite, la porte d'inscription
+                      seulement là où `surInscription` en ouvre une. Une nuit
+                      ouverte garde la plaque, pas un bouton qui promettrait une
+                      liste qu'elle ne tient pas.
+
+                      LA LIGNE NE SE CASSE PLUS (`flex-nowrap`) : un nom de lieu
+                      long (« Le restaurant gastronomique ») renvoyait le bouton
+                      sous la plaque, à gauche. La plaque cède de la largeur
+                      (`min-w-0`) et son écriture passe à la ligne dans son
+                      cadre noir ; la porte, elle, garde sa taille et son arête
+                      droite (`shrink-0`). */}
+                  <div className="mt-6 flex flex-nowrap items-center justify-between gap-3 border-t border-encre/10 pt-4">
+                    {event.place || event.category ? (
+                      <span className="inline-flex min-w-0 items-center gap-2 px-3 py-1.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.2em] bg-noir text-blanc shadow-xs">
+                        {event.peutSinscrire && (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-or animate-pulse" />
+                        )}
+
+                        <span className="min-w-0 md:hidden lg:inline">
+                          {event.place || event.category}
+                        </span>
+                        <span className="hidden min-w-0 md:inline lg:hidden">
+                          {[event.place, event.category].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+
+                    {event.peutSinscrire && (
+                      <Link
+                        href={`/events/inscription?soiree=${event.slug}`}
+                        className="inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
+                      >
+                        <span>S&apos;inscrire</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
 
-                {/* ARROW — loi du 2026-10-06 (« sur les events de la page
-                    d'accueil, l'arrow oblique passe de violet à bleu nuit »).
-                    Le geste est pris par le rôle, jamais par un hex : sous
-                    cette bande `nubi-jour nubi-agenda`, `lumiere` vaut
-                    `ciel-profond #1B4A5C` — le bleu nuit de l'agenda — alors
-                    qu'il vaut le violet du site sur `or`. C'est aussi la
-                    définition que s'est donnée l'agenda : « le violet mène,
-                    le bleu répond » sur les survols, pastilles et liens
-                    faibles. Mesure : blanc #EEF3F7 sur #1B4A5C = 8,62 (le
-                    violet d'avant y tenait 5,93, on ne perd donc rien).
-                    L'étiquette reste demandée en `text-blanc` : la loi
-                    d'écriture sur aplat d'accent `[class~="hover:bg-lumiere"]`
-                    ne capture que la variante `hover:`, pas `group-hover:`. */}
-
-                <div
+                {/* ARROW TABLETTE */}
+                <Link
+                  href={`/events/${event.slug}`}
                   className="
                     hidden h-11 w-11 shrink-0
                     items-center justify-center
@@ -633,10 +655,10 @@ export function EventsSection() {
                   "
                 >
                   <ArrowUpRight className="h-4 w-4" />
-                </div>
+                </Link>
 
               </article>
-            </Link>
+            </div>
             </li>
           ))}
 
@@ -2563,7 +2585,7 @@ export default function NubiHome() {
                         se lit seul, et la flèche qui suit tient déjà la place
                         du geste. La teinte de survol n'est plus celle du lieu
                         mais celle de la PAGE — `text-or` est un rôle, pas une
-                        couleur : sur l'accueil de jour il rend le bleu
+                        couleur : sur l'accueil de jour il rend le violet
                         d'écriture, et les trois carreaux se survolent donc de
                         la même valeur que tout ce qui se lit ici. Au repos, la
                         ligne reste à l'encre voilée de 70 % (7,4:1 sur le blanc
@@ -2692,12 +2714,19 @@ export default function NubiHome() {
           corps : 160 px sous le bouton, 256 px au large. Ni le vide d'avant
           (373 px, retiré le 21-10 au 1er ordre), ni les 112 px trop justes.
           Compté jusqu'au premier contenu du pied : 185 px à 390, 281 px à
-          1 440. */}
+          1 440.
+
+          ORDRE DU 2026-10-30, 4ᵉ RENVOI — « diminue légèrement l'espace entre
+          le final cta et le footer sur la page d'accueil (diminue un peu) ».
+          La même couture se resserre d'un cran de plus, à la demande : 128 → 96
+          px à 390 et 192 → 144 au large (`pb-32` → `pb-24`, `md:pb-48` →
+          `md:pb-36`). Le `pt` de la bande et son contenu ne bougent pas ; le
+          pied, lui, garde son rythme de padding. */}
       <section
         id="contact"
         className="
-          px-6 pt-10 pb-40
-          md:px-12 md:pt-14 md:pb-64
+          px-6 pt-10 pb-24
+          md:px-12 md:pt-14 md:pb-36
           lg:px-20
         "
       >

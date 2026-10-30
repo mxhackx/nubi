@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Cta, PageHero, ReserveBanner, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import { Cta, PageHero, SectionHeading, UnderlineLink } from "../components/nubi-ui";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
@@ -192,11 +192,12 @@ export default function CartePage() {
           une lumière du jour, jamais un blanc pur) et cette bande garde CE
           même blanc : l'argent (#cdd8e2) est retiré du site, il ne reste
           plus que deux surfaces — le blanc de la marque et le noir des
-          heroes. La séparation d'une portée à l'autre se fait donc par le
-          filet, `border-t border-ivoire/10`, et par le blanc qu'il dessine,
-          plus par une teinte de fond. `nubi-jour` retourne l'ivoire en encre,
-          donc les écritures atténuées suivent tout seuls ; les cartes photos
-          restent des cartes photos. */}
+          heroes. ORDRE DU 2026-10-30 — « retire les lignes séparatrices des
+          sections sur la page "la carte" » : les bandes ne portent plus de
+          filet en tête (`border-t`). L'air de `py-28` / `py-40` suffit à les
+          détacher, et le noir du hero fait la couture du haut. `nubi-jour`
+          retourne l'ivoire en encre, donc les écritures atténuées suivent
+          tout seuls ; les cartes photos restent des cartes photos. */}
       <section className="relative px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
@@ -239,7 +240,7 @@ export default function CartePage() {
           COCKTAILS
       ========================================================= */}
 
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+      <section className="px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell relative">
           <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -283,11 +284,12 @@ export default function CartePage() {
           premier rendu). Les prix n'y figurent pas : la carte ne se publie
           pas, elle se remet en salle.
 
-          Le rythme reste celui des deux bandes — filet du haut, `py-28` /
-          `py-40`, grille de la maison — et pas de fond neuf : il reste deux
-          surfaces sur ce site, le blanc de la marque et le noir des cadres
-          photo. Une ligne de carte est une ligne de texte, pas un carreau. */}
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+          Le rythme reste celui des deux bandes — `py-28` / `py-40`, sans filet
+          depuis l'ordre du 2026-10-30, grille de la maison — et pas de fond
+          neuf : il reste deux surfaces sur ce site, le blanc de la marque et le
+          noir des cadres photo. Une ligne de carte est une ligne de texte, pas
+          un carreau. */}
+      <section className="px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell">
           <div className="mb-14 flex flex-col justify-between gap-10 md:flex-row md:items-end">
             <SectionHeading
@@ -333,16 +335,10 @@ export default function CartePage() {
         </div>
       </section>
 
-      {/* La carte se vérifie sur place : la sortie de page donne l'adresse,
-          pas la réservation, déjà dans le header et dans le pied. */}
-      <ReserveBanner
-        eyebrow="NUBI · Cotonou"
-        title="Le menu"
-        accent="se goûte ici."
-        lead="Adresse, horaires et service : tout est réuni pour venir le vérifier en personne."
-        cta="Nous trouver"
-        ctaHref="/contact"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». « Le menu se goûte ici » et sa porte « Nous trouver »
+          sont retirés : la carte se ferme sur sa dernière section, et l'adresse
+          est déjà au pied de toutes les pages. */}
     </main>
   );
 }

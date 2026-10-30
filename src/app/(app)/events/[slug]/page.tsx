@@ -2,29 +2,26 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-} from "lucide-react";
-import { NIGHT_GALLERY, TERRACE_GALLERY } from "@/lib/nubi/images";
-import { CONTACT } from "@/lib/nubi/brand";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   ApiError,
   fetchNews,
   fetchNewsBySlug,
   type ApiNews,
 } from "@/lib/nubi/api";
-import { surInscription } from "@/lib/nubi/inscriptions";
-import { InscriptionEvenement } from "../../components/inscription-evenement";
 import {
+  phraseDesPlaces,
+  placesRestantes,
+  surInscription,
+} from "@/lib/nubi/inscriptions";
+import { toEventDetail, type EventDetail } from "@/lib/nubi/rendez-vous";
+import { FaitsDuRendezVous, RendezVousDuLieu } from "../../components/lieu-extraits";
+import {
+  Cta,
   Display,
   Eyebrow,
   LogoDeMarque,
   PageHero,
-  ReserveBanner,
   SectionHeading,
 } from "../../components/nubi-ui";
 
@@ -32,97 +29,10 @@ import {
 /*                              EVENT DETAIL                                  */
 /* -------------------------------------------------------------------------- */
 
-const TIME_ZONE = "Africa/Porto-Novo";
-
-const dateFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-const dayFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-});
-
-const shortMonthFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  month: "short",
-});
-
-const timeFormat = new Intl.DateTimeFormat("fr-FR", {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-type EventDetail = {
-  slug: string;
-  title: string;
-  subtitle: string;
-  category: string;
-  date: string;
-  day: string;
-  month: string;
-  time: string;
-  location: string;
-  heroImage: string;
-  sideImageLeft: string;
-  sideImageRight: string;
-  description: string[];
-};
-
-/* Les visuels décoratifs latéraux proviennent des galeries du lieu :
-   la base ne porte qu'une image par actualité (l'image éditoriale). */
-function sideGalleryFor(news: ApiNews) {
-  return news.space?.type === "BOITE" || !news.space
-    ? NIGHT_GALLERY
-    : TERRACE_GALLERY;
-}
-
-function slugOffset(slug: string) {
-  return slug
-    .split("")
-    .reduce((total, character) => total + character.charCodeAt(0), 0);
-}
-
-function toEventDetail(news: ApiNews): EventDetail {
-  const datedAt = news.eventStartAt ?? news.publishedAt;
-  const date = datedAt ? new Date(datedAt) : null;
-  const startsAt = news.eventStartAt ? new Date(news.eventStartAt) : null;
-  const endsAt = news.eventEndAt ? new Date(news.eventEndAt) : null;
-
-  const gallery = sideGalleryFor(news);
-  const offset = slugOffset(news.slug) % gallery.length;
-
-  return {
-    slug: news.slug,
-    title: news.title,
-    subtitle: news.excerpt ?? "",
-    category: news.category ?? "",
-    date: date ? dateFormat.format(date) : "",
-    day: date ? dayFormat.format(date) : "",
-    month: date
-      ? shortMonthFormat.format(date).replace(".", "").toUpperCase()
-      : "",
-    time: startsAt
-      ? endsAt
-        ? `${timeFormat.format(startsAt)} — ${timeFormat.format(endsAt)}`
-        : timeFormat.format(startsAt)
-      : "",
-    location: CONTACT.address.full,
-    heroImage:
-      news.image?.url ?? gallery[(offset + 4) % gallery.length],
-    sideImageLeft: gallery[offset],
-    sideImageRight: gallery[(offset + 2) % gallery.length],
-    description: news.content
-      .split(/\n\s*\n/)
-      .map((paragraph) => paragraph.trim())
-      .filter(Boolean),
-  };
-}
+/* La mise en forme d'un rendez-vous — dates, heures, durée, lieu, paragraphes
+   — est sortie du fichier le 2026-10-30, quand l'inscription est devenue une
+   page unique (`/events/inscription`). Les deux pages lisent `toEventDetail` :
+   la même soirée ne peut plus dire deux heures différentes. */
 
 /* -------------------------------------------------------------------------- */
 /*                              ÉTATS ATTENDUS                                */
@@ -131,14 +41,14 @@ function toEventDetail(news: ApiNews): EventDetail {
 function EventSkeleton() {
   return (
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
-      <section className="nubi-shell animate-pulse border-b border-ivoire/10 py-36 md:py-44">
+      <section className="nubi-shell animate-pulse py-36 md:py-44">
         <div className="h-3 w-32 bg-ivoire/10" />
         <div className="mt-8 h-16 w-2/3 bg-ivoire/10" />
         <div className="mt-6 h-3 w-1/2 bg-ivoire/10" />
         <div className="mt-16 aspect-[16/9] w-full bg-noir-profond" />
       </section>
 
-      <section className="nubi-shell animate-pulse space-y-6 border-b border-ivoire/10 py-24 md:py-32">
+      <section className="nubi-shell animate-pulse space-y-6 py-24 md:py-32">
         <div className="h-3 w-40 bg-ivoire/10" />
         <div className="h-10 w-64 bg-ivoire/10" />
         <div className="h-3 w-full bg-ivoire/10" />
@@ -249,8 +159,35 @@ export default function EventPage({
 
   /* « Certains événements » : la règle est celle de `surInscription`, et
      la route d'inscription la rejoue de son côté. Le fronton ne propose
-     donc l'inscription que là où elle existe vraiment. */
+     donc l'inscription que là où elle existe vraiment.
+
+     ORDRE DU 2026-10-30 — « pour l'inscription je préfère une page distincte
+     d'inscription » : la fiche ne tient plus le formulaire, elle en ouvre la
+     porte. La jauge se lit ici, parce que c'est ici qu'on décide s'il reste
+     une porte à ouvrir : une soirée complète n'a plus de page d'inscription à
+     montrer, elle le dit et rend la main au rendez-vous d'après. */
   const inscriptionOuverte = source ? surInscription(source) : false;
+
+  const places = placesRestantes(
+    source?.registrationCapacity ?? null,
+    source?.registeredGuests ?? 0,
+  );
+
+  const compteDesPlaces = phraseDesPlaces(places);
+
+  const porteInscription = inscriptionOuverte && !places.complet;
+
+  /* Le compte des autres soirées du même lieu, lu sur la liste déjà descendue :
+     la bande ne se pose pas sous son titre si la rangée n'a rien à montrer.
+     `/api/news` rend TOUTES les actualités publiées avec leur espace, sans
+     pagination — le compte est donc le même que celui de la rangée. */
+  const autresRendezVous = event.spaceName
+    ? related.filter(
+        (item) =>
+          item.slug !== event.slug &&
+          item.space?.type === event.spaceType,
+      ).length
+    : 0;
 
   const currentIndex = related.findIndex((item) => item.slug === event.slug);
 
@@ -274,8 +211,12 @@ export default function EventPage({
         eyebrow={`${event.category} · ${event.date}`}
         title={event.title}
         lead={event.subtitle}
-        cta={inscriptionOuverte ? "S'inscrire" : "Nous trouver"}
-        ctaHref={inscriptionOuverte ? "#inscription" : "/contact"}
+        cta={porteInscription ? "S'inscrire" : "Nous trouver"}
+        ctaHref={
+          porteInscription
+            ? `/events/inscription?soiree=${event.slug}`
+            : "/contact"
+        }
         footer={
           <>
             <Link
@@ -291,7 +232,7 @@ export default function EventPage({
         }
       />
 
-      <section className="nubi-shell border-b border-ivoire/10 py-24 md:py-32">
+      <section className="nubi-shell py-24 md:py-32">
         <div className="mb-16">
           <SectionHeading
             eyebrow={`${event.day} ${event.month} · ${event.category}`}
@@ -330,17 +271,11 @@ export default function EventPage({
               {event.description[1]}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ivoire/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              <span className="flex items-center gap-3 text-metal">
-                <MapPin size={14} />
-                {event.location}
-              </span>
-
-              <span className="flex items-center gap-3 text-metal">
-                <CalendarDays size={14} />
-                {event.date}
-              </span>
-            </div>
+            {/* La ligne d'adresse et de date qui fermait ce volet est retirée
+                le 2026-10-30 : la bande de faits, trois rangées plus bas, dit
+                la même date et la même adresse, avec les mêmes icônes. Deux
+                écritures d'un même fait sur une page n'est pas du corps, c'est
+                du doublon. */}
           </div>
 
           <div className="relative order-1 aspect-[4/5] overflow-hidden bg-noir-profond md:order-2 md:aspect-auto md:h-[430px]">
@@ -366,81 +301,161 @@ export default function EventPage({
         )}
       </section>
 
-      <section className="nubi-shell border-b border-ivoire/10 py-16">
-        <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              Date
-            </p>
+      {/* LES FAITS — la bande à trois carreaux est écrite une fois, dans
+          `lieu-extraits.tsx`, parce que la page d'inscription du même
+          rendez-vous les montre tels quels. Elle gagne deux colonnes que la
+          fiche ne rendait pas : la durée de la soirée et le nom de l'espace
+          (`Space.name`), tous deux lus en base. */}
+      <FaitsDuRendezVous
+        date={event.date}
+        time={event.time}
+        duration={event.duration}
+        location={event.location}
+        space={event.spaceName}
+      />
 
-            <div className="mt-3 flex items-center gap-3">
-              <CalendarDays className="h-4 w-4 text-metal" />
+      {/* LE LIEU — ordre du 2026-10-30, « donne un peu plus de corps aux pages
+           des événements ». Un rendez-vous se déroule quelque part, et la base
+           le dit : le nom de l'espace, sa phrase (`Space.description`, à défaut
+           son raccourci), et sa porte. Rien n'est écrit ici : sans colonne, la
+           bande se retire plutôt que d'inventer une description du lieu.
 
-              <span className="text-sm text-ivoire">{event.date}</span>
-            </div>
-          </div>
+           La composition reprend celle des deux volets du haut — l'écriture en
+           colonne large, le cadre en colonne étroite — et le cadre prend une
+           photographie que la page n'a pas encore montrée. */}
+      {event.spaceName && event.spaceDescription && event.spaceHref && (
+        <section className="nubi-shell py-24 md:py-32">
+          <div className="grid items-center gap-10 md:grid-cols-[1.28fr_0.72fr] lg:gap-16">
+            <div className="order-2 max-w-2xl md:order-1">
+              <Eyebrow className="mb-8">Le lieu</Eyebrow>
 
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              Horaires
-            </p>
+              <Display
+                as="h2"
+                className="text-[clamp(1.9rem,3.6vw,2.9rem)]"
+              >
+                {event.spaceName}
+              </Display>
 
-            <div className="mt-3 flex items-center gap-3">
-              <Clock3 className="h-4 w-4 text-metal" />
-
-              <span className="text-sm text-ivoire">{event.time}</span>
-            </div>
-          </div>
-
-          <div className="p-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-              Lieu
-            </p>
-
-            <div className="mt-3 flex items-center gap-3">
-              <MapPin className="h-4 w-4 text-metal" />
-
-              <span className="text-sm text-ivoire">{event.location}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* L'INSCRIPTION — une soirée qui prend des noms ouvre son formulaire
-          ici, après les faits et avant la navigation. Rien ne se paie : la
-          ligne part dans la boîte de l'équipe, qui rappelle pour
-          confirmer. */}
-      {inscriptionOuverte && source && (
-        <section
-          id="inscription"
-          className="nubi-shell scroll-mt-24 border-b border-ivoire/10 py-24 md:py-32"
-        >
-          <div className="mx-auto max-w-3xl">
-            <div className="flex flex-col items-center text-center">
-              <Eyebrow className="justify-center">Inscription</Eyebrow>
-
-              <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
-                Posez
-                <br />
-                <span className="text-or">un nom.</span>
-              </h2>
-
-              <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
-                Le nombre de convives nous suffit pour tenir la table.
-                L&apos;équipe vous rappelle sur le numéro laissé pour
-                confirmer la soirée.
+              <p className="mt-6 text-sm leading-7 text-ivoire/50">
+                {event.spaceDescription}
               </p>
+
+              <Link
+                href={event.spaceHref}
+                className="mt-8 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:text-or"
+              >
+                Découvrir le lieu
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            <div className="mt-14 border-t border-ivoire/10 pt-10">
-              <InscriptionEvenement slug={source.slug} avecNote />
+            <div className="relative order-1 aspect-[4/5] overflow-hidden border border-ivoire/15 bg-noir-profond md:order-2 md:aspect-auto md:h-[430px]">
+              <img
+                src={event.sideImageSpace}
+                alt={`Le lieu de « ${event.title} » au NUBI`}
+                className="h-full w-full object-cover"
+              />
             </div>
           </div>
         </section>
       )}
 
+      {/* LES AUTRES RENDEZ-VOUS DU LIEU — ordre du 2026-10-30, « donne un peu
+           plus de corps aux pages des événements ». La rangée est la primitive
+           de `/terrasse` et `/club`, et elle reçoit `horsSlug` : la soirée qu'on
+           lit ne se montre pas elle-même dans sa propre rangée.
+
+           La bande est comptée ICI plutôt que de laisser la rangée seule avec
+           son titre : `RendezVousDuLieu` rend `null` sur une sélection vide, et
+           un titre sans carte sous lui est une porte fermée. */}
+      {event.spaceType && autresRendezVous > 0 && (
+        <section className="nubi-shell py-24 md:py-32">
+          <div className="mb-16">
+            <SectionHeading
+              eyebrow="Agenda du lieu"
+              title="Les autres rendez-vous"
+            />
+          </div>
+
+          <RendezVousDuLieu space={event.spaceType} horsSlug={event.slug} />
+        </section>
+      )}
+
+      {/* L'INSCRIPTION — ORDRE DU 2026-10-30, « pour l'inscription je préfère
+           une page distincte d'inscription », repris le même jour : « il est
+           préférable de faire une unique page events/inscription ». La fiche ne
+           tient plus le formulaire : elle en ouvre la porte, et `/events/
+           inscription` le tient, la soirée tenant son rang dans le sélecteur.
+
+           CE QUE LA FICHE GARDE : la jauge. C'est ici qu'on décide s'il reste
+           une porte à ouvrir, donc c'est ici qu'elle se lit — « 12 places
+           restantes sur 40 ». Une soirée complète n'a pas de porte à montrer :
+           elle le dit, n'en pose aucune, et rend la main aux rendez-vous du
+           lieu et à la navigation du bas.
+
+           La porte nomme sa destination — la fiche offre le chemin, le
+           formulaire est de l'autre côté — et la ligne qui la suit reste la
+           promesse du lieu : rien ne se paie à l'inscription. */}
+      {inscriptionOuverte && (
+        <section className="nubi-shell py-24 md:py-32">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <Eyebrow className="justify-center">Inscription</Eyebrow>
+
+            {porteInscription ? (
+              <>
+                <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                  Posez
+                  <br />
+                  <span className="text-or">un nom.</span>
+                </h2>
+
+                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                  Un nom, un numéro et le nombre de convives suffisent à tenir
+                  la table. Le formulaire est une page à part, ouverte depuis
+                  ici.
+                </p>
+
+                {compteDesPlaces && (
+                  <p className="mt-6 text-[10px] uppercase tracking-[0.25em] text-metal">
+                    {compteDesPlaces}
+                  </p>
+                )}
+
+                {/* La porte mène à la page unique d'inscription et lui laisse
+                    le nom de la soirée dans l'URL (`?soiree=`) : le sélecteur
+                    s'ouvre déjà dessus, le visiteur n'a rien à rechoisir. */}
+                <Cta
+                  href={`/events/inscription?soiree=${event.slug}`}
+                  className="mt-10"
+                >
+                  {`S'inscrire à ${event.title}`}
+                </Cta>
+
+                <p className="mt-8 max-w-md text-xs leading-6 text-ivoire/40">
+                  L&apos;inscription n&apos;est pas un paiement : l&apos;équipe
+                  vous rappelle sur le numéro laissé pour confirmer la soirée.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                  La table
+                  <br />
+                  <span className="text-or">est prise.</span>
+                </h2>
+
+                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                  Ce rendez-vous a reçu autant de noms qu&apos;il avait de
+                  places. Les autres soirées du lieu se lisent juste au-dessus.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
       {previousEvent && nextEvent && (
-        <section className="nubi-shell border-b border-ivoire/10 py-10">
+        <section className="nubi-shell py-10">
           <div className="flex items-center justify-between gap-6">
             <Link
               href={`/events/${previousEvent.slug}`}
@@ -486,16 +501,12 @@ export default function EventPage({
         </section>
       )}
 
-      {/* La sortie d'une soirée mène aux suivantes : la réservation est
-          déjà dans le header et dans le pied. */}
-      <ReserveBanner
-        eyebrow={`NUBI · ${event.date}`}
-        title="On se retrouve"
-        accent="chez NUBI."
-        lead={event.subtitle}
-        cta="Les autres soirées"
-        ctaHref="/blog"
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande de sortie « On se retrouve chez NUBI » est
+          retirée, et la fiche se ferme sur la soirée suivante quand il en reste
+          une. Les portes sont ailleurs : la réservation est dans le bandeau du
+          haut, la reprise rapide sous sa bande, et l'agenda au pied. Rien n'est
+          supprimé du disque — `ReserveBanner` reste la primitive, sans appel. */}
     </main>
   );
 }

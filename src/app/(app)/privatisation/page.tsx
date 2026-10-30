@@ -1,6 +1,6 @@
 "use client";
 
-import { Cta, Display, Eyebrow, PageHero, ReserveBanner, UnderlineLink } from "../components/nubi-ui";
+import { Cta, Display, Eyebrow, PageHero, UnderlineLink } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT } from "@/lib/nubi/brand";
 
@@ -73,9 +73,11 @@ export default function PrivatisationPage() {
 
       {/* La page se lit tout en blanc : le fond prend `blanc` (#eef3f7, la
           lumière du jour, jamais un blanc pur) et cette bande garde le même
-          blanc — l'argent (#cdd8e2) est retiré du site. La portée ne se
-          découpe plus par une teinte mais par le filet du haut. */}
-      <section className="border-t border-ivoire/10 px-6 py-28 md:px-10 md:py-40">
+          blanc — l'argent (#cdd8e2) est retiré du site. ORDRE DU 2026-10-30 :
+          les lignes séparatrices de sections sont retirées sur tout le site,
+          la portée ne se découpe donc plus par un filet ; l'air de `py-28` /
+          `py-40` suffit. */}
+      <section className="px-6 py-28 md:px-10 md:py-40">
         <div className="nubi-shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <Eyebrow>01 / Comment ça se passe</Eyebrow>
@@ -187,12 +189,11 @@ export default function PrivatisationPage() {
         </div>
       </section>
 
-      <ReserveBanner
-        eyebrow="NUBI · Privatisation · Cotonou"
-        title="Une date,"
-        accent="un lieu, une soirée."
-        lead="Dites-nous combien vous serez. Nous nous occupons du reste, à Cotonou."
-      />
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil ». La bande « Une date, un lieu, une soirée » est
+          retirée : la page se ferme sur sa propre porte, « Réserver une table
+          classique », et la demande de privatisation est déjà dans le bandeau
+          du haut et dans le parcours de `/book`. */}
     </main>
   );
 }

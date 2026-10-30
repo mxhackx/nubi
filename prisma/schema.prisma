@@ -23,6 +23,16 @@ model Contact {
   phone     String
   message   String
 
+  /* UNE INSCRIPTION À UNE SOIRÉE EST AUSSI UN MESSAGE (loi du 2026-10-29),
+     mais elle a deux choses de plus qu'un contact ordinaire : le rendez-vous
+     qu'elle vise et le nombre de convives qu'elle amène. Sans ces deux
+     colonnes, une jauge ne se lirait qu'en découpant le texte du message —
+     et le texte est éditable, la colonne non. `newsId` reste nul pour un
+     message de contact : la boîte mélange les deux, comme avant. */
+  newsId    String?
+  news      News?         @relation("EventRegistration", fields: [newsId], references: [id], onDelete: SetNull)
+  guests    Int?
+
   status    ContactStatus @default(NEW)
 
   createdAt DateTime      @default(now())
@@ -30,6 +40,7 @@ model Contact {
 
   @@index([status])
   @@index([createdAt])
+  @@index([newsId])
 }
 
 enum ContactStatus {
@@ -71,6 +82,18 @@ model News {
 
   eventStartAt DateTime?
   eventEndAt   DateTime?
+
+  /* LE NOMBRE DE PLACES D'UNE SOIRÉE QUI PREND DES NOMS (ordre du
+     2026-10-30 : « s'inscrire à certains événements avec des limites de
+     personnes »). Nul = pas de jauge : la soirée prend des noms tant qu'on
+     en donne. Un entier = le total de personnes, convives compris ; la
+     route d'inscription le lit DANS une transaction, sous verrou de la
+     ligne, pour que deux inscriptions simultanées ne le dépassent pas. */
+  registrationCapacity Int?
+
+  /* Les inscriptions reçues. Une jauge se compte sur des colonnes
+     (`Contact.guests`), jamais sur le texte du message. */
+  registrations Contact[] @relation("EventRegistration")
 
   publishedAt DateTime?
 

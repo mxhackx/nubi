@@ -28,6 +28,11 @@
  *     « Retirer » détache le média, « Remplacer » en envoie un autre.
  *   - Les dates se vident (`null`) mais ne se laissent pas à moitié pleines :
  *     la route rejette une date de fin antérieure à la date de début.
+ *   - `registrationCapacity` est la jauge d'une soirée qui prend des noms.
+ *     Elle s'écrit en PERSONNES, convives compris, et une case vide la retire
+ *     (`null`) : la soirée n'a alors pas de limite. Ce n'est pas un compteur —
+ *     les inscrits sont une somme de messages reçus, que la route publique
+ *     calcule à la lecture.
  */
 
 import Link from "next/link";
@@ -40,6 +45,7 @@ import {
   type NewsStatus,
 } from "@/lib/admin/console";
 import { SPACE_LABELS } from "@/lib/nubi/api";
+import { CAPACITE_PLAFOND } from "@/lib/nubi/inscriptions";
 import {
   Button,
   Drawer,
@@ -75,6 +81,10 @@ type NewsFormState = {
   slug: string;
   eventStartAt: string;
   eventEndAt: string;
+  /* Écrit comme une saisie de texte, pas comme un nombre : une case vidée
+     doit valoir « pas de jauge », et un `<input type="number">` vidé rend
+     `""` de toute façon. La conversion se fait seulement à l'envoi. */
+  registrationCapacity: string;
   featured: boolean;
   media: MediaValue | null;
 };
@@ -112,6 +122,10 @@ export function NewsForm({
           slug: news.slug,
           eventStartAt: localInputValue(news.eventStartAt),
           eventEndAt: localInputValue(news.eventEndAt),
+          registrationCapacity:
+            news.registrationCapacity === null
+              ? ""
+              : String(news.registrationCapacity),
           featured: news.featured,
           media: mediaOf(news.image),
         }
@@ -124,6 +138,7 @@ export function NewsForm({
           slug: "",
           eventStartAt: "",
           eventEndAt: "",
+          registrationCapacity: "",
           featured: false,
           media: null,
         }
@@ -152,6 +167,11 @@ export function NewsForm({
       spaceId: form.spaceId || null,
       eventStartAt: form.eventStartAt || null,
       eventEndAt: form.eventEndAt || null,
+      /* Une case vidée retire la jauge : `null`, jamais `0`, qui serait lu
+         comme une place déjà prise. */
+      registrationCapacity: form.registrationCapacity.trim()
+        ? Number(form.registrationCapacity)
+        : null,
       featured: form.featured,
       mediaId: form.media?.id ?? null,
     };
@@ -188,6 +208,22 @@ export function NewsForm({
       new Date(form.eventEndAt) < new Date(form.eventStartAt)
     ) {
       return "La date de fin doit suivre la date de début.";
+    }
+
+    /* La route tient la même borne (`lireCapacite`) : un décimal ou un zéro
+       serait refusé en 400, donc la fiche le dit avant l'envoi. */
+    const places = form.registrationCapacity.trim();
+
+    if (places) {
+      const nombre = Number(places);
+
+      if (
+        !Number.isInteger(nombre) ||
+        nombre < 1 ||
+        nombre > CAPACITE_PLAFOND
+      ) {
+        return `Les places sont un entier entre 1 et ${CAPACITE_PLAFOND}, ou une case vide.`;
+      }
     }
 
     return null;
@@ -354,6 +390,26 @@ export function NewsForm({
           Les deux dates sont libres : une actualité sans date de rendez-vous
           se range sur sa date de publication.
         </p>
+
+        <Field
+          label="Places"
+          htmlFor="news-places"
+          hint={`Le total de personnes, convives compris. Vide, la soirée n'a pas de jauge : elle prend des noms tant qu'on en donne. La fiche publique affiche alors les places restantes, puis « Complet » et ferme le formulaire.`}
+        >
+          <Input
+            id="news-places"
+            type="number"
+            min={1}
+            max={CAPACITE_PLAFOND}
+            step={1}
+            inputMode="numeric"
+            value={form.registrationCapacity}
+            placeholder="Pas de limite"
+            onChange={(event) =>
+              set("registrationCapacity", event.target.value)
+            }
+          />
+        </Field>
 
         <Field
           label="Adresse"

@@ -21,7 +21,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
-import { porteeChrome, porteeSurFronton, reservationOuverte } from "@/lib/nubi/chrome";
+import { porteeChrome, porteePiedSurPhoto, porteeSurFronton, reservationOuverte } from "@/lib/nubi/chrome";
 import { Instagram } from "./marques";
 import { Monogramme } from "./nubi-ui";
 
@@ -1129,85 +1129,32 @@ export function Header() {
 ========================================================= */
 
 export function Footer() {
-  /* 12ᵉ ORDRE, LE 2026-10-29 (soir) — « le footer ne le met pas en noir. tu
-     dois trouver une manière de faire en sorte qu'il soit cohérent avec le
-     reste de la page. »
-
-     LE PIED REPREND LA SURFACE DE SA PAGE. Le socle d'encre du 11ᵉ ordre
-     (daté du même jour) est abrogé : sur onze routes de jour il coupait la
-     page par une plaque noire, et l'arête nette se lisait comme un second
-     site posé dessous. Il porte donc de nouveau les classes de portée de la
-     page qu'il ferme — les mêmes que le bandeau, lues dans `chrome.ts` — et
-     la séparation revient au filet du haut, à la valeur de la page.
-
-     Deux conséquences, tenues ici :
-     · les écritures de repos ne peuvent plus être `text-ivoire` en dur. Sur
-       une racine claire, ce jeton est dans la liste de nuit de `globals.css`
-       et redéclare le scope sombre sur l'élément — la page entière
-       s'éteindrait. Elles prennent donc `text-encre/70` le jour et
-       `text-ivoire/70` la nuit, par la variable `corps` ;
-     · le pied garde sa grille (`md:px-10`, loi du 2026-10-21) et ses
-       hauteurs (6ᵉ, 7ᵉ, 8ᵉ, 10ᵉ ordres) : seul le papier change, aucune
-       mesure ne bouge.
-
-     Il reste ACHROMATIQUE dans ses accents — métal aux étiquettes, l'argent
-     à la porte — parce qu'un pied parle la plaque de la maison, pas la
-     couleur d'une pièce ; mais cette plaque est maintenant lue SUR le papier
-     de la page, comme le reste. */
   const pathname = usePathname();
-  const portee = porteeChrome(pathname);
-  /* Le jour s'écrit `text-encre`, la nuit `text-ivoire` : c'est ce que dit
-     la table de `chrome.ts`, et c'est le seul discriminant dont le pied ait
-     besoin. */
-  const nuit = !portee.includes("text-encre");
-  const corps = nuit ? "text-ivoire/70" : "text-encre/70";
-  const filet = nuit ? "border-ivoire/10" : "border-encre/12";
-  const separateur = nuit ? "text-ivoire/40" : "text-encre/40";
-  const survol = nuit ? "hover:text-ivoire" : "hover:text-encre";
-  /* La porte de réservation du pied suit la même règle que le bandeau : la
-     table `ROUTES_SANS_RESERVATION` de `chrome.ts`, vide depuis l'ordre du
-     2026-10-29 au soir (« le header du resto est différent des autres,
-     change »). Le pied de `/restaurant` rend donc sa porte comme les autres. */
+
+  /* ORDRE DU 2026-10-30 — « retire le footer de la page de restaurant gastronomique » */
+  if (pathname === "/restaurant" || pathname.startsWith("/restaurant/")) {
+    return null;
+  }
+
+  /* ORDRE DU 2026-10-30 — « aère un peu le footer, met ses titres dans une
+     couleur genre bleu ou violet, agrandis légèrement la police du footer et
+     trouve une couleur de fond qui aille avec le footer ».
+     Le fond prend une profondeur nocturne élégante (#0a0d18), avec
+     des titres en violet-indigo lumineux (#818cf8), des écritures agrandies
+     et aérées, et une respiration généreuse. */
   const reservationPossible = reservationOuverte(pathname);
 
   return (
     <footer
-      className={`
-        ${portee}
-        relative
-        overflow-hidden
-        border-t ${filet}
-        px-6 pt-14 pb-11
-        md:px-10 md:pt-20
-      `}
+      className="
+        relative overflow-hidden
+        bg-[#0a0d18] text-white/80
+        border-t border-white/[0.08]
+        px-6 pt-16 pb-14
+        md:px-12 md:pt-24 md:pb-18
+        lg:px-20 lg:pt-28 lg:pb-22
+      "
     >
-
-      {/* L'ÉCHELLE DES ORDRES DE COMPACITÉ, GARDÉE EN MÉMOIRE (2026-10-21 et
-          22-10). Mesure d'avant le 2ᵉ ordre : 905 px de haut à 1 440 et
-          1 729 px à 390. Ce qui fut rogné, et lui seul — aucune écriture,
-          aucun lien retirés : 48 → 20 px de padding de pied, 40 → 24 autour
-          de la grille et sous elle, 20 → 12 sous la marque ; 12 → 6 entre
-          deux lignes d'heure, les heures ramenées de deux lignes à UNE
-          (« Mardi — Jeudi 18:00 – 01:00 » tenait 8 rangs, il en tient 4) ;
-          16 → 12 sous la ligne de pied. Les 6ᵉ et 8ᵉ ordres (22-10) ont
-          réglé le bas à `pb-11` — 44 px, tenu ici — et le 10ᵉ (28-10) a
-          centré le bloc dans sa hauteur, ce que le passage au socle rend
-          sans objet : l'encre n'a plus de milieu à équilibrer avec la page.
-
-          LA GARDE LATÉRALE NE SE PRÊTE PAS (2026-10-21, 5ᵉ ordre) : le pied
-          reste à `md:px-10` (40 → 1 385) là où l'accueil est à `lg:px-20`
-          (80 → 1 345). Le décroché de 40 px à la couture est voulu — le pied
-          est un meuble de la maison, pas une bande de la page. Depuis le
-          2026-10-29 il en porte aussi la matière.
-
-          PAS DE HALO D'ATMOSPHÈRE (loi du 2026-10-20) : une nappe violette
-          floutée ne se peint pas sur la pierre ; la nuit du club a la sienne
-          dans son hero, le socle n'en a pas besoin.
-
-          LE PIED EST DIMINUÉ, PAS REDESSINÉ (2026-10-20 bis) : la colonne
-          « L'expérience » est retirée — ses six portes sont déjà dans le
-          bandeau — et la marque garde `max-w-[1500px]`. */}
-
       <div className="relative mx-auto max-w-[1500px]">
 
         {/* =====================================================
@@ -1215,129 +1162,94 @@ export function Footer() {
         ===================================================== */}
 
         <div
-          className={`
-            grid gap-10
-            border-b ${filet}
-            pb-10
+          className="
+            grid gap-12
+            border-b border-white/[0.08]
+            pb-14
             text-center
             sm:grid-cols-2 sm:text-left
-            lg:grid-cols-[1.5fr_0.9fr_0.9fr] lg:gap-16
-          `}
+            lg:grid-cols-[1.5fr_0.9fr_0.9fr] lg:gap-20 lg:pb-16
+          "
         >
 
           {/* ===================================================
               BRAND
           =================================================== */}
 
-          {/* LA COLONNE DE MARQUE SE TEND, ELLE NE SE TASSE PAS (11ᵉ ordre,
-              2026-10-29). La marque montait à gauche et l'adresse la suivait
-              de 20 px : les deux colonnes de droite, elles, tenaient 151 px,
-              et le socle laissait donc un vide de 96 px sous la rue — le
-              déséquilibre se voyait d'autant plus que le pied est plus haut.
-              Le logo garde le haut, la rue descend au bas de la colonne, sur
-              la ligne du dernier horaire : les trois colonnes ferment sur la
-              même horizontale, juste au-dessus du filet. */}
           <div className="flex h-full flex-col items-center sm:col-span-2 sm:items-start lg:col-span-1">
-
             <Link
               href="/"
               className="
                 inline-block
                 transition-opacity
-                hover:opacity-70
+                hover:opacity-80
               "
             >
-              {/* Le mot du pied suit la même source que celui du bandeau :
-                  vectorielle, donc nette à la taille où la rend ce cadre.
-                  48 px de haut sur le téléphone, 80 au large (rapport 2,3 →
-                  110 et 184 px de large). Le pied auparavant le posait à
-                  36 px : ce n'était pas une signature, c'était une vignette,
-                  et il ne restait rien pour ouvrir la zone. Ordre du
-                  2026-10-29. */}
               <img
                 src="/logo.svg"
                 alt="NUBI"
                 className="
-                  h-12 w-auto object-contain
-                  md:h-20
-                  [filter:var(--nubi-marque,none)]
+                  h-14 w-auto object-contain
+                  md:h-22
+                  brightness-0 invert
                 "
               />
             </Link>
 
-            {/* LOI DU 2026-10-27 — LE PIED NE SE RACONTE PAS DEUX FOIS. Le
-                paragraphe « NUBI est un lieu où la gastronomie… » tenait 50 px
-                pour dire la phrase du hero, et sa puce « Togbin · Route des
-                Pêches » redisait l'adresse déjà écrite dans la colonne de
-                droite : trois fois l'adresse dans un pied de 435 px, et « Togbin »
-                là où la maison nomme Cotonou depuis la loi du 2026-10-16. La
-                marque ne garde donc qu'une ligne : la rue, la ville, le pays —
-                le pays que seul le hero portait jusqu'ici. */}
             <div
-              className={`
-                mt-5
+              className="
+                mt-6
                 flex items-center justify-center gap-3
-                text-[10px]
+                text-[12.5px]
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                ${corps}
+                text-white/70
                 sm:mt-auto sm:justify-start sm:pt-8
-              `}
+                md:text-[13.5px]
+              "
             >
-              <MapPin className="h-4 w-4 text-metal" />
-
+              <MapPin className="h-4 w-4 text-[#b155dd]" />
               Route des Pêches · Cotonou, Bénin
-
             </div>
-
           </div>
 
           {/* ===================================================
-              HORAIRES — la colonne s'appelle comme ce qu'elle porte.
-
-              Les écritures de repos du pied se disent en ivoire à 70 %, et
-              non en encre : le pied porte la surface de la page (loi du
-              2026-10-20), donc la même classe doit tenir les deux faces.
-              Rendu mesuré — encre à 70 % sur la pierre : 8,6 ; blanc à 70 %
-              sur la nuit : 11,3.
+              HORAIRES
           =================================================== */}
 
           <div>
-
             <h2
               className="
-                text-[10px]
+                text-[12px]
                 font-semibold
                 uppercase
-                tracking-[0.32em]
-                text-metal
+                tracking-[0.28em]
+                text-[#b155dd]
+                md:text-[13px]
               "
             >
               Horaires
             </h2>
 
             <div
-              className={`
-                mt-4
-                flex flex-col gap-2
-                text-[12px]
+              className="
+                mt-5
+                flex flex-col gap-3.5
+                text-[13.5px]
                 leading-6
-                tracking-[0.03em]
-                ${corps}
-              `}
+                tracking-[0.02em]
+                text-white/75
+                md:text-[14.5px]
+              "
             >
-
-              {/* Le jour et son heure tiennent une ligne, pas deux : c'est la
-                  moitié de la colonne, et rien ne se perd. */}
               {HOURS.map((slot) => (
                 <span key={slot.days} className="flex flex-wrap justify-center gap-x-2 sm:justify-start">
                   <span>{slot.days}</span>
-                  <span className={separateur}>·</span>
-                  <span className="tabular-nums">{slot.time}</span>
+                  <span className="text-white/30">·</span>
+                  <span className="tabular-nums text-white/95">{slot.time}</span>
                 </span>
               ))}
-
             </div>
           </div>
 
@@ -1346,62 +1258,56 @@ export function Footer() {
           =================================================== */}
 
           <div>
-
             <h2
               className="
-                text-[10px]
+                text-[12px]
                 font-semibold
                 uppercase
-                tracking-[0.32em]
-                text-metal
+                tracking-[0.28em]
+                text-[#b155dd]
+                md:text-[13px]
               "
             >
               Nous trouver
             </h2>
 
             <div
-              className={`
-                mt-4
-                flex flex-col gap-2
-                text-[12px]
+              className="
+                mt-5
+                flex flex-col gap-3.5
+                text-[13.5px]
                 leading-6
-                tracking-[0.03em]
-                ${corps}
-              `}
+                tracking-[0.02em]
+                text-white/75
+                md:text-[14.5px]
+              "
             >
-
               <a
                 href="tel:+2290167210332"
-                className={`transition-colors ${survol}`}
+                className="transition-colors hover:text-white"
               >
                 +229 01 67 21 03 32
               </a>
 
               <Link
                 href="/contact"
-                className={`transition-colors ${survol}`}
+                className="transition-colors hover:text-white"
               >
                 Nous contacter
               </Link>
 
-              {/* La porte de la carte se nomme : l'adresse est déjà écrite sous
-                  le logo, il ne reste qu'à la traverser. Deux lignes devenaient
-                  une, et le lien dit ce qu'il ouvre. */}
               <a
                 href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`
+                className="
                   flex items-center justify-center gap-2
-                  transition-colors
-                  ${survol}
+                  transition-colors hover:text-white
                   sm:justify-start
-                `}
+                "
               >
-                <MapPin className="h-4 w-4 shrink-0 text-metal" />
-
+                <MapPin className="h-4 w-4 shrink-0 text-[#b155dd]" />
                 Itinéraire
-
               </a>
 
               <a
@@ -1409,119 +1315,55 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram NUBI"
-                className={`
+                className="
                   mt-1
                   inline-flex
                   items-center
                   justify-center
                   gap-2
-                  transition-colors
-                  ${survol}
+                  transition-colors hover:text-white
                   sm:justify-start
-                `}
+                "
               >
-                <Instagram className="h-4 w-4 text-metal" />
-
+                <Instagram className="h-4 w-4 text-[#b155dd]" />
                 Instagram
               </a>
-
             </div>
           </div>
 
         </div>
 
         {/* =====================================================
-            RESERVATION CTA — ÉTAGE ABROGÉ LE 2026-10-27 (« redesign le
-            footer »). Mesure d'avant, à 1 440 : le pied comptait 435 px en
-            trois étages, et celui-ci en tenait 160 pour un surtitre, un titre
-            de trois lignes et une plaque « Réserver une table ». C'était la
-            DEUXIÈME plaque de réservation du pied, la troisième de l'écran
-            dès que la page ajoute la sienne — l'accueil en rendait quatre
-            entre le hero et le bas. Et son titre, « Une table. Une soirée. Un
-            souvenir. », redisait mot pour mot l'accroche du hero. L'étage
-            tombe ; la porte du pied reste la ligne de pied, en écriture
-            d'accent, sans seconde plaque.
-        ===================================================== */}
-
-        {/* =====================================================
-            BOTTOM — la ligne de pied est à `ivoire/70`, le rôle des
-            écritures de repos du chrome. À 30 % elle retombait à 2,16:1 pour
-            des lettres de 9 px, loin sous le plancher de la maison (4,5) ; à
-            60 % elle tenait sur la nuit (6,43) mais pas sur la terrasse, où
-            l'ivoire de la portée est la nuit de mer #0d2530 — 4,31 sur la
-            pierre. À 70 % elle rend 8,6 sur le jour ordinaire, 5,96 sur le
-            dehors, et reste haute sur les nuits.
-
-            LOI DU 2026-10-27 (« redesign le footer ») — LA LIGNE SE LIT À
-            GAUCHE. Elle était justifiée sur deux groupes, et son groupe de
-            droite — « Contact · Réserver » — tombait sous le flot WhatsApp,
-            posé x 1 337 → 1 393 dans les 88 px qui précèdent le bas de
-            l'écran : mesuré à 1 440, le lien « Réserver » tenait x 1 311 →
-            1 385 et perdait 48 px de ses 74 sous le bouton, sur les onze
-            routes. Le flot est retiré le 2026-10-29 ; la ligne reste rangée
-            à gauche — c'est sa composition, et son second groupe suit le
-            premier à 40 px. Aucune écriture, aucune couleur, aucune garde
-            ajoutée.
-
-            10ᵉ ORDRE, LE 2026-10-28 (« non, centre ça sur la HAUTEUR ») — LE
-            PIED SE LIT À PLAT DANS SA PROPRE HAUTEUR. Mesure d'avant, à 1 440
-            sur les dix routes du chrome global : 26 px d'air entre le filet du
-            haut et la première écriture, 44 px entre la dernière et le bord du
-            document. Le bloc de 187 px montait donc contre le liseré et
-            respirait en bas : il n'était pas centré, il était collé en haut.
-            Les deux chiffres des 6ᵉ et 8ᵉ ordres étaient des paliers successifs
-            du même réglage, jamais une symétrie ; ils deviennent 36 px des deux
-            côtés (`py-9`), soit l'air total conservé à 2 px près (70 → 72) et
-            le pied à 259 px au lieu de 257. La garde latérale `md:px-10` et
-            l'alignement des colonnes ne bougent pas.
-
-            11ᵉ ORDRE, LE 2026-10-29 — le socle d'encre change deux choses ici.
-            La ligne monte à 10 px (9 px était un timbre sur du blanc, une
-            inscription sur du noir), et elle garde son `ivoire/70`, qui vaut
-            11,3 sur l'encre. La porte « Réserver » ne peut plus écrire en
-            `or` : sur cette surface le rôle rend le bleu du jour à 3,06 —
-            sous le plancher. Elle prend `lumiere`, l'argent clair, qui est
-            la seconde température de la maison depuis le 2026-10-06.
+            BOTTOM
         ===================================================== */}
 
         <div
-          className={`
-            flex flex-col items-center gap-3 text-center
-            pt-6
-            text-[10px]
+          className="
+            flex flex-col items-center gap-4 text-center
+            pt-8 sm:pt-10
+            text-[11.5px]
             uppercase
             tracking-[0.14em]
-            ${corps}
+            text-white/60
             sm:flex-row
             sm:items-center
             sm:justify-start
             sm:gap-10
-          `}
+            lg:justify-between
+            md:text-[12.5px]
+          "
         >
-
           <div className="flex flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5">
-            {/* Le sceau ferme le pied à la taille d'un favicon. À 18 px,
-                l'anneau ne se tracerait plus (0,4 px) : le « N » se pose
-                seul, ce que la charte autorise explicitement. Il hérite de
-                la couleur de la ligne — il ne se teint pas lui-même.
-
-                À 390, il monte d'une ligne (11ᵉ ordre) : la phrase légale
-                mesure 321 px à son interligne de 0,14 em, il ne reste que
-                295 à côté du sceau, et le groupe se cassait en un « N »
-                orphelin au bord suivi de deux lignes centrées. Empilé, il
-                se lit comme un cachet — puis la phrase, puis les portes. */}
-            <Monogramme anneau={false} className="h-[18px] w-[18px] shrink-0" />
-
+            <Monogramme anneau={false} className="h-5 w-5 shrink-0 text-white/80" />
             <span className="text-balance">
-              © 2026 <span className="font-revolve">NUBI</span> Bar & Restaurant. Tous droits réservés.
+              © 2026 <span className="font-revolve text-white">NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
-
+          <div className="flex flex-wrap items-center justify-center gap-6 text-[12px] md:text-[13px]">
             <Link
               href="/contact"
-              className={`transition-colors ${survol}`}
+              className="transition-colors hover:text-white"
             >
               Contact
             </Link>
@@ -1529,21 +1371,17 @@ export function Footer() {
             {reservationPossible && (
             <Link
               href="/book"
-              className={`
+              className="
                 flex items-center gap-2
-                text-lumiere
-                transition-colors
-                ${survol}
-              `}
+                text-[#b155dd]
+                transition-colors hover:text-white
+              "
             >
               Réserver
-
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             )}
-
           </div>
-
         </div>
 
       </div>

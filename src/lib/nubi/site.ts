@@ -128,7 +128,7 @@ const PAGES = {
     path: "/galerie",
     title: "La galerie",
     description:
-      "Le lieu en images : la façade de nuit, les terrasses, la salle et la piste, traversées en trois albums.",
+      "Le lieu en images : la façade de nuit, les terrasses, la salle et la piste, rassemblées dans une seule planche photographique.",
     image: "/images/nubi-exterieur-soiree.webp",
     imageAlt: "Le lieu en soirée, photographié de l'extérieur",
   },

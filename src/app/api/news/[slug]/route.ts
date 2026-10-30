@@ -6,6 +6,7 @@ import {
   resolveMediaId,
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { CAPACITE_PLAFOND, lireCapacite } from "@/lib/nubi/inscriptions";
 
 const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
@@ -72,9 +73,21 @@ export async function GET(
       );
     }
 
+    /* LA JAUGE SE LIT ICI, PAS DANS LE NAVIGATEUR (ordre du 2026-10-30) : le
+       total des convives déjà inscrits est une somme de colonnes, et la fiche
+       événement n'a pas à additionner les messages qu'elle ne reçoit pas.
+       `null` = pas de jauge posée ; la fiche n'affiche alors aucun compteur. */
+    const somme = await prisma.contact.aggregate({
+      _sum: { guests: true },
+      where: { newsId: news.id },
+    });
+
     return NextResponse.json(
       {
-        news,
+        news: {
+          ...news,
+          registeredGuests: somme._sum.guests ?? 0,
+        },
       },
       { status: 200 }
     );
@@ -123,6 +136,7 @@ export async function PATCH(
       spaceId,
       category,
       featured,
+      registrationCapacity,
     } = body;
 
     // --------------------------------------------------------
@@ -223,6 +237,21 @@ export async function PATCH(
       return NextResponse.json(
         {
           message: "featured doit être un booléen",
+        },
+        { status: 400 }
+      );
+    }
+
+    /* La jauge, quand la fiche la touche : `null` ou "" la retire, un entier
+       de `lireCapacite` la pose. Absente du corps (`undefined`), elle reste
+       telle quelle — une correction de titre n'efface pas le nombre de places
+       d'une soirée. La lecture est partagée avec `POST /api/news`. */
+    const capacite = lireCapacite(registrationCapacity);
+
+    if (!capacite.ok) {
+      return NextResponse.json(
+        {
+          message: `Les places doivent être un entier entre 1 et ${CAPACITE_PLAFOND}`,
         },
         { status: 400 }
       );
@@ -462,6 +491,10 @@ export async function PATCH(
 
         ...(featured !== undefined && {
           featured,
+        }),
+
+        ...(registrationCapacity !== undefined && {
+          registrationCapacity: capacite.valeur,
         }),
 
         ...(eventStartAt !== undefined && {

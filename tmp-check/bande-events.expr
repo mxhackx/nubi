@@ -1,0 +1,10 @@
+(() => {
+  const band = document.querySelector("section#events");
+  const cartes = [...band.querySelectorAll('a[href^="/events/"], a[href^="/blog/"]')];
+  const lignes = cartes.map((a) => {
+    const t = (a.textContent || "").replace(/\s+/g, " ").trim();
+    const r = a.getBoundingClientRect();
+    return { href: a.getAttribute("href"), txt: t.slice(0, 90), x: Math.round(r.left), y: Math.round(r.top + scrollY) };
+  });
+  return { url: location.pathname, viewport: innerWidth, cartes: lignes };
+})()

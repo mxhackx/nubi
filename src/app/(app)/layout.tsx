@@ -42,8 +42,27 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <ReservationRapide />
 
       <Header />
-      <div className="flex-1">{children}</div>
-      <Footer />
+
+      {/* ORDRE DU 2026-10-30 — « met le footer en fond de la photo du hero »,
+          rendu pour la page du restaurant gastronomique seul. Sur les routes
+          que dit `PIEDS_SUR_PHOTO` (`chrome.ts`), le pied sort du flux et se
+          cale au bord du bas de la page : c'est donc la photographie du
+          fronton qui le traverse, comme elle traverse déjà le bandeau du haut
+          depuis le 2026-10-29.
+
+          Pour qu'il se cale LÀ, il lui faut un ancêtre positionné qui épouse
+          exactement le corps de page — ni le `<div>` racine (il inclurait la
+          réserve du bandeau et les calques d'ouverture), ni le `<main>` (il
+          vit dans un autre fichier et le pied ne peut pas y être posé). La
+          réserve et le pied sont donc emboîtés dans une colonne `relative`,
+          et rien d'autre ne change : le pied reste APRES l'enfant, hors flux
+          seulement sur les routes concernées, et `flex-1` tient toujours la
+          page ouverte à la hauteur de l'écran. Sur les dix autres routes, le
+          pied est en flux et cette boîte lui est transparente. */}
+      <div className="relative flex flex-1 flex-col">
+        <div className="flex-1">{children}</div>
+        <Footer />
+      </div>
     </div>
   );
 }

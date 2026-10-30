@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Minus, Plus, Send } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus, Send } from "lucide-react";
 import { useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { registerForEvent } from "@/lib/nubi/api";
+import { placesRestantes } from "@/lib/nubi/inscriptions";
 
 /* =========================================================
    L'INSCRIPTION À UN ÉVÉNEMENT
@@ -38,16 +39,52 @@ type Etat =
 export function InscriptionEvenement({
   slug,
   avecNote = false,
+  capacite = null,
+  inscrits = 0,
+  soirees,
+  soiree,
+  surSoiree,
+  visuel = null,
 }: {
   slug: string;
   /* La note libre n'a pas sa place dans une privatisation — on demande le
      projet, pas une remarque — mais sert un dîner ou un plateau. */
   avecNote?: boolean;
+  /* La jauge, telle que la fiche l'a lue en base : total posé par l'équipe,
+     et personnes déjà inscrites (convives compris). Le calcul des places est
+     celui de `placesRestantes`, donc le même que la route applique. */
+  capacite?: number | null;
+  inscrits?: number;
+  /* ORDRE DU 2026-10-30 — « il est préférable de faire une unique page
+     events/inscription, et là tu mets l'événement, si possible l'image et les
+     inputs, tout ça dans le form ». Sur cette page, le rendez-vous se choisit
+     DEDANS : `soirees` ouvre le sélecteur, `soiree` + `surSoiree` le tiennent,
+     et `visuel` cadre la soirée retenue à côté des champs.
+
+     Rien de cela n'est exigé : la fiche d'un seul rendez-vous — et tout autre
+     appel — rend sa colonne pleine, sans sélecteur ni cadre, comme avant. */
+  soirees?: { slug: string; titre: string; date: string }[];
+  soiree?: string;
+  surSoiree?: (slug: string) => void;
+  visuel?: {
+    src: string;
+    alt: string;
+    titre: string;
+    date: string;
+    lieu?: string;
+  } | null;
 }) {
+  const places = placesRestantes(capacite, inscrits);
+
+  /* Le compte de convives ne peut pas dépasser ce qu'il reste : la butée du
+     stepper est la jauge, plafonnée à dix personnes par inscription. */
+  const plafond = Math.min(CONVIVES_MAX, places.restantes ?? CONVIVES_MAX);
+  const depart = Math.max(CONVIVES_MIN, Math.min(2, plafond));
+
   const [name, setName] = useState("");
   const [telephone, setTelephone] = useState("");
   const [email, setEmail] = useState("");
-  const [guests, setGuests] = useState(2);
+  const [guests, setGuests] = useState(depart);
   const [note, setNote] = useState("");
   const [etat, setEtat] = useState<Etat>({ statut: "repos" });
 
@@ -55,7 +92,7 @@ export function InscriptionEvenement({
 
   const convives = (pas: number) =>
     setGuests((courant) =>
-      Math.min(CONVIVES_MAX, Math.max(CONVIVES_MIN, courant + pas))
+      Math.min(plafond, Math.max(CONVIVES_MIN, courant + pas))
     );
 
   async function inscrire(evenement: React.FormEvent<HTMLFormElement>) {
@@ -78,7 +115,7 @@ export function InscriptionEvenement({
       setName("");
       setTelephone("");
       setEmail("");
-      setGuests(2);
+      setGuests(depart);
       setNote("");
     } catch (erreur) {
       /* Un 409 est une réponse, pas une panne : la soirée ne prend plus de
@@ -117,9 +154,100 @@ export function InscriptionEvenement({
     );
   }
 
-  return (
-    <form onSubmit={inscrire}>
+  /* La jauge atteinte : la soirée ne prend plus de noms, et le formulaire ne
+     s'affiche pas pour être refusé. Une phrase centrée, pas un cadre à coche :
+     la maison ne félicite personne d'être arrivé trop tard.
+
+     Garde `!soirees` : sur la page unique, le sélecteur reste ouvert même
+     quand la soirée choisie est pleine — c'est une autre soirée qu'on vise,
+     pas un refus. Seule la fiche isolée, sans choix, peut éteindre son
+     formulaire. */
+  if (places.complet && !soirees) {
+    return (
+      <div className="mx-auto max-w-md text-center">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-or">
+          Complet
+        </p>
+
+        <p className="mt-3 text-sm leading-7 text-ivoire/60">
+          Les {places.capacite} places de cette soirée sont prises.
+          L&apos;équipe garde les rendez-vous suivants sur À la une.
+        </p>
+      </div>
+    );
+  }
+
+  /* Les champs tiennent dans un seul fragment : la page unique d'inscription
+     les pose à côté du cadre de la soirée, dans le MÊME `<form>`. Sans cadre,
+     le fragment se glisse dans le formulaire seul, colonne pleine. */
+  const champs = (
+    <>
+      {places.restantes !== null && (
+        /* LE COMPTEUR — une ligne, pas une jauge dessinée : la maison ne
+           remplit pas un cadre pour dire un nombre. Le filet qui le sépare
+           est celui de la bande, au-dessus : une seule règle, pas deux à
+           quinze pixels.
+
+           À zéro, la ligne dit « Complet » et non « 0 place restante » : c'est
+           le mot de la fiche, et il se lit d'un regard. Le formulaire reste
+           ouvert sous lui — sur la page unique, la soirée pleine n'est qu'un
+           nom dans le sélecteur — mais la porte du bas se ferme. */
+        <p className="mb-8 flex items-baseline gap-3 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+          {places.complet ? (
+            <span className="font-revolve text-xl leading-none text-or">
+              Complet
+            </span>
+          ) : (
+            <>
+              <span className="font-revolve text-xl leading-none text-or">
+                {places.restantes}
+              </span>
+              {places.restantes > 1 ? "places restantes" : "place restante"} sur{" "}
+              {places.capacite}
+            </>
+          )}
+        </p>
+      )}
+
       <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+        {soirees && soirees.length > 0 && (
+          /* LE RENDEZ-VOUS — la page unique prend des noms pour plusieurs
+             soirées : le choix entre donc dans la saisie, en première ligne et
+             sur les deux colonnes. Une seule soirée dans la liste ? Le
+             sélecteur se retire — un choix fermé à une porte n'est pas un
+             choix, c'est une étiquette, et la ligne du cadre la dit déjà. */
+          <div className="sm:col-span-2">
+            <label htmlFor="inscription-soiree" className={labelClasses}>
+              Rendez-vous
+            </label>
+
+            <div className="relative">
+              <select
+                id="inscription-soiree"
+                value={soiree ?? soirees[0]?.slug ?? ""}
+                onChange={(e) => surSoiree?.(e.currentTarget.value)}
+                className="nubi-saisie h-[50px] w-full appearance-none px-4 pr-11 text-sm"
+              >
+                {soirees.map((item) => (
+                  <option
+                    key={item.slug}
+                    value={item.slug}
+                    className="bg-white text-encre"
+                  >
+                    {`${item.titre} — ${item.date}`}
+                  </option>
+                ))}
+              </select>
+
+              <ChevronDown
+                size={16}
+                strokeWidth={1.4}
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-metal"
+              />
+            </div>
+          </div>
+        )}
+
         <div>
           <label htmlFor="inscription-nom" className={labelClasses}>
             Nom
@@ -208,7 +336,7 @@ export function InscriptionEvenement({
             <button
               type="button"
               onClick={() => convives(1)}
-              disabled={guests >= CONVIVES_MAX}
+              disabled={guests >= plafond}
               aria-label="Un convive de plus"
               className="flex w-12 items-center justify-center text-ivoire/70 transition-colors hover:text-or disabled:opacity-30"
             >
@@ -249,14 +377,56 @@ export function InscriptionEvenement({
 
         <button
           type="submit"
-          disabled={envoi}
+          disabled={envoi || places.complet}
           className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 
-          {envoi ? "Envoi..." : "S'inscrire"}
+          {envoi ? "Envoi..." : places.complet ? "Complet" : "S'inscrire"}
         </button>
       </div>
-    </form>
+    </>
   );
+
+  /* LA PAGE UNIQUE : le cadre de la soirée retenue entre dans le formulaire, à
+     côté des champs — l'écriture à gauche, la photographie à droite, comme le
+     récapitulatif de `/book`. Le dessin de la carte est celui des rangées de
+     rendez-vous : un filet, l'image, sa date, son titre, son lieu. Un visuel
+     Une seule fois : c'est ici qu'il se montre, et la page ne le redit pas. */
+  if (visuel) {
+    return (
+      <form
+        onSubmit={inscrire}
+        className="grid items-start gap-12 md:grid-cols-[1.18fr_0.82fr] md:gap-14"
+      >
+        <div>{champs}</div>
+
+        <div className="border border-ivoire/15">
+          <div className="relative aspect-[4/3] overflow-hidden bg-noir-profond">
+            <img
+              src={visuel.src}
+              alt={visuel.alt}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="px-5 py-6">
+            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
+              {visuel.date}
+            </p>
+
+            <p className="mt-2 font-revolve text-2xl leading-tight text-ivoire">
+              {visuel.titre}
+            </p>
+
+            {visuel.lieu && (
+              <p className="mt-2 text-sm leading-6 text-metal">{visuel.lieu}</p>
+            )}
+          </div>
+        </div>
+      </form>
+    );
+  }
+
+  return <form onSubmit={inscrire}>{champs}</form>;
 }

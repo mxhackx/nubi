@@ -13,7 +13,6 @@ import {
   Eyebrow,
   PageHero,
   SectionHeading,
-  UnderlineLink,
 } from "@/app/(app)/components/nubi-ui";
 import { ServiceDeCarte } from "@/app/(app)/components/lieu-extraits";
 
@@ -37,13 +36,17 @@ import { ServiceDeCarte } from "@/app/(app)/components/lieu-extraits";
      03 · La galerie       une bande de quatre cadres, sur l'or
      04 · Le lieu          l'adresse, seule sur son axe
 
-   puis la planche du soir, qui EST la sortie de page (2026-10-29).
+   La page s'arrête là. ORDRE DU 2026-10-30 — « retire tous les final CTA sauf
+   celui de la page d'accueil », puis « Tout retirer, terrasse comprise » : la
+   planche du soir, qui était devenue la sortie de page le 29-10, la quitte à
+   son tour. Il ne reste donc plus de bandeau d'appel en bas de page nulle
+   part ailleurs qu'à l'accueil ; les portes du lieu se lisent dans le chrome
+   (header, pied) et dans les sections elles-mêmes.
 
    TOUTES LES BANDES SONT CENTRÉES depuis le 2026-10-29 (« Les 02 / … :
    centre les ») : le chiffre ouvre la bande, le titre, le propos et la
-   porte suivent le même axe. La photo de la façade a quitté « Le lieu »,
-   le `ReserveBanner` de fin a quitté la page — la planche du soir porte
-   désormais le dernier appel.
+   porte suivent le même axe. La photo de la façade a quitté « Le lieu »
+   (29-10) et le `ReserveBanner` de fin avait déjà quitté la page avant elle.
 
    TROIS LOIS TENUES D'UN BOUT À L'AUTRE
    · aucune photographie n'est assombrie, lavée ni voilée ;
@@ -283,7 +286,7 @@ export default function TerrassePage() {
           ici, et aucun prix ne s'affiche (la carte se remet en salle).
       ========================================================= */}
 
-      <section id="carte" className="relative border-t border-ivoire/10">
+      <section id="carte" className="relative">
         <div className="nubi-shell py-20 md:py-28">
           <div className="text-center">
             <Eyebrow tone="or" className="justify-center">
@@ -328,7 +331,11 @@ export default function TerrassePage() {
           </div>
         </div>
 
-        <div className="nubi-nuit border-y border-ivoire/10 bg-nuit py-16 md:py-24">
+        {/* ORDRE DU 2026-10-30 — les lignes séparatrices de sections sont
+            retirées sur tout le site. La bande du bar garde sa nuit de mer
+            (`bg-nuit`) pour se détacher de la table : elle n'a plus besoin de
+            deux filets pour dire qu'elle commence et qu'elle finit. */}
+        <div className="nubi-nuit bg-nuit py-16 md:py-24">
           <div className="nubi-shell">
             <div className="text-center">
               <Display as="h3" className="text-[clamp(1.7rem,3vw,2.5rem)]">
@@ -452,7 +459,7 @@ export default function TerrassePage() {
 
       <section
         id="lieu"
-        className="relative border-t border-ivoire/10 py-20 md:py-28"
+        className="relative py-20 md:py-28"
       >
         <div className="nubi-shell flex flex-col items-center text-center">
           <Eyebrow tone="or" className="justify-center">
@@ -498,65 +505,12 @@ export default function TerrassePage() {
         </div>
       </section>
 
-      {/* =========================================================
-          LE SOIR — LE FINAL CTA DE LA PAGE
-
-          ORDRE DU 2026-10-29 — « La section du final cta retire. et organise
-          mieux la section qui la precede pour que ce soit un finalcta. »
-          Le `ReserveBanner` qui fermait la page est donc retiré : deux
-          bandeaux de sortie collés l'un à l'autre disaient la même chose
-          deux fois. La planche du soir devient LA sortie — l'image en
-          largeur, puis son bandeau de nuit qui porte le titre, le propos et
-          les trois portes du lieu : la table à réserver, le restaurant, la
-          boîte.
-      ========================================================= */}
-
-      <section className="border-t border-ivoire/10">
-        <div className="relative h-[58vh] min-h-[440px]">
-          <Image
-            src={NUBI_IMAGES.nuitTerrasseTables}
-            alt="Les tables de la terrasse un soir, sous les lumières"
-            fill
-            sizes="100vw"
-            className="h-full w-full object-cover object-[50%_42%]"
-          />
-        </div>
-
-        {/* La nuit du lieu sous la photo : le titre s'écrit dans le bandeau,
-            jamais sur l'image. */}
-        <div className="nubi-nuit border-t border-ivoire/10 bg-nuit px-6 py-20 md:px-10 md:py-28">
-          <div className="nubi-shell flex flex-col items-center gap-7 text-center">
-            <Eyebrow tone="lumiere" className="justify-center">
-              {CONTACT.address.district} · {CONTACT.address.city}
-            </Eyebrow>
-
-            <Display className="text-[clamp(2.4rem,5.4vw,4.6rem)]">
-              À ciel ouvert,
-              <br />
-              <span className="text-or">jusqu&apos;au soir.</span>
-            </Display>
-
-            <p className="max-w-md text-base leading-8 text-ivoire/70">
-              Une table face à l&apos;eau, du déjeuner à l&apos;heure dorée.
-              La terrasse garde votre place dehors.
-            </p>
-
-            <Cta href="/book" className="mt-2">
-              Réserver une table
-            </Cta>
-
-            <div className="mt-4 flex flex-col items-center justify-center gap-7 sm:flex-row sm:gap-12">
-              <UnderlineLink href="/restaurant" tone="or">
-                Le restaurant
-              </UnderlineLink>
-
-              <UnderlineLink href="/club" tone="or">
-                Découvrir la nuit
-              </UnderlineLink>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
+          page d'accueil », puis « Tout retirer, terrasse comprise ». La planche
+          du soir (l'image en largeur, puis son bandeau de nuit à trois portes)
+          qui fermait la page est retirée à son tour : la page s'arrête sur
+          « Le lieu ». Rien n'est supprimé du disque — les composants restent la
+          primitive, sans appel, et `nuitTerrasseTables` reste au fonds. */}
     </main>
   );
 }
