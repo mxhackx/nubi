@@ -1,0 +1,24 @@
+(() => {
+  const cards = [...document.querySelectorAll("main section article")];
+  const pills = [...document.querySelectorAll("main section .bg-noir-profond")].filter((el) =>
+    /CUISINE|COCKTAILS|PARTAGE/.test(el.innerText || "")
+  );
+  const muted = [...document.querySelectorAll("main section p")].slice(0, 8).map((p) => ({
+    text: (p.innerText || "").replace(/\s+/g, " ").slice(0, 45),
+    color: getComputedStyle(p).color,
+    fs: getComputedStyle(p).fontSize,
+  }));
+  return {
+    cards: cards.map((c) => ({
+      text: (c.innerText || "").replace(/\s+/g, " ").slice(0, 55),
+      img: c.querySelector("img")?.getAttribute("src"),
+      border: getComputedStyle(c).borderColor,
+    })),
+    pills: pills.map((p) => ({
+      text: (p.innerText || "").replace(/\s+/g, " ").slice(0, 30),
+      spans: [...p.querySelectorAll("span")].map((s) => ({ t: (s.innerText || "").slice(0, 18), c: getComputedStyle(s).color })),
+    })),
+    muted,
+    headings: [...document.querySelectorAll("main h2")].map((h) => (h.innerText || "").replace(/\s+/g, " ").slice(0, 50)),
+  };
+})()

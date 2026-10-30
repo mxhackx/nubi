@@ -1,0 +1,5 @@
+(() => ({
+  text: document.body.innerText.slice(0, 1500),
+  heads: [...document.querySelectorAll("h1,h2,h3")].map((h) => h.textContent?.trim().slice(0, 80)),
+  articles: document.querySelectorAll("article").length,
+}))()

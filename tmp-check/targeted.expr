@@ -1,0 +1,38 @@
+(() => {
+  const clean = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  const card = document.querySelector("#carte article");
+  const bars = [...document.querySelectorAll("#carte > div > div > div")];
+  const art = card ? getComputedStyle(card) : null;
+  const title = card ? card.querySelector("h3") : null;
+  const desc = card ? card.querySelector("p") : null;
+  const about = document.querySelector("#esprit");
+  const aboutGrid = about ? about.querySelector(".grid") : null;
+  const aboutCols = aboutGrid
+    ? [...aboutGrid.children].map((c) => {
+        const r = c.getBoundingClientRect();
+        return {
+          cls: clean(c.className).slice(0, 60),
+          x: Math.round(r.x),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+        };
+      })
+    : [];
+
+  const services = [...document.querySelectorAll("#carte .nubi-shell > div > div")].map(
+    (d) => ({
+      cls: clean(d.className),
+      borderTop: getComputedStyle(d).borderTopWidth,
+      marginTop: getComputedStyle(d).marginTop,
+    })
+  );
+
+  return {
+    cardBg: art ? art.backgroundColor : null,
+    cardBorder: art ? art.borderTopColor : null,
+    titleColor: title ? getComputedStyle(title).color : null,
+    descColor: desc ? getComputedStyle(desc).color : null,
+    services,
+    aboutCols,
+  };
+})()

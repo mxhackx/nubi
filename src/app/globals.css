@@ -46,11 +46,15 @@
 
    ORDRE DU 2026-10-30 — « remplace la couleur bleu sombre par une couleur
    bleu violacé un peu sombre (celle qui s'affiche pour certains textes) »,
-   arbitré sur « #8B17D4 — violet du logo NUBI / des boutons ». L'écriture
-   d'accent du jour ne se lit donc plus en bleu : le token `--nubi-bleu`
-   prend la valeur du violet mesuré. Le nom reste, pour ne pas repeindre les
-   utilitaires `text-bleu` / `border-bleu` un par un ; c'est la VALEUR qui a
-   changé, pas le rôle.
+   arbitré sur « #8B17D4 — violet du logo NUBI / des boutons ». Puis, le même
+   jour : « les textes en violet sur les pages (à part la boîte de nuit et le
+   footer) mets-les en black ». L'écriture d'accent du jour ne se lit donc
+   plus en violet : le token `--nubi-bleu` prend le NOIR PUR. Le nom reste,
+   pour ne pas repeindre les utilitaires `text-bleu` / `border-bleu` un par
+   un ; c'est la VALEUR qui a changé, pas le rôle. La boîte garde son néon
+   par sa portée (`.nubi-club`), le pied de page garde ses titres violets
+   écrits à la main, et les plaques (`--nubi-plaque`) restent violettes :
+   seules les ÉCRITURES d'accent passent au noir.
 
    La passe du 19-10 a essayé deux fois de donner de la matière à ces fonds :
    d'abord une chaleur ambrée, puis un veinage de marbre en SVG. Les deux sont
@@ -202,7 +206,7 @@
      · 3,01 sur l'encre et 2,78 sur la nuit bleue : TROP FAIBLE sur une surface
        sombre. L'accent ne sort donc jamais du jour ; la nuit garde
        `violet-clair`. */
-  --nubi-bleu: var(--nubi-violet);
+  --nubi-bleu: #000000; /* l'accent d'écriture du jour, noir pur (30-10) */
   --nubi-nuit: #0d1329; /* nuit bleutée mesurée sur les murs de la boîte */
   --nubi-nuit-profond: #060a18;
 
@@ -433,7 +437,7 @@
   --nubi-vert: var(--nubi-violet);
   --nubi-vert-profond: var(--nubi-violet-profond);
   --nubi-metal: var(--nubi-argent-profond);
-  --nubi-metal-violet: var(--nubi-argent-violet-profond);
+  --nubi-metal-violet: #000000;
   --nubi-ecriture-accent: var(--nubi-blanc);
   /* Le halo de décor se pose sur le blanc : l'argent y prend sa valeur
      pleine, sa nuance claire n'y serait pas vue. */
@@ -659,7 +663,7 @@
   --nubi-vert: var(--nubi-violet);
   --nubi-vert-profond: var(--nubi-violet-profond);
   --nubi-metal: var(--nubi-argent-profond);
-  --nubi-metal-violet: var(--nubi-argent-violet-profond);
+  --nubi-metal-violet: #000000;
   --nubi-halo: var(--nubi-argent);
   --nubi-ecriture-accent: var(--nubi-blanc);
   --nubi-table: var(--nubi-rouge-vin);
@@ -684,6 +688,24 @@
     color-mix(in oklab, var(--nubi-ombre) 62%, transparent);
   --nubi-ombre-lumieree: 0 12px 26px -14px
     color-mix(in oklab, var(--nubi-ombre) 55%, transparent);
+}
+
+/* ORDRE DU 2026-10-30 — « les surtitres ou titres violets, mets-les en black
+   pur ». La portée retire le violet des étiquettes et des mots levés d'une
+   page claire : `or` (l'accent d'écriture du jour), `metal` (le surtitre) et
+   `metal-violet` (l'accent de titre secondaire) passent au noir pur.
+
+   Elle se pose sur le CORPS d'une page, jamais sur son fronton : un titre
+   posé sur une photographie de nuit garde sa lumière, le noir n'y serait pas
+   vu. Le proxy d'ivoire est redit pour la même raison qu'à la ligne 655 :
+   un `Display` porte `text-ivoire` et se déclare la valeur du jour SUR
+   LUI-MÊME. Sans cette seconde marque, l'accent d'un titre redeviendrait
+   violet sous la portée. Les surfaces et les plaques ne bougent pas. */
+.nubi-accent-noir,
+.nubi-accent-noir :is([class~="text-ivoire"], [class~="text-blanc"]) {
+  --nubi-or: #000000;
+  --nubi-metal: #000000;
+  --nubi-metal-violet: #000000;
 }
 
 /* La bande sombre, et son écriture : mêmes valeurs que la liste globale,
@@ -1346,7 +1368,29 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    La plaque WhatsApp était la dernière pièce à suivre encore le lieu ;
    elle est retirée le 2026-10-29 (« retire le whatsapp ») avec ses trois
    blocs de tokens. Le fil du haut, lui, garde le sien.
+
+   EXCEPTION DU 2026-10-30 — « les titres du footer mets-les en couleur de
+   la page si possible », puis « sur les pages normales mets les titres du
+   footer en violet, pareil sur la boîte, sur les terrasses en jaune ».
+   Les titres (et l'épingle de l'adresse) portent donc le VIOLET de la
+   maison partout, éclairci sur la nuit de `/club` (#b155dd, le violet du
+   néon), et l'or du dehors sur `/terrasse` — la seule page à changer de
+   famille. Le reste du pied garde son encre de socle. Comme le pied est
+   un frère du `<main>`, la table se lit par `body:has(…)`, exactement
+   comme la jauge de lecture.
 ========================================================= */
+
+.nubi-pied-titre {
+  color: var(--nubi-violet);
+}
+
+body:has(main.nubi-terrasse) .nubi-pied-titre {
+  color: var(--nubi-dore-profond);
+}
+
+body:has(main.nubi-club) .nubi-pied-titre {
+  color: var(--nubi-violet-clair);
+}
 
 /* Le fil du haut, la jauge de lecture : il descendait du violet vers le
    bleu, il descend de l'or sombre vers l'or clair — la couleur du lieu se
@@ -3319,7 +3363,10 @@ html[data-nubi-porche="1"] body {
 }
 
 .nubi-porche-nom {
-  color: var(--nubi-violet);
+  /* ORDRE DU 2026-10-30 — « les textes en violet sur les pages […] mets-les
+     en black ». Le mot du seuil se pose sur le papier blanc de l'ouverture :
+     il prend donc le noir, comme toutes les écritures d'accent du jour. */
+  color: #000000;
   line-height: 0.9;
   font-size: clamp(4rem, 15vw, 10rem);
   letter-spacing: 0.2em;

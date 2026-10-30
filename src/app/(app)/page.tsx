@@ -633,7 +633,6 @@ export function EventsSection() {
                         className="inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
                       >
                         <span>S&apos;inscrire</span>
-                        <ArrowRight className="h-3 w-3" />
                       </Link>
                     )}
                   </div>
@@ -848,8 +847,8 @@ export function GallerySection() {
 
           <div className="md:col-span-4 md:col-start-9">
             <p className="mx-auto max-w-sm text-base leading-8 text-encre/70 md:mx-0">
-              Un aperçu du lieu, pris sur place. Les cadres tournent dans les
-              trois univers, du dehors à la piste.
+              Quelques images du lieu, sans mise en scène : les terrasses au
+              soleil, la table dressée, la piste une fois la nuit tombée.
             </p>
 
             <Link
@@ -1418,7 +1417,7 @@ export function ReviewsSection() {
                                   fill={filled ? "currentColor" : "none"}
                                   strokeWidth={1.2}
                                   className={`h-3.5 w-3.5 ${
-                                    filled ? "text-or" : "text-ivoire/25"
+                                    filled ? "text-violet" : "text-ivoire/25"
                                   }`}
                                 />
                               );
@@ -1681,7 +1680,7 @@ function ReviewForm() {
                   fill={value <= rating ? "currentColor" : "none"}
                   strokeWidth={1.2}
                   className={`h-4 w-4 transition-colors duration-300 ${
-                    value <= rating ? "text-or" : "text-ivoire/30"
+                    value <= rating ? "text-violet" : "text-ivoire/30"
                   }`}
                 />
               </button>
@@ -2375,29 +2374,20 @@ export default function NubiHome() {
                   text-ivoire
                 "
               >
-                Conçu pour des expériences
+                Trois lieux,
                 <br />
                 <span className="text-ivoire/55">
-                  culinaires et nocturnes.
+                  une seule adresse.
                 </span>
               </h2>
-
-              <p className="
-                mx-auto mt-7 max-w-lg text-base leading-8 text-ivoire/70
-                md:mx-0
-              ">
-                Chaque univers garde son entrée, sa lumière et son horaire. On
-                peut y dîner, y boire un verre, y danser — ou faire les trois
-                dans la même soirée.
-              </p>
 
             </div>
 
             <div className="md:col-span-4 md:col-start-9">
 
               <p className="mx-auto max-w-sm text-base leading-8 text-ivoire/70 md:mx-0">
-                Une table ouverte sur les terrasses, un comptoir, une piste
-                après minuit.
+                Le restaurant, les terrasses et la boîte se suivent au bord de
+                la même route, du déjeuner au dernier morceau.
               </p>
 
               <Link

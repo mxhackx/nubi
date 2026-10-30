@@ -1,0 +1,20 @@
+(() => {
+  const clean = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  const main = document.querySelector("main");
+  const footer = document.querySelector("footer");
+  const titles = footer
+    ? [...footer.querySelectorAll("h2")].map((h) => ({
+        text: clean(h.textContent),
+        color: getComputedStyle(h).color,
+      }))
+    : [];
+  const pin = footer ? footer.querySelector("svg") : null;
+  return {
+    path: location.pathname,
+    w: window.innerWidth,
+    mainClass: main ? main.className : null,
+    footerBg: footer ? getComputedStyle(footer).backgroundColor : null,
+    titles,
+    pin: pin ? getComputedStyle(pin).color : null,
+  };
+})()

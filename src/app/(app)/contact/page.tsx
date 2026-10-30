@@ -11,10 +11,10 @@ import { useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import {
+  Cta,
   Eyebrow,
   PageHero,
   SectionHeading,
-  UnderlineLink,
 } from "../components/nubi-ui";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
@@ -27,41 +27,59 @@ interface Form {
   message: string;
 }
 
-const details = [
+/* =========================================================
+   LES TROIS PORTES
+
+   ORDRE DU 2026-10-30 — « revois la page contact c'est naze ». La page
+   n'est plus une liste de coordonnées avec une fiche d'horaires posée à
+   côté : elle se lit comme les pages refaites du lieu (`/carte`,
+   `/terrasse`), en chapitres numérotés. Les trois façons de joindre la
+   maison deviennent trois portes égales — l'adresse, le téléphone, le
+   mail — chacune avec son geste au pied. L'heure, la carte et le message
+   suivent le même rythme : 01 les portes, 02 les horaires, 03 le lieu,
+   04 le message.
+
+   Les sources ne bougent pas : `CONTACT`, `HOURS` et `sendContactMessage`
+   restent les seules vérités de la page. Seul le dessin change.
+========================================================= */
+
+const PORTES = [
   {
+    numero: "01",
     icon: MapPin,
     label: "Nous trouver",
-    title: `${CONTACT.address.city}, ${CONTACT.address.country}`,
-    description: `${CONTACT.address.district} · ${CONTACT.address.street}`,
-    action: "Itinéraire",
+    valeur: CONTACT.address.district,
+    precision: `${CONTACT.address.street}\n${CONTACT.address.city} · ${CONTACT.address.country}`,
+    action: "Ouvrir l'itinéraire",
     href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`,
     externe: true,
   },
   {
+    numero: "02",
     icon: Phone,
     label: "Nous appeler",
-    title: CONTACT.phoneDisplay,
-    description: "Du mardi au dimanche",
-    action: "Appeler",
+    valeur: CONTACT.phoneDisplay,
+    precision: "Du mardi au dimanche, dès l'ouverture.",
+    action: "Appeler l'équipe",
     href: `tel:${CONTACT.phoneDial}`,
     externe: false,
   },
   {
+    numero: "03",
     icon: Mail,
     label: "Nous écrire",
-    title: CONTACT.email,
-    description: "Nous répondons rapidement",
-    action: "Écrire",
+    valeur: CONTACT.email,
+    precision: "Une réponse de l'équipe, sans détour.",
+    action: "Écrire un message",
     href: `mailto:${CONTACT.email}`,
     externe: false,
   },
 ] as const;
 
-const inputClasses =
- "nubi-saisie w-full px-4 py-3.5 text-sm";
+const inputClasses = "nubi-saisie w-full px-4 py-3.5 text-sm";
 
 const labelClasses =
- "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
+  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-encre/60";
 
 export default function ContactPage() {
   const [form, setForm] = useState<Form>({
@@ -116,14 +134,14 @@ export default function ContactPage() {
   return (
     <main className="nubi-jour bg-blanc text-encre">
       <PageHero
-        image={NUBI_IMAGES.facadeNuit2}
-        alt="La façade du NUBI la nuit, enseigne allumée sur la rue"
+        image={NUBI_IMAGES.entreeSoiree}
+        alt="L'entrée du NUBI à la nuit tombée, ouverte sur la rue"
         eyebrow="Contact"
         title="Parlons"
         accent="ensemble."
-        lead="Une réservation, une question, une demande particulière ou simplement l'envie de nous écrire. Notre équipe vous accompagne avant, pendant et après votre venue."
-        cta="Voir la carte"
-        ctaHref="/carte"
+        lead="Une table à réserver, une question, un projet privé : l'équipe NUBI vous répond avant, pendant et après votre visite."
+        cta="Écrire à l'équipe"
+        ctaHref="#message"
         footer={
           <>
             <span>{CONTACT.address.full}</span>
@@ -135,162 +153,185 @@ export default function ContactPage() {
         }
       />
 
-      {/* =========================================================
-          LES COORDONNÉES — REFONTE DU 2026-10-29
+      {/* `nubi-accent-noir` rend l'accent à l'encre sur tout le corps de la
+          page, comme `/carte` et `/terrasse` : le violet reste la couleur de
+          la plaque et du néon, jamais celle d'une ligne de texte. */}
+      <div className="nubi-accent-noir relative z-10">
+        {/* =========================================================
+            01 — LES PORTES
+        ========================================================= */}
 
-          Ordre du jour : « redesign la page contact (la structure est bonne
-          mais le design non) ». La structure ne bouge pas — trois
-          coordonnées, les horaires, la carte, le message ; c'est leur
-          dessin qui change.
+        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="mb-16 grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:items-end">
+              <div>
+                <div className="mb-6 flex items-center gap-4">
+                  <span className="h-2 w-2 rounded-full bg-encre" />
 
-          Ce qui part : la grille de fiches à `gap-px` et son damier de
-          filets, qui faisait trois cases dans une boîte. Ce qui vient : une
-          ligne de trois entrées séparées par l'air, chacune ouverte par un
-          filet, son surtitre et son icône — puis la coordonnée écrite en
-          Revolve (c'est elle le sujet, pas un paragraphe de plus), sa
-          précision, et sa porte. Le numéro `01/02/03` tombe avec les cases :
-          une adresse n'est pas une étape.
-      ========================================================= */}
-
-      <section className="nubi-shell relative py-24 md:py-32">
-        <div className="nubi-halo-jour pointer-events-none absolute -left-40 -top-16 h-[520px] w-[520px] rounded-full blur-[150px]" />
-
-        <div className="mb-16 grid gap-8 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-7">
-            <SectionHeading
-              eyebrow="Informations"
-              title="Tout ce qu'il faut"
-              accent="pour nous trouver."
-            />
-          </div>
-
-          <p className="max-w-sm text-sm leading-7 text-ivoire/60 md:col-span-4 md:col-start-9">
-            Trois façons de rejoindre NUBI — sur place, par téléphone ou par
-            message. Nous répondons à toutes les demandes.
-          </p>
-        </div>
-
-        <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-3">
-          {details.map(
-            ({ icon: Icon, label, title, description, action, href, externe }) => (
-              <li key={label} className="group border-t border-ivoire/15 pt-7">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-[10px] uppercase tracking-[0.28em] text-or">
-                    {label}
-                  </span>
-
-                  <Icon className="h-4 w-4 shrink-0 text-ivoire/40 stroke-[1.5]" />
+                  <Eyebrow tone="or">01 / Les coordonnées</Eyebrow>
                 </div>
 
-                <p className="mt-9 break-words font-revolve text-[clamp(1.45rem,2.1vw,1.9rem)] leading-[1.05] tracking-[-0.01em] text-ivoire">
-                  {title}
-                </p>
-
-                <p className="mt-3 text-sm leading-6 text-ivoire/60">
-                  {description}
-                </p>
-
-                <a
-                  href={href}
-                  {...(externe
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                  className="mt-6 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-500 hover:text-or"
-                >
-                  {action}
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </li>
-            )
-          )}
-        </ul>
-      </section>
-
-      {/* =========================================================
-          LES HORAIRES — une page de registre, pas une rangée de pastilles
-
-          Les sept horaires s'écrivaient en `flex-wrap` sur une seule ligne
-          qui cassait au hasard de la largeur. Ils se lisent maintenant comme
-          le registre du lieu : un titre à gauche, les jours en colonne à
-          droite, chaque jour fermé par son filet et son heure. La porte de
-          la réservation reste à l'arête droite.
-      ========================================================= */}
-
-      <section>
-        <div className="nubi-shell grid gap-10 py-14 md:grid-cols-12 md:items-start md:py-16">
-          <div className="md:col-span-4">
-            <Eyebrow>Horaires</Eyebrow>
-
-            <h2 className="mt-5 font-revolve text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[0.9] tracking-[-0.02em]">
-              La maison
-              <br />
-              <span className="text-or">ouvre.</span>
-            </h2>
-          </div>
-
-          <dl className="md:col-span-5 md:col-start-6">
-            {HOURS.map((hour) => (
-              <div
-                key={hour.days}
-                className="flex items-baseline justify-between gap-6 border-b border-ivoire/10 py-3 first:border-t first:border-ivoire/10"
-              >
-                <dt className="text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
-                  {hour.days}
-                </dt>
-
-                <dd
-                  className={`text-xs ${
-                    hour.time === "Fermé" ? "text-ivoire/60" : "text-or"
-                  }`}
-                >
-                  {hour.time}
-                </dd>
+                <SectionHeading
+                  title="TROIS PORTES,"
+                  accent="UNE MAISON."
+                  tone="or"
+                />
               </div>
-            ))}
-          </dl>
 
-          <div className="md:col-span-3 md:col-start-10 md:justify-self-end">
-            <UnderlineLink href="/book">Réserver une table</UnderlineLink>
+              <p className="max-w-md text-base leading-8 text-encre/60 md:justify-self-end">
+                L&apos;adresse, le téléphone, la boîte mail. Choisissez la
+                porte qui vous arrange : derrière chacune, la même équipe.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3">
+              {PORTES.map(
+                ({
+                  numero,
+                  icon: Icon,
+                  label,
+                  valeur,
+                  precision,
+                  action,
+                  href,
+                  externe,
+                }) => (
+                  <article
+                    key={label}
+                    className="group flex flex-col border border-encre/10 bg-perle p-8 transition-colors duration-500 hover:border-encre/40"
+                  >
+                    <div className="flex items-start justify-between gap-6">
+                      <span className="font-revolve text-4xl leading-none text-encre/25">
+                        {numero}
+                      </span>
+
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-encre/15 bg-blanc text-encre">
+                        <Icon size={18} />
+                      </span>
+                    </div>
+
+                    <p className="mt-10 text-[10px] uppercase tracking-[0.28em] text-encre/50">
+                      {label}
+                    </p>
+
+                    <p className="mt-4 break-words font-revolve text-[clamp(1.45rem,2.1vw,1.95rem)] leading-[1.02] tracking-[-0.02em] text-encre">
+                      {valeur}
+                    </p>
+
+                    <p className="mt-3 min-h-[3rem] whitespace-pre-line text-sm leading-6 text-encre/60">
+                      {precision}
+                    </p>
+
+                    <a
+                      href={href}
+                      {...(externe
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      className="mt-8 inline-flex items-center gap-3 border-t border-encre/10 pt-6 text-[10px] uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:text-or"
+                    >
+                      {action}
+
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </a>
+                  </article>
+                )
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CARTE */}
-      <section className="nubi-shell py-28 md:py-40">
-        <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading eyebrow="Localisation" title="Nous trouver." />
+        {/* =========================================================
+            02 — LES HORAIRES
+        ========================================================= */}
 
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex w-fit items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-or"
-          >
-            Ouvrir dans Google Maps
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
+        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <SectionHeading
+                eyebrow="02 / Les horaires"
+                title="LA MAISON"
+                accent="OUVRE."
+                tone="or"
+              />
 
-        <div className="relative overflow-hidden border border-ivoire/15">
-          <div className="relative h-[390px] sm:h-[520px]">
+              <div className="max-w-[350px]">
+                <p className="text-sm leading-7 text-encre/60">
+                  Du mardi au dimanche, la table et le bar suivent la lumière.
+                  Le lundi, la maison se repose.
+                </p>
+
+                <Cta href="/book" variant="outline" className="mt-7">
+                  Réserver une table
+                </Cta>
+              </div>
+            </div>
+
+            <dl className="border-t border-encre/10">
+              {HOURS.map((hour, index) => (
+                <div
+                  key={hour.days}
+                  className="grid grid-cols-[44px_1fr_auto] items-baseline gap-5 border-b border-encre/10 py-6 md:grid-cols-[80px_1fr_auto] md:gap-8 md:py-7"
+                >
+                  <span className="font-revolve text-xl leading-none text-encre/25 md:text-2xl">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <dt className="text-[11px] uppercase tracking-[0.25em] text-encre/60">
+                    {hour.days}
+                  </dt>
+
+                  <dd
+                    className={`font-revolve text-xl leading-none tracking-[-0.01em] md:text-2xl ${
+                      hour.time === "Fermé" ? "text-encre/35" : "text-encre"
+                    }`}
+                  >
+                    {hour.time}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* =========================================================
+            03 — LE LIEU
+        ========================================================= */}
+
+        <section
+          id="lieu"
+          className="relative scroll-mt-24 overflow-hidden border-b border-encre/10 py-28 md:py-40"
+        >
+          <div className="nubi-shell mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="03 / Le lieu"
+              title="NOUS"
+              accent="TROUVER."
+              tone="or"
+            />
+
+            <Cta
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+              variant="outline"
+              newTab
+            >
+              Ouvrir dans Google Maps
+            </Cta>
+          </div>
+
+          <div className="relative h-[58vh] min-h-[420px] max-h-[720px] w-full overflow-hidden bg-perle">
             <iframe
               title="NUBI — Cotonou, Bénin"
               src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
-              className="absolute inset-0 h-full w-full border-0 opacity-80 grayscale-[0.85] contrast-[0.95]"
+              className="absolute inset-0 h-full w-full border-0 opacity-90 grayscale-[0.85] contrast-[0.95]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
 
-            {/* Le voile plein cadre est retiré : la plaque d'adresse a son
-                propre fond opaque (`bg-noir-profond/95`), il n'y avait plus
-                rien à tenir sur la carte — seulement 60 % d'encre en plus
-                sur les trois quarts de la surface. */}
-
-            {/* La plaque reprend le langage des coordonnées : un surtitre,
-                le nom du quartier en Revolve, les deux lignes de l'adresse
-                et sa porte. Le carré d'icône tombe — la carte dit déjà où
-                l'on est, et le lien dit comment y aller. */}
-            <div className="nubi-nuit absolute bottom-5 left-5 z-10 w-[calc(100%-2.5rem)] max-w-sm border border-ivoire/15 bg-noir-profond/95 p-6 backdrop-blur-sm sm:bottom-7 sm:left-7">
+            {/* La plaque reprend le langage des portes : un surtitre, le nom
+                du quartier en Revolve, les deux lignes de l'adresse et sa
+                sortie. Elle est la seule surface d'écriture posée sur la
+                carte — le fond, lui, n'est plus qu'une donnée. */}
+            <div className="nubi-nuit absolute bottom-6 left-6 z-10 w-[calc(100%-3rem)] max-w-sm border border-ivoire/15 bg-noir-profond/95 p-6 backdrop-blur-sm md:bottom-10 md:left-10">
               <Eyebrow tone="lumiere">L&apos;adresse</Eyebrow>
 
               <p className="mt-3 font-revolve text-2xl leading-tight tracking-[-0.01em] text-ivoire">
@@ -314,185 +355,189 @@ export default function ContactPage() {
               </a>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* MESSAGE — la grande plaque du formulaire était une bande d'argent
-          (#cdd8e2) posée en travers de la page : l'argent est retiré du site,
-          il ne reste que le blanc de la marque (`bg-blanc`, #eef3f7) pour tout
-          le jour et le noir pour les héros. ORDRE DU 2026-10-30 — les lignes
-          séparatrices de sections sont retirées sur tout le site : la bande
-          ne doit plus sa séparation au filet du haut ; le formulaire a déjà
-          ses propres cloisons. */}
-      <section>
-        <div className="nubi-shell grid gap-16 py-28 md:py-40 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
-          <div>
-            <Eyebrow>Message</Eyebrow>
+        {/* =========================================================
+            04 — LE MESSAGE
+        ========================================================= */}
 
-            <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em]">
-              Une question ?
-              <br />
-              <span className="text-or">Écrivez-nous.</span>
-            </h2>
+        <section id="message" className="scroll-mt-24 py-28 md:py-40">
+          <div className="nubi-shell">
+            <div className="grid gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+              <div className="lg:sticky lg:top-28 lg:self-start">
+                <div className="mb-6 flex items-center gap-4">
+                  <span className="h-2 w-2 rounded-full bg-encre" />
 
-            <p className="mt-8 max-w-lg text-base leading-8 text-ivoire/60">
-              Une demande particulière, un événement privé ou une question
-              concernant NUBI ? Laissez-nous un message, l&apos;équipe vous
-              répond.
-            </p>
-
-            {/* La porte de la réservation est déjà dans les horaires, au-
-                dessus, et dans le chrome : la redire ici faisait une
-                troisième plaque. Ce qui manque au visiteur pressé, c'est le
-                téléphone — il prend donc la place, avec son cadran pour
-                symbole. */}
-            <div className="mt-12 border-t border-ivoire/10 pt-6">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-                Le plus rapide
-              </p>
-
-              <a
-                href={`tel:${CONTACT.phoneDial}`}
-                className="mt-4 inline-flex w-fit items-center gap-4 border-b border-ivoire/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 hover:border-or hover:text-or"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                {CONTACT.phoneDisplay}
-              </a>
-            </div>
-          </div>
-
-          <form onSubmit={sendContact}>
-            <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
-              <div>
-                <label htmlFor="name" className={labelClasses}>
-                  Nom
-                </label>
-
-                <input
-                  id="name"
-                  type="text"
-                  placeholder="Votre nom"
-                  value={form.name}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      name: e.currentTarget.value,
-                    })
-                  }
-                  required
-                  className={inputClasses}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="telephone" className={labelClasses}>
-                  Téléphone
-                </label>
-
-                <div className="phone-field">
-                  <PhoneInput
-                    defaultCountry="bj"
-                    value={form.telephone}
-                    onChange={(phone) =>
-                      setForm({
-                        ...form,
-                        telephone: phone,
-                      })
-                    }
-                    inputProps={{
-                      id: "telephone",
-                      name: "telephone",
-                      autoComplete: "tel",
-                      required: true,
-                      placeholder: "01 90 00 00 00",
-                    }}
-                  />
+                  <Eyebrow tone="or">04 / Le message</Eyebrow>
                 </div>
 
-                <p className="mt-2 text-[10px] text-ivoire/60">
-                  Sélectionnez votre pays puis saisissez votre numéro.
+                <h2 className="font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em]">
+                  Une question ?
+                  <br />
+                  <span className="text-or">Écrivez-nous.</span>
+                </h2>
+
+                <p className="mt-8 max-w-lg text-base leading-8 text-encre/60">
+                  Une demande particulière, un événement privé ou une question
+                  concernant NUBI ? Laissez-nous un message, l&apos;équipe vous
+                  répond.
                 </p>
+
+                {/* La porte de la réservation est déjà au-dessus et dans le
+                    chrome : ce qui manque au visiteur pressé, c'est le
+                    téléphone. Il prend donc la place, avec son cadran pour
+                    symbole. */}
+                <div className="mt-12 border-t border-encre/10 pt-6">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-encre/60">
+                    Le plus direct
+                  </p>
+
+                  <a
+                    href={`tel:${CONTACT.phoneDial}`}
+                    className="mt-4 inline-flex w-fit items-center gap-4 border-b border-encre/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-encre transition-colors duration-500 hover:border-or hover:text-or"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    {CONTACT.phoneDisplay}
+                  </a>
+                </div>
               </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="email" className={labelClasses}>
-                  Adresse email
-                </label>
+              <div className="border border-encre/10 bg-perle p-6 sm:p-10">
+                <form onSubmit={sendContact}>
+                  <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="name" className={labelClasses}>
+                        Nom
+                      </label>
 
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="vous@exemple.com"
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      email: e.currentTarget.value,
-                    })
-                  }
-                  required
-                  className={inputClasses}
-                />
-              </div>
+                      <input
+                        id="name"
+                        type="text"
+                        placeholder="Votre nom"
+                        value={form.name}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            name: e.currentTarget.value,
+                          })
+                        }
+                        required
+                        className={inputClasses}
+                      />
+                    </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="message" className={labelClasses}>
-                  Votre message
-                </label>
+                    <div>
+                      <label htmlFor="telephone" className={labelClasses}>
+                        Téléphone
+                      </label>
 
-                <textarea
-                  id="message"
-                  placeholder="Écrivez votre message..."
-                  value={form.message}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      message: e.currentTarget.value,
-                    })
-                  }
-                  required
-                  rows={7}
-                  className={`${inputClasses} resize-none leading-7`}
-                />
+                      <div className="phone-field">
+                        <PhoneInput
+                          defaultCountry="bj"
+                          value={form.telephone}
+                          onChange={(phone) =>
+                            setForm({
+                              ...form,
+                              telephone: phone,
+                            })
+                          }
+                          inputProps={{
+                            id: "telephone",
+                            name: "telephone",
+                            autoComplete: "tel",
+                            required: true,
+                            placeholder: "01 90 00 00 00",
+                          }}
+                        />
+                      </div>
+
+                      <p className="mt-2 text-[10px] text-encre/60">
+                        Sélectionnez votre pays puis saisissez votre numéro.
+                      </p>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label htmlFor="email" className={labelClasses}>
+                        Adresse email
+                      </label>
+
+                      <input
+                        id="email"
+                        type="email"
+                        placeholder="vous@exemple.com"
+                        value={form.email}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            email: e.currentTarget.value,
+                          })
+                        }
+                        required
+                        className={inputClasses}
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label htmlFor="message" className={labelClasses}>
+                        Votre message
+                      </label>
+
+                      <textarea
+                        id="message"
+                        placeholder="Écrivez votre message..."
+                        value={form.message}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            message: e.currentTarget.value,
+                          })
+                        }
+                        required
+                        rows={7}
+                        className={`${inputClasses} resize-none leading-7`}
+                      />
+                    </div>
+                  </div>
+
+                  {errorMessage && (
+                    <div className="mt-8 border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
+                      {errorMessage}
+                    </div>
+                  )}
+
+                  {successMessage && (
+                    <div className="mt-8 border border-encre/15 bg-ivoire/5 px-4 py-4 text-sm text-encre">
+                      {successMessage}
+                    </div>
+                  )}
+
+                  <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="max-w-xs text-[10px] leading-5 text-encre/60">
+                      Votre demande sera transmise directement à l&apos;équipe{" "}
+                      <span className="font-revolve">NUBI</span>.
+                    </p>
+
+                    <button
+                      type="submit"
+                      disabled={isSending}
+                      className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
+                      {isSending ? "Envoi..." : "Envoyer le message"}
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
-
-            {errorMessage && (
-              <div className="mt-8 border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
-                {errorMessage}
-              </div>
-            )}
-
-            {successMessage && (
-              <div className="mt-8 border border-ivoire/15 bg-ivoire/5 px-4 py-4 text-sm text-ivoire">
-                {successMessage}
-              </div>
-            )}
-
-            <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xs text-[10px] leading-5 text-ivoire/60">
-                Votre demande sera transmise directement à l&apos;équipe <span className="font-revolve">NUBI</span>.
-              </p>
-
-              <button
-                type="submit"
-                disabled={isSending}
-                className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-
-                {isSending ? "Envoi..." : "Envoyer le message"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
 
       {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La sortie « À bientôt chez NUBI » est retirée : la
-          page se ferme sur le formulaire, qui EST sa porte. L'agenda, la table
-          et les coordonnées restent dans le bandeau du haut, la réservation
-          rapide et le pied. */}
+          page d'accueil ». La page se ferme sur le formulaire, qui EST sa
+          porte. L'agenda, la table et les coordonnées restent dans le bandeau
+          du haut, la réservation rapide et le pied. */}
     </main>
   );
 }

@@ -1,0 +1,13 @@
+(() => {
+  const cards = [...document.querySelectorAll("main article")].slice(0, 3).map((c) => {
+    const h = c.querySelector("h3");
+    const p = c.querySelector("p");
+    return {
+      title: (h?.innerText || "").slice(0, 24),
+      titleColor: h ? getComputedStyle(h).color : null,
+      descColor: p ? getComputedStyle(p).color : null,
+      bg: getComputedStyle(c).backgroundColor,
+    };
+  });
+  return { url: location.pathname, cards };
+})()

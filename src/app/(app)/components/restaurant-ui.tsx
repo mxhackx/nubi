@@ -63,29 +63,33 @@ const experienceLinks: NavLink[] = [
    groupes, une seule liste :
 
    · `navBarre` : ce que la barre du haut porte elle-même, dans l'ordre du
-     passage — l'entrée, la carte, l'agenda, le regard ;
+     passage — l'entrée, la carte, l'agenda, le contact ;
    · `navPrivatisation` : privatiser, c'est réserver un lieu entier. La porte
      se range donc avec celle de la table, dans le groupe d'action, et non
      plus au milieu des pages qu'on lit ;
-   · `navFormalites` : écrire et savoir qui nous sommes. Les deux se replient
-     sous le déroulant, à leur pied, derrière un filet — elles sont lues une
-     fois, pas huit par visite, et le pied les porte déjà deux fois.
+   · `navFormalites` : écrire et savoir qui nous sommes. Contact est monté
+     dans la barre le 2026-10-30 ; « À propos » reste replié sous le
+     déroulant, à son pied — il est lu une fois, pas huit par visite, et le
+     pied le porte déjà.
 
    Huit écritures dans la barre, c'était cinq de trop pour une page qui s'lit
    en trois secondes. Le tiroir mobile, lui, continue de tout montrer. */
 
-/* La galerie est la seule entrée que le bandeau porte en barre ET que le
-   déroulant « L'expérience » reprend en son second étage (ordre du
-   2026-10-22). Elle est donc nommée une fois, et les deux appels la prennent
-   par référence : deux objets littéraux séparés seraient deux écritures à
-   faire concorder à la main.
-
-   La galerie n'est pas un quatrième univers : c'est le regard que l'on porte
-   sur les trois. */
+/* La galerie reste l'entrée du déroulant « L'expérience » (ordre du
+   2026-10-22), mais elle quitte la barre du haut : ORDRE DU 2026-10-30 —
+   « remplace galerie par contact dans le header principal (pas
+   l'expérience) ». La barre porte donc Contact, et le second étage du
+   déroulant continue de porter Galerie. */
 const navGalerie: NavLink = {
   name: "Galerie",
   href: "/galerie",
   icon: Camera,
+};
+
+const navContact: NavLink = {
+  name: "Contact",
+  href: "/contact",
+  icon: Mail,
 };
 
 const navBarre: NavLink[] = [
@@ -104,7 +108,7 @@ const navBarre: NavLink[] = [
     href: "/blog",
     icon: BookOpen,
   },
-  navGalerie,
+  navContact,
 ];
 
 /* Une porte de la barre, dans son état « où suis-je ? ». Extraite parce
@@ -160,11 +164,7 @@ const navPrivatisation: NavLink = {
 };
 
 const navFormalites: NavLink[] = [
-  {
-    name: "Contact",
-    href: "/contact",
-    icon: Mail,
-  },
+  navContact,
   {
     name: "À propos de nous",
     href: "/about",
@@ -185,7 +185,9 @@ const navLieu: NavLink[] = [navGalerie, navFormalites[1]];
 const mainNavLinks: NavLink[] = [
   ...navBarre,
   navPrivatisation,
-  ...navFormalites,
+  ...navFormalites.filter(
+    (lien) => !navBarre.some((porte) => porte.href === lien.href)
+  ),
 ];
 
 
@@ -732,8 +734,9 @@ export function Header() {
                   logo renvoie déjà chez soi — mais le logo se lit comme une
                   marque, pas comme un onglet, et la page d'accueil restait
                   sans nom dans la barre. Privatisation est descendue au
-                  groupe d'action, Contact et À propos se replient sous le
-                  déroulant.
+                  groupe d'action, « À propos » se replie sous le déroulant,
+                  et Contact a pris la place de la galerie dans la barre
+                  (ordre du 2026-10-30).
 
                   Second temps du même jour : « Accueil » passe AVANT le
                   déroulant (ci-dessus), cette rangée ne garde donc que la
@@ -1144,16 +1147,44 @@ export function Footer() {
      et aérées, et une respiration généreuse. */
   const reservationPossible = reservationOuverte(pathname);
 
+  /* ORDRE DU 2026-10-30 — « le footer revois le fond pour qu'il s'adapte à la
+     page », puis « met le fond de la galerie en blanc ». Le pied suit donc la
+     surface qu'il ferme : papier clair et encre sur les routes de jour,
+     profondeur nocturne sur la seule route encore noire (`/club`). La galerie
+     est passée au blanc le même jour, elle prend donc le pied de jour. */
+  const nuit =
+    pathname === "/club" ||
+    pathname.startsWith("/club/");
+
+  const surface = nuit
+    ? "bg-[#0a0d18] text-white/80 border-white/[0.08]"
+    : "bg-[#f4f6f8] text-encre/75 border-encre/10";
+  const filet = nuit ? "border-white/[0.08]" : "border-encre/10";
+  /* ORDRE DU 2026-10-30 — « les titres du footer mets-les en couleur de la
+     page si possible ». Le titre ne porte plus une teinte fixe : il prend la
+     classe `nubi-pied-titre`, et `globals.css` la colore selon la portée du
+     `<main>` que le pied ferme (or du dehors, vin de la table, néon de la
+     boîte, ciel de l'agenda, encre partout ailleurs). Le pied n'étant pas
+     dans le `<main>`, la règle passe par `body:has(main.nubi-…)`, comme la
+     jauge de lecture. */
+  const titre = "nubi-pied-titre";
+  const corps = nuit ? "text-white/75" : "text-encre/70";
+  const fort = nuit ? "text-white/95" : "text-encre";
+  const faible = nuit ? "text-white/30" : "text-encre/30";
+  const muet = nuit ? "text-white/60" : "text-encre/55";
+  const survol = nuit ? "hover:text-white" : "hover:text-encre";
+  const marque = nuit ? "brightness-0 invert" : "brightness-0";
+
   return (
     <footer
-      className="
+      className={`
         relative overflow-hidden
-        bg-[#0a0d18] text-white/80
-        border-t border-white/[0.08]
+        ${surface}
+        border-t
         px-6 pt-16 pb-14
         md:px-12 md:pt-24 md:pb-18
         lg:px-20 lg:pt-28 lg:pb-22
-      "
+      `}
     >
       <div className="relative mx-auto max-w-[1500px]">
 
@@ -1162,14 +1193,14 @@ export function Footer() {
         ===================================================== */}
 
         <div
-          className="
+          className={`
             grid gap-12
-            border-b border-white/[0.08]
+            border-b ${filet}
             pb-14
             text-center
             sm:grid-cols-2 sm:text-left
             lg:grid-cols-[1.5fr_0.9fr_0.9fr] lg:gap-20 lg:pb-16
-          "
+          `}
         >
 
           {/* ===================================================
@@ -1188,28 +1219,28 @@ export function Footer() {
               <img
                 src="/logo.svg"
                 alt="NUBI"
-                className="
+                className={`
                   h-14 w-auto object-contain
                   md:h-22
-                  brightness-0 invert
-                "
+                  ${marque}
+                `}
               />
             </Link>
 
             <div
-              className="
+              className={`
                 mt-6
                 flex items-center justify-center gap-3
                 text-[12.5px]
                 font-medium
                 uppercase
                 tracking-[0.16em]
-                text-white/70
+                ${corps}
                 sm:mt-auto sm:justify-start sm:pt-8
                 md:text-[13.5px]
-              "
+              `}
             >
-              <MapPin className="h-4 w-4 text-[#b155dd]" />
+              <MapPin className={`h-4 w-4 ${titre}`} />
               Route des Pêches · Cotonou, Bénin
             </div>
           </div>
@@ -1220,34 +1251,34 @@ export function Footer() {
 
           <div>
             <h2
-              className="
+              className={`
                 text-[12px]
                 font-semibold
                 uppercase
                 tracking-[0.28em]
-                text-[#b155dd]
+                ${titre}
                 md:text-[13px]
-              "
+              `}
             >
               Horaires
             </h2>
 
             <div
-              className="
+              className={`
                 mt-5
                 flex flex-col gap-3.5
                 text-[13.5px]
                 leading-6
                 tracking-[0.02em]
-                text-white/75
+                ${corps}
                 md:text-[14.5px]
-              "
+              `}
             >
               {HOURS.map((slot) => (
                 <span key={slot.days} className="flex flex-wrap justify-center gap-x-2 sm:justify-start">
                   <span>{slot.days}</span>
-                  <span className="text-white/30">·</span>
-                  <span className="tabular-nums text-white/95">{slot.time}</span>
+                  <span className={faible}>·</span>
+                  <span className={`tabular-nums ${fort}`}>{slot.time}</span>
                 </span>
               ))}
             </div>
@@ -1259,39 +1290,39 @@ export function Footer() {
 
           <div>
             <h2
-              className="
+              className={`
                 text-[12px]
                 font-semibold
                 uppercase
                 tracking-[0.28em]
-                text-[#b155dd]
+                ${titre}
                 md:text-[13px]
-              "
+              `}
             >
               Nous trouver
             </h2>
 
             <div
-              className="
+              className={`
                 mt-5
                 flex flex-col gap-3.5
                 text-[13.5px]
                 leading-6
                 tracking-[0.02em]
-                text-white/75
+                ${corps}
                 md:text-[14.5px]
-              "
+              `}
             >
               <a
                 href="tel:+2290167210332"
-                className="transition-colors hover:text-white"
+                className={`transition-colors ${survol}`}
               >
                 +229 01 67 21 03 32
               </a>
 
               <Link
                 href="/contact"
-                className="transition-colors hover:text-white"
+                className={`transition-colors ${survol}`}
               >
                 Nous contacter
               </Link>
@@ -1300,13 +1331,13 @@ export function Footer() {
                 href="https://maps.app.goo.gl/nJ54KJcjX5c4ETrYA"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="
+                className={`
                   flex items-center justify-center gap-2
-                  transition-colors hover:text-white
+                  transition-colors ${survol}
                   sm:justify-start
-                "
+                `}
               >
-                <MapPin className="h-4 w-4 shrink-0 text-[#b155dd]" />
+                <MapPin className={`h-4 w-4 shrink-0 ${titre}`} />
                 Itinéraire
               </a>
 
@@ -1315,17 +1346,17 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram NUBI"
-                className="
+                className={`
                   mt-1
                   inline-flex
                   items-center
                   justify-center
                   gap-2
-                  transition-colors hover:text-white
+                  transition-colors ${survol}
                   sm:justify-start
-                "
+                `}
               >
-                <Instagram className="h-4 w-4 text-[#b155dd]" />
+                <Instagram className={`h-4 w-4 ${titre}`} />
                 Instagram
               </a>
             </div>
@@ -1338,32 +1369,35 @@ export function Footer() {
         ===================================================== */}
 
         <div
-          className="
+          className={`
             flex flex-col items-center gap-4 text-center
             pt-8 sm:pt-10
             text-[11.5px]
             uppercase
             tracking-[0.14em]
-            text-white/60
+            ${muet}
             sm:flex-row
             sm:items-center
             sm:justify-start
             sm:gap-10
             lg:justify-between
             md:text-[12.5px]
-          "
+          `}
         >
           <div className="flex flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5">
-            <Monogramme anneau={false} className="h-5 w-5 shrink-0 text-white/80" />
+            <Monogramme
+              anneau={false}
+              className={`h-5 w-5 shrink-0 ${nuit ? "text-white/80" : "text-encre/80"}`}
+            />
             <span className="text-balance">
-              © 2026 <span className="font-revolve text-white">NUBI</span> Bar & Restaurant. Tous droits réservés.
+              © 2026 <span className={`font-revolve ${fort}`}>NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6 text-[12px] md:text-[13px]">
             <Link
               href="/contact"
-              className="transition-colors hover:text-white"
+              className={`transition-colors ${survol}`}
             >
               Contact
             </Link>
@@ -1371,11 +1405,11 @@ export function Footer() {
             {reservationPossible && (
             <Link
               href="/book"
-              className="
+              className={`
                 flex items-center gap-2
-                text-[#b155dd]
-                transition-colors hover:text-white
-              "
+                ${titre}
+                transition-colors ${survol}
+              `}
             >
               Réserver
               <ArrowRight className="h-3.5 w-3.5" />

@@ -218,7 +218,6 @@ function EventCard({ event }: { event: EventItem }) {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
             >
               <span>S&apos;inscrire</span>
-              <ArrowRight size={13} />
             </Link>
           )}
         </div>
@@ -300,20 +299,8 @@ function FeaturedEvent({ event }: { event: EventItem }) {
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
                 >
                   <span>S&apos;inscrire</span>
-                  <ArrowRight size={14} />
                 </Link>
               )}
-
-              <Link
-                href={`/events/${event.slug}`}
-                className="flex h-11 w-11 items-center justify-center border border-encre/15 text-encre/60 transition-all duration-500 hover:border-or hover:bg-or hover:text-blanc"
-              >
-                <ArrowRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-500 group-hover:translate-x-1"
-                />
-              </Link>
             </div>
           </div>
         </div>
@@ -564,7 +551,6 @@ export default function EventsPage() {
                   <SectionHeading
                     eyebrow="01 / Sélection"
                     title="À la une"
-                    accent="."
                   />
                 </div>
 
@@ -579,7 +565,7 @@ export default function EventsPage() {
                 <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
                   L&apos;agenda est
                   <br />
-                  <span className="text-or">vide.</span>
+                  <span className="text-or">vide</span>
                 </Display>
 
                 <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/60">
@@ -596,7 +582,6 @@ export default function EventsPage() {
                   <SectionHeading
                     eyebrow="02 / Calendrier"
                     title="À venir"
-                    accent="."
                   />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
@@ -640,7 +625,7 @@ export default function EventsPage() {
                   <SectionHeading
                     eyebrow="03 / Rétrospective"
                     title="Ce qui a été"
-                    accent="vécu."
+                    accent="vécu"
                   />
 
                   <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">

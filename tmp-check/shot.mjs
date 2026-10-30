@@ -1,31 +1,17 @@
-/* Capture + mesure d'une page rendue.
-
-   Usage: node tmp-check/shot.mjs <port> <path> <largeur> <hauteur> <out.png> [fichier.expr]
-
-   Le cadre est posé avant la navigation (`Emulation.setDeviceMetricsOverride`),
-   comme dans `eval.mjs` : sans lui, toutes les largeurs rendent la même page.
-   La capture prend le cadre entier ; l'expression, elle, lit le DOM rendu. */
+/* Capture une bande de page : node tmp-check/shot.mjs <port> <path> <y> <h> <out> */
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 
-const [, , portArg = "3055", path = "/", wArg = "1440", hArg = "900", out = "tmp-check/shots/out.png", exprFile] =
-  process.argv;
-const W = Number(wArg);
-const H = Number(hArg);
-const PORT = 9347;
+const [, , port = "3066", path = "/", yArg = "0", hArg = "900", out = "/tmp/opencode/shot.png"] = process.argv;
+const y = Number(yArg);
+const h = Number(hArg);
+const PORT = 9344;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const chrome = spawn(
   "/usr/bin/google-chrome",
-  [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-sandbox",
-    "--hide-scrollbars",
-    `--remote-debugging-port=${PORT}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
+  ["--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars", `--remote-debugging-port=${PORT}`, "about:blank"],
+  { stdio: "ignore" }
 );
 
 async function target() {
@@ -64,32 +50,17 @@ const send = (method, params = {}) =>
   });
 
 await send("Page.enable");
-await send("Runtime.enable");
-await send("Emulation.setDeviceMetricsOverride", {
-  width: W,
-  height: H,
-  deviceScaleFactor: 1,
-  mobile: W < 500,
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: `http://127.0.0.1:${port}${path}` });
+await sleep(6000);
+
+const r = await send("Page.captureScreenshot", {
+  format: "png",
+  captureBeyondViewport: true,
+  clip: { x: 0, y, width: 1440, height: h, scale: 1 },
 });
-await send("Page.navigate", { url: `http://127.0.0.1:${portArg}${path}` });
-await sleep(7000);
-
-const shot = await send("Page.captureScreenshot", { format: "png" });
-writeFileSync(out, Buffer.from(shot.data, "base64"));
+writeFileSync(out, Buffer.from(r.data, "base64"));
 console.log(out);
-
-if (exprFile) {
-  const EXPR = readFileSync(exprFile, "utf8");
-  const r = await send("Runtime.evaluate", {
-    expression: `JSON.stringify((${EXPR}))`,
-    returnByValue: true,
-    awaitPromise: true,
-  });
-  if (r.exceptionDetails)
-    throw new Error(r.exceptionDetails.exception?.description || "erreur d'expression");
-  console.log(JSON.stringify(JSON.parse(r.result.value), null, 1));
-}
-
 ws.close();
 chrome.kill();
 process.exit(0);

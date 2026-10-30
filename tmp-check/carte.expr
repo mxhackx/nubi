@@ -1,0 +1,43 @@
+(() => {
+  const all = [...document.querySelectorAll("*")];
+  const over = all
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        tag: el.tagName,
+        cls: (el.className && String(el.className).slice(0, 90)) || "",
+        left: Math.round(r.left),
+        right: Math.round(r.right),
+        w: Math.round(r.width),
+      };
+    })
+    .filter((x) => x.w > 0 && (x.right > innerWidth + 1 || x.left < -1))
+    .slice(0, 12);
+  const sections = [...document.querySelectorAll("main > div > section, main section")].map((s) => ({
+    id: s.id,
+    text: (s.innerText || "").replace(/\s+/g, " ").slice(0, 90),
+    bg: getComputedStyle(s).backgroundColor,
+    h: Math.round(s.getBoundingClientRect().height),
+  }));
+  const pick = (sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return { text: el.innerText?.replace(/\s+/g, " ").slice(0, 60), color: cs.color, bg: cs.backgroundColor, fs: cs.fontSize };
+  };
+  return {
+    url: location.pathname,
+    vw: innerWidth,
+    scrollW: document.documentElement.scrollWidth,
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    main: pick("main"),
+    heroTitle: pick("main h1"),
+    firstDisplay: pick("main section h2"),
+    pills: [...document.querySelectorAll("main section:first-of-type .relative.overflow-hidden.border")].slice(0, 3).map((el) => ({
+      text: el.innerText.replace(/\s+/g, " ").slice(0, 20),
+      color: getComputedStyle(el.querySelector("span span, span:last-child") || el).color,
+    })),
+    sections,
+    over,
+  };
+})()

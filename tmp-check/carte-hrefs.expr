@@ -1,0 +1,5 @@
+(() => ({
+  hrefs: [...document.querySelectorAll("main a")]
+    .map((a) => a.getAttribute("href"))
+    .filter((h) => h && h.startsWith("/carte")),
+}))()

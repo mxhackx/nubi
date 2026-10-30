@@ -107,9 +107,9 @@ const spaces = [
     slug: "terrasse",
     name: "Les terrasses",
     shortDescription:
-      "Un espace ouvert entre végétation, lumière et mouvement.",
+      "Une terrasse de plein air entre les arbres et la mer, où le jour prend son temps.",
     description:
-      "Une terrasse ouverte sur la lumière, l'air marin et les longues journées de Cotonou, du premier café au golden hour.",
+      "Une terrasse de plein air, entre les arbres et la mer, pensée pour les longues journées de Cotonou — du premier café au coucher du soleil.",
     image: NUBI_IMAGES.terrasseCabanesAlignees,
     location: "Route des Pêches · Togbin · Cotonou",
     position: 2,
@@ -119,7 +119,7 @@ const spaces = [
     slug: "nuit",
     name: "La boîte de nuit",
     shortDescription:
-      "Lorsque la lumière disparaît, NUBI change de visage.",
+      "Quand la terrasse s'éteint, le bar s'allume et la nuit prend le relais.",
     description:
       "Musique, silhouettes, lumière ambrée et énergie : le bar prend le relais et la soirée se prolonge jusqu'à trois heures du matin.",
     image: NUBI_IMAGES.salleNeonEscaliers,

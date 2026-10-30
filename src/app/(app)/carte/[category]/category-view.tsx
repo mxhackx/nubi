@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
-import { formatPrice, itemHref } from "@/lib/nubi/menu";
+import { formatPrice } from "@/lib/nubi/menu";
 import { Cta, Eyebrow, PageHero } from "../../components/nubi-ui";
 import { AddToSelection } from "../selection";
 import { CarteIntrovable } from "../introuvable";
@@ -69,10 +69,11 @@ export default function CarteCategoryView({ category }: { category: string }) {
                   key={item.slug}
                   className="nubi-nuit group relative bg-noir-profond text-ivoire"
                 >
-                  <Link
-                    href={itemHref(item)}
-                    className="block overflow-hidden"
-                  >
+                  {/* ORDRE DU 2026-10-30 — « retire les liens sur les plats
+                      (en gros plus de lien pour chaque plat) mais tu conserve
+                      les sections de menus ». La tuile ne s'ouvre plus sur la
+                      fiche du plat : la section reste, le plat se lit. */}
+                  <div className="overflow-hidden">
                     <div className="relative aspect-[4/5] overflow-hidden">
                       <img
                         src={item.image}
@@ -107,20 +108,9 @@ export default function CarteCategoryView({ category }: { category: string }) {
                         )}
                       </div>
                     </div>
-                  </Link>
+                  </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-ivoire/10 px-5 py-4">
-                    <Link
-                      href={itemHref(item)}
-                      className="inline-flex items-center gap-2 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-500 hover:text-or"
-                    >
-                      Découvrir
-                      <ArrowRight
-                        size={13}
-                        className="transition-transform duration-500 group-hover:translate-x-1"
-                      />
-                    </Link>
-
+                  <div className="flex items-center justify-end gap-4 border-t border-ivoire/10 px-5 py-4">
                     <AddToSelection item={item} compact />
                   </div>
                 </article>

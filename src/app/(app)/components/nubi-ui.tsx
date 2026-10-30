@@ -214,6 +214,7 @@ export function Cta({
   variant = "solid",
   size = "md",
   tone = "or",
+  newTab = false,
   className = "",
 }: {
   children: ReactNode;
@@ -227,6 +228,8 @@ export function Cta({
      bouton parle d'un lieu précis ; `neutre` donne la glace d'ivoire, sans
      teinte, pour les back-offices et les rangées. */
   tone?: "or" | "table" | "dehors" | "neutre";
+  /* Une sortie (carte externe, itinéraire) garde la page en place. */
+  newTab?: boolean;
   className?: string;
 }) {
   /* Trois densités de la même glace, écrites dans `globals.css` : la pleine
@@ -263,6 +266,7 @@ export function Cta({
   return (
     <Link
       href={href}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`nubi-bouton ${densites[variant]} ${teintes[tone]} group inline-flex items-center justify-center font-medium uppercase tracking-[0.25em] ${sizes[size]} ${className}`}
     >
       {children}
@@ -275,18 +279,22 @@ export function Cta({
   );
 }
 
-/* --- Lien suivez-moi souligné --- */
+/* --- Lien d'accent, rendu comme un bouton ---
 
+   ORDRE DU 2026-10-30 — « les liens soulignés comme "Toute la carte" et
+   autres, fais-en des boutons ». Le trait sous le mot disparaît : la porte
+   prend la glace frugale des boutons secondaires (`nubi-bouton-fruste`),
+   la même matière que les `Cta variant="outline"`, et la flèche du lieu.
+   Le composant garde son nom historique pour ne pas réécrire dix appels,
+   mais il ne rend plus un lien souligné : il rend un bouton. */
 export function UnderlineLink({
   children,
   href,
-  tone = "or",
   newTab = false,
   className = "",
 }: {
   children: ReactNode;
   href: string;
-  tone?: "or" | "rouge";
   /* Un lien qui garde l'onglet actuel permet de revenir en arrière avec le
      bouton du navigateur ; c'est le comportement par défaut, et celui de la
      carte complète. `newTab` n'est là que pour les sorties qui doivent
@@ -294,21 +302,18 @@ export function UnderlineLink({
   newTab?: boolean;
   className?: string;
 }) {
-  const tones = {
-    or: "hover:border-or hover:text-or",
-    rouge: "hover:border-rouge hover:text-rouge",
-  };
-
   return (
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex w-fit items-center gap-4 border-b border-ivoire/20 pb-3 text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 ${tones[tone]} ${className}`}
+      className={`nubi-bouton nubi-bouton-fruste group inline-flex w-fit items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] ${className}`}
     >
       {children}
-      {/* La flèche dit où l'on va : oblique quand l'onglet se dédouble,
-          droite quand la page prend la place de la session en cours. */}
-      <span aria-hidden="true">{newTab ? "↗" : "→"}</span>
+
+      <ArrowUpRight
+        size={15}
+        className="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+      />
     </Link>
   );
 }
@@ -328,6 +333,7 @@ export function PageHero({
   footer,
   texte = "bas",
   align = "left",
+  remonte = false,
 }: {
   image: string;
   /* LOI DU 2026-10-18 : le hero d'une page NUBI n'est pas du décor. C'est la
@@ -359,6 +365,12 @@ export function PageHero({
      prop, `PageHero` ne savait centrer qu'en montant le bloc (`texte="haut"`),
      ce qui remontait aussi le titre et laissait le bas du cadre vide. */
   align?: "left" | "center";
+  /* ORDRE DU 2026-10-30 — « remonte légèrement les textes du hero de la page
+     privatisation ». Le bloc garde son alignement au bord bas, mais sa réserve
+     de pied passe de 64/80 px à 96/112 px : l'écriture monte d'un rang sans
+     quitter le bas du cadre. La bande de protection, elle, ne bouge pas — elle
+     couvre toujours les 58 % du bas. */
+  remonte?: boolean;
 }) {
   /* LOI DU 2026-10-22 — UN TITRE NE SE PEINT PAS DE DEUX COULEURS. La clé
      `or` reste l'appel historique, mais sur une surface de nuit son accent de
@@ -371,6 +383,11 @@ export function PageHero({
     rouge: "text-rouge",
     lumiere: "text-lumiere",
   };
+
+  /* L'axe du bloc : `align="center"` centre l'écriture sans la remonter, et
+     `texte="haut"` continue de centrer parce que c'est sa loi depuis le
+     2026-10-28. Les deux se composent sans se contredire. */
+  const centre = align === "center" || texte !== "bas";
 
   /* ORDRE DU 2026-10-27 — « mets le header en fond de l'image d'acceuil »,
      puis « fais le sur toutes les pages ». Sur les routes que la table de
@@ -477,17 +494,16 @@ export function PageHero({
           bouge au pied. */}
       <div
         className={`
-          nubi-shell relative z-10 flex flex-col pb-16 md:pb-20
+          nubi-shell relative z-10 flex flex-col
           ${texte === "bas" ? "justify-end" : "justify-start"}
+          ${remonte ? "pb-24 md:pb-28" : "pb-16 md:pb-20"}
           ${porteLeFronton ? "min-h-[calc(92vh_+_88px)] pt-[232px]" : "min-h-[92vh] pt-36"}
         `}
       >
         <div
-          className={`max-w-5xl ${
-            texte !== "bas" ? "mx-auto text-center" : ""
-          }`}
+          className={`max-w-5xl ${centre ? "mx-auto text-center" : ""}`}
         >
-          <Eyebrow tone={tone} className={texte !== "bas" ? "mb-8 justify-center" : "mb-8"}>
+          <Eyebrow tone={tone} className={centre ? "mb-8 justify-center" : "mb-8"}>
             {eyebrow}
           </Eyebrow>
 
@@ -525,7 +541,7 @@ export function PageHero({
                et leurs 48 px. */
             <div
               className={
-                texte !== "bas"
+                centre
                   ? "mt-20 flex flex-col items-center gap-8"
                   : "mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
               }
@@ -537,7 +553,7 @@ export function PageHero({
               {lead && (
                 <p
                   className={`max-w-lg text-base leading-8 text-ivoire/60 ${
-                    texte !== "bas" ? "mx-auto" : ""
+                    centre ? "mx-auto" : ""
                   }`}
                 >
                   {enMarque(lead)}

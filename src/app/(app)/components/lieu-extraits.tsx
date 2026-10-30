@@ -9,7 +9,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { fetchMenu, fetchNews, type ApiNews, type SpaceType } from "@/lib/nubi/api";
-import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
+import { type MenuItem, type MenuSection } from "@/lib/nubi/menu";
 
 /* =========================================================
    LES EXTRAITS DU LIEU — les bandes partagées par les pages d'univers.
@@ -158,7 +158,7 @@ function CarteDeCarte({
   cadrage: "centre" | "bas";
 }) {
   return (
-    <Link href={itemHref(item)} className="group block">
+    <div className="group block">
       {/* Le cadre 4/5 — un peu moins haut que le 3/4 d'avant, pour que la
           rangée de trois garde ses assiettes dans le champ visible à 1 440
           comme à 390. Pas de filet autour : la photographie de studio porte
@@ -181,11 +181,10 @@ function CarteDeCarte({
       {/* Le filet est celui des autres rangées de la page ; l'écriture du
           plat se lit SOUS son cadre, jamais dessus.
 
-          ORDRE DU 2026-10-29 (« revoie un peu … les cartes de repas de la
-          page terrasse ») : la flèche quitte la ligne de la catégorie — elle
-          y partageait une ligne de 10 px et se lisait comme un ornement —
-          et vient fermer celle du NOM. La carte se lit alors en trois temps
-          nets : la catégorie, le nom avec sa porte, la description. */}
+          ORDRE DU 2026-10-30 — « retire les liens sur les plats (en gros plus
+          de lien pour chaque plat) mais tu conserve les sections de menus ».
+          La carte ne porte plus la flèche de porte : le plat se lit, il ne
+          s'ouvre plus. */}
       <div className="mt-6 border-t border-ivoire/10 pt-5">
         <p className="text-[10px] uppercase tracking-[0.28em] text-metal">
           {item.categoryLabel}
@@ -195,8 +194,6 @@ function CarteDeCarte({
           <h3 className="font-revolve text-[1.6rem] leading-[1.05] tracking-[-0.01em] text-ivoire">
             {item.name}
           </h3>
-
-          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-metal transition-transform duration-300 group-hover:translate-x-1" />
         </div>
 
         {item.description && (
@@ -205,7 +202,7 @@ function CarteDeCarte({
           </p>
         )}
       </div>
-    </Link>
+    </div>
   );
 }
 

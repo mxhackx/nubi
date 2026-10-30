@@ -1,0 +1,27 @@
+(() => {
+  const sec = [...document.querySelectorAll("section")].find((s) => /À la une/i.test(s.innerText || ""));
+  const art = sec?.querySelector("article");
+  if (!art) return { ok: false };
+  const bordered = [...art.querySelectorAll("*")]
+    .map((el) => ({ el, cs: getComputedStyle(el), r: el.getBoundingClientRect() }))
+    .filter(({ cs }) => parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderRightWidth) > 0)
+    .map(({ el, cs, r }) => ({
+      tag: el.tagName,
+      text: (el.textContent || "").trim().slice(0, 40),
+      svg: !!el.querySelector("svg"),
+      w: Math.round(r.width),
+      h: Math.round(r.height),
+      bw: cs.borderWidth,
+    }))
+    .filter((x) => x.w < 120 && x.h < 120);
+  const signup = [...art.querySelectorAll("a")].find((a) => /inscrire/i.test(a.textContent || ""));
+  const row = signup?.parentElement;
+  return {
+    ok: true,
+    bordered,
+    svgs: art.querySelectorAll("svg").length,
+    signupRight: signup ? Math.round(signup.getBoundingClientRect().right) : null,
+    rowRight: row ? Math.round(row.parentElement.getBoundingClientRect().right) : null,
+    articleRight: Math.round(art.getBoundingClientRect().right),
+  };
+})()

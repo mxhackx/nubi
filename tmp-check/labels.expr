@@ -1,0 +1,33 @@
+(() => {
+  const txt = (el) => (el.innerText || "").replace(/\s+/g, " ").trim();
+  const find = (needle) =>
+    [...document.querySelectorAll("main section *")].find(
+      (el) => txt(el) === needle && el.children.length === 0
+    );
+
+  const labels = [
+    "La table",
+    "02 / Le bar",
+    "03 / La carte en entier",
+    "01 / La journée",
+    "02 / Ce qu'on y sert",
+    "Matin",
+    "Après-midi",
+    "Soir",
+  ].map((needle) => {
+    const el = find(needle);
+    return el ? { t: needle, color: getComputedStyle(el).color, tag: el.tagName } : { t: needle, missing: true };
+  });
+
+  const nums = [...document.querySelectorAll("main article div[style]")].map((el) => ({
+    t: (el.innerText || "").trim(),
+    bg: getComputedStyle(el).backgroundColor,
+    color: getComputedStyle(el).color,
+  }));
+
+  const pillBoxes = [...document.querySelectorAll("main section div.border")].filter((el) =>
+    /^(Matin|Après-midi|Soir|CUISINE|COCKTAILS|PARTAGE)/.test(txt(el))
+  ).map((el) => ({ t: txt(el).slice(0, 30), bg: getComputedStyle(el).backgroundColor }));
+
+  return { url: location.pathname, labels, nums, pillBoxes };
+})()

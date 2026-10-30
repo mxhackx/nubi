@@ -1,0 +1,21 @@
+(() => {
+  const els = [...document.querySelectorAll("*")].filter(
+    (e) => e.children.length === 0 && (e.textContent || "").trim() === "NUBI",
+  );
+  return els.map((el) => {
+    const chain = [];
+    let n = el;
+    while (n && chain.length < 8) {
+      const cs = getComputedStyle(n);
+      chain.push({
+        tag: n.tagName,
+        cls: (n.className || "").toString().replace(/\s+/g, " ").slice(0, 110),
+        color: cs.color,
+        bg: cs.backgroundColor,
+        bgImg: cs.backgroundImage.slice(0, 40),
+      });
+      n = n.parentElement;
+    }
+    return chain;
+  });
+})()

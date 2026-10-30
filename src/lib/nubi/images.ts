@@ -73,6 +73,10 @@ export const NUBI_IMAGES = {
   evenementTableFleurs: src("evenement-table-fleurs"),
   evenementDecorFleurs: src("evenement-decor-fleurs"),
   evenementGrandeTable: src("evenement-grande-table"),
+  /* Le fronton de `/privatisation` depuis le 2026-10-30 : la façade de nuit
+     fournie en `IMG_8232.jpg`, rendue en `hero` et non en `photo` pour que le
+     cadre de 92 `vh` ne l'agrandisse pas. */
+  privatisationHero: src("privatisation-hero"),
   preOuvertureTapisRouge: src("pre-ouverture-tapis-rouge"),
   preOuverturePose2: src("pre-ouverture-pose-2"),
   preOuverturePose3: src("pre-ouverture-pose-3"),
@@ -98,6 +102,9 @@ export const NUBI_IMAGES = {
   nuitTableConvives: src("nuit-table-convives"),
   nuitTerrasseTables: src("nuit-terrasse-tables"),
   nuitEcranGeant: src("nuit-ecran-geant"),
+  /* Le troisième cadre de la galerie d'accueil depuis le 2026-10-30 : il
+     remplace le comptoir néon dans l'album de la nuit. */
+  nuitLumiereRouge: src("nuit-lumiere-rouge"),
   nuitTerrasseHaute: src("nuit-terrasse-haute"),
   nuitPisteFoule: src("nuit-piste-foule"),
   nuitDuoSurPiste: src("nuit-duo-sur-piste"),
@@ -229,7 +236,7 @@ export const TERRACE_GALLERY = [
 
 export const NIGHT_GALLERY = [
   NUBI_IMAGES.salleNeonEscaliers,
-  NUBI_IMAGES.neonComptoir,
+  NUBI_IMAGES.nuitLumiereRouge,
   NUBI_IMAGES.soireeRobeNoire,
   NUBI_IMAGES.cocktailsNeon,
   NUBI_IMAGES.soireeNeon4,
@@ -276,6 +283,7 @@ export const IMAGE_ALTS: Record<string, string> = {
 
   /* La nuit */
   "salle-neon-escaliers": "Les escaliers de la salle sous les néons",
+  "nuit-lumiere-rouge": "Une soirée au NUBI, dans la lumière rouge de la nuit",
   "bar-neon-comptoir": "Le comptoir du bar sous les néons",
   "soiree-robe-noire-bar": "Une robe noire au comptoir",
   "bar-cocktails-neon": "Les cocktails du bar, lumière néon",

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { itemHref } from "@/lib/nubi/menu";
 import { Cta, Eyebrow, Glow, PageHero } from "../../../components/nubi-ui";
 import { AddToSelection } from "../../selection";
 import { CarteIntrovable } from "../../introuvable";
@@ -194,9 +193,8 @@ export default function DishView({
               { neighbour: previous, dir: "Précédent" },
               { neighbour: next, dir: "Suivant" },
             ].map(({ neighbour, dir }) => (
-              <Link
+              <div
                 key={dir}
-                href={itemHref(neighbour)}
                 className="nubi-nuit group relative min-h-[300px] overflow-hidden bg-noir-profond text-ivoire"
               >
                 {/* « Eviter d'assombrir les images » (2026-10-17) : à 40 %
@@ -242,7 +240,7 @@ export default function DishView({
                     </p>
                   </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>

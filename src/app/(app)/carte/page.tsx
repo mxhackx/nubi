@@ -2,127 +2,67 @@
 
 import Link from "next/link";
 
-import { Cta, PageHero, SectionHeading, UnderlineLink } from "../components/nubi-ui";
+import {
+  Cta,
+  Display,
+  Eyebrow,
+  PageHero,
+  SectionHeading,
+  UnderlineLink,
+} from "../components/nubi-ui";
+import { CarteCards } from "../components/carte-cards";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { itemHref, type MenuItem, type MenuSection } from "@/lib/nubi/menu";
+import { type MenuSection } from "@/lib/nubi/menu";
 import { findSectionIn, useCarte } from "./use-carte";
 
-/* Les prix ne sont pas publiés en ligne : la carte complète est
-   remise sur place, et l'admin les renseigne dans Menu/MenuItem.
-   Chaque visuel mène à la fiche du produit. */
+/* =========================================================
+   LA CARTE
+
+   ORDRE DU 2026-10-30 — « pour la carte tu fais le design de la carte
+   sur la page boîte […] et je parlais dans la terrasse : pour la carte
+   tu fais le design de la carte sur la page boîte ».
+
+   La page garde donc la grammaire de `/club` — les cartes bordées,
+   décalées en quinconce, avec leur chiffre en pastille et leur titre
+   posé sur la photographie, et une ouverture à trois repères — mais
+   elle reste sur le BLANC de la marque : le fond ne passe pas à la
+   nuit. Seules les bandes changent de dessin.
+
+   ORDRE DU 2026-10-30 — « ce truc-là crée une section à part, ce sera
+   la première section de la page la carte : La table ». Le manifeste
+   « À PARTAGER, SANS COMPTER. » et ses trois repères ne vivent plus
+   dans la bande des plats : il ouvre la page seul, détaché par un
+   filet, et la cuisine commence ensuite. Aucun fond ni halo gris ne
+   subsiste : les cartes et les pastilles sont des filets posés sur le
+   blanc.
+
+   Les surtitres et les accents de titre sont en noir pur : la portée
+   `nubi-accent-noir` retire le violet des étiquettes et des mots
+   levés, sans toucher aux surfaces ni au fronton, qui garde sa
+   photographie de nuit et son écriture claire.
+
+   TROIS LOIS TENUES
+   · la photographie d'un plat n'est jamais noyée : la nappe ne tient
+     que le bloc d'écriture ;
+   · les prix ne sont pas publiés en ligne, la carte complète est
+     remise en salle ;
+   · chaque porte nomme sa destination — la sélection de plats, la
+     sélection de cocktails, la carte entière.
+========================================================= */
 
 /* Une bande ne montre que cette partie de la section ; la suite des
    références se lit sur le site du bar. */
 const SELECTION_LIMIT = 4;
 
-/* LOI DU 2026-10-23 — « renomme toute la section en notre sélection de :
-   cocktails, plats ». Les deux portes de bande s'appelaient toutes deux
-   « Toute la section », mot pour mot : deux portes identiques sur la même
-   page ne disent pas où elles mènent, elles disent seulement qu'il y a une
-   suite. Elles nomment leur porte depuis ce jour — « Notre sélection de
-   cocktails » (`/carte/cocktails`, 17 références) et « Notre sélection de
-   plats » (`/carte/la-table`).
-
-   Le libellé se dit « sélection » et non « carte » parce que la page entière
-   est déjà la carte : une porte qui mène à la suite de la carte ne peut pas
-   s'appeler « la carte », sous peine de se confondre avec « Voir toute la
-   carte », qui est l'autre porte de la page et mène au site du bar. Ce
-   deuxième lien reste intact : la page garde une porte interne par famille
-   et une porte externe pour le tout.
-
-   La maison dit la carte, jamais le menu ; « sélection » est le mot du panier
-   (`carte/selection.tsx`), et les deux se recouvrent sans se contredire : la
-   sélection du lieu est ce que le visiteur choisit, la sélection de la bande
-   est ce que le lieu a retenu pour lui.
-
-   Le libellé long se tient sur une ligne là où la place est mesurée :
-   `lg:whitespace-nowrap`, évaluée à 1 024 — la tête de bande laisse 438 px à
-   sa porte, pour 319 px de label sur une ligne. Sous `lg`, la plaque prend la
-   rangée et le libellé casse en deux lignes (`NOTRE SÉLECTION DE / COCKTAILS`
-   à 390, 64 px de haut contre 49) : c'est ce que fait une plaque pleine
-   largeur, et les deux portes de la page le font à l'identique. */
-
-/* L'ordre de visite du lieu : les terrasses d'abord, puis la salle, puis la
-   piste — le même que sur l'accueil, dans le header et le pied de page.
-
-   Reliquat du 2026-10-18 : la bande « Trois façons de vivre NUBI » a été
-   retirée de cette page sur instruction (« retire les 3 univers de toutes les
-   pages a part la page d'acceuil »). La donnée reste là, non affichée, parce
-   qu'aucun contenu ne se supprime sans le mot de l'utilisateur : l'accueil et
-   le pied de page la servent encore. */
-const univers = [
-  {
-    number: "01",
-    name: "Les terrasses",
-    text: "Cocktails, lumière du jour et brunch les week-ends.",
-    href: "/terrasse",
-    image: NUBI_IMAGES.terrasseCabanesAlignees,
-  },
-  {
-    number: "02",
-    name: "Le restaurant gastronomique",
-    text: "Une cuisine de produits, servie jusqu'à une heure du matin.",
-    href: "/restaurant",
-    image: NUBI_IMAGES.evenementGrandeTable,
-  },
-  {
-    number: "03",
-    name: "La boîte de nuit",
-    text: "Le bar prend le relais jusqu'à trois heures du matin.",
-    href: "/club",
-    image: NUBI_IMAGES.salleNeonEscaliers,
-  },
+/* Les trois repères de la première bande, comme les trois pastilles
+   de `/club` : un mot, un numéro, une couleur. Le violet cède la
+   place au noir, au bleu de piste et à l'argent. */
+const pills = [
+  { number: "01", label: "CUISINE", color: "#0a0a0b" },
+  { number: "02", label: "COCKTAILS", color: "#1b4a5c" },
+  { number: "03", label: "PARTAGE", color: "#4a5661" },
 ];
-
-function CardList({ items }: { items: MenuItem[] }) {
-  return (
-    <div className="nubi-grille-plats grid grid-cols-2 gap-px border-y border-ivoire/10 bg-ivoire/10 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((item) => (
-        <Link
-          key={item.slug}
-          href={itemHref(item)}
-          className="group relative overflow-hidden bg-noir"
-        >
-          <div className="aspect-[3/4] overflow-hidden">
-            <img
-              src={item.image}
-              alt={item.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.06]"
-            />
-          </div>
-
-          {/* ORDRE DU 2026-10-28 — « n'assombris pas les plats et autres sur le
-              menu ». La nappe couvrait la TUILE ENTIÈRE (`inset-0`, `from-noir`
-              au bord, `via-noir/25` à mi-course) : le plat se lisait sous une
-              marée noire sur toute sa moitié basse, et jusqu'à 25 % de noir
-              partout ailleurs. La loi de la maison est pourtant écrite depuis
-              le 21-10 pour les heroes — une nappe qui tient un texte ne tient
-              QUE ce texte. La protection descend donc DANS le bloc d'écriture :
-              le dégradé devient son propre fond, il s'arrête où le texte
-              commence, et son bandeau se règle tout seul à chaque largeur sans
-              pourcentage à ressaisir (mesure du bloc : 126 px sur une tuile de
-              405 à 1 440, 156 sur 266 à 768 et à 1 024). Le `pt` rendu au
-              double du corps laisse la photo respirer au-dessus ; depuis le
-              retrait de l'ombre locale (2026-10-29), la bande est la seule à
-              porter l'écriture.
-              Le plat se voit donc à sa valeur vraie sur les deux tiers hauts du
-              cadre au bureau, et plus du tout noyé sous une nappe de page. */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-4 pt-6 sm:p-5 sm:pt-14 md:p-6 md:pt-16">
-            <h3 className="font-revolve text-xl leading-tight text-ivoire md:text-2xl">
-              {item.name}
-            </h3>
-
-            <p className="mt-2 hidden text-[11px] leading-5 text-ivoire/60 sm:block">
-              {item.description}
-            </p>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 /* Ce qui dépasse la sélection vit sur le site du bar. Le lien se parcourt
    dans l'onglet actuel : le visiteur revient en arrière pour retrouver la
@@ -132,11 +72,42 @@ function FullMenuLink({ section }: { section: MenuSection | undefined }) {
 
   return (
     <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
+      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-encre/60 sm:block">
         {section.items.length} références sur la carte du bar
       </p>
 
       <UnderlineLink href={FULL_MENU_URL}>Voir toute la carte</UnderlineLink>
+    </div>
+  );
+}
+
+/* Les trois pastilles du manifeste, dessinées comme celles de
+   « BIEN PLUS QU'UNE NUIT. » : un grand numéro en filigrane, le mot
+   au premier plan. Sur le blanc, la pastille est un simple filet. */
+function Reperes() {
+  return (
+    <div className="mt-12 grid gap-4 md:grid-cols-3">
+      {pills.map((pill) => (
+        <div
+          key={pill.number}
+          className="relative overflow-hidden border border-encre/10 p-6 transition-all duration-500 hover:border-encre"
+        >
+          <span
+            className="absolute -right-3 -top-6 text-8xl opacity-10"
+            style={{ color: pill.color }}
+            aria-hidden="true"
+          >
+            {pill.number}
+          </span>
+
+          <span
+            className="relative z-10 text-xl font-medium"
+            style={{ color: pill.color }}
+          >
+            {pill.label}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -148,197 +119,195 @@ export default function CartePage() {
 
   return (
     <main className="nubi-jour bg-blanc text-encre">
-      {/* ORDRE DU 2026-10-28 — « met [la tablée] en fond du hero de La carte et
-          trouve un moyen de faire en sorte que le contenu textuel soit centré
-          et en haut mais pas trop haut ». Le cadre est celui de la table
-          partagée, rendu dans sa partie haute (`table-partage-nuit`) ;
-          `texte="haut"` centre le bloc et le pose sur la réserve de 144 px du
-          cadre — 17 % mesurés à 1 440, soit sous le bandeau et loin du ciel du
-          cadre. La bande qui protège l'écriture suit le bloc en haut, là où la
-          photographie est déjà noire ; le marbre et les assiettes, au pied du
-          cadre, gardent leurs valeurs vraies. */}
+      {/* Le fronton garde sa photographie de table et son écriture claire :
+          il est déjà nuit, il entre dans la page sans couture. Il vit hors
+          de la portée `nubi-accent-noir`, qui ne concerne que le corps. */}
       <PageHero
         image={NUBI_IMAGES.tablePartageNuit}
         alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde de marbre du NUBI, dans le noir de la salle"
         eyebrow="La carte"
         title="Ce que nous"
         accent="servons."
-        /* ORDRE DU 2026-10-28 (« retire "Dix huit ..." ») : le fronton de la
-           carte ne dit plus le détail du service — la page EST la carte, et sa
-           première bande de visuels le montre mieux qu'une phrase. Il porte
-           donc l'eyebrow, le titre et la seule porte, centrée sous lui. */
         cta="Le lieu en images"
         ctaHref="/galerie"
         texte="haut"
-        /* ORDRE DU 2026-10-28 (« retire la barre avec togbin et tout ») : la
-           ligne de pied du fronton est retirée ici, mot pour mot. Elle ne
-           disait que l'adresse et l'heure de service, et le pied de page de la
-           maison les porte déjà sur toutes les routes — une ligne qui redit le
-           pied au pied d'un fronton n'est pas une information, c'est un filet
-           de plus sur la photographie. */
       />
 
-      {/* =========================================================
-          PLATS — ORDRE DU BRIEF DU 2026-10-27
+      <div className="nubi-accent-noir relative z-10">
+        {/* =========================================================
+            OUVERTURE — LA TABLE
+            Le manifeste ouvre la page, séparé de la liste : le titre à
+            gauche, le propos et les trois repères à droite. Aucune
+            surface grise — le blanc de la marque tient la bande, et un
+            filet la détache de la suite.
+        ========================================================= */}
 
-          « Ordre : plats d'abord, puis cocktails. » La page se lit donc comme
-          le service : on s'attable, on commande au milieu de la table, et le
-          comptoir vient après. La bande du haut perd aussi le filet qui
-          séparait les deux portées de blanc — elle sort du hero noir, c'est ce
-          noir qui fait la couture.
-      ========================================================= */}
+        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
+              <div>
+                <div className="mb-6 flex items-center gap-4">
+                  <span className="h-2 w-2 rounded-full bg-encre" />
 
-      {/* La page se lit sur le blanc de la marque (`--nubi-blanc`, #eef3f7 —
-          une lumière du jour, jamais un blanc pur) et cette bande garde CE
-          même blanc : l'argent (#cdd8e2) est retiré du site, il ne reste
-          plus que deux surfaces — le blanc de la marque et le noir des
-          heroes. ORDRE DU 2026-10-30 — « retire les lignes séparatrices des
-          sections sur la page "la carte" » : les bandes ne portent plus de
-          filet en tête (`border-t`). L'air de `py-28` / `py-40` suffit à les
-          détacher, et le noir du hero fait la couture du haut. `nubi-jour`
-          retourne l'ivoire en encre, donc les écritures atténuées suivent
-          tout seuls ; les cartes photos restent des cartes photos. */}
-      <section className="relative px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell">
-          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Cuisine"
-              title="À partager,"
-              accent="sans compter."
-              lead="Braisés, grillés et fritures : une cuisine généreuse qui se commande au milieu de la table."
-            />
+                  <Eyebrow tone="or">La table</Eyebrow>
+                </div>
 
-            <div className="flex flex-wrap gap-4">
-              {table && (
-                <Cta
-                  href={`/carte/${table.slug}`}
-                  variant="outline"
-                  className="lg:whitespace-nowrap"
-                >
-                  Notre sélection de plats
-                </Cta>
-              )}
+                <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+                  À PARTAGER,
+                  <br />
+                  <span className="text-metal-violet">SANS COMPTER.</span>
+                </Display>
+              </div>
 
-              {/* « L'univers restaurant » est RETIRÉ d'ici — ORDRE DU
-                  2026-10-28 (« retire l'univers Restaurant au niveau de la
-                  section plats sur la page de la carte »). La porte de
-                  l'univers reste ouverte dans le bandeau du haut : le déroulant
-                  « L'expérience » et le tiroir mobile la nomment tous les deux
-                  (`experienceLinks`, dans `restaurant-ui.tsx`). La répéter à
-                  chaque bande de carte ne faisait que partager l'attention de la
-                  sélection. */}
+              <div>
+                <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
+                  Braisés, grillés et fritures : une cuisine{" "}
+                  <span className="text-or">généreuse</span>, qui se
+                  commande au milieu de la table.
+                </p>
+
+                <Reperes />
+              </div>
             </div>
           </div>
+        </section>
 
-          {table && <CardList items={table.items.slice(0, SELECTION_LIMIT)} />}
+        {/* =========================================================
+            01 — LA CUISINE
+            La sélection de la table, dans les cartes de `/club`.
+        ========================================================= */}
 
-          <FullMenuLink section={table} />
-        </div>
-      </section>
+        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <SectionHeading
+                eyebrow="01 / La cuisine"
+                title="LA"
+                accent="CUISINE."
+                tone="or"
+              />
 
-      {/* =========================================================
-          COCKTAILS
-      ========================================================= */}
+              <div className="max-w-[350px]">
+                <p className="text-sm leading-7 text-encre/60">
+                  {table?.intro ??
+                    "Braisés au feu de bois, grillades, pizzas et fruits de mer : la table se partage au centre."}
+                </p>
 
-      <section className="px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell relative">
-          <div className="mb-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Bar"
-              title="Cocktails"
-              accent="signatures."
-              lead="Des recettes pensées comme des ambiances : fruitées, épicées, parfois crémeuses, toujours servies bien froides."
-            />
+                {table && (
+                  <Cta
+                    href={`/carte/${table.slug}`}
+                    variant="outline"
+                    className="mt-7 lg:whitespace-nowrap"
+                  >
+                    Toute la table
+                  </Cta>
+                )}
+              </div>
+            </div>
+
+            {table && (
+              <CarteCards items={table.items.slice(0, SELECTION_LIMIT)} />
+            )}
+
+            <FullMenuLink section={table} />
+          </div>
+        </section>
+
+        {/* =========================================================
+            02 — LE BAR
+        ========================================================= */}
+
+        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <SectionHeading
+                eyebrow="02 / Le bar"
+                title="COCKTAILS"
+                accent="SIGNATURES."
+                tone="or"
+              />
+
+              <div className="max-w-[350px]">
+                <p className="text-sm leading-7 text-encre/60">
+                  Des recettes pensées comme des ambiances : fruitées,
+                  épicées, parfois crémeuses, toujours servies bien froides.
+                </p>
+
+                {cocktails && (
+                  <Cta
+                    href={`/carte/${cocktails.slug}`}
+                    variant="outline"
+                    className="mt-7 lg:whitespace-nowrap"
+                  >
+                    Notre sélection de cocktails
+                  </Cta>
+                )}
+              </div>
+            </div>
 
             {cocktails && (
-              <Cta
-                href={`/carte/${cocktails.slug}`}
-                variant="outline"
-                className="lg:whitespace-nowrap"
-              >
-                Notre sélection de cocktails
-              </Cta>
+              <CarteCards items={cocktails.items.slice(0, SELECTION_LIMIT)} />
             )}
+
+            <FullMenuLink section={cocktails} />
           </div>
+        </section>
 
-          {cocktails && <CardList items={cocktails.items.slice(0, SELECTION_LIMIT)} />}
+        {/* =========================================================
+            03 — TOUTES LES RUBRIQUES
+        ========================================================= */}
 
-          <FullMenuLink section={cocktails} />
-        </div>
-      </section>
+        <section className="relative overflow-hidden py-28 md:py-40">
+          <div className="nubi-shell relative z-10">
+            <div className="mb-14 flex flex-col justify-between gap-10 md:flex-row md:items-end">
+              <SectionHeading
+                eyebrow="03 / La carte en entier"
+                title="TOUTES"
+                accent="LES RUBRIQUES."
+                lead={`Les ${sections.length} familles du lieu, telles qu'elles sont dressées en salle.`}
+                tone="or"
+              />
 
-      {/* =========================================================
-          TOUTES LES RUBRIQUES — la troisième bande
-      ========================================================= */}
+              <Cta href={FULL_MENU_URL} variant="outline">
+                Voir toute la carte
+              </Cta>
+            </div>
 
-      {/* LOI DU 2026-10-21 : « j'aimerais aussi une troisieme section sur la
-          page carte ». Les deux bandes du haut ne montrent que quatre
-          références chacune : le visiteur lisait un extrait sans jamais
-          rencontrer la carte entière, ni savoir combien de familles elle
-          compte. La troisième bande est donc l'INDEX de la carte — une ligne
-          par rubrique, son compte, sa porte.
-
-          Aucun fait neuf n'y est écrit : le numéro, le titre, le sous-titre et
-          le compte viennent de la même donnée que le reste de la page
-          (`useCarte`, donc `/api/menu`, le fichier statique ne servant que de
-          premier rendu). Les prix n'y figurent pas : la carte ne se publie
-          pas, elle se remet en salle.
-
-          Le rythme reste celui des deux bandes — `py-28` / `py-40`, sans filet
-          depuis l'ordre du 2026-10-30, grille de la maison — et pas de fond
-          neuf : il reste deux surfaces sur ce site, le blanc de la marque et le
-          noir des cadres photo. Une ligne de carte est une ligne de texte, pas
-          un carreau. */}
-      <section className="px-6 py-28 md:px-10 md:py-40">
-        <div className="nubi-shell">
-          <div className="mb-14 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="La carte en entier"
-              title="Toutes"
-              accent="les rubriques."
-              lead={`Les ${sections.length} familles du lieu, telles qu'elles sont dressées en salle.`}
-            />
-
-            <Cta href={FULL_MENU_URL} variant="outline">
-              Voir toute la carte
-            </Cta>
-          </div>
-
-          <ul className="border-t border-ivoire/10">
-            {sections.map((section) => (
-              <li key={section.slug}>
-                <Link
-                  href={`/carte/${section.slug}`}
-                  className="group flex flex-col gap-3 border-b border-ivoire/10 py-7 sm:flex-row sm:items-baseline sm:gap-8"
-                >
-                  <span className="w-8 shrink-0 text-[10px] uppercase tracking-[0.25em] text-metal">
-                    {section.number}
-                  </span>
-
-                  <span className="shrink-0">
-                    <span className="block font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire transition-colors duration-500 group-hover:text-or md:text-3xl">
-                      {section.title}
+            <ul className="border-t border-encre/10">
+              {sections.map((section) => (
+                <li key={section.slug}>
+                  <Link
+                    href={`/carte/${section.slug}`}
+                    className="group flex flex-col gap-3 border-b border-encre/10 py-7 sm:flex-row sm:items-baseline sm:gap-8"
+                  >
+                    <span className="w-8 shrink-0 text-[10px] uppercase tracking-[0.25em] text-metal">
+                      {section.number}
                     </span>
 
-                    <span className="mt-2 block text-[11px] uppercase tracking-[0.18em] text-ivoire/50">
-                      {section.subtitle}
-                    </span>
-                  </span>
+                    <span className="shrink-0">
+                      <span className="block font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire transition-opacity duration-500 group-hover:opacity-60 md:text-3xl">
+                        {section.title}
+                      </span>
 
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:ml-auto sm:shrink-0">
-                    {section.items.length} références
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                      <span className="mt-2 block text-[11px] uppercase tracking-[0.18em] text-encre/50">
+                        {section.subtitle}
+                      </span>
+                    </span>
+
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-encre/60 sm:ml-auto sm:shrink-0">
+                      {section.items.length} références
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
 
       {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». « Le menu se goûte ici » et sa porte « Nous trouver »
-          sont retirés : la carte se ferme sur sa dernière section, et l'adresse
-          est déjà au pied de toutes les pages. */}
+          page d'accueil ». La carte se ferme sur son index ; l'adresse et la
+          réservation sont déjà dans le chrome et le pied. */}
     </main>
   );
 }

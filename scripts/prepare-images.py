@@ -110,7 +110,14 @@ ASSETS = {
     "IMG_3815.jpg": ("nubi-facade-plein-pied", "photo"),
     "IMG_8230.jpg": ("nubi-nuit-illumine-1", "photo"),
     "IMG_8231.jpg": ("nubi-nuit-illumine-2", "photo"),
-    "IMG_8232.jpg": ("nubi-nuit-illumine-3", "photo"),
+    "IMG_8232.jpg": [
+        ("nubi-nuit-illumine-3", "photo"),
+        # Le fronton de `/privatisation` depuis le 2026-10-30 : la façade de
+        # nuit, presque noire, tient le chrome et l'écriture du haut sans
+        # voile. Rendu en `hero` pour que le cadre de 92 `vh` descende au lieu
+        # de monter (2 600 px sur le plus grand côté, voir HERO_MAX).
+        ("privatisation-hero", "hero"),
+    ],
     # --- Terrasse de jour ---
     "IMG_9598.jpg": ("terrasse-facade-jour", "photo"),
     "IMG_9599.jpg": ("terrasse-vue-jour", "photo"),
@@ -204,6 +211,9 @@ ASSETS = {
     # salle tient tout le bloc d'écriture, et les deux verres, les fourchettes
     # qui se croisent et le bord de la table restent au cadre.
     "new_img/IMG_7037.JPG": ("table-partage-nuit", "hero", (0.0, 0.0, 1.0, 0.55)),
+    # Le troisième cadre de la galerie d'accueil (ordre du 2026-10-30) : la
+    # photographie fournie remplace le comptoir néon dans l'album de la nuit.
+    "new_img/IMG_7039.JPG": ("nuit-lumiere-rouge", "photo"),
     # --- Le fond du hero de l'inscription (ordre du 2026-10-30) ---
     #
     # « prend cette photo », fournie telle quelle : deux convives à une table de

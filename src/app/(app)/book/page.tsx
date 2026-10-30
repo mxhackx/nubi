@@ -646,8 +646,8 @@ export default function BookPage() {
                       className={[
  "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
-                          ? "border-or bg-or"
-                          : "border-ivoire/15 bg-transparent text-ivoire/60",
+                          ? "border-encre/40 bg-encre/15 text-encre"
+                          : "border-encre/10 bg-perle text-encre/60",
                         current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
                     >

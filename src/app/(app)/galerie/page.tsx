@@ -21,7 +21,8 @@ import { PageHero } from "@/app/(app)/components/nubi-ui";
 
    Les trois bandeaux titrés (le dehors, la table, la nuit) sont donc retirés :
    plus de surtitre, plus de propos, plus de porte vers l'univers. Il reste UNE
-   section, noire de bout en bout, qui ne porte qu'une planche de photos.
+   section, blanche de bout en bout depuis l'ordre du 2026-10-30 (« met le fond
+   de la galerie en blanc »), qui ne porte qu'une planche de photos.
 
    Ce qui n'a pas changé et qu'il faut lire ici :
 
@@ -326,7 +327,7 @@ export default function GaleriePage() {
   const trame = cadres(photos.length);
 
   return (
-    <main className="nubi-nuit bg-noir text-ivoire">
+    <main className="nubi-jour bg-blanc text-encre">
       <PageHero
         image={NUBI_IMAGES.exterieurSoiree}
         alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
@@ -364,7 +365,7 @@ export default function GaleriePage() {
                 type="button"
                 onClick={(event) => ouvrir(index, event.currentTarget)}
                 aria-label={`Agrandir : ${photo.alt ?? `image ${index + 1} sur ${photos.length}`}`}
-                className={`group relative overflow-hidden border border-ivoire/10 bg-noir-profond transition-colors duration-500 hover:border-or/60 ${trame[index]}`}
+                className={`group relative overflow-hidden border border-encre/10 bg-perle transition-colors duration-500 hover:border-or/60 ${trame[index]}`}
               >
                 <Image
                   src={photo.src}

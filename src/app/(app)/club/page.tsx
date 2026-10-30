@@ -16,7 +16,6 @@ import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
 import { NUBI_VIDEO_CLUB } from "@/lib/nubi/media";
 import { COLORS, CONTACT } from "@/lib/nubi/brand";
 import {
-  itemHref,
   menuSections,
   type MenuItem,
   type MenuSection,
@@ -536,49 +535,46 @@ export default function NubiNightPage() {
                       index % 3 === 1 ? "md:-translate-y-10" : ""
                     }`}
                   >
-                    <Link href={itemHref(item)} className="block">
-                      <div className="relative aspect-[0.9] overflow-hidden">
-                        <img
-                          src={menuImage(item.image, index)}
-                          alt={item.name}
-                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                        />
+                    {/* ORDRE DU 2026-10-30 — « retire les liens sur les plats
+                        (en gros plus de lien pour chaque plat) mais tu
+                        conserve les sections de menus ». La carte de la boîte
+                        ne s'ouvre plus : le plat se lit, il ne se clique pas. */}
+                    <div className="relative aspect-[0.9] overflow-hidden">
+                      <img
+                        src={menuImage(item.image, index)}
+                        alt={item.name}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                      />
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
 
-                        <div
-                          className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
-                          style={{
-                            backgroundColor: cardColors[index % cardColors.length],
-                          }}
-                        >
-                          0{index + 1}
-                        </div>
-
-                        <div className="absolute bottom-5 left-5 right-5">
-                          <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
-                            {item.name}
-                          </h3>
-                        </div>
+                      <div
+                        className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
+                        style={{
+                          backgroundColor: cardColors[index % cardColors.length],
+                        }}
+                      >
+                        0{index + 1}
                       </div>
 
-                      <div className="p-6">
-                        <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
-                          {item.description}
-                        </p>
-
-                        <div className="mt-6 flex items-center justify-between border-t border-ivoire/10 pt-5">
-                          <span className="text-sm text-ivoire">
-                            {item.categoryLabel}
-                          </span>
-
-                          <ArrowUpRight
-                            size={20}
-                            className="text-ivoire/60 transition group-hover:rotate-45 group-hover:text-or"
-                          />
-                        </div>
+                      <div className="absolute bottom-5 left-5 right-5">
+                        <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
+                          {item.name}
+                        </h3>
                       </div>
-                    </Link>
+                    </div>
+
+                    <div className="p-6">
+                      <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
+                        {item.description}
+                      </p>
+
+                      <div className="mt-6 border-t border-ivoire/10 pt-5">
+                        <span className="text-sm text-ivoire">
+                          {item.categoryLabel}
+                        </span>
+                      </div>
+                    </div>
                   </motion.article>
                 ))}
           </div>

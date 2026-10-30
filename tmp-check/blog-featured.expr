@@ -1,0 +1,24 @@
+(() => {
+  const heads = [...document.querySelectorAll("h1,h2,h3")];
+  const section = heads.find((h) => /la une/i.test(h.textContent || ""));
+  const art = section?.closest("section")?.querySelector("article");
+  if (!art) return { found: false, sections: heads.map((h) => h.textContent) };
+  const boxes = [...art.querySelectorAll("*")]
+    .map((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        tag: el.tagName,
+        cls: el.className?.toString?.().slice(0, 160),
+        text: (el.textContent || "").trim().slice(0, 60),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        x: Math.round(r.left),
+        y: Math.round(r.top),
+        border: cs.borderTopWidth,
+        bg: cs.backgroundColor,
+      };
+    })
+    .filter((b) => b.w > 8 && b.w < 70 && b.h > 8 && b.h < 70);
+  return { found: true, html: art.outerHTML.slice(0, 6000), boxes };
+})()

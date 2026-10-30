@@ -1,0 +1,55 @@
+(() => {
+  const doc = document.documentElement;
+  const overflow = Math.max(doc.scrollWidth, document.body.scrollWidth) - window.innerWidth;
+  const wide = [...document.querySelectorAll("*")]
+    .filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.right > window.innerWidth + 1 && r.width > 0 && r.height > 0;
+    })
+    .slice(0, 6)
+    .map((e) => ({
+      tag: e.tagName,
+      cls: (e.className || "").toString().replace(/\s+/g, " ").slice(0, 70),
+      right: Math.round(e.getBoundingClientRect().right),
+fw: Math.round(e.getBoundingClientRect().width),
+    }));
+
+  const footers = [...document.querySelectorAll("footer")];
+  const f = footers.length ? footers[footers.length - 1] : null;
+  let footer = null;
+  if (f) {
+    const cs = getComputedStyle(f);
+    const titles = [...f.querySelectorAll("h2")].map((h) => ({
+      text: (h.textContent || "").trim(),
+      color: getComputedStyle(h).color,
+    }));
+    const texts = [...f.querySelectorAll("span, a, p")]
+      .filter((e) => e.children.length === 0 && (e.textContent || "").trim().length > 2)
+      .slice(0, 5)
+      .map((e) => ({
+        text: (e.textContent || "").trim().slice(0, 34),
+        color: getComputedStyle(e).color,
+      }));
+    const r = f.getBoundingClientRect();
+    footer = {
+      bg: cs.backgroundColor,
+      borderTop: cs.borderTopColor,
+      height: Math.round(r.height),
+      width: Math.round(r.width),
+      titles,
+      texts,
+      logo: (() => {
+        const i = f.querySelector("img");
+        return i ? { filter: getComputedStyle(i).filter } : null;
+      })(),
+    };
+  }
+
+  return {
+    w: window.innerWidth,
+    overflow,
+    wide,
+    footerCount: footers.length,
+    footer,
+  };
+})()
