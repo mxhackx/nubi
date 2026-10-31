@@ -161,7 +161,7 @@ export default function CartePage() {
 
               <div>
                 <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                  Braisés, grillés et fritures : une cuisine{" "}
+                  Braisés, grillés et plats à partager : une cuisine{" "}
                   <span className="text-or">généreuse</span>, qui se
                   commande au milieu de la table.
                 </p>
@@ -230,7 +230,7 @@ export default function CartePage() {
               <div className="max-w-[350px]">
                 <p className="text-sm leading-7 text-encre/60">
                   Des recettes pensées comme des ambiances : fruitées,
-                  épicées, parfois crémeuses, toujours servies bien froides.
+                  épicées, crémeuses, toujours servies bien froides.
                 </p>
 
                 {cocktails && (

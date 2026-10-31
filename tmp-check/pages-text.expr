@@ -1,0 +1,17 @@
+(() => {
+  const clean = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  const text = clean(document.body.textContent);
+  const worlds = [...document.querySelectorAll("#worlds article")].map((el) => ({
+    title: clean(el.querySelector("h3")?.textContent),
+    desc: clean(el.querySelector("p")?.textContent),
+  }));
+  return {
+    path: location.pathname,
+    w: window.innerWidth,
+    overflow:
+      Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) -
+      window.innerWidth,
+    worlds,
+    text: text.slice(0, 9000),
+  };
+})()

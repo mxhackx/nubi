@@ -1,0 +1,11 @@
+(() => {
+  const clean = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  return {
+    path: location.pathname,
+    w: window.innerWidth,
+    worlds: [...document.querySelectorAll("#worlds li")].map((el) => ({
+      title: clean(el.querySelector("h3")?.textContent),
+      desc: clean(el.querySelector("p")?.textContent),
+    })),
+  };
+})()

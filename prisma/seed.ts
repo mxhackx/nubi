@@ -589,22 +589,18 @@ async function seedGallery(spaceIds: Map<string, string>) {
         altFor(image) ?? `${album.title} ${index + 1} — NUBI`
       );
 
-      /* Le lien Media est 1:1 (mediaId unique) : une ligne par visuel. */
-      const existing = await prisma.galleryImage.findFirst({
-        where: { albumId, position: index },
-        select: { id: true },
+      /* Le lien Media est 1:1 (`mediaId` unique) : une ligne par visuel.
+         L'identité d'un cadre est donc le média, PAS son rang — un album
+         réordonné dans la console peut avoir déplacé le média d'un rang à
+         l'autre, et un `update` par position tentait alors d'écrire un
+         `mediaId` déjà porté par une autre ligne (contrainte unique). On
+         upsert par `mediaId` : le cadre retrouve sa place canonique sans
+         jamais violer l'unicité. */
+      await prisma.galleryImage.upsert({
+        where: { mediaId },
+        update: { albumId, position: index, isActive: true },
+        create: { albumId, mediaId, position: index },
       });
-
-      if (existing) {
-        await prisma.galleryImage.update({
-          where: { id: existing.id },
-          data: { mediaId, isActive: true },
-        });
-      } else {
-        await prisma.galleryImage.create({
-          data: { albumId, mediaId, position: index },
-        });
-      }
 
       images += 1;
     }

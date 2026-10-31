@@ -3363,10 +3363,11 @@ html[data-nubi-porche="1"] body {
 }
 
 .nubi-porche-nom {
-  /* ORDRE DU 2026-10-30 — « les textes en violet sur les pages […] mets-les
-     en black ». Le mot du seuil se pose sur le papier blanc de l'ouverture :
-     il prend donc le noir, comme toutes les écritures d'accent du jour. */
-  color: #000000;
+  /* ORDRE DU 2026-10-31 — « met le nubi de l'animation de l'accueil en
+     violet ». Le mot du seuil reprend le violet de la marque (#8b17d4),
+     celui du tube « NUBI BAR » : c'est le seul moment où le nom se montre
+     en entier, il peut porter la couleur du lieu. */
+  color: var(--nubi-violet);
   line-height: 0.9;
   font-size: clamp(4rem, 15vw, 10rem);
   letter-spacing: 0.2em;

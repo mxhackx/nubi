@@ -28,7 +28,7 @@ export default function AboutPage() {
         eyebrow="À propos"
         title="Un lieu."
         accent="Une culture."
-        lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience cohérente, de l'assiette à l'atmosphère."
+        lead="NUBI est un lieu pensé autour de la cuisine, de la musique, du design et de la rencontre. Une expérience unique."
         cta="Réserver une table"
         ctaHref="/book"
         tone="or"

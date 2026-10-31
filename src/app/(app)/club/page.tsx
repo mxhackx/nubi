@@ -685,7 +685,7 @@ export default function NubiNightPage() {
           <div className="nubi-shell">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                RESSENS
+                RESSENTEZ
                 <br />
                 LA<span className="text-lumiere"> NUIT.</span>
               </Display>
@@ -846,7 +846,7 @@ export default function NubiNightPage() {
               </h3>
 
               <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/50">
-                Retrouvez <span className="font-revolve">NUBI</span> au{" "}
+                Retrouvez <span className="font-revolve">NUBI</span> à{" "}
                 {CONTACT.address.district}, {CONTACT.address.street}, pour vos
                 soirées, dîners et événements.
               </p>

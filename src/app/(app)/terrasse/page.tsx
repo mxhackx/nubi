@@ -63,7 +63,7 @@ import {
 const moments = [
   { number: "01", title: "Matin", label: "Lumière douce" },
   { number: "02", title: "Après-midi", label: "Plein soleil" },
-  { number: "03", title: "Soir", label: "Heure dorée" },
+  { number: "03", title: "Soir", label: "Dernière lumière" },
 ];
 
 /* L'écriture des moments reprend trois métaux du dehors — l'or clair, le
@@ -260,9 +260,9 @@ export default function TerrassePage() {
 
               <div>
                 <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                  Un café quand l&apos;air est encore frais, un déjeuner à
-                  l&apos;ombre des cabanes, un verre quand le{" "}
-                  <span className="text-or">soir tombe.</span>
+                  Le premier café au calme, la table à l&apos;ombre des
+                  cabanes, un verre quand la{" "}
+                  <span className="text-or">lumière baisse.</span>
                 </p>
 
                 <div className="mt-12 grid gap-4 md:grid-cols-3">
@@ -317,8 +317,8 @@ export default function TerrassePage() {
 
               <div className="max-w-[350px]">
                 <p className="text-sm leading-7 text-ivoire/65">
-                  Braisés, grillades et plats à partager : ce qui sort de la
-                  cuisine se pose au centre de la table.
+                  Braisés, grillades et plats à partager : les assiettes
+                  arrivent au centre et circulent.
                 </p>
 
                 <Cta
@@ -354,8 +354,8 @@ export default function TerrassePage() {
 
               <div className="max-w-[350px]">
                 <p className="text-sm leading-7 text-ivoire/65">
-                  Ce que le bar mixe arrive quand le soleil descend sur
-                  l&apos;eau : fruité, épicé, toujours servi bien froid.
+                  À la tombée du jour, le bar prend le relais : des cocktails
+                  fruités, épicés, toujours glacés.
                 </p>
 
                 <Cta
@@ -390,8 +390,8 @@ export default function TerrassePage() {
               />
 
               <p className="max-w-[320px] text-sm leading-7 text-ivoire/70">
-                Les mêmes tables, la même lumière, selon l&apos;heure où
-                l&apos;on s&apos;assoit.
+                La même terrasse, du matin au soir, sous une lumière qui
+                change.
               </p>
             </div>
 
@@ -448,9 +448,8 @@ export default function TerrassePage() {
                 </Display>
 
                 <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/65">
-                  La terrasse est la première chose que l&apos;on voit en
-                  arrivant : une ligne de tables face à l&apos;eau, à Togbin,
-                  sur la Route des Pêches.
+                  Elle s&apos;ouvre dès l&apos;arrivée : des tables face à
+                  l&apos;eau, à Togbin, sur la Route des Pêches.
                 </p>
               </div>
 
