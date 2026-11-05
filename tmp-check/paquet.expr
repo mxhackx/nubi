@@ -1,6 +1,0 @@
-(() => {
-  const s = document.querySelector("#reviews");
-  const t = (s ? s.textContent : "").replace(/\s+/g, " ");
-  const m = t.match(/(\d\d) \/ (\d\d)/);
-  return `${m ? m[0] : "compteur introuvable"} @${Math.round(performance.now() / 1000)}s`;
-})()

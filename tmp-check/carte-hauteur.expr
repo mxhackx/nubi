@@ -1,6 +1,0 @@
-(() => [...document.querySelectorAll("article")].slice(0, 3).map((a, i) => {
-  const r = a.getBoundingClientRect();
-  const p = a.querySelector("p:last-of-type") || a.querySelector("p");
-  const clamp = [...a.querySelectorAll("p")].find((e) => getComputedStyle(e).webkitLineClamp !== "none");
-  return `carte${i} ${Math.round(r.width)}x${Math.round(r.height)} | description ${(clamp?.textContent || "").trim().slice(0, 18)}… visible=${clamp ? Math.round(clamp.getBoundingClientRect().height) : "?"}px / contenu=${clamp?.scrollHeight}px`;
-}).join("\n"))()

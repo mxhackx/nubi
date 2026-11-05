@@ -1,1 +1,0 @@
-(() => { const gros=[...document.querySelectorAll("body *")].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>({t:parseFloat(getComputedStyle(e).fontSize),tag:e.tagName,cls:String(e.className).slice(0,60),txt:(e.textContent||"").trim().slice(0,20)})).filter(o=>o.t>47).sort((a,b)=>b.t-a.t); return {largeur:innerWidth, gros}; })()

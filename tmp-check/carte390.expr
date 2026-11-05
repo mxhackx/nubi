@@ -1,7 +1,0 @@
-const out = [];
-document.querySelectorAll('.nubi-inscription').forEach(function (b) {
-  const p = b.parentElement;
-  const rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect();
-  out.push({ classe: p.className.slice(0, 70), tuile: Math.round(rp.height), bande: Math.round(rb.height), debord: Math.round(rb.top - rp.top), depasse: rb.top < rp.top - 1, interne: b.scrollHeight + '/' + b.clientHeight, ecritures: b.querySelectorAll('p').length });
-});
-return { n: out.length, out: out.slice(0, 12) };

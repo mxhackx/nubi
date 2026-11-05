@@ -1,7 +1,0 @@
-(() => {
-  const w = document.querySelector(".nubi-resa");
-  if (!w) return { absent: true };
-  const c = getComputedStyle(w);
-  const r = w.getBoundingClientRect();
-  return { url: location.pathname, cls: String(w.className), bg: c.backgroundColor, rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
-})()

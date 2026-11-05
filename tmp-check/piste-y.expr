@@ -1,7 +1,0 @@
-(() => {
-  const b = document.querySelector('button[aria-label="Lire la vidéo de la piste"]');
-  if (!b) return "PAS DE BOUTON LIRE";
-  const s = b.closest("section");
-  const r = s.getBoundingClientRect();
-  return `section piste top=${Math.round(r.top + scrollY)} h=${Math.round(r.height)} | bouton centre=${Math.round(r.width/2)},${Math.round(r.top + scrollY + r.height/2)}`;
-})()

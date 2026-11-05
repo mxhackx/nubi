@@ -1,5 +1,0 @@
-(() => {
-  const f = [...document.querySelectorAll("footer")].pop();
-  const cs = getComputedStyle(f);
-  return `${location.pathname} footer border-top=${cs.borderTopWidth} ${cs.borderTopColor} hauteur=${f.getBoundingClientRect().height|0}`;
-})()

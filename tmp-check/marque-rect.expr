@@ -1,4 +1,0 @@
-(() => JSON.stringify([...document.querySelectorAll('img[src*="logo"]')].map(i => {
-  const r = i.getBoundingClientRect();
-  return { src: i.getAttribute('src'), x: Math.round(r.x), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height), nat: i.naturalWidth + 'x' + i.naturalHeight };
-})))()

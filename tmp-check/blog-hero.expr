@@ -1,8 +1,0 @@
-const main = document.querySelector("main");
-const section = main.querySelector("section");
-const bloc = section.querySelector(".nubi-shell");
-const h1 = section.querySelector("h1");
-const cta = section.querySelector('a[href="/book"]');
-const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: +b.x.toFixed(1), cx: +(b.x + b.width / 2).toFixed(1), cy: +(b.y + b.height / 2).toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
-const cs = cta ? getComputedStyle(cta) : null;
-return { vw: innerWidth, cadre: r(section), bloc: r(bloc), h1: r(h1), cta: r(cta), ctaTxt: cta ? cta.textContent.trim() : null, ctaCss: cs ? { bg: cs.backgroundColor, color: cs.color, fontSize: cs.fontSize, pad: cs.padding, cls: cta.className.trim().slice(0, 90) } : null };

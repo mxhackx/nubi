@@ -1,9 +1,0 @@
-const y = window.scrollY;
-const out = [];
-document.querySelectorAll('main section, main > div').forEach(function (s, i) {
-  const r = s.getBoundingClientRect();
-  if (r.height < 120) return;
-  const t = (s.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 46);
-  out.push({ i: i, haut: Math.round(r.top + y), bas: Math.round(r.bottom + y), h: Math.round(r.height), cls: s.className.slice(0, 40), t: t });
-});
-return { doc: document.documentElement.scrollHeight, bandes: out };

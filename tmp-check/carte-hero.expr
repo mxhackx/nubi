@@ -1,9 +1,0 @@
-const s=[...document.querySelectorAll('main > section')][0];
-const col=s.querySelector('.nubi-shell');
-const blk=s.querySelector('.nubi-inscription');
-const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:Math.round(b.height),w:Math.round(b.width),left:Math.round(b.left)}};
-const h1=s.querySelector('h1');
-const p=s.querySelector('p');
-const foot=s.querySelector('.nubi-shell > div:last-child');
-const img=s.querySelector('img');
-return {vh:innerHeight,frame:r(s),img:r(img),col:r(col),blk:r(blk),h1:r(h1),h1fs:getComputedStyle(h1).fontSize,p:r(p),foot:r(foot),footText:foot?foot.innerText.slice(0,80):null};
