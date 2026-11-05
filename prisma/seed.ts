@@ -626,6 +626,12 @@ async function seedAccounts() {
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@nubi.local";
   const userEmail = process.env.SEED_USER_EMAIL ?? "client@nubi.local";
+  /* Le mot de passe de démonstration ne sert qu'en local : sur une base
+     distante, il faut le poser soi-même, sinon un compte admin connu de
+     tous serait créé en production. */
+  if (!["localhost", "127.0.0.1", "::1"].includes(host) && !process.env.SEED_ADMIN_PASSWORD) {
+    throw new Error("SEED_ADMIN_PASSWORD est requis pour alimenter une base distante.");
+  }
   const password = process.env.SEED_ADMIN_PASSWORD ?? "nubi-dev-seed";
   const passwordHash = await bcrypt.hash(password, 10);
 

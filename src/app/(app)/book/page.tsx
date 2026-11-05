@@ -12,7 +12,6 @@ import {
   Phone,
   Plus,
   Users,
-  CreditCard,
   Loader2,
   Building2,
   UtensilsCrossed,
@@ -28,12 +27,8 @@ import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT } from "@/lib/nubi/brand";
 import {
   createReservation,
-  fetchSpaces,
-  launchDepositPayment,
   type ApiReservation,
-  type SpaceType as ReservationSpace,
 } from "@/lib/nubi/api";
-import { formatAmount } from "@/lib/nubi/money";
 import {
   ESPACES_OUVERTS,
   MAX_ONLINE_GUESTS,
@@ -82,7 +77,7 @@ const STEP_LABELS = [
   { id: 3, label: "Heure" },
   { id: 4, label: "Invités" },
   { id: 5, label: "Informations" },
-  { id: 6, label: "Paiement" },
+  { id: 6, label: "Confirmation" },
 ];
 
 /* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
@@ -93,7 +88,7 @@ const STEP_LABELS = [
    bougent pas (le code de chacune reste lu par son numéro), seul l'ordre de
    passage change : le nombre de convives d'abord — au-delà de
    `MAX_ONLINE_GUESTS`, le visiteur part aussitôt vers la privatisation —,
-   puis la date, l'espace, l'heure, les informations et le paiement. */
+   puis la date, l'espace, l'heure, les informations et la confirmation. */
 const ORDRE_DES_ETAPES: Step[] = [4, 1, 2, 3, 5, 6];
 
 const rangDe = (step: Step) => ORDRE_DES_ETAPES.indexOf(step) + 1;
@@ -227,45 +222,6 @@ export default function BookPage() {
   const [booking, setBooking] = useState<ApiReservation | null>(
     null
   );
-
-  const [isLaunchingPayment, setIsLaunchingPayment] = useState(false);
-
-  /* Les prix des trois espaces, lus dans la base (loi du 2026-10-19 : le
-     montant d'un acompte se règle dans la console, sur l'espace). Tant que
-     la lecture n'est pas faite, le récapitulatif montre un tiret — jamais
-     un chiffre recopié ici. */
-  const [spaceDeposits, setSpaceDeposits] = useState<
-    Partial<Record<ReservationSpace, number>>
-  >({});
-
-  useEffect(() => {
-    let cancelled = false;
-
-    fetchSpaces()
-      .then((spaces) => {
-        if (cancelled) return;
-
-        setSpaceDeposits(
-          Object.fromEntries(
-            spaces.map((space) => [space.type, space.depositAmount])
-          ) as Partial<Record<ReservationSpace, number>>
-        );
-      })
-      .catch((error) => {
-        console.error("Lecture des acomptes par espace :", error);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const selectedDeposit = selectedSpace
-    ? spaceDeposits[SPACE_API_VALUES[selectedSpace]]
-    : undefined;
-
-  /* Après la réservation, c'est le montant enregistré qui fait foi. */
-  const shownDeposit = booking?.depositAmount ?? selectedDeposit ?? null;
 
   const calendarDays = useMemo(() => {
     const year = calendarDate.getFullYear();
@@ -543,35 +499,6 @@ export default function BookPage() {
     }
   }
 
-  /* L'acompte se paie chez FedaPay, jamais dans cette page. Le front
-     n'envoie que l'identifiant de la réservation : le montant, le nom et le
-     téléphone se relisent en base côté serveur, et la caisse renvoie une URL
-     toute faite. Le visiteur part donc avec `window.location`, ce qui garde
-     le parcours dans le même onglet — une fenêtre ouverte par script se
-     fermerait sur beaucoup de téléphones. */
-  async function payDeposit() {
-    if (!booking || isLaunchingPayment) return;
-
-    setErrorMessage("");
-    setIsLaunchingPayment(true);
-
-    try {
-      const launch = await launchDepositPayment(booking.id);
-
-      window.location.assign(launch.url);
-    } catch (error) {
-      console.error("Ouverture de la caisse FedaPay :", error);
-
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Impossible d'ouvrir le paiement. Appelez l'équipe, votre table reste notée."
-      );
-
-      setIsLaunchingPayment(false);
-    }
-  }
-
   function resetBooking() {
     setStep(ORDRE_DES_ETAPES[0]);
     setSelectedDate(null);
@@ -589,7 +516,6 @@ export default function BookPage() {
     setBooking(null);
     setErrorMessage("");
     setIsSubmittingReservation(false);
-    setIsLaunchingPayment(false);
   }
 
   return (
@@ -1245,22 +1171,6 @@ export default function BookPage() {
                         {guests} {guests > 1 ? "personnes" : "personne"}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between bg-ivoire/5 px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CreditCard className="h-4 w-4 text-metal" />
-                        Acompte
-                      </span>
-
-                      {/* Le montant vient de la base : celui de l'espace
-                          choisi avant la réservation, puis celui que la
-                          ligne a enregistré. Un tiret le temps que la
-                          lecture se fasse vaut mieux qu'un chiffre recopié
-                          dans le markup. */}
-                      <span className="text-sm text-bleu">
-                        {formatAmount(shownDeposit)}
-                      </span>
-                    </div>
                   </div>
 
                   <div className="p-6">
@@ -1276,41 +1186,8 @@ export default function BookPage() {
 
                         <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/60">
                           Notez cette référence : l&apos;équipe NUBI vous la
-                          demandera au téléphone, et elle sert à retrouver
-                          votre paiement après la caisse.
-                        </p>
-
-                        {/* L'acompte est la porte de cette étape : la table
-                            se paie, et le parcours repart chez le
-                            prestataire avec la référence en main. */}
-                        <button
-                          type="button"
-                          onClick={payDeposit}
-                          disabled={isLaunchingPayment}
-                          className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {isLaunchingPayment ? (
-                            <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              Ouverture du paiement...
-                            </>
-                          ) : (
-                            <>
-                              <CreditCard className="h-4 w-4" />
-                              Payer l&apos;acompte de{" "}
-                              {formatAmount(
-                                booking.depositAmount,
-                                booking.currency
-                              )}
-                              <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
-                            </>
-                          )}
-                        </button>
-
-                        <p className="mx-auto mt-4 max-w-sm text-[10px] leading-5 text-ivoire/60">
-                          L&apos;acompte retient votre table. Le paiement se
-                          fait chez notre prestataire, par mobile money ou
-                          carte, puis vous revenez ici avec le statut.
+                          demandera au téléphone pour retrouver votre
+                          table.
                         </p>
 
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
@@ -1482,20 +1359,6 @@ export default function BookPage() {
                     </div>
                   </div>
 
-                  <div className="bg-ivoire/5 px-6 py-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
-                        Acompte
-                      </span>
-
-                      {/* Même montant que le panneau de confirmation : lu
-                          sur l'espace choisi dans la base, jamais écrit
-                          dans la page. */}
-                      <span className="text-sm text-bleu">
-                        {formatAmount(shownDeposit)}
-                      </span>
-                    </div>
-                  </div>
                 </div>
               </div>
 

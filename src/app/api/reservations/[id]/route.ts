@@ -427,22 +427,6 @@ export async function PATCH(
     }
 
     // --------------------------------------------------------
-    // FEDAPAY TRANSACTION
-    // --------------------------------------------------------
-
-    if (
-      body.fedapayTransactionId !==
-      undefined
-    ) {
-      data.fedapayTransactionId =
-        body.fedapayTransactionId === null
-          ? null
-          : String(
-              body.fedapayTransactionId
-            ).trim();
-    }
-
-    // --------------------------------------------------------
     // STATUS
     // --------------------------------------------------------
 

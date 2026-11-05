@@ -641,22 +641,16 @@ export async function POST(request: Request) {
     }
 
     // --------------------------------------------------------
-    // DEPOSIT
+    // PAS D'ACOMPTE
     // --------------------------------------------------------
     //
-    // Le montant ne vient pas du frontend, et il ne vient plus d'un
-    // chiffre en dur : il est lu sur l'espace réservé, dans la base,
-    // là où la console le règle (loi du 2026-10-19).
-    //
-    // `spaceRelation` est la ligne Space déjà contrôlée plus haut —
-    // son `depositAmount` porte le défaut du schéma (10 000 F CFA)
-    // tant que l'équipe ne l'a pas changé. C'est aussi ce nombre, et
-    // seulement lui, que `/api/payments/create` autorise FedaPay à
-    // encaisser : un acompte affiché et un acompte dû ne peuvent donc
-    // plus être deux montants différents.
+    // Le paiement en ligne est retiré (2026-11-05) : une table se
+    // réserve sans avance. Les colonnes restent en base pour les
+    // réservations déjà prises ; les nouvelles naissent à 0 et sans
+    // paiement à attendre.
     // --------------------------------------------------------
 
-    const depositAmount = spaceRelation.depositAmount;
+    const depositAmount = 0;
 
     // --------------------------------------------------------
     // REFERENCE

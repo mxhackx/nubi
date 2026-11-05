@@ -4,15 +4,8 @@
 /*                        CONSOLE — ÉCRAN ESPACES                             */
 /* -------------------------------------------------------------------------- */
 /*
- * Les trois espaces de la maison, et le seul endroit où se règle l'argent
- * demandé à l'arrivée : `Space.depositAmount`.
- *
- * La règle, écrite une fois ici parce qu'elle est souvent mal comprise :
- * l'acompte est **copié** sur la réservation au moment où elle naît
- * (`POST /api/reservations` lit l'espace, jamais le visiteur). Changer 10 000
- * en 15 000 ne rattrape pas les lignes déjà prises — elles gardent le montant
- * pour lequel on leur a fait payer l'acompte, et c'est ce montant que le
- * paiement relit. L'écran le dit avant l'écriture.
+ * Les trois espaces de la maison. Le paiement en ligne est retiré
+ * (2026-11-05) : l'écran ne règle plus d'acompte.
  *
  * Deux gardes viennent de la base, pas de l'écran :
  *   - `type` est une colonne unique : il ne peut y avoir qu'un Terrasse,
@@ -26,7 +19,6 @@ import { useState } from "react";
 
 import {
   CONSOLE_ROUTES,
-  formatMoney,
   spaceLabel,
   type ConsoleSpace,
 } from "@/lib/admin/console";
@@ -58,12 +50,6 @@ const SPACES = CONSOLE_ROUTES.spaces;
 
 const TYPE_OPTIONS: SpaceType[] = ["TERRASSE", "RESTAURANT", "BOITE"];
 
-/* Les bornes de `parseDeposit` (`src/lib/validation/deposit.ts`) : les
-   rappeler ici évite un aller-retour pour un nombre hors plage, mais la
-   route reste la seule à décider. */
-const DEPOSIT_CEILING = 10000000;
-const DEPOSIT_DEFAULT = 10000;
-
 type Draft = { mode: "create" } | { mode: "edit"; space: ConsoleSpace };
 
 type FormState = {
@@ -74,7 +60,6 @@ type FormState = {
   description: string;
   location: string;
   capacity: string;
-  depositAmount: string;
   position: string;
   isActive: boolean;
   media: MediaValue | null;
@@ -89,7 +74,6 @@ function formFrom(space: ConsoleSpace): FormState {
     description: space.description ?? "",
     location: space.location ?? "",
     capacity: space.capacity === null ? "" : String(space.capacity),
-    depositAmount: String(space.depositAmount),
     position: String(space.position),
     isActive: space.isActive,
     media: space.image
@@ -110,7 +94,6 @@ const EMPTY_FORM: FormState = {
   description: "",
   location: "",
   capacity: "",
-  depositAmount: String(DEPOSIT_DEFAULT),
   position: "0",
   isActive: true,
   media: null,
@@ -173,7 +156,6 @@ export function EspacesScreen() {
           <Table
             head={[
               "Espace",
-              "Acompte à l'arrivée",
               "Capacité",
               "Réservations",
               "Ordre",
@@ -192,10 +174,6 @@ export function EspacesScreen() {
                   <span className="block truncate text-[12px] text-console-note">
                     /{space.slug}
                   </span>
-                </Cell>
-
-                <Cell className="whitespace-nowrap tabular-nums">
-                  {formatMoney(space.depositAmount)}
                 </Cell>
 
                 <Cell className="whitespace-nowrap tabular-nums">
@@ -288,8 +266,6 @@ function SpaceForm({
       : undefined;
   }
 
-  const deposit = wholeNumber(form.depositAmount);
-
   async function submit() {
     setError(null);
 
@@ -301,14 +277,6 @@ function SpaceForm({
 
     if (!form.slug.trim()) {
       setError("Le slug est obligatoire : c'est l'adresse de l'espace.");
-
-      return;
-    }
-
-    if (deposit === undefined || deposit > DEPOSIT_CEILING) {
-      setError(
-        "L'acompte doit être un nombre entier de francs CFA, entre 0 et 10 000 000."
-      );
 
       return;
     }
@@ -338,7 +306,6 @@ function SpaceForm({
       description: form.description.trim(),
       location: form.location.trim(),
       capacity,
-      depositAmount: deposit,
       position,
       isActive: form.isActive,
       /* Un média ne se pose qu'une fois : `null` détache l'image, et la
@@ -368,7 +335,7 @@ function SpaceForm({
         <div className="flex items-center justify-between gap-3">
           <span className="text-[11px] leading-4 text-console-note-claire">
             {space
-              ? "Les réservations déjà prises gardent leur acompte."
+              ? "Les modifications s'appliquent tout de suite au site."
               : "Le type choisi doit être libre en base."}
           </span>
 
@@ -416,23 +383,6 @@ function SpaceForm({
             </Select>
           </Field>
         </div>
-
-        <Field
-          label="Acompte à l'arrivée"
-          htmlFor="space-deposit"
-          hint={`Montant copié sur chaque nouvelle réservation, en francs CFA. Actuellement ${formatMoney(
-            deposit ?? 0
-          )}.`}
-        >
-          <Input
-            id="space-deposit"
-            type="number"
-            min={0}
-            step={500}
-            value={form.depositAmount}
-            onChange={(event) => set("depositAmount", event.target.value)}
-          />
-        </Field>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Capacité" htmlFor="space-capacity">

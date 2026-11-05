@@ -75,6 +75,16 @@ export default function CartePage() {
   const cuisine = table ? table.items.filter((item) => !FAMILLES_DE_LA_MER.includes(famille(item))) : [];
   const partage = table ? table.items.filter((item) => FAMILLES_DE_LA_MER.includes(famille(item))) : [];
 
+  /* Les fiches de « Toutes les rubriques » suivent les trois rubriques de la
+     page, pas les deux sections de la base : « La table » y est partagée en
+     deux. La cuisine et la mer n'ont pas de page à elles, leur porte mène à
+     leur bande ; les cocktails gardent la leur. */
+  const rubriques = [
+    { number: "01", title: "La cuisine", subtitle: "Braisés, grillades, pizzas & bowls", count: cuisine.length, href: "#cuisine" },
+    { number: "02", title: "La mer & à partager", subtitle: "Fruits de mer, calamars & plateaux", count: partage.length, href: "#partage" },
+    { number: "03", title: "Cocktails", subtitle: cocktails?.subtitle ?? "Signatures, spritz & mojitos", count: cocktails?.items.length ?? 0, href: "/carte/cocktails" },
+  ].filter((rubrique) => rubrique.count > 0);
+
   return (
     <main className="nubi-jour min-h-screen bg-blanc text-encre">
       <HeroClair
@@ -159,26 +169,26 @@ export default function CartePage() {
         id="rubriques"
         eyebrow="05 / La carte en entier"
         title="Toutes les rubriques"
-        meta={`${sections.length} familles`}
+        meta={`${rubriques.length} familles`}
         porte={{ href: FULL_MENU_URL, label: "Voir toute la carte", newTab: true }}
       >
         <div className="grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {sections.map((section) => (
-            <Fiche key={section.slug} className="p-6">
+          {rubriques.map((rubrique) => (
+            <Fiche key={rubrique.href} className="p-6">
               <div className="flex items-center justify-between">
-                <Etiquette>{section.number}</Etiquette>
-                <Etiquette>{section.items.length} références</Etiquette>
+                <Etiquette>{rubrique.number}</Etiquette>
+                <Etiquette>{rubrique.count} références</Etiquette>
               </div>
 
               <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
-                {section.title}
+                {rubrique.title}
               </h3>
 
-              <p className="mb-6 mt-3 text-sm leading-7 text-encre/70">{section.subtitle}</p>
+              <p className="mb-6 mt-3 text-sm leading-7 text-encre/70">{rubrique.subtitle}</p>
 
               <PiedDeFiche>
                 <Etiquette>La carte</Etiquette>
-                <LienDeFiche href={`/carte/${section.slug}`}>Voir la rubrique</LienDeFiche>
+                <LienDeFiche href={rubrique.href}>Voir la rubrique</LienDeFiche>
               </PiedDeFiche>
             </Fiche>
           ))}

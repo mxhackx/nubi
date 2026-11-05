@@ -346,55 +346,6 @@ export async function createReservation(
   return payload.reservation;
 }
 
-/* --- Paiement de l'acompte --- */
-
-export type PaymentLaunch = {
-  reservationId: string;
-  transactionId: string;
-  token: string;
-  /* L'URL de la caisse FedaPay. Le front n'affiche pas un faux formulaire :
-     il pousse le visiteur chez le prestataire, puis revient sur
-     `/reservation/payment`. */
-  url: string;
-};
-
-/* Le visiteur n'envoie que la référence de sa réservation. Ni le montant, ni
-   le nom, ni le téléphone : `POST /api/payments/create` relit tout dans la
-   base, ce qui ferme la porte au client qui changerait le prix en éditant la
-   requête. */
-export async function launchDepositPayment(
-  reservationId: string
-): Promise<PaymentLaunch> {
-  return apiPost<PaymentLaunch>("/api/payments/create", { reservationId });
-}
-
-/* --- Statut d'une réservation, par sa référence publique --- */
-
-export type ReservationReceipt = {
-  reference: string;
-  date: string;
-  time: string;
-  space: SpaceType;
-  guests: number;
-  depositAmount: number;
-  currency: string;
-  paymentStatus: PaymentStatusValue;
-  status: ReservationStatusValue;
-};
-
-/* La page de retour de la caisse n'a pas à croire ce que l'URL lui raconte :
-   elle relit la ligne en base via cette route, qui ne renvoie que ce que le
-   client peut voir de sa propre table. */
-export async function fetchReservationReceipt(
-  reference: string
-): Promise<ReservationReceipt> {
-  const payload = await apiGet<{ reservation: ReservationReceipt }>(
-    `/api/reservations/reference/${encodeURIComponent(reference)}`
-  );
-
-  return payload.reservation;
-}
-
 /* --- Contact --- */
 
 export async function sendContactMessage(input: {

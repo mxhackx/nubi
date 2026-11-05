@@ -1634,8 +1634,12 @@ body:has(main.nubi-table)::selection {
      restent intacts sous cette ligne, et le retour se joue en un mot menant de
      nouveau la chaîne. Poppins mène donc les titres comme elle mène déjà les
      corps (`--font-sans`), et les deux tailles de l'ordre du même jour se
-     lisent dans une seule écriture à la fois. */
-  --font-display: var(--font-poppins), sans-serif;
+     lisent dans une seule écriture à la fois.
+
+     CREATORS TYPE REPREND LA TÊTE (« remplace les polices de titre par
+     creator », 2026-11-05). Son `unicode-range` ne garde que l'ASCII nu :
+     accents, chiffres et ponctuation descendent sur Poppins. */
+  --font-display: "Creators Type", var(--font-poppins), sans-serif;
   /* L'ENSEIGNE — Revolve, rechargée le soir du 2026-10-29 (« sur la boîte de
      nuit met revolve. la petite animation de l'accueil aussi. ainsi que le
      loading. »). Elle ne mène que les trois moments de la marque : le mot du
@@ -1643,7 +1647,6 @@ body:has(main.nubi-table)::selection {
      c'est `--font-display` qui écrit. */
   --font-enseigne: var(--font-revolve), var(--font-poppins), sans-serif;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-impact: var(--font-anton), var(--font-poppins), sans-serif;
 }
 
 /* =========================================================
@@ -4662,9 +4665,22 @@ svg.nubi-glyphe {
   line-height: revert-layer !important;
 }
 
-/* 2026-11-05 — La boîte de nuit passe ses titres en Poppins simple. Restent
+/* 2026-11-05 — La boîte de nuit passe ses titres en Creators, comme le reste
+   du site (« utilise creator pour les titres de la boîte aussi »). Restent
    en Revolve : « NUBI AFTER DARK » (le titre du hero) et le mot NUBI seul,
    qui est la marque (`class="font-revolve"` sans autre classe). */
 .nubi-club .font-revolve:not([class="font-revolve"]):not(.nubi-titre-club .font-revolve) {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
+}
+
+/* 2026-11-05 — La page contact se pose au lieu d'apparaître d'un coup : les
+   deux colonnes montent en fondu, la seconde un temps après la première. */
+@media (prefers-reduced-motion: no-preference) {
+  .nubi-douceur {
+    animation: nubi-emerge 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .nubi-douceur-2 {
+    animation-delay: 180ms;
+  }
 }

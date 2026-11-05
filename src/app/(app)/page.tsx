@@ -86,30 +86,8 @@ function useCeSoir() {
 
 /* ---------- 1. Le film ---------- */
 
-const BIENVENUE = "Bienvenue au NUBI";
-
 function Fronton() {
   const soir = useCeSoir();
-  const [frappe, setFrappe] = useState(BIENVENUE.length);
-
-  useEffect(() => {
-    let reduit = false;
-    try {
-      reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    } catch {
-      reduit = false;
-    }
-    if (reduit) return;
-
-    let lettres = 0;
-    const minuteur = window.setInterval(() => {
-      lettres += 1;
-      setFrappe(lettres);
-      if (lettres >= BIENVENUE.length) window.clearInterval(minuteur);
-    }, 55);
-    return () => window.clearInterval(minuteur);
-  }, []);
-
   const statut =
     soir === "ferme"
       ? "Fermé ce soir · réouverture mardi dès 18:00"
@@ -143,15 +121,22 @@ function Fronton() {
       </div>
 
       <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center pb-24 pt-[120px] text-center`}>
-        <h1 className="font-revolve uppercase tracking-[0.12em] text-ivoire">
-          <span className="sr-only">{BIENVENUE}</span>
-          <span aria-hidden="true">{BIENVENUE.slice(0, frappe) || " "}</span>
+        {/* Le mot est le logo, comme avant le 2026-11-05 (« remplace bienvenue
+            au nubi par nubi tel que c'était avant »). */}
+        <h1 className="flex w-full items-center justify-center">
+          <span className="sr-only">NUBI</span>
+          <img
+            src="/logo.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-[clamp(80px,15vw,176px)] w-auto shrink-0 [filter:var(--nubi-marque,none)]"
+          />
         </h1>
-        <p className="mt-6 max-w-xl text-ivoire/85">
+        <p className="mt-8 max-w-xl text-ivoire/85 md:mt-10">
           Terrasses en plein air, table du soir et boîte de nuit : une seule adresse à Togbin, de
           l&apos;apéritif au bout de la nuit.
         </p>
-        <div className="mt-10 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row">
+        <div className="mt-12 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row md:mt-14">
           <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap">
             Réserver une table
           </Cta>

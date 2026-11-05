@@ -5,7 +5,6 @@ export * from "./gallery";
 export * from "./media";
 export * from "./menu";
 export * from "./news";
-export * from "./payments";
 export * from "./reservations";
 export * from "./reviews";
 export * from "./spaces";

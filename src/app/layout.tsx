@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Anton, Playfair_Display, Poppins } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { NUBI, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/lib/nubi/site";
 import "./globals.css";
 
@@ -110,24 +110,6 @@ const poppins = Poppins({
   display: "swap",
 });
 
-/* La police des titres de l'accueil (2026-11-04) : une serif qui porte tous
-   les caractères du français — Creators Type n'a que l'ASCII, et ses accents
-   tombaient sur Poppins au milieu des mots. */
-const playfair = Playfair_Display({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-titre",
-  display: "swap",
-});
-
-const anton = Anton({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
-  display: "swap",
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -137,7 +119,7 @@ export default function RootLayout({
     <html
       lang="fr"
       data-scroll-behavior="smooth"
-      className={`${revolve.variable} ${poppins.variable} ${anton.variable} ${playfair.variable}`}
+      className={`${revolve.variable} ${poppins.variable}`}
     >
       <head>
         {/* Creators Type mène le display depuis le 2026-10-29 et se charge par

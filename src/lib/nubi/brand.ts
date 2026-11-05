@@ -43,12 +43,55 @@ export const CONTACT = {
    actuel — le visiteur revient en arrière, il ne perd pas la page. */
 export const FULL_MENU_URL = "https://nubibar.com";
 
-export const HOURS = [
-  { days: "Mardi — Jeudi", time: "18:00 — 01:00" },
-  { days: "Vendredi — Samedi", time: "18:00 — 03:00" },
-  { days: "Dimanche", time: "18:00 — 01:00" },
-  { days: "Lundi", time: "Fermé" },
-] as const;
+/* LA SEMAINE, UNE SEULE FOIS (2026-11-05). L'affichage des horaires (`HOURS`)
+   et le statut « ouvert ce soir » de l'accueil se calculent tous deux d'ici :
+   changer une heure ou un jour de fermeture se fait sur cette seule table.
+   L'index suit `Date.getDay()` : 0 = dimanche. */
+export const SEMAINE: readonly ({ ouvre: string; ferme: string } | null)[] = [
+  { ouvre: "18:00", ferme: "01:00" }, // dimanche
+  null, // lundi
+  { ouvre: "18:00", ferme: "01:00" }, // mardi
+  { ouvre: "18:00", ferme: "01:00" }, // mercredi
+  { ouvre: "18:00", ferme: "01:00" }, // jeudi
+  { ouvre: "18:00", ferme: "03:00" }, // vendredi
+  { ouvre: "18:00", ferme: "03:00" }, // samedi
+];
+
+export const NOMS_DES_JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+/* Les jours se lisent du mardi au lundi, les jours consécutifs aux mêmes
+   heures se regroupent (« Mardi — Jeudi »), et les fermetures passent en
+   dernier. */
+function regrouperLaSemaine() {
+  const ordre = [2, 3, 4, 5, 6, 0, 1];
+  const libelle = (jour: number) => {
+    const h = SEMAINE[jour];
+    return h ? `${h.ouvre} — ${h.ferme}` : "Fermé";
+  };
+  const groupes: { days: string; time: string }[] = [];
+  const fermes: number[] = [];
+  let debut = -1;
+
+  ordre.forEach((jour, i) => {
+    if (!SEMAINE[jour]) {
+      fermes.push(jour);
+      return;
+    }
+    if (debut === -1) debut = i;
+    const suivant = ordre[i + 1];
+    if (suivant === undefined || !SEMAINE[suivant] || libelle(suivant) !== libelle(jour)) {
+      const premier = NOMS_DES_JOURS[ordre[debut]];
+      const dernier = NOMS_DES_JOURS[jour];
+      groupes.push({ days: premier === dernier ? premier : `${premier} — ${dernier}`, time: libelle(jour) });
+      debut = -1;
+    }
+  });
+
+  for (const jour of fermes) groupes.push({ days: NOMS_DES_JOURS[jour], time: "Fermé" });
+  return groupes;
+}
+
+export const HOURS = regrouperLaSemaine();
 
 /* Palette du lieu — pour les styles inline (dégradés, halos, SVG) que les
    classes utilitaires ne couvrent pas. Elle reprend exactement les tokens

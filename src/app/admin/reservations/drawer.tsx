@@ -11,7 +11,7 @@
  *
  * Les gestes sont ceux de la route : `confirm`, `cancel`, `complete` pour ce
  * qui suit un parcours, `PATCH` pour ce qui ne relève que de la décision
- * d'agence (no-show, acompte payé à la main, fiche corrigée).
+ * d'agence (no-show, fiche corrigée).
  */
 
 import { useState } from "react";
@@ -19,7 +19,6 @@ import { useState } from "react";
 import {
   formatDateTime,
   formatFullDay,
-  formatMoney,
   messageFrom,
   patchReservation,
   runReservationAction,
@@ -71,7 +70,7 @@ export function ReservationDrawer({
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { status, paymentStatus } = reservation;
+  const { status } = reservation;
   const isClosed = status === "CANCELLED" || status === "COMPLETED";
 
   async function saveForm() {
@@ -157,49 +156,12 @@ export function ReservationDrawer({
             </>
           ) : null}
 
-          {paymentStatus === "PENDING" || paymentStatus === "FAILED" ? (
-            <Button
-              disabled={isBusy}
-              onClick={() =>
-                onAction(reservation, "Acompte marqué payé", () =>
-                  patchReservation(reservation.id, {
-                    paymentStatus: "PAID",
-                  })
-                )
-              }
-            >
-              Marquer l&apos;acompte payé
-            </Button>
-          ) : null}
-
-          {paymentStatus === "PAID" ? (
-            <Button
-              disabled={isBusy}
-              onClick={() =>
-                onAction(reservation, "Acompte marqué remboursé", () =>
-                  patchReservation(reservation.id, {
-                    paymentStatus: "REFUNDED",
-                  })
-                )
-              }
-            >
-              Marquer remboursé
-            </Button>
-          ) : null}
-
-          {isClosed ? (
-            <Note>
-              Ligne close : un acompte déjà encaissé ne se rend pas ici, il se
-              rembourse chez FedaPay, puis on marque la ligne.
-            </Note>
-          ) : null}
         </div>
       }
     >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge kind="reservation" value={status} />
-          <StatusBadge kind="payment" value={paymentStatus} />
 
           {reservation.occasion ? <Badge>{reservation.occasion}</Badge> : null}
         </div>
@@ -220,17 +182,6 @@ export function ReservationDrawer({
             {
               label: "Compte",
               value: <Note>{reservation.email}</Note>,
-            },
-            {
-              label: "Acompte",
-              value: (
-                <span className="tabular-nums">
-                  {formatMoney(
-                    reservation.depositAmount,
-                    reservation.currency
-                  )}
-                </span>
-              ),
             },
             {
               label: "Réservée le",
@@ -308,9 +259,6 @@ export function ReservationDrawer({
               {isSaving ? "Enregistrement…" : "Enregistrer la fiche"}
             </Button>
 
-            <Note>
-              Déplacer une table ne rembourse pas l&apos;acompte.
-            </Note>
           </div>
         </div>
       </div>

@@ -214,8 +214,8 @@ export function ReservationRapide() {
                   </h2>
 
                   <p className="mt-3 text-xs leading-6 text-ivoire/60">
-                    L'espace, le jour, l'heure et les couverts. Le nom, le
-                    téléphone et l'acompte se règlent juste après, sur la page
+                    L'espace, le jour, l'heure et les couverts. Le nom et le
+                    téléphone se donnent juste après, sur la page
                     de réservation.
                   </p>
                 </div>

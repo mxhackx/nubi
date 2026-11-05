@@ -183,13 +183,6 @@ export const reservationStatus: Record<string, { label: string; tone: Tone }> =
     NO_SHOW: { label: "No-show", tone: "rouge" },
   };
 
-export const paymentStatus: Record<string, { label: string; tone: Tone }> = {
-  PENDING: { label: "Acompte dû", tone: "orange" },
-  PAID: { label: "Acompte payé", tone: "vert" },
-  FAILED: { label: "Paiement échoué", tone: "rouge" },
-  REFUNDED: { label: "Remboursé", tone: "neutre" },
-};
-
 export const contactStatus: Record<string, { label: string; tone: Tone }> = {
   NEW: { label: "Nouveau", tone: "orange" },
   READ: { label: "Lu", tone: "neutre" },
@@ -220,12 +213,11 @@ export function StatusBadge({
   kind,
   value,
 }: {
-  kind: "reservation" | "payment" | "contact" | "review" | "news";
+  kind: "reservation" | "contact" | "review" | "news";
   value: string | null | undefined;
 }) {
   const tables = {
     reservation: reservationStatus,
-    payment: paymentStatus,
     contact: contactStatus,
     review: reviewStatus,
     news: newsStatus,

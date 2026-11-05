@@ -8,19 +8,15 @@
  * route qui a raison de le porter :
  *
  *   1. Lire : `GET /api/reservations` filtre côté serveur (jour, période,
- *      espace, statut, paiement, recherche libre). La console ne télécharge
+ *      espace, statut, recherche libre). La console ne télécharge
  *      jamais tout le carnet pour n'en afficher une trentaine.
  *   2. Faire avancer : `confirm`, `cancel`, `complete` sont des routes
  *      dédiées parce qu'elles portent les règles du parcours — une
  *      réservation annulée ne se confirme pas, une terminée ne s'annule pas.
  *      Écrire le statut à la main ici ferait sauter ces garde-fous.
- *   3. Corriger : le no-show, l'acompte payé à la main et la fiche (jour,
+ *   3. Corriger : le no-show et la fiche (jour,
  *      heure, couverts, notes) passent par le `PATCH`, parce qu'ils n'ont
  *      pas de parcours, seulement une décision d'agence.
- *
- * Le montant d'un acompte se lit sur la ligne, jamais recompté ici : c'est
- * `Reservation.depositAmount`, copié de l'espace au moment de la réservation.
- * L'endroit où il change est l'écran Espaces.
  */
 
 import { ChevronRight, RefreshCw, Search } from "lucide-react";
@@ -28,7 +24,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   formatDay,
-  formatMoney,
   shiftDay,
   spaceLabel,
   todayKey,
@@ -37,7 +32,6 @@ import {
 import { useReservationList } from "@/lib/admin/use-reservation-list";
 import {
   SPACE_LABELS,
-  type PaymentStatusValue,
   type ReservationStatusValue,
   type SpaceType,
 } from "@/lib/nubi/api";
@@ -82,17 +76,6 @@ const STATUS_OPTIONS: {
   { value: "NO_SHOW", label: "No-show" },
 ];
 
-const PAYMENT_OPTIONS: {
-  value: PaymentStatusValue | "";
-  label: string;
-}[] = [
-  { value: "", label: "Tous les paiements" },
-  { value: "PENDING", label: "Acompte dû" },
-  { value: "PAID", label: "Acompte payé" },
-  { value: "FAILED", label: "Paiement échoué" },
-  { value: "REFUNDED", label: "Remboursé" },
-];
-
 const SPACE_OPTIONS: { value: SpaceType | ""; label: string }[] = [
   { value: "", label: "Les trois espaces" },
   { value: "TERRASSE", label: SPACE_LABELS.TERRASSE },
@@ -129,7 +112,6 @@ export function ReservationsScreen() {
      le `select` ne peut répondre qu'un de ces jetons, et la route refuse
      le reste par un 400. */
   const [status, setStatus] = useState<ReservationStatusValue | "">("");
-  const [payment, setPayment] = useState<PaymentStatusValue | "">("");
   const [space, setSpace] = useState<SpaceType | "">("");
 
   const [limit, setLimit] = useState(PAGE_STEP);
@@ -148,7 +130,6 @@ export function ReservationsScreen() {
     const filters: ReservationQuery = {
       q: searchTerm || undefined,
       status: status || undefined,
-      paymentStatus: payment || undefined,
       space: space || undefined,
       limit,
     };
@@ -170,7 +151,7 @@ export function ReservationsScreen() {
     }
 
     return filters;
-  }, [range, day, searchTerm, status, payment, space, limit]);
+  }, [range, day, searchTerm, status, space, limit]);
 
   /* Lecture, gestes et rapport viennent du crochet partagé avec le Planning :
      la fiche latérale y trouve `act` et `apply` tels quels. */
@@ -287,22 +268,6 @@ export function ReservationsScreen() {
               </option>
             ))}
           </Select>
-
-          <Select
-            value={payment}
-            aria-label="Statut de l'acompte"
-            onChange={(event) => {
-              setIsLoading(true);
-              setPayment(asChoice(event.target.value, PAYMENT_OPTIONS));
-            }}
-          >
-            {PAYMENT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-
           <Select
             value={space}
             aria-label="Espace"
@@ -343,7 +308,6 @@ export function ReservationsScreen() {
               "Espace",
               "Client",
               "Couverts",
-              "Acompte",
               "État",
               "",
             ]}
@@ -401,17 +365,6 @@ export function ReservationsScreen() {
 
                 <Cell className="whitespace-nowrap tabular-nums">
                   {reservation.guests}
-                </Cell>
-
-                <Cell className="whitespace-nowrap">
-                  <span className="block tabular-nums">
-                    {formatMoney(
-                      reservation.depositAmount,
-                      reservation.currency
-                    )}
-                  </span>
-
-                  <StatusBadge kind="payment" value={reservation.paymentStatus} />
                 </Cell>
 
                 <Cell className="whitespace-nowrap">

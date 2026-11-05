@@ -18,10 +18,6 @@
  *     (sauf les notes d'avis, prises sur les avis publiés).
  *   - `activity` mélange réservations, messages, avis et actualités par date
  *     de création — ce n'est pas l'ordre du service.
- *
- * L'acompte par espace se lit ici mais se règle sur `Espaces` : c'est le
- * nombre qui sera copié sur chaque nouvelle réservation, et donc le nombre
- * que le visiteur paie vraiment.
  */
 
 import { ChevronRight, RefreshCw } from "lucide-react";
@@ -32,7 +28,6 @@ import {
   fetchDashboard,
   formatDateTime,
   formatDay,
-  formatMoney,
   messageFrom,
   spaceLabel,
   type ConsoleDashboard,
@@ -324,11 +319,6 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
                         kind="reservation"
                         value={reservation.status}
                       />
-
-                      <StatusBadge
-                        kind="payment"
-                        value={reservation.paymentStatus}
-                      />
                     </span>
                   </Cell>
                 </Row>
@@ -373,7 +363,7 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
 
       <Panel
         title="Les trois espaces"
-        note="Compteurs depuis la création. L'acompte se règle sur l'écran Espaces ; il est copié sur chaque nouvelle réservation."
+        note="Compteurs depuis la création."
         actions={
           <Link
             href="/admin/espaces"
@@ -383,7 +373,7 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
           </Link>
         }
       >
-        <Table head={["Espace", "Acompte", "État", "Tables", "Carte", "Albums", "Avis"]}>
+        <Table head={["Espace", "État", "Tables", "Carte", "Albums", "Avis"]}>
           {spaces.map((space) => (
             <Row key={space.id}>
               <Cell className="whitespace-nowrap font-medium">
@@ -393,10 +383,6 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
                   {spaceLabel(space.type)}
                   {space.capacity ? ` · ${space.capacity} places` : ""}
                 </span>
-              </Cell>
-
-              <Cell className="whitespace-nowrap tabular-nums">
-                {formatMoney(space.depositAmount ?? null)}
               </Cell>
 
               <Cell className="whitespace-nowrap">

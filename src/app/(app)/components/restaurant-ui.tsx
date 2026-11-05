@@ -463,7 +463,7 @@ export function Header() {
             </span>
 
             <span className="nubi-bande-soiree-porte ml-auto inline-flex shrink-0 items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em]">
-              S'inscrire
+              S&apos;inscrire
 
               <ArrowRight className="h-2.5 w-2.5 transition-transform duration-300 group-hover:translate-x-0.5" />
             </span>
@@ -708,7 +708,7 @@ export function Header() {
                     }
                   `}
                 >
-                  L'Expérience
+                  L&apos;Expérience
 
                   <ChevronDown
                     className={`
@@ -1094,7 +1094,7 @@ export function Header() {
                   "
                 >
                   <span className="flex items-center gap-4">
-                    L'Expérience
+                    L&apos;Expérience
                   </span>
 
                   <ChevronDown

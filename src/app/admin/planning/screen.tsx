@@ -448,9 +448,6 @@ function TableChip({
         <span className="truncate">{reservation.reference}</span>
       </span>
 
-      {reservation.paymentStatus === "PENDING" ? (
-        <span className="mt-1 block text-[11px] font-medium">Acompte dû</span>
-      ) : null}
     </button>
   );
 }
