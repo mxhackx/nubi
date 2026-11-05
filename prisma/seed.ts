@@ -51,6 +51,14 @@ const prisma = new PrismaClient({
 
 const PUBLIC_DIR = join(process.cwd(), "public");
 
+/* Les rendez-vous du seed sont écrits à partir du 19 septembre 2026. Pour
+   qu'une base de dev ne montre jamais une programmation déjà passée, tout est
+   décalé : le premier tombe à la prochaine occurrence de son jour de la semaine. */
+const PREMIER_RENDEZ_VOUS = Date.UTC(2026, 8, 19);
+/* Multiple de 7 : un vendredi reste un vendredi (le lundi, le lieu est fermé). */
+const DECALAGE_JOURS =
+  Math.max(0, Math.ceil((Date.now() - PREMIER_RENDEZ_VOUS) / (7 * 86_400_000))) * 7;
+
 /* Cotonou est en UTC+1 toute l'année : les horaires du lieu sont
    convertis ici plutôt que laissés au fuseau de la machine. */
 function cotonou(
@@ -60,7 +68,7 @@ function cotonou(
   hour: number,
   minute = 0
 ) {
-  return new Date(Date.UTC(year, month - 1, day, hour - 1, minute));
+  return new Date(Date.UTC(year, month - 1, day + DECALAGE_JOURS, hour - 1, minute));
 }
 
 async function media(key: string, url: string, alt: string) {

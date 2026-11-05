@@ -177,7 +177,7 @@
        ET plus chromatique que #B98CE8, jamais délavé. */
   --nubi-violet: #8b17d4; /* le tube « NUBI BAR » et la façade, mesurés */
   --nubi-violet-clair: #b155dd; /* sa face lisible sur fond sombre */
-  --nubi-violet-profond: #130932; /* le mur bleu-violet entre les deux sources */
+  --nubi-violet-profond: #2a0b3f; /* violet nuit, sans bleu */
   --nubi-neon: #ca16f6; /* magenta de la piste */
   --nubi-neon-clair: #de7bea;
   --nubi-neon-profond: #64378d;
@@ -1477,8 +1477,10 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
    comme la jauge de lecture.
 ========================================================= */
 
+/* Pied de jour : marron de la charte (2026-11-05, « remets du marron au
+   lieu de violet »). Le violet ne reste que sur la nuit de `/club`. */
 .nubi-pied-titre {
-  color: var(--nubi-violet);
+  color: #6b3f27;
 }
 
 body:has(main.nubi-terrasse) .nubi-pied-titre {
@@ -4713,4 +4715,42 @@ svg.nubi-glyphe {
   background-color: rgb(255 255 255 / 0.14);
   border-color: var(--nubi-ivoire);
   color: var(--nubi-ivoire);
+}
+
+/* Pages en clair : le marron de la marque remplace le violet (demande du
+   2026-11-05, « ça doit être vivant, on utilisera notre marron au lieu du
+   violet »). `or` porte l'écriture d'accent (#8f5530, 5,6 sur le blanc),
+   `plaque` la porte pleine sous écriture blanche (#6b3f27). Les pages qui ont
+   leur propre teinte (terrasse, table, agenda, boîte) restent comme elles
+   sont. Écrit en dernier, avec la même portée que les règles violettes. */
+.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club),
+.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club) :is([class~="text-ivoire"], [class~="text-blanc"]),
+.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club) .nubi-fronton-blanc {
+  --nubi-or: #8f5530;
+  --nubi-plaque: #6b3f27;
+  --nubi-vert: #8f5530;
+  --nubi-vert-profond: #4e302b;
+  --color-or: #8f5530;
+  --nubi-accent: #8f5530;
+  --nubi-accent-in: #6b3f27;
+  --nubi-accent-soft: #b07a55;
+  --nubi-ciel-clair: #8f5530;
+  --nubi-ciel-profond: #6b3f27;
+  --nubi-framboise: #8f5530;
+  --nubi-cuivre: #8f5530;
+  --nubi-violet: #6b3f27;
+  --nubi-violet-clair: #8f5530;
+}
+
+/* Galerie de l'accueil : défilement continu et lent, en pause au survol.
+   La piste contient deux fois la même série : on glisse d'exactement 50 %. */
+@keyframes nubi-defile {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.nubi-defile { animation: nubi-defile 70s linear infinite; }
+.nubi-defile-zone:hover .nubi-defile,
+.nubi-defile-zone:focus-within .nubi-defile { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .nubi-defile { animation: none; }
 }

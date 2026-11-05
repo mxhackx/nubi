@@ -191,7 +191,7 @@ const charcoal = "#0A0A0B";
 const charcoalDeep = "#050505";
 const ivory = "#EEF3F7";
 const ivoryMuted = "#D2D9DC";
-const botanical = "#130932";
+const botanical = "#2a0b3f";
 const botanicalDeep = "#0C0620";
 const gold = "#B155DD";
 const yellow = "#46BCE4";
@@ -1274,7 +1274,6 @@ export function Footer() {
   const faible = nuit ? "text-white/30" : "text-encre/30";
   const muet = nuit ? "text-white/60" : "text-encre/55";
   const survol = nuit ? "hover:text-white" : "hover:text-encre";
-  const marque = nuit ? "brightness-0 invert" : "brightness-0";
 
   return (
     <footer
@@ -1320,15 +1319,25 @@ export function Footer() {
                 hover:opacity-80
               "
             >
-              <img
-                src="/logo.svg"
-                alt="NUBI"
-                className={`
-                  h-14 w-auto object-contain
-                  md:h-22
-                  ${marque}
-                `}
-              />
+              {nuit ? (
+                <img
+                  src="/logo.svg"
+                  alt="NUBI"
+                  className="h-14 w-auto object-contain brightness-0 invert md:h-22"
+                />
+              ) : (
+                /* Logo teinté en marron par masque : l'image reste le SVG
+                   d'origine, seule la couleur change. */
+                <span
+                  role="img"
+                  aria-label="NUBI"
+                  className="block aspect-[336/146] h-14 bg-[#6b3f27] md:h-22"
+                  style={{
+                    WebkitMask: "url(/logo.svg) center / contain no-repeat",
+                    mask: "url(/logo.svg) center / contain no-repeat",
+                  }}
+                />
+              )}
             </Link>
 
             <div
@@ -1489,10 +1498,6 @@ export function Footer() {
           `}
         >
           <div className="flex flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5">
-            <Monogramme
-              anneau={false}
-              className={`h-5 w-5 shrink-0 ${nuit ? "text-white/80" : "text-encre/80"}`}
-            />
             <span className="text-balance">
               © 2026 <span className={`font-revolve ${fort}`}>NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>

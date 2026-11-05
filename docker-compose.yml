@@ -1,0 +1,23 @@
+# Base locale de Nubi : Postgres 16, port 5440 (les 5432 à 5436 sont pris par
+# d'autres projets), joignable depuis cette machine seulement.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nubi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nubi
+      POSTGRES_PASSWORD: nubi_dev
+      POSTGRES_DB: nubi
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - nubi-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nubi -d nubi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  nubi-db-data:

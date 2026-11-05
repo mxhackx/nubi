@@ -127,10 +127,10 @@ export const COLORS = {
   /* Néons — la griffe (violet mesuré sur les façades de nuit, 2026-10-06) */
   violet: "#8B17D4",
   violetClair: "#8B17D4",
-  violetProfond: "#130932",
+  violetProfond: "#2a0b3f",
   neon: "#CA16F6",
   neonClair: "#DE7BEA",
-  vert: "#130932",
+  vert: "#2a0b3f",
   vertProfond: "#0C0620",
 
   /* Terrasse et piste — l'envers bleu du décor */

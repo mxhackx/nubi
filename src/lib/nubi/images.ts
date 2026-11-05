@@ -47,6 +47,7 @@ export const NUBI_IMAGES = {
   soireeNeon5: src("soiree-bar-neon-5"),
   soireeNeon6: src("soiree-bar-neon-6"),
   soireeTerrasseBar: src("soiree-terrasse-bar"),
+  soireeMenuDrinksNeon: src("soiree-menu-drinks-neon"),
   soireeCocktailTerrasse: src("soiree-cocktail-terrasse"),
   soireeBarHote: src("soiree-bar-hote"),
   soireeBarHote2: src("soiree-bar-hote-2"),
@@ -77,6 +78,11 @@ export const NUBI_IMAGES = {
      fournie en `IMG_8232.jpg`, rendue en `hero` et non en `photo` pour que le
      cadre de 92 `vh` ne l'agrandisse pas. */
   privatisationHero: src("privatisation-hero"),
+  privatisationDuoRires: src("privatisation-duo-rires"),
+  privatisationBurgerCuracao: src("privatisation-burger-curacao"),
+  privatisationToastTerrasse: src("privatisation-toast-terrasse"),
+  privatisationTableMenuFleurs: src("privatisation-table-menu-fleurs"),
+  venirRobeSatin: src("venir-robe-satin-terrasse"),
   preOuvertureTapisRouge: src("pre-ouverture-tapis-rouge"),
   preOuverturePose2: src("pre-ouverture-pose-2"),
   preOuverturePose3: src("pre-ouverture-pose-3"),
