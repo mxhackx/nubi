@@ -118,7 +118,7 @@ export const NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN = "/videos/hero-pre-opening.mp
 export const NUBI_VIDEO_HERO_AFFICHE = "/images/hero-pre-opening-affiche.webp";
 
 /** Le clip du fronton, ou `null` sur la photographie. */
-export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN;
+export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_REEL_CHEMIN;
 
 /** Le clip de la piste, lu DANS la section de `/club` par le bouton central.
     CHANGÉ LE 2026-10-28 — brief « utilise ca pour la video de la page de la

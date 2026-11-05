@@ -123,32 +123,34 @@ function Fronton() {
       <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center pb-24 pt-[120px] text-center`}>
         {/* Le mot est le logo, comme avant le 2026-11-05 (« remplace bienvenue
             au nubi par nubi tel que c'était avant »). */}
-        <h1 className="flex w-full items-center justify-center">
+        <span className="text-[12px] uppercase tracking-[0.35em] text-ivoire/70">
+          Cotonou · Route des Pêches · Bénin
+        </span>
+        <h1 className="my-10 flex w-full items-center justify-center md:my-12">
           <span className="sr-only">NUBI</span>
           <img
             src="/logo.svg"
             alt=""
             aria-hidden="true"
-            className="h-[clamp(80px,15vw,176px)] w-auto shrink-0 [filter:var(--nubi-marque,none)]"
+            className="h-[clamp(96px,18vw,208px)] w-auto shrink-0 [filter:var(--nubi-marque,none)]"
           />
         </h1>
-        <p className="mt-8 max-w-xl text-ivoire/85 md:mt-10">
-          Terrasses en plein air, table du soir et boîte de nuit : une seule adresse à Togbin, de
-          l&apos;apéritif au bout de la nuit.
+        <p className="max-w-xl text-lg leading-8 text-ivoire/70 md:text-xl">
+          Cocktails signatures, tapas et grillades, dans une ambiance unique.
         </p>
         <div className="mt-12 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row md:mt-14">
           <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap">
             Réserver une table
           </Cta>
-          <Cta href="#programme" variant="outline" size="lg">
-            Le programme
+          <Cta href="/carte" variant="outline" size="lg">
+            Voir la carte
           </Cta>
         </div>
 
         <p className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
           <span
             aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${soir === "ferme" ? "bg-ivoire/40" : "animate-pulse bg-[var(--nubi-framboise)]"}`}
+            className={`h-2 w-2 rounded-full ${soir === "ferme" ? "bg-ivoire/40" : "animate-pulse bg-white"}`}
           />
           {statut}
         </p>

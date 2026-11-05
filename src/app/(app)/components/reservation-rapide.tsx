@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -60,11 +60,29 @@ function aujourdhui() {
   ).padStart(2, "0")}`;
 }
 
+function surDefilement(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener("scroll", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+
 export function ReservationRapide() {
   const pathname = usePathname();
   const router = useRouter();
 
   const [ouverte, setOuverte] = useState(false);
+
+  /* Ordre du 2026-11-05 : sur l'accueil, le rond n'apparaît pas dans le hero,
+     qui porte déjà son propre « Réserver une table ». Il arrive dès que le
+     hero a quitté l'écran. */
+  const dansHero = useSyncExternalStore(
+    surDefilement,
+    () => pathname === "/" && window.scrollY < window.innerHeight * 0.8,
+    () => pathname === "/"
+  );
 
   const [espace, setEspace] = useState<SpaceType | null>(null);
   const [date, setDate] = useState("");
@@ -153,7 +171,7 @@ export function ReservationRapide() {
           pierre du bouton (`nubi-bouton`), donc elle se lit sur une
           photographie comme sur une page blanche sans qu'une nappe soit
           peinte sur quoi que ce soit. */}
-      {!ouverte && (
+      {!ouverte && !dansHero && (
         <div className={`nubi-resa ${portee}`}>
           {/* 2026-11-04 — « le popup réserver, mets-le en bas et fais-le style
               bouton WhatsApp » : un rond plein au coin bas droit, l'icône au

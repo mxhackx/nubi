@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   CalendarPlus,
   Camera,
   HomeIcon,
@@ -54,7 +55,7 @@ const experienceLinks: NavLink[] = [
     icon: Music2,
   },
   {
-    name: "Restaurant Gastronomique",
+    name: "Restaurant",
     href: "/restaurant",
     icon: Utensils,
   },
@@ -152,7 +153,7 @@ function PorteDeBarre({
           bottom-1
           left-0
           h-px
-          bg-or
+          bg-ivoire
           transition-all duration-300
           ${active ? "w-full" : "w-0 group-hover:w-full"}
         `}
@@ -724,7 +725,7 @@ export function Header() {
                       bottom-1
                       left-0
                       h-px
-                      bg-or
+                      bg-ivoire
                       transition-all duration-300
                       ${
                         isExperienceActive
@@ -744,24 +745,24 @@ export function Header() {
                       absolute
                       left-1/2
                       top-full
-                      mt-4
-                      w-[290px]
+                      mt-3
+                      w-[210px]
                       -translate-x-1/2
                       overflow-hidden
                       border
                       border-ivoire/10
                       bg-chrome
-                      p-2
+                      p-1.5
                       shadow-[0_25px_60px_-24px_rgb(10_10_11/0.28)]
                     "
                   >
 
                     {/* SMALL LABEL */}
 
-                    <div className="px-4 pb-3 pt-3">
+                    <div className="px-3.5 pb-2 pt-2.5">
 
-                      <span className="text-[10px] uppercase tracking-[0.3em] text-metal">
-                        Les univers <span className="font-revolve">NUBI</span>
+                      <span className="font-revolve text-[9px] uppercase tracking-[0.26em] text-ivoire/60">
+                        Les univers NUBI
                       </span>
 
                     </div>
@@ -780,11 +781,12 @@ export function Header() {
                             className={`
                               group/item
                               relative
-                              flex items-center gap-4
-                              px-4 py-4
-                              text-[12px]
+                              flex items-center gap-3
+                              whitespace-nowrap
+                              px-3.5 py-2.5
+                              text-[11px]
                               uppercase
-                              tracking-[0.12em]
+                              tracking-[0.1em]
                               transition-all duration-300
                               ${
                                 active
@@ -884,6 +886,8 @@ export function Header() {
                 href="/book"
                 className="
                   nubi-bouton
+                  nubi-bouton-fruste
+                  nubi-bouton-ivoire
                   group
                   inline-flex
                   items-center gap-4
@@ -895,12 +899,11 @@ export function Header() {
                 "
               >
                 Réserver
-
-                <ArrowRight
+                <ArrowUpRight
                   className="
                     h-3.5 w-3.5
                     transition-transform duration-300
-                    group-hover:translate-x-1
+                    group-hover:-translate-y-0.5 group-hover:translate-x-0.5
                   "
                 />
               </Link>
@@ -933,13 +936,13 @@ export function Header() {
             <Link
               href="/book"
               aria-label="Réserver une table"
-              className="
+              className={`
                 nubi-bouton
-                inline-flex
+                ${surAccueil ? "hidden" : "inline-flex"}
                 items-center
                 justify-center
                 p-2.5
-              "
+              `}
             >
               <CalendarPlus className="h-5 w-5" />
             </Link>
@@ -952,14 +955,15 @@ export function Header() {
               onClick={() => setOpen(!open)}
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
-              className="
+              className={`
                 nubi-bouton
                 nubi-bouton-fruste
                 inline-flex
                 items-center
                 justify-center
                 p-2.5
-              "
+                ${surAccueil ? "nubi-bouton-ivoire" : ""}
+              `}
             >
               {open ? (
                 <X className="h-5 w-5" />

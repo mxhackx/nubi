@@ -3537,7 +3537,7 @@ html[data-nubi-porche="1"] body {
      violet ». Le mot du seuil reprend le violet de la marque (#8b17d4),
      celui du tube « NUBI BAR » : c'est le seul moment où le nom se montre
      en entier, il peut porter la couleur du lieu. */
-  color: var(--nubi-violet);
+  color: #000000; /* ordre du 2026-11-05 : le nom de l'ouverture passe du violet au noir */
   line-height: 0.9;
   font-size: clamp(4rem, 15vw, 10rem);
   letter-spacing: 0.2em;
@@ -4683,4 +4683,34 @@ svg.nubi-glyphe {
   .nubi-douceur-2 {
     animation-delay: 180ms;
   }
+}
+
+/* Ordre du 2026-11-05 : plus de violet sur les boutons du hero d'accueil ni sur
+   le bouton du menu mobile. Les règles violettes écrites en dur plus haut
+   (.nubi-bouton, .nubi-bouton-fruste) sont surchargées ici, plus spécifiques. */
+[data-nubi-chrome="fronton"] .nubi-bouton:not(.nubi-bouton-fruste):not(.nubi-bouton-nue) {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #4e302b; /* brun des lumières ambrées de la vidéo */
+}
+[data-nubi-chrome="fronton"] .nubi-bouton-fruste {
+  border-color: #ffffff;
+}
+[data-nubi-chrome="fronton"] .nubi-bouton-fruste:hover,
+[data-nubi-chrome="fronton"] .nubi-bouton-fruste:focus-visible {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #4e302b;
+}
+
+/* Bouton du menu mobile sur l'accueil : bordure ivoire (blanche sur le hero,
+   encre une fois l'en-tête repassé au jour). */
+.nubi-bouton.nubi-bouton-fruste.nubi-bouton-ivoire {
+  border-color: var(--nubi-ivoire);
+}
+.nubi-bouton.nubi-bouton-fruste.nubi-bouton-ivoire:hover,
+.nubi-bouton.nubi-bouton-fruste.nubi-bouton-ivoire:focus-visible {
+  background-color: rgb(255 255 255 / 0.14);
+  border-color: var(--nubi-ivoire);
+  color: var(--nubi-ivoire);
 }
