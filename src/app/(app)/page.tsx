@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { NUBI_VIDEO_HERO, NUBI_VIDEO_HERO_AFFICHE } from "@/lib/nubi/media";
+import { NUBI_VIDEO_HERO, NUBI_VIDEO_HERO_AFFICHE, NUBI_VIDEO_HERO_MOBILE } from "@/lib/nubi/media";
 import { surInscription } from "@/lib/nubi/inscriptions";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT, HOURS, NOMS_DES_JOURS, SEMAINE } from "@/lib/nubi/brand";
 import { Cta } from "./components/nubi-ui";
 import {
   fetchGallery,
@@ -25,7 +26,7 @@ import {
    verre dépoli. Le film se fond dans le fond de nuit au lieu de s'arrêter
    net. Ordre : le film → une soirée en trois temps → le programme → la
    galerie → les avis → venir.
-   Version précédente : `page.tsx.avant-refonte-accueil-05-11`.
+   Version précédente : dans l'historique git.
 ========================================================= */
 
 const TIME_ZONE = "Africa/Porto-Novo";
@@ -52,7 +53,7 @@ function EnTete({
     <header className="mb-12 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
       <div className="md:col-span-7">
         <p className="text-[13px] uppercase tracking-[0.3em] text-or">{etiquette}</p>
-        <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-ivoire">
+        <h2 className="mt-4 font-titre uppercase leading-[0.95] text-ivoire">
           {titre} <span className="text-or">{accent}</span>
         </h2>
       </div>
@@ -76,8 +77,23 @@ function EnTete({
 
 /* ---------- Ce soir : ouvert ou fermé, au jour de Cotonou ---------- */
 
-const JOUR_A_COTONOU = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, weekday: "long" });
-const lireLeSoir = () => (JOUR_A_COTONOU.format(Date.now()) === "lundi" ? "ferme" : "ouvert");
+/* Le jour se lit à l'heure de Cotonou, et ses horaires dans `SEMAINE`
+   (`brand.ts`) : le statut ne peut plus dire autre chose que la grille des
+   horaires. `en-US` donne un nom de jour anglais stable à convertir. */
+const JOUR_A_COTONOU = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "short" });
+const JOURS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const jourACotonou = () => JOURS_EN.indexOf(JOUR_A_COTONOU.format(Date.now()));
+const lireLeSoir = () => String(jourACotonou());
+
+/* Avant que le navigateur ne donne le jour : « Du mardi au dimanche, dès 18:00 ». */
+function semaineOuverte() {
+  const ouverts = [2, 3, 4, 5, 6, 0, 1].filter((jour) => SEMAINE[jour]);
+  if (ouverts.length === 0) return "Fermé";
+  const nom = (jour: number) => NOMS_DES_JOURS[jour].toLowerCase();
+  const premier = ouverts[0];
+  const dernier = ouverts[ouverts.length - 1];
+  return `Du ${nom(premier)} au ${nom(dernier)}, dès ${SEMAINE[premier]!.ouvre}`;
+}
 const sAbonner = () => () => {};
 
 function useCeSoir() {
@@ -88,12 +104,23 @@ function useCeSoir() {
 
 function Fronton() {
   const soir = useCeSoir();
+  const jour = soir === "inconnu" ? -1 : Number(soir);
+  const horaires = jour >= 0 ? SEMAINE[jour] : null;
+  const ferme = jour >= 0 && !horaires;
+  const reouverture = (() => {
+    for (let i = 1; i <= 7; i += 1) {
+      const suivant = (jour + i) % 7;
+      const h = SEMAINE[suivant];
+      if (h) return `${NOMS_DES_JOURS[suivant].toLowerCase()} dès ${h.ouvre}`;
+    }
+    return null;
+  })();
   const statut =
-    soir === "ferme"
-      ? "Fermé ce soir · réouverture mardi dès 18:00"
-      : soir === "ouvert"
-        ? "Ouvert ce soir dès 18:00"
-        : "Du mardi au dimanche, dès 18:00";
+    jour < 0
+      ? semaineOuverte()
+      : horaires
+        ? `Ouvert ce soir dès ${horaires.ouvre}`
+        : `Fermé ce soir${reouverture ? ` · réouverture ${reouverture}` : ""}`;
 
   return (
     <section data-nubi-chrome="fronton" className="nubi-fronton-blanc nubi-nuit relative min-h-dvh overflow-hidden text-ivoire">
@@ -102,7 +129,7 @@ function Fronton() {
         aria-hidden="true"
         className="absolute inset-0"
       >
-        <img src={NUBI_VIDEO_HERO_AFFICHE} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <Image fill sizes="100vw" priority src={NUBI_VIDEO_HERO_AFFICHE} alt="" className="object-cover" />
         {NUBI_VIDEO_HERO ? (
           <video
             className="absolute inset-0 h-full w-full object-cover object-[54%_46%] md:object-center"
@@ -114,13 +141,16 @@ function Fronton() {
             tabIndex={-1}
             disablePictureInPicture
           >
+            {NUBI_VIDEO_HERO_MOBILE ? (
+              <source src={NUBI_VIDEO_HERO_MOBILE} type="video/mp4" media="(max-width: 767px)" />
+            ) : null}
             <source src={NUBI_VIDEO_HERO} type="video/mp4" />
           </video>
         ) : null}
         <div className="absolute inset-0 bg-[rgb(10_8_16/0.35)]" />
       </div>
 
-      <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center pb-24 pt-[120px] text-center`}>
+      <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center nubi-sous-chrome-serre pb-24 text-center`}>
         {/* Le mot est le logo, comme avant le 2026-11-05 (« remplace bienvenue
             au nubi par nubi tel que c'était avant »). */}
         <h1 className="flex w-full items-center justify-center">
@@ -148,7 +178,7 @@ function Fronton() {
         <p className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
           <span
             aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${soir === "ferme" ? "bg-ivoire/40" : "animate-pulse bg-[var(--nubi-framboise)]"}`}
+            className={`h-2 w-2 rounded-full ${ferme ? "bg-ivoire/40" : "animate-pulse bg-[var(--nubi-framboise)]"}`}
           />
           {statut}
         </p>
@@ -234,8 +264,8 @@ function UneSoiree() {
                 </span>
               </Link>
               <div className="flex flex-1 flex-col p-6">
-                <p className="text-[13px] uppercase tracking-[0.3em] text-ivoire/50">0{rang + 1}</p>
-                <h3 className="mt-2 font-revolve uppercase text-ivoire">{temps.titre}</h3>
+                <p className="text-[13px] uppercase tracking-[0.3em] text-ivoire/65">0{rang + 1}</p>
+                <h3 className="mt-2 font-titre uppercase text-ivoire">{temps.titre}</h3>
                 <p className="mt-3 flex-1 text-ivoire/70">{temps.texte}</p>
                 <Link
                   href={temps.href}
@@ -335,7 +365,7 @@ function AuProgramme() {
                   />
                 ) : null}
                 <span className="absolute left-4 top-4 flex flex-col items-center border border-white/25 bg-[rgb(10_8_16/0.55)] px-3 py-2 text-white backdrop-blur-md">
-                  <span className="font-revolve leading-none">{e.jour}</span>
+                  <span className="font-titre leading-none">{e.jour}</span>
                   <span className="text-[13px] uppercase tracking-[0.15em]">{e.mois}</span>
                 </span>
               </Link>
@@ -345,7 +375,7 @@ function AuProgramme() {
                   {e.semaine} · {e.heure}
                   {e.lieu ? ` · ${e.lieu}` : ""}
                 </p>
-                <h3 className="mt-3 font-revolve uppercase text-ivoire">
+                <h3 className="mt-3 font-titre uppercase text-ivoire">
                   <Link href={`/events/${e.slug}`} className="transition-colors hover:text-or">
                     {e.titre}
                   </Link>
@@ -517,7 +547,7 @@ function LesAvis() {
                 <div>
                   <span className="flex justify-center"><Etoiles note={courant.note} /></span>
                   <blockquote key={courant.id} className="mx-auto mt-6 max-w-xl text-center text-ivoire [animation:nubi-fondu_.5s_ease]">
-                    <p className="font-revolve leading-snug">« {courant.texte} »</p>
+                    <p className="font-titre leading-snug">« {courant.texte} »</p>
                   </blockquote>
                 </div>
                 <figcaption className="flex flex-col items-center gap-5 text-center">
@@ -536,7 +566,7 @@ function LesAvis() {
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
-                      <span className="w-14 text-center text-[13px] text-ivoire/60">
+                      <span className="w-14 text-center text-[13px] text-ivoire/70">
                         {(rang % total) + 1} / {total}
                       </span>
                       <button
@@ -553,7 +583,7 @@ function LesAvis() {
                 </figcaption>
               </>
             ) : (
-              <p className="text-ivoire/60">{avis === null ? "Chargement des avis…" : "Soyez le premier à raconter votre soirée."}</p>
+              <p className="text-ivoire/70">{avis === null ? "Chargement des avis…" : "Soyez le premier à raconter votre soirée."}</p>
             )}
           </figure>
 
@@ -567,7 +597,7 @@ function LesAvis() {
 }
 
 const CHAMP = "nubi-saisie w-full px-4 py-3";
-const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-ivoire/60";
+const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-ivoire/70";
 
 function FormulaireAvis() {
   const [nom, setNom] = useState("");
@@ -601,7 +631,7 @@ function FormulaireAvis() {
     return (
       <div role="status">
         <p className="text-[13px] uppercase tracking-[0.3em] text-or">Merci</p>
-        <h3 className="mt-3 font-revolve uppercase text-ivoire">Votre avis est bien reçu.</h3>
+        <h3 className="mt-3 font-titre uppercase text-ivoire">Votre avis est bien reçu.</h3>
         <p className="mt-3 text-ivoire/70">Il est relu par l&apos;équipe avant d&apos;être publié sur cette page.</p>
         <button
           type="button"
@@ -617,7 +647,7 @@ function FormulaireAvis() {
   return (
     <form onSubmit={envoyer} noValidate>
       <p className="text-[13px] uppercase tracking-[0.3em] text-or">Votre soirée</p>
-      <h3 className="mt-3 font-revolve uppercase text-ivoire">Racontez-la.</h3>
+      <h3 className="mt-3 font-titre uppercase text-ivoire">Racontez-la.</h3>
 
       <div className="mt-8 space-y-5">
         <div>
@@ -681,7 +711,7 @@ function FormulaireAvis() {
         >
           {envoi ? "Envoi…" : "Envoyer mon avis"}
         </button>
-        <span className="text-[13px] text-ivoire/50">Publié après relecture.</span>
+        <span className="text-[13px] text-ivoire/65">Publié après relecture.</span>
       </div>
     </form>
   );
@@ -706,16 +736,15 @@ function Venir() {
       <div className={PAGE}>
         <div className={`grid overflow-hidden lg:grid-cols-2 ${VERRE}`} style={{ borderRadius: 2 }}>
           <div className="relative min-h-[280px]">
-            <img
+            <Image fill sizes="(min-width: 768px) 50vw, 100vw"
               src={NUBI_IMAGES.nuitFacadeDanseurs}
               alt="La façade du NUBI, la nuit, à Togbin"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="object-cover"
             />
           </div>
           <div className="p-8 md:p-12">
             <p className="text-[13px] uppercase tracking-[0.3em] text-or">Venir</p>
-            <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-ivoire">
+            <h2 className="mt-4 font-titre uppercase leading-[0.95] text-ivoire">
               À ce soir <span className="text-or">au NUBI.</span>
             </h2>
 
@@ -743,7 +772,7 @@ function Venir() {
             <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 border-t border-black/10 pt-6">
               {HOURS.map((h) => (
                 <div key={h.days} className="contents">
-                  <dt className="text-ivoire/60">{h.days}</dt>
+                  <dt className="text-ivoire/70">{h.days}</dt>
                   <dd className="text-right text-ivoire">{h.time}</dd>
                 </div>
               ))}

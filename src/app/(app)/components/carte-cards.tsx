@@ -74,7 +74,7 @@ export function CarteCards({
                   hauts. L'écriture reste blanche — elle est posée sur la
                   photographie, pas sur la page. */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/35 to-transparent p-5 pt-14">
-                <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-blanc md:text-4xl">
+                <h3 className="font-titre text-3xl leading-none tracking-[-0.02em] text-blanc md:text-4xl">
                   {item.name}
                 </h3>
               </div>
@@ -91,7 +91,7 @@ export function CarteCards({
             </div>
 
             <div className="p-6">
-              <p className="min-h-[75px] text-sm leading-7 text-encre/60">
+              <p className="min-h-[75px] text-sm leading-7 text-encre/70">
                 {item.description}
               </p>
 

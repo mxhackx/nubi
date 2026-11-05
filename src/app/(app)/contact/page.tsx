@@ -1,17 +1,19 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { PageHero } from "../components/nubi-ui";
+import { CONTACT, NOMS_DES_JOURS, SEMAINE } from "@/lib/nubi/brand";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { sendContactMessage } from "@/lib/nubi/api";
 
 /* =========================================================
-   CONTACT — simple, sans photo (2026-11-05)
-   Un accueil et les coordonnées à gauche, le formulaire dans un cadre à
-   droite. Versions précédentes : `page.tsx.avant-minimaliste-05-11`,
-   `page.tsx.avant-adouci-05-11`.
+   CONTACT (2026-11-05)
+   Un fronton court sur la façade de nuit, puis deux colonnes : à gauche
+   les trois façons de nous joindre et le bloc « Nous trouver » (adresse,
+   itinéraire, horaires du jour en avant), à droite le formulaire.
 ========================================================= */
 
 interface Form {
@@ -23,15 +25,23 @@ interface Form {
 
 const VIDE: Form = { name: "", telephone: "", email: "", message: "" };
 const CHAMP = "nubi-saisie w-full px-4 py-3";
-const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-encre/60";
+const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-encre/70";
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
 
-const COORDONNEES = [
-  { label: "Adresse", value: `${CONTACT.address.street}, ${CONTACT.address.district} · ${CONTACT.address.city}`, href: mapsHref, lien: "Itinéraire", newTab: true },
-  { label: "Téléphone", value: CONTACT.phoneDisplay, href: `tel:${CONTACT.phoneDial}`, lien: "Appeler" },
-  { label: "WhatsApp", value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, lien: "Écrire", newTab: true },
-  { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, lien: "Écrire" },
+const CANAUX = [
+  { label: "Appeler", detail: "La réponse la plus rapide", value: CONTACT.phoneDisplay, href: `tel:${CONTACT.phoneDial}`, icon: Phone },
+  { label: "WhatsApp", detail: "Un message, une photo, une question", value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, icon: MessageCircle, newTab: true },
+  { label: "Email", detail: "Pour les demandes détaillées", value: CONTACT.email, href: `mailto:${CONTACT.email}`, icon: Mail },
 ];
+
+/* Lundi en dernier, comme sur la carte des horaires. */
+const ORDRE_DE_LA_SEMAINE = [2, 3, 4, 5, 6, 0, 1];
+
+/* Le jour à Cotonou, lu après l'hydratation (le serveur ne le connaît pas). */
+const JOUR_A_COTONOU = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Porto-Novo", weekday: "short" });
+const JOURS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const lireLeJour = () => JOURS_EN.indexOf(JOUR_A_COTONOU.format(Date.now()));
+const sAbonner = () => () => {};
 
 export default function ContactPage() {
   const [form, setForm] = useState<Form>(VIDE);
@@ -60,60 +70,93 @@ export default function ContactPage() {
     }
   }
 
+  const aujourdhui = useSyncExternalStore(sAbonner, lireLeJour, () => -1);
+
   return (
     <main className="nubi-jour min-h-screen bg-blanc text-encre">
-      {/* ADOUCIE LE 2026-11-05 — « la page de contact est simple mais c'est
-          brusque ». Le titre commençait à 56 px du haut, sous un bandeau fixe
-          de 88 : il arrivait collé au chrome, puis une rangée de liens en
-          capitales et le formulaire s'enchaînaient sans respirer. La page
-          reste sans photo, mais elle prend la réserve du bandeau, s'ouvre en
-          deux colonnes, détaille les coordonnées et se pose en fondu.
-          Version précédente : `page.tsx.avant-adouci-05-11`. */}
-      <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 pb-24 pt-[152px] md:px-12 md:pb-32 md:pt-[184px] lg:grid-cols-12 lg:gap-20">
-        <div className="nubi-douceur lg:col-span-5">
-          <p className="text-[13px] uppercase tracking-[0.3em] text-or">Contact</p>
-          <h1 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
-            Parlons <span className="text-or">ensemble.</span>
-          </h1>
-          <p className="mt-6 max-w-md leading-8 text-encre/70">
-            Une table à réserver, une soirée à préparer ou simplement une question : écrivez-nous,
-            appelez-nous, ou passez nous voir à Togbin. L&apos;équipe vous répond sous 24 h.
-          </p>
+      <PageHero
+        compact
+        image={NUBI_IMAGES.facadeNuitLarge}
+        alt="La façade du NUBI la nuit, l'enseigne violette allumée au-dessus du bar"
+        eyebrow="Contact"
+        title="Parlons"
+        accent="ensemble."
+        lead="Une table à réserver, une soirée à préparer ou simplement une question : l'équipe vous répond sous 24 h."
+      />
 
-          <ul className="mt-12 border-t border-black/10">
-            {COORDONNEES.map((c) => (
-              <li key={c.label} className="border-b border-black/10">
-                <a
-                  href={c.href}
-                  {...(c.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex items-center justify-between gap-6 py-5"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[12px] uppercase tracking-[0.2em] text-encre/55">{c.label}</span>
-                    <span className="mt-1 block break-words text-encre transition-colors group-hover:text-or">
-                      {c.value}
+      <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-16">
+        <div className="nubi-douceur space-y-12 lg:col-span-5">
+          <section>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-or">Nous joindre</p>
+            <h2 className="mt-3 font-titre uppercase leading-[0.95] text-encre">
+              Comme vous <span className="text-or">préférez.</span>
+            </h2>
+
+            <ul className="mt-8 space-y-3">
+              {CANAUX.map(({ label, detail, value, href, icon: Icone, newTab }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group flex items-center gap-5 border border-black/10 p-5 transition-colors hover:border-black/30"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-black/10 text-encre transition-colors group-hover:border-transparent group-hover:bg-[var(--nubi-plaque)] group-hover:text-white">
+                      <Icone className="h-5 w-5" />
                     </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-encre/60 transition-colors group-hover:text-or">
-                    {c.lien}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10">
-            <p className="text-[12px] uppercase tracking-[0.2em] text-encre/55">Horaires</p>
-            <dl className="mt-4 space-y-2 text-sm">
-              {HOURS.map((h) => (
-                <div key={h.days} className="flex justify-between gap-6">
-                  <dt className="text-encre/70">{h.days}</dt>
-                  <dd className="tabular-nums text-encre">{h.time}</dd>
-                </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12px] uppercase tracking-[0.2em] text-encre/70">{label}</span>
+                      <span className="mt-1 block break-words text-encre">{value}</span>
+                      <span className="mt-0.5 block text-[13px] text-encre/70">{detail}</span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-encre/40 transition-transform group-hover:translate-x-1 group-hover:text-encre" />
+                  </a>
+                </li>
               ))}
+            </ul>
+          </section>
+
+          <section className="border-t border-black/10 pt-10">
+            <p className="text-[13px] uppercase tracking-[0.3em] text-or">Nous trouver</p>
+            <div className="mt-5 flex items-start gap-4">
+              <MapPin className="mt-1 h-5 w-5 shrink-0 text-encre" />
+              <div>
+                <p className="text-encre">{CONTACT.address.street}</p>
+                <p className="text-encre/70">
+                  {CONTACT.address.district} · {CONTACT.address.city}
+                </p>
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-3 inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.2em] text-encre transition-colors hover:text-or"
+                >
+                  Itinéraire
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+            </div>
+
+            <dl className="mt-8 border-t border-black/10 text-sm">
+              {ORDRE_DE_LA_SEMAINE.map((jour) => {
+                const h = SEMAINE[jour];
+                const estAujourdhui = jour === aujourdhui;
+                return (
+                  <div
+                    key={jour}
+                    className={`flex justify-between gap-6 border-b border-black/10 px-3 py-2.5 ${estAujourdhui ? "bg-black/[0.04] font-medium" : ""}`}
+                  >
+                    <dt className={estAujourdhui ? "text-encre" : "text-encre/70"}>
+                      {NOMS_DES_JOURS[jour]}
+                      {estAujourdhui ? <span className="ml-2 text-[11px] uppercase tracking-[0.2em] text-or">Aujourd&apos;hui</span> : null}
+                    </dt>
+                    <dd className={`tabular-nums ${h ? "text-encre" : "text-encre/70"}`}>
+                      {h ? `${h.ouvre} — ${h.ferme}` : "Fermé"}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
-          </div>
+          </section>
         </div>
 
         <div className="nubi-douceur nubi-douceur-2 lg:col-span-7">
@@ -137,7 +180,7 @@ export default function ContactPage() {
               <form onSubmit={envoyer} className="space-y-6">
                 <div>
                   <p className="text-[13px] uppercase tracking-[0.3em] text-or">Écrivez-nous</p>
-                  <p className="mt-3 text-sm leading-7 text-encre/60">
+                  <p className="mt-3 text-sm leading-7 text-encre/70">
                     Quelques mots suffisent, nous vous recontactons.
                   </p>
                 </div>

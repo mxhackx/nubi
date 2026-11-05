@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -22,7 +23,7 @@ import { Cta, Display, Eyebrow } from "../../components/nubi-ui";
    EST LA PAGE : le rendez-vous se choisit dans la saisie, sa photographie se
    montre à côté des champs, et rien d'autre n'est posé entre les deux. Le
    formulaire de la fiche d'un seul rendez-vous est remisé avec le même ordre
-   (`page.tsx.avant-page-unique-30-10`, rien n'est supprimé du disque).
+   (dans l'historique git).
 
    CE QUE LA BASE DÉCIDE : `surInscription` (rubrique et date) ouvre la liste
    des soirées présentées, comme sur la fiche et comme la route d'enregistrement
@@ -92,12 +93,18 @@ export default function InscriptionEvenementsPage() {
     };
   }, []);
 
+  /* Une autre soirée choisie : l'ancien détail s'efface pendant le rendu,
+     avant que le nouveau n'arrive. */
+  const [choixVu, setChoixVu] = useState(choix);
+  if (choixVu !== choix) {
+    setChoixVu(choix);
+    setDetail(null);
+  }
+
   useEffect(() => {
     if (!choix) return;
 
     let annule = false;
-
-    setDetail(null);
 
     fetchNewsBySlug(choix)
       .then((news) => {
@@ -155,21 +162,21 @@ export default function InscriptionEvenementsPage() {
         data-nubi-chrome="fronton"
         className="nubi-nuit relative overflow-hidden text-ivoire"
       >
-        <img
+        <Image fill sizes="100vw" priority
           src={NUBI_IMAGES.nuitTableConvives}
           alt="Deux convives à une table de la terrasse, les fourchettes levées sous les lumières de nuit"
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          className="object-cover object-top"
         />
 
         {/* ORDRE DU 2026-10-30 — « mets les textes du hero centrés ». Le bloc
             entre dans une colonne centrée sur l'axe du cadre, comme les heroes
             de `/galerie` et `/carte` : surtitre, titre, phrase et porte l'un
             sous l'autre, et non plus contre le bord gauche. */}
-        <div className="nubi-shell relative z-10 min-h-[calc(58vh_+_88px)] pb-16 pt-[152px] md:pb-20">
+        <div className="nubi-shell relative z-10 min-h-[calc(58vh_+_88px)] nubi-sous-chrome pb-16 md:pb-20">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="justify-center">Inscription</Eyebrow>
 
-            <h1 className="mt-6 font-revolve text-[min(clamp(2.4rem,6vw,4.6rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
+            <h1 className="mt-6 font-titre text-[min(clamp(2.4rem,6vw,4.6rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
               Posez
               <br />
               <span className="text-or">un nom.</span>
@@ -208,7 +215,7 @@ export default function InscriptionEvenementsPage() {
       >
         <div className="mx-auto max-w-5xl border border-ivoire/15 px-6 py-10 md:px-12 md:py-14">
           {erreur && (
-            <div className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+            <div className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/70">
               {erreur}
             </div>
           )}
@@ -234,7 +241,7 @@ export default function InscriptionEvenementsPage() {
                 <span className="text-or">ouverte.</span>
               </Display>
 
-              <p className="mt-6 text-sm leading-7 text-ivoire/60">
+              <p className="mt-6 text-sm leading-7 text-ivoire/70">
                 Les rendez-vous du moment entrent sans liste : on y vient, on
                 n&apos;y pose pas de nom. Les soirées à inscription se lisent
                 sur l&apos;agenda.
@@ -280,7 +287,7 @@ export default function InscriptionEvenementsPage() {
                est vide plutôt que de montrer une soirée qu'on ne connaît pas
                encore. Le compteur, lui, se tait — `places.restantes` est `null`
                sans jauge lue, et une jauge devinée serait un mensonge. */
-            <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
               <span className="h-px w-10 bg-ivoire/20" />
               La soirée se relit
             </div>
@@ -292,7 +299,7 @@ export default function InscriptionEvenementsPage() {
           cette page ne rend donc qu'une ligne de pied, sans plaque. */}
       {!erreur && soirees.length > 0 && places.capacite !== null && (
         <section className="nubi-shell py-10">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
             {`Jauge de « ${fiche?.title ?? ""} » : ${places.capacite} places, ${places.inscrits} déjà inscrites`}
           </p>
         </section>

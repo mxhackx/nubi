@@ -26,7 +26,7 @@ const CONVIVES_MIN = 1;
 const CONVIVES_MAX = 10;
 
 const labelClasses =
-  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
+  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70";
 
 const inputClasses = "nubi-saisie w-full px-4 py-3.5 text-sm";
 
@@ -169,7 +169,7 @@ export function InscriptionEvenement({
           Complet
         </p>
 
-        <p className="mt-3 text-sm leading-7 text-ivoire/60">
+        <p className="mt-3 text-sm leading-7 text-ivoire/70">
           Les {places.capacite} places de cette soirée sont prises.
           L&apos;équipe garde les rendez-vous suivants sur À la une.
         </p>
@@ -192,14 +192,14 @@ export function InscriptionEvenement({
            le mot de la fiche, et il se lit d'un regard. Le formulaire reste
            ouvert sous lui — sur la page unique, la soirée pleine n'est qu'un
            nom dans le sélecteur — mais la porte du bas se ferme. */
-        <p className="mb-8 flex items-baseline gap-3 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+        <p className="mb-8 flex items-baseline gap-3 text-[10px] uppercase tracking-[0.22em] text-ivoire/70">
           {places.complet ? (
-            <span className="font-revolve text-xl leading-none text-or">
+            <span className="font-titre text-xl leading-none text-or">
               Complet
             </span>
           ) : (
             <>
-              <span className="font-revolve text-xl leading-none text-or">
+              <span className="font-titre text-xl leading-none text-or">
                 {places.restantes}
               </span>
               {places.restantes > 1 ? "places restantes" : "place restante"} sur{" "}
@@ -324,11 +324,11 @@ export function InscriptionEvenement({
               aria-live="polite"
               className="flex flex-1 items-center justify-center gap-2 text-sm text-ivoire"
             >
-              <span className="font-revolve text-xl leading-none">
+              <span className="font-titre text-xl leading-none">
                 {guests}
               </span>
 
-              <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                 {guests > 1 ? "personnes" : "personne"}
               </span>
             </p>
@@ -370,7 +370,7 @@ export function InscriptionEvenement({
       )}
 
       <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-[10px] leading-5 text-ivoire/60">
+        <p className="max-w-xs text-[10px] leading-5 text-ivoire/70">
           L&apos;inscription n&apos;est pas un paiement : l&apos;équipe vous
           rappelle pour confirmer.
         </p>
@@ -415,7 +415,7 @@ export function InscriptionEvenement({
               {visuel.date}
             </p>
 
-            <p className="mt-2 font-revolve text-2xl leading-tight text-ivoire">
+            <p className="mt-2 font-titre text-2xl leading-tight text-ivoire">
               {visuel.titre}
             </p>
 

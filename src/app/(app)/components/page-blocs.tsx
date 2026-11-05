@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
@@ -40,7 +41,7 @@ export function Bande({
         <SectionHeading eyebrow={eyebrow} title={title} accent={accent} />
 
         {meta && (
-          <span className="hidden text-[13px] uppercase tracking-[0.2em] text-ivoire/60 sm:block">
+          <span className="hidden text-[13px] uppercase tracking-[0.2em] text-ivoire/70 sm:block">
             {meta}
           </span>
         )}
@@ -132,11 +133,10 @@ export function Vedette({
       >
         {media ??
           (image && (
-            <img
+            <Image fill sizes="(min-width: 768px) 50vw, 100vw"
               src={image}
               alt={alt ?? ""}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="object-cover"
             />
           ))}
       </div>

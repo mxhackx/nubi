@@ -49,9 +49,9 @@
    arbitré sur « #8B17D4 — violet du logo NUBI / des boutons ». Puis, le même
    jour : « les textes en violet sur les pages (à part la boîte de nuit et le
    footer) mets-les en black ». L'écriture d'accent du jour ne se lit donc
-   plus en violet : le token `--nubi-bleu` prend le NOIR PUR. Le nom reste,
-   pour ne pas repeindre les utilitaires `text-bleu` / `border-bleu` un par
-   un ; c'est la VALEUR qui a changé, pas le rôle. La boîte garde son néon
+   plus en violet : le token prend le NOIR PUR. Il s'appelait `--nubi-bleu` ;
+   il est renommé `--nubi-accent-jour` le 2026-11-05 (utilitaires
+   `text-accent-jour`, `border-accent-jour`), pour que son nom dise son rôle. La boîte garde son néon
    par sa portée (`.nubi-club`), le pied de page garde ses titres violets
    écrits à la main, et les plaques (`--nubi-plaque`) restent violettes :
    seules les ÉCRITURES d'accent passent au noir.
@@ -206,7 +206,7 @@
      · 3,01 sur l'encre et 2,78 sur la nuit bleue : TROP FAIBLE sur une surface
        sombre. L'accent ne sort donc jamais du jour ; la nuit garde
        `violet-clair`. */
-  --nubi-bleu: #000000; /* l'accent d'écriture du jour, noir pur (30-10) */
+  --nubi-accent-jour: #000000; /* l'accent d'écriture du jour, noir pur (30-10) */
   --nubi-nuit: #0d1329; /* nuit bleutée mesurée sur les murs de la boîte */
   --nubi-nuit-profond: #060a18;
 
@@ -479,7 +479,7 @@
 
      ORDRE DU 2026-10-30 — « remplace la couleur bleu sombre par une couleur
      bleu violacé un peu sombre », arbitré sur le violet du logo (#8B17D4).
-     `or` prend donc la valeur de `--nubi-bleu`, qui vaut désormais le violet
+     `or` prend donc la valeur de `--nubi-accent-jour`, qui vaut désormais le violet
      mesuré : écriture et plaque se répondent dans la même famille, et seule
      la FORME les sépare (le mot contre la plaque). La mesure de chaque face
      est tenue à la racine, token par token.
@@ -490,7 +490,7 @@
      dalle — réellement blanche, #ffffff — et l'orange est retiré, rendu non pas
      à une autre teinte mais au RELIEF : un cerne, une ombre portée de 14 px
      sous 22 %, une lueur sous la main. La clé garde donc son violet. */
-  --nubi-or: var(--nubi-bleu);
+  --nubi-or: var(--nubi-accent-jour);
   --nubi-plaque: var(--nubi-violet);
   --nubi-lumiere: var(--nubi-argent-profond);
   --nubi-vert: var(--nubi-violet);
@@ -716,7 +716,7 @@
    se redisent pas ici). Le bleu ne descend pas sur une surface sombre (3,06 sur
    l'encre) : la nuit rend le néon, exactement comme la liste globale. */
 .nubi-jour :is([class~="text-ivoire"], [class~="text-blanc"]) {
-  --nubi-or: var(--nubi-bleu);
+  --nubi-or: var(--nubi-accent-jour);
   --nubi-plaque: var(--nubi-violet);
   --nubi-lumiere: var(--nubi-argent-profond);
   --nubi-vert: var(--nubi-violet);
@@ -1585,7 +1585,7 @@ body:has(main.nubi-table)::selection {
      VALEUR, jamais un rôle — elle ne bascule avec aucune surface. Le rôle qui
      l'emploie s'appelle `or` ; depuis le 2026-10-30 cette valeur est le violet
      du logo (#8b17d4). */
-  --color-bleu: var(--nubi-bleu);
+  --color-accent-jour: var(--nubi-accent-jour);
   --color-nuit: var(--nubi-nuit);
   --color-nuit-profond: var(--nubi-nuit-profond);
 
@@ -1712,11 +1712,11 @@ body {
    s'écrirait « l'experience ». Elle ne peut pas être posée par
    `next/font/local`, qui ne connaît pas `unicode-range`.
 
-   Le nom du jeton reste `--font-revolve` — et donc la classe `font-revolve` —
-   parce que le renommer serait une réécriture de ~80 usages pour un gain
-   nominatif. Ce que la classe rend vraiment se lit dans `--font-display`,
-   pas dans son nom. */
-.font-revolve {
+   La classe s'appelait `font-revolve` ; elle est renommée `font-titre` le
+   2026-11-05, puisqu'elle écrit `--font-display` et non plus Revolve. Le
+   jeton `--font-revolve`, lui, reste : il porte vraiment la face Revolve,
+   servie par `font-enseigne`. */
+.font-titre {
   font-family: var(--font-display);
 }
 
@@ -1731,7 +1731,7 @@ body {
   font-family: var(--font-enseigne);
 }
 
-main.nubi-club .font-revolve {
+main.nubi-club .font-titre {
   font-family: var(--font-enseigne);
 }
 
@@ -2873,7 +2873,7 @@ select:focus-visible {
      2026-10-18, il prend l'accent d'écriture du jour — le violet mesuré
      depuis le 2026-10-30 — et sa densité de trait (30 % / 58 %), non la
      plaque des boutons. */
-  --nubi-or: var(--nubi-bleu);
+  --nubi-or: var(--nubi-accent-jour);
   --nubi-filet-saisie: 30%;
   --nubi-filet-survol: 58%;
   --nubi-lumiere: var(--nubi-ciel-profond);
@@ -4668,8 +4668,8 @@ svg.nubi-glyphe {
 /* 2026-11-05 — La boîte de nuit passe ses titres en Creators, comme le reste
    du site (« utilise creator pour les titres de la boîte aussi »). Restent
    en Revolve : « NUBI AFTER DARK » (le titre du hero) et le mot NUBI seul,
-   qui est la marque (`class="font-revolve"` sans autre classe). */
-.nubi-club .font-revolve:not([class="font-revolve"]):not(.nubi-titre-club .font-revolve) {
+   qui est la marque (`class="font-titre"` sans autre classe). */
+.nubi-club .font-titre:not([class="font-titre"]):not(.nubi-titre-club .font-titre) {
   font-family: var(--font-display);
 }
 
@@ -4682,5 +4682,28 @@ svg.nubi-glyphe {
 
   .nubi-douceur-2 {
     animation-delay: 180ms;
+  }
+}
+
+/* LA RÉSERVE DU BANDEAU, UNE SEULE FOIS (2026-11-05). Le bandeau est fixe :
+   chaque page recalculait à la main ses 88 px (120 avec la barre de soirée),
+   et une page qui l'oubliait glissait son titre dessous. Sa hauteur vit dans
+   `--nubi-haut-chrome`, que l'en-tête met à jour ; une page sans photo sous
+   le bandeau prend `nubi-sous-chrome`, un fronton centré `nubi-sous-chrome-serre`. */
+:root {
+  --nubi-haut-chrome: 88px;
+}
+
+.nubi-sous-chrome {
+  padding-top: calc(var(--nubi-haut-chrome) + 4rem);
+}
+
+.nubi-sous-chrome-serre {
+  padding-top: calc(var(--nubi-haut-chrome) + 2rem);
+}
+
+@media (min-width: 768px) {
+  .nubi-sous-chrome {
+    padding-top: calc(var(--nubi-haut-chrome) + 6rem);
   }
 }

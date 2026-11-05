@@ -1,6 +1,7 @@
 "use client";
 
 
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { HeroClair } from "../components/hero-clair";
 import { Eyebrow } from "../components/nubi-ui";
@@ -59,7 +60,16 @@ import { findSectionIn, useCarte } from "./use-carte";
 /* Trois rubriques (2026-11-05) : la section « La table » de la base est
    partagée par familles — la cuisine, la mer et le partage — et les
    cocktails gardent la leur. */
-const FAMILLES_DE_LA_MER = ["Fruits de mer", "À partager"];
+/* La comparaison ignore la casse, les accents et les espaces : une famille
+   retapée dans la console (« a partager », « Fruits de Mer ») reste du côté
+   de la mer. Les mots-clés, et non les libellés exacts, décident. */
+const sansAccents = (texte: string) =>
+  texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const MOTS_DE_LA_MER = ["fruits de mer", "partag", "plateau", "calamar", "poisson", "crevette"];
+const estDeLaMer = (famille: string) => {
+  const mot = sansAccents(famille);
+  return mot !== "" && MOTS_DE_LA_MER.some((cle) => mot.includes(cle));
+};
 
 const reperes = [
   { number: "01", title: "La cuisine", label: "Braisés, grillades, pizzas et bowls, cuisinés chaque soir.", href: "#cuisine" },
@@ -72,8 +82,8 @@ export default function CartePage() {
   const cocktails = findSectionIn(sections, "cocktails");
   const table = findSectionIn(sections, "la-table");
   const famille = (item: { categoryLabel?: string; category?: string }) => item.categoryLabel || item.category || "";
-  const cuisine = table ? table.items.filter((item) => !FAMILLES_DE_LA_MER.includes(famille(item))) : [];
-  const partage = table ? table.items.filter((item) => FAMILLES_DE_LA_MER.includes(famille(item))) : [];
+  const cuisine = table ? table.items.filter((item) => !estDeLaMer(famille(item))) : [];
+  const partage = table ? table.items.filter((item) => estDeLaMer(famille(item))) : [];
 
   /* Les fiches de « Toutes les rubriques » suivent les trois rubriques de la
      page, pas les deux sections de la base : « La table » y est partagée en
@@ -103,17 +113,16 @@ export default function CartePage() {
       <section className="mx-auto w-full max-w-[1400px] px-6 py-20 md:px-12 md:py-28">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="relative min-h-[360px] overflow-hidden border border-black/10 lg:col-span-6">
-            <img
+            <Image fill sizes="(min-width: 1024px) 50vw, 100vw"
               src={NUBI_IMAGES.tablePartageTroisAges}
               alt="Une tablée qui partage les plats au centre de la table, au NUBI"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="object-cover"
             />
           </div>
 
           <div className="flex flex-col justify-center lg:col-span-6">
             <Eyebrow>01 / La table</Eyebrow>
-            <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
+            <h2 className="mt-4 font-titre uppercase leading-[0.95] text-encre">
               À partager, <span className="text-or">sans compter.</span>
             </h2>
             <p className="mt-5 max-w-lg text-encre/70">
@@ -127,7 +136,7 @@ export default function CartePage() {
                   <a href={repere.href} className="group grid grid-cols-[3rem_1fr_auto] items-start gap-4 py-5">
                     <span className="text-[13px] tracking-[0.2em] text-or">{repere.number}</span>
                     <span>
-                      <span className="block font-revolve uppercase text-encre transition-colors group-hover:text-or">
+                      <span className="block font-titre uppercase text-encre transition-colors group-hover:text-or">
                         {repere.title}
                       </span>
                       <span className="mt-1 block text-encre/70">{repere.label}</span>
@@ -180,7 +189,7 @@ export default function CartePage() {
                 <Etiquette>{rubrique.count} références</Etiquette>
               </div>
 
-              <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+              <h3 className="mt-6 font-titre text-2xl leading-tight tracking-[-0.01em] text-encre">
                 {rubrique.title}
               </h3>
 

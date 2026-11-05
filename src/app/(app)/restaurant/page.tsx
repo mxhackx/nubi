@@ -23,8 +23,7 @@ import { PageHero } from "../components/nubi-ui";
    règle `surInscription` ouvrent le formulaire dans la section
    « Inscription ». Rien n'a été supprimé du disque.
 
-   L'ancienne page en quatre temps est gardée telle quelle :
-   `page.tsx.avant-depouillement-29-10`.
+   L'ancienne page en quatre temps se retrouve dans l'historique git.
 ========================================================= */
 
 export default function RestaurantPage() {

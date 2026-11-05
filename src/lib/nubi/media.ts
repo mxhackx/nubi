@@ -120,6 +120,12 @@ export const NUBI_VIDEO_HERO_AFFICHE = "/images/hero-pre-opening-affiche.webp";
 /** Le clip du fronton, ou `null` sur la photographie. */
 export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN;
 
+/* La même vidéo pour les téléphones (2026-11-05) : 640 px de large, sans
+   piste son, 1,3 Mo contre 3,1. Elle n'est servie qu'avec la vidéo de
+   pré-ouverture : si le fronton change de clip, elle se tait. */
+export const NUBI_VIDEO_HERO_MOBILE: string | null =
+  NUBI_VIDEO_HERO === NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN ? "/videos/hero-pre-opening-mobile.mp4" : null;
+
 /** Le clip de la piste, lu DANS la section de `/club` par le bouton central.
     CHANGÉ LE 2026-10-28 — brief « utilise ca pour la video de la page de la
     boite » : le reel « Des moments qui comptent… » (@nubi.bar) le remplace,

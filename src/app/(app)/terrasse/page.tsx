@@ -218,7 +218,7 @@ export default function TerrassePage() {
                   <span className="text-sm font-medium tabular-nums text-encre">{moment.heure}</span>
                 </div>
 
-                <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                <h3 className="mt-6 font-titre text-2xl leading-tight tracking-[-0.01em] text-encre">
                   {moment.title}
                 </h3>
 

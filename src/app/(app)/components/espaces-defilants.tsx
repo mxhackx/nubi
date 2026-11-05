@@ -115,7 +115,7 @@ export function EspacesDefilants({ espaces }: { espaces: Espace[] }) {
                   {espace.subtitle}
                 </span>
 
-                <h3 className="mt-4 font-revolve text-[min(clamp(2.4rem,5.6vw,5rem),var(--nubi-plainte))] leading-[0.88] tracking-[-0.02em] text-blanc">
+                <h3 className="mt-4 font-titre text-[min(clamp(2.4rem,5.6vw,5rem),var(--nubi-plainte))] leading-[0.88] tracking-[-0.02em] text-blanc">
                   {espace.title}
                 </h3>
 

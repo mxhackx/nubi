@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
@@ -135,7 +136,7 @@ export function enMarque(texte: ReactNode): ReactNode {
     .split(/(NUBI)/g)
     .map((partie, index) =>
       partie === "NUBI" ? (
-        <span key={index} className="font-revolve">
+        <span key={index} className="font-titre">
           NUBI
         </span>
       ) : (
@@ -158,7 +159,7 @@ export function Eyebrow({
     or: "text-or",
     lumiere: "text-or",
     rouge: "text-or",
-    ivoire: "text-ivoire/60",
+    ivoire: "text-ivoire/70",
   };
 
   return (
@@ -182,7 +183,7 @@ export function Display({
   as?: "h1" | "h2" | "h3";
 }) {
   return (
-    <Tag className={`font-revolve uppercase leading-[0.95] text-ivoire ${className}`}>
+    <Tag className={`font-titre uppercase leading-[0.95] text-ivoire ${className}`}>
       {children}
     </Tag>
   );
@@ -313,7 +314,11 @@ export function PageHero({
   ctaHref,
   footer,
   plein = false,
+  compact = false,
 }: {
+  /* Un fronton plus court (2026-11-05 : la page contact), qui laisse voir
+     le début de la page sous la photo. */
+  compact?: boolean;
   /* Toute la hauteur de l'écran (2026-11-05 : le restaurant gastronomique). */
   plein?: boolean;
   image: string;
@@ -334,18 +339,19 @@ export function PageHero({
      entière, un voile uniforme, le texte blanc centré. Aucun dégradé, et la
      photo s'arrête net sur le blanc de la page. */
   const porteLeFronton = porteeSurFronton(usePathname()) !== null;
+  const hauteur = plein ? "min-h-dvh" : compact ? "min-h-[64vh]" : "min-h-[88vh]";
 
   return (
     <section
       {...(porteLeFronton ? { "data-nubi-chrome": "fronton" } : {})}
-      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire ${plein ? "min-h-dvh" : "min-h-[88vh]"}`}
+      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire ${hauteur}`}
     >
-      <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      <Image fill sizes="100vw" priority src={image} alt={alt} className="object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
-      <div className={`relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-20 pt-[120px] text-center md:px-12 ${plein ? "min-h-dvh" : "min-h-[88vh]"}`}>
+      <div className={`relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-20 pt-[120px] text-center md:px-12 ${hauteur}`}>
         <Eyebrow tone="ivoire" className="justify-center [&_span]:text-ivoire/80">{eyebrow}</Eyebrow>
-        <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
+        <h1 className="mt-5 font-titre uppercase tracking-[0.06em] text-ivoire">
           {title}
           {accent && (
             <>
@@ -433,7 +439,7 @@ export function SectionHeading({
   return (
     <div className={centre ? `text-center ${className}` : className}>
       {eyebrow && <Eyebrow className={centre ? "justify-center" : ""}>{eyebrow}</Eyebrow>}
-      <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-ivoire">
+      <h2 className="mt-4 font-titre uppercase leading-[0.95] text-ivoire">
         {title}
         {accent && (
           <>
@@ -553,7 +559,7 @@ export function ReserveBanner({
         </Display>
 
         {lead && (
-          <p className="mx-auto mt-8 max-w-xl text-base leading-8 text-ivoire/60">
+          <p className="mx-auto mt-8 max-w-xl text-base leading-8 text-ivoire/70">
             {enMarque(lead)}
           </p>
         )}

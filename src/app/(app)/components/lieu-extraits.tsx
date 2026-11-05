@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -191,7 +192,7 @@ function CarteDeCarte({
         </p>
 
         <div className="mt-3 flex items-baseline justify-between gap-4">
-          <h3 className="font-revolve text-[min(1.6rem,var(--nubi-plainte))] leading-[1.05] tracking-[-0.01em] text-ivoire">
+          <h3 className="font-titre text-[min(1.6rem,var(--nubi-plainte))] leading-[1.05] tracking-[-0.01em] text-ivoire">
             {item.name}
           </h3>
         </div>
@@ -332,11 +333,11 @@ export function RendezVousDuLieu({
             >
               <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[340px]">
                 {item.image?.url && (
-                  <img
+                  <Image fill sizes="(min-width: 768px) 33vw, 100vw"
                     src={item.image.url}
                     alt={item.image.alt ?? item.title}
                     className="
-                      absolute inset-0 h-full w-full object-cover
+                      object-cover
                       transition-transform duration-700
                       group-hover:scale-[1.03]
                     "
@@ -352,13 +353,13 @@ export function RendezVousDuLieu({
                     </p>
 
                     {item.category && (
-                      <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/50">
+                      <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/65">
                         {item.category}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-6 font-revolve text-[min(clamp(1.9rem,4vw,2.9rem),var(--nubi-plainte))] leading-[0.95] text-ivoire">
+                  <h3 className="mt-6 font-titre text-[min(clamp(1.9rem,4vw,2.9rem),var(--nubi-plainte))] leading-[0.95] text-ivoire">
                     {item.title}
                   </h3>
 
@@ -450,7 +451,7 @@ export function RendezVousDuLieu({
                 {dateDuRendezVous(item)}
               </p>
 
-              <h3 className="mt-2 font-revolve text-2xl leading-tight text-ivoire">
+              <h3 className="mt-2 font-titre text-2xl leading-tight text-ivoire">
                 {item.title}
               </h3>
 
@@ -511,7 +512,7 @@ export function FaitsDuRendezVous({
     <section className="nubi-shell py-16">
       <div className="grid divide-y divide-ivoire/10 border border-ivoire/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-6">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
             Date
           </p>
 
@@ -523,7 +524,7 @@ export function FaitsDuRendezVous({
         </div>
 
         <div className="p-6">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
             Horaires
           </p>
 
@@ -534,7 +535,7 @@ export function FaitsDuRendezVous({
               {time}
 
               {duration && (
-                <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                   {duration} de rendez-vous
                 </span>
               )}
@@ -543,7 +544,7 @@ export function FaitsDuRendezVous({
         </div>
 
         <div className="p-6">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
             Lieu
           </p>
 

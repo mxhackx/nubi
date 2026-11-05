@@ -213,7 +213,7 @@ export function SelectionTray() {
             </span>
           </span>
 
-          <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+          <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/70">
             {open ? "Réduire" : "Voir"}
           </span>
         </button>
@@ -238,7 +238,7 @@ export function SelectionTray() {
               <button
                 type="button"
                 onClick={clear}
-                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-300 hover:text-rouge-clair"
+                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors duration-300 hover:text-rouge-clair"
               >
                 <X size={12} />
                 Vider

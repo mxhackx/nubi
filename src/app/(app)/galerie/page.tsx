@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -39,7 +40,7 @@ import {
    Les ronds d'Instagram deviennent des carrés : la loi des arrondis
    (2 px au plus) tient.
 
-   Les versions précédentes restent à côté (`page.tsx.avant-…-04-11`).
+   Les versions précédentes se retrouvent dans l'historique git.
 ========================================================= */
 
 const VIOLET = "#8b17d4";
@@ -298,7 +299,7 @@ export default function GaleriePage() {
                 className="absolute inset-0 block h-full w-full"
                 aria-label={`Ouvrir : ${photo.legende}`}
               >
-                <img src={photo.src} alt={photo.legende} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <Image fill sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" src={photo.src} alt={photo.legende} className="object-cover" />
                 <span
                   className="absolute inset-0 flex items-end p-3 text-left text-xs font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:text-sm"
                   style={{ backgroundColor: `${BRUN}99` }}

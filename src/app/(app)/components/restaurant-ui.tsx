@@ -382,6 +382,11 @@ export function Header() {
 
   const bandeDeSoiree = soiree !== null && !soireeFermee;
 
+  /* La hauteur réelle du chrome, pour `nubi-sous-chrome` (globals.css). */
+  useEffect(() => {
+    document.documentElement.style.setProperty("--nubi-haut-chrome", bandeDeSoiree ? "120px" : "88px");
+  }, [bandeDeSoiree]);
+
   function fermerBandeDeSoiree() {
     setSoireeFermee(true);
 
@@ -761,7 +766,7 @@ export function Header() {
                     <div className="px-4 pb-3 pt-3">
 
                       <span className="text-[10px] uppercase tracking-[0.3em] text-metal">
-                        Les univers <span className="font-revolve">NUBI</span>
+                        Les univers <span className="font-titre">NUBI</span>
                       </span>
 
                     </div>
@@ -1268,7 +1273,7 @@ export function Footer() {
   const corps = nuit ? "text-white/75" : "text-encre/70";
   const fort = nuit ? "text-white/95" : "text-encre";
   const faible = nuit ? "text-white/30" : "text-encre/30";
-  const muet = nuit ? "text-white/60" : "text-encre/55";
+  const muet = nuit ? "text-white/60" : "text-encre/70";
   const survol = nuit ? "hover:text-white" : "hover:text-encre";
   const marque = nuit ? "brightness-0 invert" : "brightness-0";
 
@@ -1490,7 +1495,7 @@ export function Footer() {
               className={`h-5 w-5 shrink-0 ${nuit ? "text-white/80" : "text-encre/80"}`}
             />
             <span className="text-balance">
-              © 2026 <span className={`font-revolve ${fort}`}>NUBI</span> Bar & Restaurant. Tous droits réservés.
+              © 2026 <span className={`font-titre ${fort}`}>NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>
           </div>
 

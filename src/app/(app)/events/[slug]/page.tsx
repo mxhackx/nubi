@@ -62,7 +62,7 @@ function EventError({ message }: { message: string }) {
   return (
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <section className="nubi-shell py-24">
-        <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+        <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/70">
           {message}
         </p>
       </section>
@@ -133,11 +133,11 @@ export default function EventPage({
         <section className="nubi-shell py-24">
           <Eyebrow className="mb-8">À la une</Eyebrow>
 
-          <h1 className="font-revolve text-[min(clamp(2.6rem,7vw,5.5rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
+          <h1 className="font-titre text-[min(clamp(2.6rem,7vw,5.5rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
             Ce rendez-vous est <span className="text-or">passé.</span>
           </h1>
 
-          <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/50">
+          <p className="mt-6 max-w-md text-sm leading-7 text-ivoire/65">
             Cette actualité n&apos;est plus publiée. Tous les rendez-vous du
             NUBI restent visibles sur la page à la une.
           </p>
@@ -255,7 +255,7 @@ export default function EventPage({
               Le moment
             </Eyebrow>
 
-            <p className="text-sm leading-7 text-ivoire/50">
+            <p className="text-sm leading-7 text-ivoire/65">
               {event.description[0]}
             </p>
           </div>
@@ -267,7 +267,7 @@ export default function EventPage({
               L&apos;ambiance
             </Eyebrow>
 
-            <p className="text-sm leading-7 text-ivoire/50">
+            <p className="text-sm leading-7 text-ivoire/65">
               {event.description[1]}
             </p>
 
@@ -292,7 +292,7 @@ export default function EventPage({
             {event.description.slice(2).map((paragraph) => (
               <p
                 key={paragraph}
-                className="text-sm leading-7 text-ivoire/50"
+                className="text-sm leading-7 text-ivoire/65"
               >
                 {paragraph}
               </p>
@@ -336,7 +336,7 @@ export default function EventPage({
                 {event.spaceName}
               </Display>
 
-              <p className="mt-6 text-sm leading-7 text-ivoire/50">
+              <p className="mt-6 text-sm leading-7 text-ivoire/65">
                 {event.spaceDescription}
               </p>
 
@@ -403,13 +403,13 @@ export default function EventPage({
 
             {porteInscription ? (
               <>
-                <h2 className="mt-6 font-revolve text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
+                <h2 className="mt-6 font-titre text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
                   Posez
                   <br />
                   <span className="text-or">un nom.</span>
                 </h2>
 
-                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/70">
                   Un nom, un numéro et le nombre de convives suffisent à tenir
                   la table. Le formulaire est une page à part, ouverte depuis
                   ici.
@@ -438,13 +438,13 @@ export default function EventPage({
               </>
             ) : (
               <>
-                <h2 className="mt-6 font-revolve text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
+                <h2 className="mt-6 font-titre text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
                   La table
                   <br />
                   <span className="text-or">est prise.</span>
                 </h2>
 
-                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/60">
+                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/70">
                   Ce rendez-vous a reçu autant de noms qu&apos;il avait de
                   places. Les autres soirées du lieu se lisent juste au-dessus.
                 </p>
@@ -461,10 +461,10 @@ export default function EventPage({
               href={`/events/${previousEvent.slug}`}
               className="group flex min-w-0 items-center gap-4"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0 text-ivoire/60 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-or" />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-ivoire/70 transition-all duration-500 group-hover:-translate-x-1 group-hover:text-or" />
 
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/70">
                   Précédent
                 </p>
 
@@ -476,7 +476,7 @@ export default function EventPage({
 
             <Link
               href="/events"
-              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors hover:text-or sm:flex"
+              className="hidden items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:text-or sm:flex"
             >
               Tous les événements
             </Link>
@@ -486,7 +486,7 @@ export default function EventPage({
               className="group flex min-w-0 items-center gap-4 text-right"
             >
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-ivoire/70">
                   Suivant
                 </p>
 
@@ -495,7 +495,7 @@ export default function EventPage({
                 </Display>
               </div>
 
-              <ArrowRight className="h-4 w-4 shrink-0 text-ivoire/60 transition-all duration-500 group-hover:translate-x-1 group-hover:text-or" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-ivoire/70 transition-all duration-500 group-hover:translate-x-1 group-hover:text-or" />
             </Link>
           </div>
         </section>

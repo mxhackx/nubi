@@ -17,11 +17,11 @@ export function CarteIntrovable({
         <div className="nubi-shell">
           <Eyebrow className="mb-8">La carte</Eyebrow>
 
-          <h1 className="font-revolve text-[min(clamp(3rem,8vw,7rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em] text-ivoire">
+          <h1 className="font-titre text-[min(clamp(3rem,8vw,7rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em] text-ivoire">
             {title} <span className="text-or">{accent}</span>
           </h1>
 
-          <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/50">{lead}</p>
+          <p className="mt-8 max-w-md text-sm leading-7 text-ivoire/65">{lead}</p>
 
           <Cta href="/carte" variant="outline" className="mt-12">
             Voir la carte

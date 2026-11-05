@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
@@ -354,7 +355,7 @@ export default function NubiNightPage() {
                 <StrangeWord
                   color={COLORS.or}
                   rotate={-2}
-                  className="font-revolve text-[clamp(5.5rem,18vw,17rem)] leading-[0.72] tracking-[-0.04em]"
+                  className="font-titre text-[clamp(5.5rem,18vw,17rem)] leading-[0.72] tracking-[-0.04em]"
                 >
                   NUBI
                 </StrangeWord>
@@ -365,7 +366,7 @@ export default function NubiNightPage() {
                   color={COLORS.lumiere}
                   outline
                   rotate={2}
-                  className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
+                  className="font-titre text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
                 >
                   {/* RANGÉE RENDUE LE 2026-10-28 (« met NUBI AFTER DARK au lieu
                       de NUBI TOMBÉE DE NUIT »). Le mot de la marque reste chef,
@@ -379,7 +380,7 @@ export default function NubiNightPage() {
                 <StrangeWord
                   color={COLORS.ivoireEteint}
                   rotate={-1}
-                  className="font-revolve text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
+                  className="font-titre text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
                 >
                   DARK
                 </StrangeWord>
@@ -397,7 +398,7 @@ export default function NubiNightPage() {
               transition={{ delay: 0.5 }}
               className="mt-12 flex max-w-[750px] flex-col gap-7 md:flex-row md:items-end"
             >
-              <p className="max-w-[500px] text-sm leading-7 text-ivoire/60 md:text-base">
+              <p className="max-w-[500px] text-sm leading-7 text-ivoire/70 md:text-base">
                 Un lieu où la cuisine, les cocktails, la musique et les nuits
                 de Cotonou se rencontrent.
               </p>
@@ -415,7 +416,7 @@ export default function NubiNightPage() {
 
         {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
         <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
-          <ArrowDown className="text-ivoire/60" />
+          <ArrowDown className="text-ivoire/70" />
         </div>
       </section>
 
@@ -446,8 +447,8 @@ export default function NubiNightPage() {
             </div>
 
             <div>
-              <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                <span className="font-revolve">NUBI</span> est un espace où
+              <p className="max-w-[850px] font-titre text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
+                <span className="font-titre">NUBI</span> est un espace où
                 l&apos;on vient manger, boire, danser, rencontrer et surtout{" "}
                 <span className="text-lumiere">vivre la nuit.</span>
               </p>
@@ -497,7 +498,7 @@ export default function NubiNightPage() {
 
             <div className="max-w-[350px]">
               {sections[0]?.intro ? (
-                <p className="text-sm leading-7 text-ivoire/50">
+                <p className="text-sm leading-7 text-ivoire/65">
                   {sections[0].intro}
                 </p>
               ) : null}
@@ -564,14 +565,14 @@ export default function NubiNightPage() {
                       </div>
 
                       <div className="absolute bottom-5 left-5 right-5">
-                        <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
+                        <h3 className="font-titre text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
                           {item.name}
                         </h3>
                       </div>
                     </div>
 
                     <div className="p-6">
-                      <p className="min-h-[75px] text-sm leading-7 text-ivoire/50">
+                      <p className="min-h-[75px] text-sm leading-7 text-ivoire/65">
                         {item.description}
                       </p>
 
@@ -607,11 +608,11 @@ export default function NubiNightPage() {
             jusqu'au bout, puisque le clip d'ambiance n'avait qu'une piste
             vidéo. Aucun `muted` n'est ajouté ici : la lecture est déclenchée
             par le clic, donc le geste autorise le son. */}
-        <img
+        <Image fill sizes="100vw"
           src={NUBI_IMAGES.salleLumiereBleue}
           alt=""
           className={`
-            absolute inset-0 h-full w-full object-cover
+            object-cover
             transition-opacity duration-700
             ${pisteEnLecture ? "opacity-0" : "opacity-100"}
           `}
@@ -696,8 +697,8 @@ export default function NubiNightPage() {
                 LA<span className="text-lumiere"> NUIT.</span>
               </Display>
 
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                <span className="font-revolve">NUBI</span> / Cotonou
+              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
+                <span className="font-titre">NUBI</span> / Cotonou
               </span>
             </div>
           </div>
@@ -724,7 +725,7 @@ export default function NubiNightPage() {
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram NUBI"
-              className="text-ivoire/60 transition-colors duration-500 hover:text-or"
+              className="text-ivoire/70 transition-colors duration-500 hover:text-or"
             >
               <Instagram size={35} />
             </a>
@@ -789,7 +790,7 @@ export default function NubiNightPage() {
               <p className="mb-8 max-w-[450px] text-sm leading-7 text-ivoire/70">
                 Une table, un groupe, une soirée. Les nuits s&apos;annoncent à
                 l&apos;agenda : choisissez la vôtre et venez vivre{" "}
-                <span className="font-revolve">NUBI</span>.
+                <span className="font-titre">NUBI</span>.
               </p>
 
               {/* La page garde sa porte de nuit — l'agenda des soirées.
@@ -847,12 +848,12 @@ export default function NubiNightPage() {
                 <MapPin size={30} />
               </div>
 
-              <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-ivoire">
+              <h3 className="font-titre text-3xl leading-none tracking-[-0.02em] text-ivoire">
                 Cotonou
               </h3>
 
-              <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/50">
-                Retrouvez <span className="font-revolve">NUBI</span> à{" "}
+              <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/65">
+                Retrouvez <span className="font-titre">NUBI</span> à{" "}
                 {CONTACT.address.district}, {CONTACT.address.street}, pour vos
                 soirées, dîners et événements.
               </p>

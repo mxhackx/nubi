@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -43,7 +44,7 @@ export default function DishView({
           <>
             <Link
               href={`/carte/${section.slug}`}
-              className="text-ivoire/60 transition-colors duration-300 hover:text-or"
+              className="text-ivoire/70 transition-colors duration-300 hover:text-or"
             >
               ← {section.title}
             </Link>
@@ -62,7 +63,7 @@ export default function DishView({
           <div className="nubi-shell grid gap-12 md:grid-cols-[0.35fr_1fr]">
             <Eyebrow>À propos du plat</Eyebrow>
 
-            <p className="font-revolve text-[min(clamp(1.8rem,3.6vw,3.4rem),var(--nubi-plainte))] leading-[1.18] tracking-[-0.02em] text-ivoire/85">
+            <p className="font-titre text-[min(clamp(1.8rem,3.6vw,3.4rem),var(--nubi-plainte))] leading-[1.18] tracking-[-0.02em] text-ivoire/85">
               {item.details}
             </p>
           </div>
@@ -83,7 +84,7 @@ export default function DishView({
           <div>
             <Eyebrow>Le détail</Eyebrow>
 
-            <h2 className="mt-6 font-revolve text-[min(clamp(2.6rem,5.5vw,4.6rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
+            <h2 className="mt-6 font-titre text-[min(clamp(2.6rem,5.5vw,4.6rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
               Dans
               <br />
               l&#39;assiette.
@@ -93,7 +94,7 @@ export default function DishView({
           <div className="border-t border-ivoire/10">
             {item.ingredients && item.ingredients.length > 0 && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/70">
                   Ingrédients
                 </p>
 
@@ -113,11 +114,11 @@ export default function DishView({
 
             {item.preparation && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/70">
                   Préparation
                 </p>
 
-                <p className="max-w-xl text-sm leading-7 text-ivoire/55">
+                <p className="max-w-xl text-sm leading-7 text-ivoire/70">
                   {item.preparation}
                 </p>
               </div>
@@ -125,11 +126,11 @@ export default function DishView({
 
             {item.note && (
               <div className="grid gap-5 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/70">
                   À savoir
                 </p>
 
-                <p className="max-w-xl text-sm leading-7 text-ivoire/55">
+                <p className="max-w-xl text-sm leading-7 text-ivoire/70">
                   {item.note}
                 </p>
               </div>
@@ -147,11 +148,11 @@ export default function DishView({
           <div>
             <Eyebrow>Votre sélection</Eyebrow>
 
-            <h3 className="mt-4 font-revolve text-4xl leading-none text-ivoire">
+            <h3 className="mt-4 font-titre text-4xl leading-none text-ivoire">
               {item.name}
             </h3>
 
-            <p className="mt-3 text-sm text-ivoire/60">
+            <p className="mt-3 text-sm text-ivoire/70">
               Prix indiqué sur la carte remise en salle
             </p>
           </div>
@@ -174,14 +175,14 @@ export default function DishView({
             <div>
               <Eyebrow>Continuer</Eyebrow>
 
-              <h2 className="mt-5 font-revolve text-[min(clamp(2.4rem,5.5vw,4.5rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
+              <h2 className="mt-5 font-titre text-[min(clamp(2.4rem,5.5vw,4.5rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
                 Sur la carte.
               </h2>
             </div>
 
             <Link
               href="/carte"
-              className="hidden items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/50 transition-colors duration-500 hover:text-or sm:inline-flex"
+              className="hidden items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/65 transition-colors duration-500 hover:text-or sm:inline-flex"
             >
               Toute la carte
               <ArrowRight size={13} />
@@ -214,11 +215,10 @@ export default function DishView({
                       était la limite, pas le voile. En ivoire, la même écriture
                       passe à 18,4 et 6,96 sur ce liseré court, et le tiers
                       supérieur de la photo n'est plus voilé. */}
-                <img
+                <Image fill sizes="(min-width: 768px) 33vw, 100vw"
                   src={neighbour.image}
                   alt={neighbour.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
+                  className="object-cover transition duration-1000 group-hover:scale-[1.045]"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-noir via-noir/95 to-transparent" />
@@ -231,11 +231,11 @@ export default function DishView({
                   </span>
 
                   <div>
-                    <h3 className="font-revolve text-3xl leading-none text-ivoire md:text-4xl">
+                    <h3 className="font-titre text-3xl leading-none text-ivoire md:text-4xl">
                       {neighbour.name}
                     </h3>
 
-                    <p className="mt-3 max-w-sm text-[11px] leading-5 text-ivoire/60">
+                    <p className="mt-3 max-w-sm text-[11px] leading-5 text-ivoire/70">
                       {neighbour.description}
                     </p>
                   </div>

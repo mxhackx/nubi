@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CONTACT } from "@/lib/nubi/brand";
@@ -36,11 +37,11 @@ export function Page404({ isole = false }: { isole?: boolean }) {
         <Grain />
       )}
 
-      <img
+      <Image fill sizes="100vw"
         src={NUBI_IMAGES.facadeNuit2}
         alt=""
         aria-hidden="true"
-        className="nubi-ampleur absolute inset-0 h-full w-full object-cover opacity-20 saturate-[0.6]"
+        className="nubi-ampleur object-cover opacity-20 saturate-[0.6]"
       />
 
       {/* Deux voiles, pas un : la façade reste une présence, pas un fond
@@ -62,7 +63,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
           <Link
             href="/"
             aria-label="Retour à l'accueil"
-            className="font-revolve text-[13px] tracking-[0.34em] text-ivoire transition-colors duration-500 hover:text-or"
+            className="font-titre text-[13px] tracking-[0.34em] text-ivoire transition-colors duration-500 hover:text-or"
           >
             NUBI
           </Link>
@@ -77,7 +78,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
 
           {/* Le chiffre s'allume comme l'enseigne du lieu et, seule
               différence avec la première venue, il reste allumé. */}
-          <p className="nubi-enseigne mt-10 font-revolve text-[clamp(6rem,18vw,13rem)] leading-[0.82] tracking-[-0.03em] text-metal">
+          <p className="nubi-enseigne mt-10 font-titre text-[clamp(6rem,18vw,13rem)] leading-[0.82] tracking-[-0.03em] text-metal">
             404
           </p>
 
@@ -89,10 +90,10 @@ export function Page404({ isole = false }: { isole?: boolean }) {
             <span className="text-or nubi-accent-titre">n&apos;existe pas.</span>
           </Display>
 
-          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/60">
+          <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/70">
             La page que vous cherchez semble avoir quitté la salle. Revenez à
             l&apos;accueil, ou découvrez ce que{" "}
-            <span className="font-revolve">NUBI</span> vous réserve.
+            <span className="font-titre">NUBI</span> vous réserve.
           </p>
 
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -123,14 +124,14 @@ export function Page404({ isole = false }: { isole?: boolean }) {
                   />
                 </span>
 
-                <span className="mt-2 block text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+                <span className="mt-2 block text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
                   {porte.note}
                 </span>
               </Link>
             ))}
           </nav>
 
-          <p className="mt-12 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="mt-12 text-[9px] uppercase tracking-[0.25em] text-ivoire/70">
             <a
               href={`tel:${CONTACT.phoneDial}`}
               className="transition-colors duration-500 hover:text-or"

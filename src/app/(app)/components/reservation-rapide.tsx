@@ -89,9 +89,11 @@ export function ReservationRapide() {
 
   /* Changer de page ferme la fenêtre : une porte de côté ne traverse pas
      le lieu. Le visiteur repart du seuil, la bande du haut étant revenue. */
-  useEffect(() => {
+  const [pageVue, setPageVue] = useState(pathname);
+  if (pageVue !== pathname) {
+    setPageVue(pathname);
     setOuverte(false);
-  }, [pathname]);
+  }
 
   /* Pendant que la fenêtre est ouverte, la page ne défile plus derrière :
      deux défilements sous un seul geste se lisent comme un clignotement. */
@@ -209,12 +211,12 @@ export function ReservationRapide() {
                     Réservation rapide
                   </p>
 
-                  <h2 className="mt-3 font-revolve text-2xl leading-tight">
-                    L'essentiel d'abord.
+                  <h2 className="mt-3 font-titre text-2xl leading-tight">
+                    L&apos;essentiel d&apos;abord.
                   </h2>
 
-                  <p className="mt-3 text-xs leading-6 text-ivoire/60">
-                    L'espace, le jour, l'heure et les couverts. Le nom et le
+                  <p className="mt-3 text-xs leading-6 text-ivoire/70">
+                    L&apos;espace, le jour, l&apos;heure et les couverts. Le nom et le
                     téléphone se donnent juste après, sur la page
                     de réservation.
                   </p>
@@ -237,7 +239,7 @@ export function ReservationRapide() {
 
               {/* L'ESPACE : les portes ouvertes, dans l'ordre de visite du lieu. */}
               <div className="mt-8">
-                <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/70">
                   Espace
                 </p>
 
@@ -277,7 +279,7 @@ export function ReservationRapide() {
                 <div>
                   <label
                     htmlFor="resa-rapide-date"
-                    className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60"
+                    className="text-[9px] uppercase tracking-[0.2em] text-ivoire/70"
                   >
                     Date
                   </label>
@@ -293,7 +295,7 @@ export function ReservationRapide() {
                 </div>
 
                 <div>
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/70">
                     Convives
                   </p>
 
@@ -334,14 +336,14 @@ export function ReservationRapide() {
 
               {/* L'HEURE : les créneaux de l'espace choisi, rien d'autre. */}
               <div className="mt-7">
-                <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-ivoire/70">
                   <Clock3 className="h-3.5 w-3.5" />
 
                   Heure
 
                   {!espace && (
                     <span className="normal-case tracking-normal text-ivoire/40">
-                      — à choisir d'abord
+                      — à choisir d&apos;abord
                     </span>
                   )}
                 </p>
@@ -394,14 +396,14 @@ export function ReservationRapide() {
                   d'elle : la plaque garde son libellé, et le visiteur sait
                   d'un coup d'œil ce qu'il n'a pas encore posé. */}
               {manque && (
-                <p className="mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60">
+                <p className="mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/70">
                   {manque}
                 </p>
               )}
 
               {/* Le onzième couvert n'est pas un clic de plus : c'est une
                   autre porte. */}
-              <p className="mt-5 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60">
+              <p className="mt-5 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/70">
                 Plus de {MAX_ONLINE_GUESTS} ?{" "}
                 <Link
                   href="/book?parcours=privatisation"

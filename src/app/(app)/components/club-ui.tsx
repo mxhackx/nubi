@@ -27,7 +27,7 @@ export function Eyebrow({
     or: "text-metal",
     lumiere: "text-lumiere",
     rouge: "text-rouge",
-    ivoire: "text-ivoire/60",
+    ivoire: "text-ivoire/70",
   };
 
   /* LE TIRET EST RETIRÉ — ORDRE DU 2026-10-28 (« retire les tirets quadratins »,
@@ -61,7 +61,7 @@ export function Display({
 }) {
   return (
     <Tag
-      className={`font-revolve leading-[0.86] tracking-[-0.02em] text-ivoire ${className}`}
+      className={`font-titre leading-[0.86] tracking-[-0.02em] text-ivoire ${className}`}
     >
       {children}
     </Tag>
@@ -129,7 +129,7 @@ export function SectionHeading({
 
              LOI DU 2026-10-22 : le titre rogne (88 → 66 px à 1440), le propos
              monte (14/28 → 16/32). Même pas que dans `PageHero`. */
-          className={`mt-7 text-base leading-8 text-ivoire/60 ${
+          className={`mt-7 text-base leading-8 text-ivoire/70 ${
             align === "center" ? "mx-auto max-w-xl" : "max-w-lg"
           }`}
         >

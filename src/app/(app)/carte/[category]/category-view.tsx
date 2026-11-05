@@ -39,7 +39,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
           <>
             <Link
               href="/carte"
-              className="inline-flex items-center gap-3 text-ivoire/60 transition-colors duration-300 hover:text-or"
+              className="inline-flex items-center gap-3 text-ivoire/70 transition-colors duration-300 hover:text-or"
             >
               <ArrowLeft size={13} />
               Toute la carte
@@ -93,11 +93,11 @@ export default function CarteCategoryView({ category }: { category: string }) {
                       </span>
 
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-5 pt-14">
-                        <h2 className="font-revolve text-2xl leading-tight text-ivoire">
+                        <h2 className="font-titre text-2xl leading-tight text-ivoire">
                           {item.name}
                         </h2>
 
-                        <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-ivoire/50">
+                        <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-ivoire/65">
                           {item.description}
                         </p>
 
@@ -131,12 +131,12 @@ export default function CarteCategoryView({ category }: { category: string }) {
 
             <Link
               href={`/carte/${nextSection.slug}`}
-              className="font-revolve text-3xl leading-none text-ivoire transition-colors duration-500 hover:text-or md:text-4xl"
+              className="font-titre text-3xl leading-none text-ivoire transition-colors duration-500 hover:text-or md:text-4xl"
             >
               {nextSection.title}
             </Link>
 
-            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
               {nextSection.subtitle}
             </p>
           </div>

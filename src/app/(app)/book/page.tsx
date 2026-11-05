@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -140,7 +141,7 @@ function StepHeading({
       {sub && (
         <p
           className={[
-            "mt-4 max-w-xl text-sm leading-7 text-ivoire/60",
+            "mt-4 max-w-xl text-sm leading-7 text-ivoire/70",
             centered ? "mx-auto" : "",
           ].join(" ")}
         >
@@ -293,6 +294,9 @@ export default function BookPage() {
        d'un rang dans le calendrier. */
     if (toDateKey(date) !== dateClé || date < today) return;
 
+    /* Lecture de l'URL après l'hydratation, voulue (voir plus haut) : le
+       rendu serveur ne connaît pas `window.location`. */
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedDate(date);
     setCalendarDate(new Date(annee, mois - 1, 1));
 
@@ -585,7 +589,7 @@ export default function BookPage() {
           {/* La seule page du site dont le hero est de côté (2026-11-05). */}
           <Eyebrow tone="ivoire" className="[&_span]:text-ivoire/80">{parcours === "privatisation" ? "Privatisation" : "Réservation"}</Eyebrow>
 
-          <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
+          <h1 className="mt-5 font-titre uppercase tracking-[0.06em] text-ivoire">
             {parcours === "privatisation" ? "Le lieu," : "Réservez"}{" "}
             <span>
               {parcours === "privatisation" ? "rien que pour vous." : "votre soirée."}
@@ -653,7 +657,7 @@ export default function BookPage() {
  "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
                           ? "border-encre/40 bg-encre/15 text-encre"
-                          : "border-encre/10 bg-perle text-encre/60",
+                          : "border-encre/10 bg-perle text-encre/70",
                         current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
                     >
@@ -667,7 +671,7 @@ export default function BookPage() {
                     <span
                       className={[
  "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
-                        active ? "text-ivoire/70" : "text-ivoire/60",
+                        active ? "text-ivoire/70" : "text-ivoire/70",
                       ].join(" ")}
                     >
                       {item.label}
@@ -721,7 +725,7 @@ export default function BookPage() {
                     <button
                       type="button"
                       onClick={() => changeMonth(-1)}
-                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/70 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -737,7 +741,7 @@ export default function BookPage() {
                     <button
                       type="button"
                       onClick={() => changeMonth(1)}
-                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/60 transition-colors hover:border-or hover:text-or"
+                      className="flex h-9 w-9 items-center justify-center border border-ivoire/15 text-ivoire/70 transition-colors hover:border-or hover:text-or"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -748,7 +752,7 @@ export default function BookPage() {
                       (day) => (
                         <div
                           key={day}
-                          className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/60"
+                          className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/70"
                         >
                           {day}
                         </div>
@@ -835,7 +839,7 @@ export default function BookPage() {
                           <Icon
                             className={[
  "h-5 w-5",
-                              selected ? "text-current" : "text-ivoire/60",
+                              selected ? "text-current" : "text-ivoire/70",
                             ].join(" ")}
                           />
                         </div>
@@ -850,7 +854,7 @@ export default function BookPage() {
  "mt-3 text-xs leading-6",
                               selected
                                 ? "opacity-70"
-                                : "text-ivoire/60",
+                                : "text-ivoire/70",
                             ].join(" ")}
                           >
                             {space.description}
@@ -866,7 +870,7 @@ export default function BookPage() {
                         <ArrowRight
                           className={[
  "absolute bottom-6 right-6 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1",
-                            selected ? "text-blanc" : "text-ivoire/60",
+                            selected ? "text-blanc" : "text-ivoire/70",
                           ].join(" ")}
                         />
                       </button>
@@ -893,7 +897,7 @@ export default function BookPage() {
                       onClick={() => selectTime(time)}
                       className="nubi-bouton nubi-bouton-fruste group flex items-center justify-center gap-3 px-5 py-5 text-sm"
                     >
-                      <Clock3 className="h-4 w-4 text-ivoire/60 transition-colors group-hover:text-current" />
+                      <Clock3 className="h-4 w-4 text-ivoire/70 transition-colors group-hover:text-current" />
 
                       {time}
                     </button>
@@ -918,11 +922,11 @@ export default function BookPage() {
                       <Users className="h-7 w-7 text-metal" />
                     </div>
 
-                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
+                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/70">
                       Nombre de personnes
                     </p>
 
-                    <p className="mt-2 text-xs text-ivoire/60">
+                    <p className="mt-2 text-xs text-ivoire/70">
                       De 1 à {MAX_ONLINE_GUESTS} personnes en ligne
                     </p>
 
@@ -1006,7 +1010,7 @@ export default function BookPage() {
                   className="max-w-2xl space-y-5"
                 >
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                       Nom complet
                     </label>
 
@@ -1022,7 +1026,7 @@ export default function BookPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                       Numéro de téléphone
                     </label>
 
@@ -1044,17 +1048,17 @@ export default function BookPage() {
                         />
                       </div>
 
-                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivoire/60" />
+                      <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivoire/70" />
                     </div>
 
-                    <p className="mt-2 text-[10px] text-ivoire/60">
+                    <p className="mt-2 text-[10px] text-ivoire/70">
                       Sélectionnez votre pays puis indiquez votre numéro :
                       c&apos;est là que l&apos;équipe vous rappelle.
                     </p>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                       Occasion
                     </label>
 
@@ -1082,7 +1086,7 @@ export default function BookPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/70">
                       Notes
                     </label>
 
@@ -1129,7 +1133,7 @@ export default function BookPage() {
                 <div className="border border-ivoire/15 bg-blanc">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <CalendarDays className="h-4 w-4 text-metal" />
                         Date
                       </span>
@@ -1140,7 +1144,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Building2 className="h-4 w-4 text-metal" />
                         Espace
                       </span>
@@ -1151,7 +1155,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Clock3 className="h-4 w-4 text-metal" />
                         Heure
                       </span>
@@ -1162,7 +1166,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Users className="h-4 w-4 text-metal" />
                         Invités
                       </span>
@@ -1175,16 +1179,16 @@ export default function BookPage() {
 
                   <div className="p-6">
                     {booking ? (
-                      <div className="border border-bleu/30 bg-bleu/[0.06] px-6 py-8 text-center">
-                        <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                      <div className="border border-accent-jour/30 bg-accent-jour/[0.06] px-6 py-8 text-center">
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/70">
                           Référence de votre réservation
                         </p>
 
-                        <p className="mt-4 font-revolve text-[min(clamp(1.5rem,3vw,2rem),var(--nubi-plainte))] leading-none text-bleu">
+                        <p className="mt-4 font-titre text-[min(clamp(1.5rem,3vw,2rem),var(--nubi-plainte))] leading-none text-accent-jour">
                           {booking.reference}
                         </p>
 
-                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/60">
+                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/70">
                           Notez cette référence : l&apos;équipe NUBI vous la
                           demandera au téléphone pour retrouver votre
                           table.
@@ -1193,7 +1197,7 @@ export default function BookPage() {
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
                           <a
                             href={`tel:${CONTACT.phoneDial}`}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
+                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/70 transition-colors hover:text-accent-jour"
                           >
                             Appeler l&apos;équipe
                           </a>
@@ -1201,7 +1205,7 @@ export default function BookPage() {
                           <button
                             type="button"
                             onClick={resetBooking}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
+                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/70 transition-colors hover:text-accent-jour"
                           >
                             Nouvelle réservation
                           </button>
@@ -1228,7 +1232,7 @@ export default function BookPage() {
                           )}
                         </button>
 
-                        <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/60">
+                        <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/70">
                           Votre réservation est enregistrée dès confirmation.
                           La référence NUBI s&apos;affiche ici : notez-la,
                           l&apos;équipe vous la demandera.
@@ -1264,7 +1268,7 @@ export default function BookPage() {
                 type="button"
                 onClick={goBack}
                 className={[
-                  "mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/60 transition-colors hover:text-or",
+                  "mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/70 transition-colors hover:text-or",
                   step === 6 ? "mx-auto justify-center" : "",
                 ].join(" ")}
               >
@@ -1285,11 +1289,11 @@ export default function BookPage() {
               <div className="sticky top-8 space-y-6">
               <div className="border border-ivoire/15 bg-white">
                 <div className="border-b border-ivoire/10 px-6 py-5">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/70">
                     Votre réservation
                   </p>
 
-                  <p className="mt-1 font-revolve text-lg leading-none text-or">
+                  <p className="mt-1 font-titre text-lg leading-none text-or">
                     Récapitulatif
                   </p>
                 </div>
@@ -1300,7 +1304,7 @@ export default function BookPage() {
                       <CalendarDays className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/70">
                           Date
                         </p>
 
@@ -1316,7 +1320,7 @@ export default function BookPage() {
                       <Building2 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/70">
                           Espace
                         </p>
 
@@ -1332,7 +1336,7 @@ export default function BookPage() {
                       <Clock3 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/70">
                           Heure
                         </p>
 
@@ -1348,7 +1352,7 @@ export default function BookPage() {
                       <Users className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/70">
                           Invités
                         </p>
 
@@ -1367,17 +1371,17 @@ export default function BookPage() {
                   privatisation se tient sous le récapitulatif, présente à
                   chaque étape, sans prendre la place du premier. */}
               <div className="relative overflow-hidden border border-ivoire/15 bg-noir">
-                <img
+                <Image fill sizes="(min-width: 1024px) 33vw, 100vw"
                   src={NUBI_IMAGES.nuitTerrasseTables}
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 h-full w-full object-cover opacity-50"
+                  className="object-cover opacity-50"
                 />
                 <div className="nubi-nuit relative p-6 text-ivoire">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/80">
                     Soirée privée
                   </p>
-                  <p className="mt-3 font-revolve text-2xl leading-tight">
+                  <p className="mt-3 font-titre text-2xl leading-tight">
                     Plus de {MAX_ONLINE_GUESTS} convives ?
                   </p>
                   <p className="mt-2 text-xs leading-6 text-ivoire/80">

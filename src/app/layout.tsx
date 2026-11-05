@@ -88,7 +88,7 @@ export const viewport: Viewport = {
    fichier est amputé comme celui de Creators — Revolve dessine l'ASCII et
    compose ses accents ; d'où Poppins en second.
 
-   Le nom de la classe — `font-revolve` — reste : ~80 usages dans 20 fichiers
+   Le nom de la classe — `font-titre` — reste : ~80 usages dans 20 fichiers
    pour un gain purement nominatif. Ce qu'elle rend se lit dans
    `--font-display` (`globals.css`), pas dans son nom. La marque, elle, passe
    par `font-enseigne` — un nom qui dit ce qu'elle sert.
@@ -118,6 +118,8 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      /* Le script de l'ouverture pose `data-nubi-ouverture` avant l'hydratation. */
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${revolve.variable} ${poppins.variable}`}
     >

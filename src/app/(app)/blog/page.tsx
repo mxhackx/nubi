@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -168,7 +169,7 @@ function EventCard({ event }: { event: EventItem }) {
 
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
               <div className="flex items-end gap-2">
-                <span className="font-revolve text-5xl leading-none text-metal">
+                <span className="font-titre text-5xl leading-none text-metal">
                   {event.day}
                 </span>
 
@@ -177,7 +178,7 @@ function EventCard({ event }: { event: EventItem }) {
                 </span>
               </div>
 
-              <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
+              <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/70">
                 {event.categoryLabel}
               </span>
             </div>
@@ -238,10 +239,10 @@ function FeaturedEvent({ event }: { event: EventItem }) {
           href={`/events/${event.slug}`}
           className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]"
         >
-          <img
+          <Image fill sizes="(min-width: 768px) 50vw, 100vw"
             src={event.image}
             alt={event.title}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
           />
 
           <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/70 to-transparent" />
@@ -250,7 +251,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
             <CalendarDays size={16} strokeWidth={1.4} className="text-metal" />
 
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
                 {event.weekday}
               </p>
 
@@ -352,7 +353,7 @@ function EventsSkeleton() {
 function EventsError({ message }: { message: string }) {
   return (
     <section className="nubi-shell py-20 md:py-28">
-      <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+      <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/70">
         {message}
       </p>
     </section>
@@ -427,8 +428,13 @@ export default function EventsPage() {
 
      LOI DU 2026-10-21, conservée : le fronton ne prend pas l'affiche du
      rendez-vous à la une. Une affiche change à chaque publication, tantôt
-     claire tantôt sombre, et l'écriture, elle, reste. */
-  const heroImage = NUBI_IMAGES.nuitIlluminee1;
+     claire tantôt sombre, et l'écriture, elle, reste.
+
+     2026-11-05 — « le hero de la page d'events il faut revoir, surtout
+     l'image ». La façade vide laissait la moitié haute en noir et ne montrait
+     aucune soirée : le fronton prend la piste remplie, une vraie soirée NUBI.
+     Le voile uniforme de `PageHero` garde l'écriture lisible. */
+  const heroImage = NUBI_IMAGES.nuitPisteFoule;
 
   /* LE PROCHAIN SOIR, AU PIED DU FRONTON — la recomposition demandée le
      2026-10-28 (« le hero du blog, propose-moi un autre »).
@@ -500,7 +506,7 @@ export default function EventsPage() {
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <PageHero
         image={heroImage}
-        alt="Le NUBI vu des terrasses à la nuit tombée, façade et bar allumés"
+        alt="La piste remplie devant la façade du NUBI, un soir de fête"
         eyebrow="Événements"
         title="Les rendez-vous"
         accent={<LogoDeMarque />}
@@ -568,7 +574,7 @@ export default function EventsPage() {
                   <span className="text-or">vide</span>
                 </Display>
 
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/60">
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/70">
                   Aucune soirée n&apos;est publiée pour l&apos;instant. La
                   programmation du NUBI se lit aussi sur la page
                   d&apos;accueil et au bandeau du haut.
@@ -584,7 +590,7 @@ export default function EventsPage() {
                     title="À venir"
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/70 sm:block">
                     {aVenir.length} événement
                     {aVenir.length > 1 ? "s" : ""}
                   </span>
@@ -628,7 +634,7 @@ export default function EventsPage() {
                     accent="vécu"
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/70 sm:block">
                     {passes.length} événement
                     {passes.length > 1 ? "s" : ""}
                   </span>

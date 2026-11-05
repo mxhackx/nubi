@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Cta, enMarque } from "./nubi-ui";
 
@@ -8,7 +9,7 @@ import { Cta, enMarque } from "./nubi-ui";
    Même hero que l'accueil : la photo entière sous un voile uniforme, le
    texte blanc centré, la photo s'arrête net sur le blanc. Les props
    d'origine sont gardées pour que carte, contact et terrasse n'aient
-   rien à changer. Version d'avant : `hero-clair.tsx.avant-style-accueil-05-11`.
+   rien à changer. Version d'avant : dans l'historique git.
 ========================================================= */
 
 export function HeroClair({
@@ -42,14 +43,14 @@ export function HeroClair({
       data-nubi-chrome="fronton"
       className="nubi-fronton-blanc nubi-nuit relative min-h-[88vh] overflow-hidden text-ivoire"
     >
-      <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      <Image fill sizes="100vw" priority src={image} alt={alt} className="object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
       <div className="relative z-10 mx-auto flex min-h-[88vh] w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-24 pt-[120px] text-center md:px-12">
         {etiquette && (
           <p className="text-[13px] uppercase tracking-[0.3em] text-ivoire/80">{etiquette}</p>
         )}
-        <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
+        <h1 className="mt-5 font-titre uppercase tracking-[0.06em] text-ivoire">
           {title} {accent}
         </h1>
         <p className="mt-6 max-w-xl text-ivoire/85">{enMarque(lead)}</p>
