@@ -30,7 +30,7 @@ export type PastilleDeCarte = { bg: string; fg: string };
 
 const PALETTE_DE_LA_MAISON: readonly PastilleDeCarte[] = [
   { bg: "#0a0a0b", fg: "#eef3f7" },
-  { bg: "#46bce4", fg: "#0a0a0b" },
+  { bg: "#c1307f", fg: "#0a0a0b" },
   { bg: "#cdd8e2", fg: "#0a0a0b" },
 ];
 

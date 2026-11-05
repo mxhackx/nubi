@@ -1,0 +1,153 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { Cta } from "./nubi-ui";
+
+/* =========================================================
+   LE HERO CLAIR — À propos, Privatisation, Contact, Terrasse, Carte
+
+   Inspiré des frontons « produit » : l'écriture à gauche sur le blanc, la
+   photographie encadrée à droite comme un écran, une petite fiche qui la
+   chevauche, une courbe violette derrière, et deux portes côte à côte —
+   la principale pleine, la seconde en contour. Le mot clé du titre prend
+   un dégradé du violet de la marque à sa face claire.
+
+   Les pages de référence (la boîte, le restaurant, la réservation, les
+   événements) gardent leur `PageHero` : ce fronton ne vit que sur les cinq
+   pages de jour qui l'appellent. La ligne de repères au-dessus du titre ne
+   dit que des faits du lieu — jamais une note ni un nombre d'avis inventés.
+========================================================= */
+
+export function HeroClair({
+  reperes,
+  title,
+  accent,
+  lead,
+  image,
+  alt,
+  principale,
+  secondaire,
+  note,
+  fiche,
+}: {
+  reperes: string[];
+  title: ReactNode;
+  accent: ReactNode;
+  lead: ReactNode;
+  image: string;
+  alt: string;
+  principale: { label: string; href: string; newTab?: boolean };
+  secondaire?: { label: string; href: string; newTab?: boolean };
+  note?: string;
+  fiche?: { label: string; value: ReactNode };
+}) {
+  return (
+    <section className="relative overflow-hidden bg-blanc">
+      {/* Le halo, très léger, qui donne au blanc sa profondeur. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 -top-40 h-[640px] w-[640px] rounded-full bg-violet/[0.06] blur-3xl"
+      />
+
+      <div className="nubi-shell relative grid items-center gap-14 py-16 md:py-24 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-6">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {reperes.map((repere, index) => (
+              <li
+                key={repere}
+                className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-encre/70"
+              >
+                {index === 0 && (
+                  <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--nubi-cuivre)]" />
+                )}
+                {repere}
+              </li>
+            ))}
+          </ul>
+
+          <h1 className="mt-8 font-revolve text-[min(clamp(2.8rem,5.6vw,5.2rem),var(--nubi-plainte))] leading-[0.95] tracking-[-0.025em] text-encre">
+            {title}
+            <br />
+            <span className="text-or">
+              {accent}
+            </span>
+          </h1>
+
+          <p className="mt-7 max-w-lg text-base leading-8 text-encre/70 md:text-lg">
+            {lead}
+          </p>
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="flex flex-col items-center gap-3 sm:items-start">
+              <Cta href={principale.href} variant="pleine" newTab={principale.newTab}>
+                {principale.label}
+              </Cta>
+              {note && (
+                <span className="text-[11px] text-encre/60 sm:pl-1">{note}</span>
+              )}
+            </div>
+
+            {secondaire && (
+              <Link
+                href={secondaire.href}
+                {...(secondaire.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="group inline-flex items-center justify-center gap-4 border border-violet bg-blanc px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] text-violet transition-colors duration-500 hover:bg-violet hover:text-blanc"
+              >
+                {secondaire.label}
+                <ArrowUpRight
+                  size={15}
+                  className="transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div className="relative lg:col-span-6">
+          {/* La courbe violette, derrière le cadre. */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 600 500"
+            fill="none"
+            className="pointer-events-none absolute -left-24 -top-24 h-[140%] w-[135%] max-w-none"
+          >
+            <path
+              d="M30 470 C 20 160, 260 10, 590 70"
+              stroke="url(#nubi-courbe)"
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <defs>
+              <linearGradient id="nubi-courbe" x1="40" y1="420" x2="560" y2="60">
+                <stop offset="0" stopColor="#8b17d4" stopOpacity="0" />
+                <stop offset="0.45" stopColor="#8b17d4" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#8b17d4" stopOpacity="0.5" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div className="relative border border-encre/12 bg-blanc p-2 shadow-[0_40px_80px_-40px_rgba(19,9,50,0.45)]">
+            <div className="relative aspect-[4/3] overflow-hidden bg-noir-profond">
+              <img
+                src={image}
+                alt={alt}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          {fiche && (
+            <div className="absolute -bottom-6 left-4 border border-encre/12 bg-blanc px-5 py-4 shadow-[0_24px_48px_-24px_rgba(19,9,50,0.4)] sm:-left-6">
+              <p className="text-[10px] uppercase tracking-[0.25em] text-metal">
+                {fiche.label}
+              </p>
+              <p className="mt-2 font-revolve text-2xl leading-none text-encre">
+                {fiche.value}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

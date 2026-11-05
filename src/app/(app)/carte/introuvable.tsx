@@ -17,7 +17,7 @@ export function CarteIntrovable({
         <div className="nubi-shell">
           <Eyebrow className="mb-8">La carte</Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(3rem,8vw,7rem)] leading-[0.9] tracking-[-0.03em] text-ivoire">
+          <h1 className="font-revolve text-[min(clamp(3rem,8vw,7rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em] text-ivoire">
             {title} <span className="text-or">{accent}</span>
           </h1>
 

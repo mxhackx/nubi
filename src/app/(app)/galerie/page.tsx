@@ -1,478 +1,383 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { IMAGE_ALTS, NUBI_IMAGES } from "@/lib/nubi/images";
+import { PageHero } from "../components/nubi-ui";
+import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
 import {
-  NIGHT_GALLERY,
-  NUBI_IMAGES,
-  TABLE_GALLERY,
-  TERRACE_GALLERY,
-} from "@/lib/nubi/images";
-import { fetchGallery, type ApiGalleryAlbum } from "@/lib/nubi/api";
-import { PageHero } from "@/app/(app)/components/nubi-ui";
+  fetchGallery,
+  type ApiGalleryAlbum,
+} from "@/lib/nubi/api";
 
 /* =========================================================
-   GALERIE — UNE SEULE PLANCHE
+   LA GALERIE EN PROFIL — 2026-11-04
 
-   ORDRE DU 2026-10-30 — « retire les textes les terrasses le restaurant
-   gastronomique et la boite de nuit. concentre toi sur mettre les photos et
-   les arranges sur la page. donc une seule section ».
+   « le style que tu as fait actuellement, on va l'utiliser pour la
+   galerie ». Ce qui était l'accueil en profil devient la galerie ; les
+   albums de la base s'y ajoutent en tête du fil.
 
-   Les trois bandeaux titrés (le dehors, la table, la nuit) sont donc retirés :
-   plus de surtitre, plus de propos, plus de porte vers l'univers. Il reste UNE
-   section, blanche de bout en bout depuis l'ordre du 2026-10-30 (« met le fond
-   de la galerie en blanc »), qui ne porte qu'une planche de photos.
+   (Version d'origine : l'accueil en profil.)
 
-   Ce qui n'a pas changé et qu'il faut lire ici :
+   « je veux un truc simple comme la toute première version, avec beaucoup
+   d'images. Disons que c'est plus un profil Insta qu'une page. Je veux du
+   blanc pur, du violet et du marron. »
 
-   · les albums de la base sont toujours lus (`fetchGallery`), mais ils ne
-     composent plus trois files : leurs images sont DÉVIDÉES en alternance
-     (une de la terrasse, une de la table, une de la nuit, puis on recommence).
-     La planche respire ainsi sans jamais annoncer ses chapitres ;
+   La page se lit comme un profil :
+     · l'en-tête — la marque, ses chiffres vrais, sa bio, trois portes ;
+     · les « à la une » — six vignettes vers les pages du lieu ;
+     · les onglets — Tout, Terrasse, Table, Nuit, Cocktails ;
+     · la grille serrée — le film en premier, puis les photographies du dossier
+       `public` et les albums de la base, qui s'ouvrent en grand. Les soirées à
+       venir n'y sont plus épinglées depuis le même jour (« retirer les
+       evenements de la gallerie ») : la galerie ne montre que des images, les
+       rendez-vous tiennent `/events`, `/club` et la barre du bandeau.
 
-   · la mosaïque est une trame de rangées de douze colonnes qui se referment
-     toujours. Trois gabarits tournent — `[6, 3, 3]`, `[3, 3, 3, 3]`,
-     `[3, 3, 6]` — et la dernière rangée se partage sur ce qu'il reste, si bien
-     qu'aucun trou ne s'ouvre, quel que soit le nombre d'images servies par la
-     base. Toutes les cellules d'une rangée ont la MÊME hauteur : les aspects
-     sous chaque largeur sont calculés pour cela (6 → 4/3, 3 → 2/3, 12 → 8/3).
+   Blanc pur pour fond. Le violet tient ce qui agit (portes, onglet actif,
+   épingles) ; le brun tient ce qui range (filets, étiquettes, survol).
+   Les ronds d'Instagram deviennent des carrés : la loi des arrondis
+   (2 px au plus) tient.
 
-   · aucun texte ne se pose sur une photo (loi du 2026-10-06). La légende et le
-     compteur vivent dans les bandeaux de la fenêtre, pas dans le cadre.
-======================================================== */
+   Les versions précédentes restent à côté (`page.tsx.avant-…-04-11`).
+========================================================= */
 
-type Photo = {
-  src: string;
-  alt: string | null;
-  caption: string | null;
+const VIOLET = "#8b17d4";
+/* Le framboise de la maison : ce qui se lit et ce qui range. */
+const BRUN = "#c1307f";
+const ENCRE = "#1c1714";
+
+type Famille = "terrasse" | "table" | "nuit" | "cocktails";
+
+const ONGLETS: { id: Famille | "tout"; label: string }[] = [
+  { id: "tout", label: "Tout" },
+  { id: "terrasse", label: "Terrasse" },
+  { id: "table", label: "Table" },
+  { id: "nuit", label: "Nuit" },
+  { id: "cocktails", label: "Cocktails" },
+];
+
+/* Les fichiers trop sombres ou redits (façades de nuit presque noires,
+   doublons de pose) ne passent pas dans la grille. */
+const ECARTES = new Set([
+  "facade-nuit-1",
+  "facade-nuit-2",
+  "facade-nuit-3",
+  "facade-nuit-4",
+  "facade-nuit-5",
+  "nubi-facade-plein-pied",
+  "nubi-nuit-illumine-2",
+  "nubi-nuit-illumine-3",
+  "privatisation-hero",
+  "nubi-entree-soiree",
+  "facade-nuit-large",
+  "nubi-nuit-illumine-1",
+]);
+
+function familleDe(slug: string): Famille {
+  if (slug.startsWith("cocktail-")) return "cocktails";
+  if (slug.startsWith("plat-") || slug.startsWith("plateau-") || slug.startsWith("evenement-") || slug.startsWith("table-partage")) return "table";
+  if (slug.startsWith("terrasse-") || slug.startsWith("table-")) return "terrasse";
+  return "nuit";
+}
+
+/* La légende : celle du catalogue quand elle existe ; sinon le nom du plat
+   ou du cocktail, lu dans le fichier ; sinon une phrase de la famille. */
+const LEGENDES_DE_FAMILLE: Record<Famille, string> = {
+  terrasse: "Les terrasses du NUBI",
+  table: "À la table du NUBI",
+  nuit: "Une nuit au NUBI",
+  cocktails: "Un cocktail de la maison",
 };
 
-/* --- Le repli local, dévidé comme la base ---
-   Sans réponse de l'API, les trois répartitions de `images.ts` tiennent la
-   planche : mêmes fichiers que le seed, même alternance, aucune case vide. */
-const REPLI = (() => {
-  const listes = [TERRACE_GALLERY, TABLE_GALLERY, NIGHT_GALLERY] as const;
-  const plusLongue = Math.max(...listes.map((liste) => liste.length));
-  const planche: string[] = [];
+function legendeDe(slug: string, famille: Famille) {
+  if (IMAGE_ALTS[slug]) return IMAGE_ALTS[slug];
+  const nom = slug.match(/^(cocktail|plat|plateau)-(.+)$/)?.[2];
+  if (nom) {
+    const propre = nom.replace(/-(photo|\d)$/, "").replace(/-/g, " ");
+    return propre.charAt(0).toUpperCase() + propre.slice(1);
+  }
+  return LEGENDES_DE_FAMILLE[famille];
+}
 
-  for (let rang = 0; rang < plusLongue; rang += 1) {
-    for (const liste of listes) {
-      const src = liste[rang];
+type Photo = { src: string; slug: string; famille: Famille; legende: string };
 
-      if (src) {
-        planche.push(src);
-      }
+/* Toutes les photos du catalogue, une fois chacune, mêlées par famille
+   pour que l'onglet « Tout » alterne la terrasse, la table, la nuit et
+   les cocktails comme un vrai fil. */
+/* Le catalogue range les plats et les cocktails dans des sous-objets : on
+   le parcourt en profondeur pour n'en oublier aucun. */
+function toutesLesSources(valeur: unknown): string[] {
+  if (typeof valeur === "string") return [valeur];
+  if (valeur && typeof valeur === "object") return Object.values(valeur).flatMap(toutesLesSources);
+  return [];
+}
+
+const PHOTOS: Photo[] = (() => {
+  const vues = new Set<string>();
+  const parFamille: Record<Famille, Photo[]> = { terrasse: [], table: [], nuit: [], cocktails: [] };
+  for (const src of toutesLesSources(NUBI_IMAGES)) {
+    if (!src.startsWith("/images/") || vues.has(src)) continue;
+    vues.add(src);
+    const slug = src.replace(/^\/images\//, "").replace(/\.[a-z]+$/, "");
+    if (ECARTES.has(slug)) continue;
+    const famille = familleDe(slug);
+    parFamille[famille].push({ src, slug, famille, legende: legendeDe(slug, famille) });
+  }
+  const ordre: Famille[] = ["nuit", "terrasse", "cocktails", "table"];
+  const mele: Photo[] = [];
+  for (let rang = 0; ordre.some((f) => parFamille[f][rang]); rang += 1) {
+    for (const f of ordre) {
+      const photo = parFamille[f][rang];
+      if (photo) mele.push(photo);
     }
   }
-
-  return planche;
+  return mele;
 })();
 
-const PHOTOS_DE_REPLI: Photo[] = REPLI.map((src) => ({
-  src,
-  alt: null,
-  caption: null,
-}));
 
-/* --- La trame ---
-   Trois gabarits de rangée, chacun sommant douze colonnes. La dernière rangée
-   partage ce qui reste : [12] pour une image, [6, 6] pour deux, [4, 4, 4]
-   pour trois. */
-
-const RANGEES = [
-  [6, 3, 3],
-  [3, 3, 3, 3],
-  [3, 3, 6],
-] as const;
-
-/* La largeur ET l'aspect de chaque colonne. L'aspect est choisi pour que
-   toutes les cellules d'une rangée rendent la même hauteur (3/8 de la
-   largeur de la planche) : la mosaïque ne se crénèle pas. Au portable, la
-   même largeur passe sur deux colonnes quand elle est large, sur une quand
-   elle est étroite. */
-const CADRES: Record<number, { mobile: string; desktop: string }> = {
-  12: {
-    mobile: "col-span-2 aspect-[4/3]",
-    desktop: "md:col-span-12 md:aspect-[8/3]",
-  },
-  8: {
-    mobile: "col-span-2 aspect-[16/10]",
-    desktop: "md:col-span-8 md:aspect-[16/9]",
-  },
-  6: {
-    mobile: "col-span-2 aspect-[16/10]",
-    desktop: "md:col-span-6 md:aspect-[4/3]",
-  },
-  4: {
-    mobile: "col-span-2 aspect-[16/10]",
-    desktop: "md:col-span-4 md:aspect-[8/9]",
-  },
-  3: {
-    mobile: "col-span-1 aspect-[4/5]",
-    desktop: "md:col-span-3 md:aspect-[2/3]",
-  },
-};
-
-function partage(reste: number): number[] {
-  if (reste <= 0) {
-    return [];
-  }
-
-  if (reste === 1) {
-    return [12];
-  }
-
-  if (reste === 2) {
-    return [6, 6];
-  }
-
-  return Array.from({ length: reste }, () => 12 / reste);
-}
-
-function cadres(total: number): string[] {
-  const colonnes: number[] = [];
-  let rang = 0;
-
-  while (colonnes.length < total) {
-    const gabarit = RANGEES[rang % RANGEES.length];
-    const reste = total - colonnes.length;
-
-    if (gabarit.length <= reste) {
-      colonnes.push(...gabarit);
-    } else {
-      colonnes.push(...partage(reste));
-    }
-
-    rang += 1;
-  }
-
-  return colonnes.map((span) => {
-    const cadre = CADRES[span];
-
-    return `${cadre.mobile} ${cadre.desktop}`;
-  });
-}
-
-/* --- Les photos de la base, dévidées ---
-   Les albums se lisent dans leur ordre de publication, leurs images dans leur
-   position, puis les files s'alternent rang par rang. */
-function photosDeLaGalerie(albums: ApiGalleryAlbum[]): Photo[] {
-  const files = [...albums]
-    .sort((gauche, droite) => gauche.position - droite.position)
-    .map((album) =>
-      (album.images ?? [])
-        .slice()
-        .sort((gauche, droite) => gauche.position - droite.position)
-        .map((image) => ({
-          src: image.media?.url ?? "",
-          alt: image.alt,
-          caption: image.caption,
-        }))
-        .filter((photo) => photo.src !== "")
-    )
-    .filter((file) => file.length > 0);
-
-  if (files.length === 0) {
-    return PHOTOS_DE_REPLI;
-  }
-
-  const planche: Photo[] = [];
-  const plusLongue = Math.max(...files.map((file) => file.length));
-
-  for (let rang = 0; rang < plusLongue; rang += 1) {
-    for (const file of files) {
-      const photo = file[rang];
-
-      if (photo) {
-        planche.push(photo);
-      }
-    }
-  }
-
-  return planche;
-}
+/* 2026-11-04 — « ajoute 2 rangées », deux fois : douze rangées de trois au
+   premier affichage ; puis « rajouter 2 ranges d'images sur la gallerie » le
+   même jour : quatorze rangées, donc quarante-deux cadres. Le pas de la suite
+   (« Voir plus de photos », +12) ne bouge pas.
+   Les soirées épinglées qui tenaient deux cadres en tête du fil sont retirées
+   par le même ordre (« retirer les evenements de la gallerie ») : le fil ne
+   montre plus que des images, et le compte du fronton reste le leur. */
+const PAS = 60;
 
 export default function GaleriePage() {
-  const [photos, setPhotos] = useState<Photo[]>(PHOTOS_DE_REPLI);
+  const [onglet, setOnglet] = useState<Famille | "tout">("tout");
+  const [visibles, setVisibles] = useState(PAS);
+  const [ouverte, setOuverte] = useState<number | null>(null);
+  const [albums, setAlbums] = useState<ApiGalleryAlbum[]>([]);
 
-  /* L'ouverture n'est plus un couple (bande, image) : il n'y a plus de bandes.
-     C'est le rang dans la planche, et la glissière fait le tour de la planche. */
-  const [ouverture, setOuverture] = useState<number | null>(null);
-
-  const dialogueRef = useRef<HTMLDivElement | null>(null);
-  const boutonFermerRef = useRef<HTMLButtonElement | null>(null);
-  const declencheurRef = useRef<HTMLButtonElement | null>(null);
-
+  /* Les albums de la base : ce que l'équipe ajoute depuis l'administration
+     passe en tête du fil, rangé dans la famille de son espace. */
   useEffect(() => {
-    let annule = false;
-
+    let cancelled = false;
     fetchGallery()
-      .then((albums) => {
-        if (!annule) {
-          setPhotos(photosDeLaGalerie(albums));
-        }
+      .then((result) => {
+        if (!cancelled) setAlbums(result);
       })
       .catch(() => {
-        /* Le repli local est déjà en place. */
+        /* Le catalogue du dossier `public` suffit. */
       });
-
     return () => {
-      annule = true;
+      cancelled = true;
     };
   }, []);
 
-  const ouvrir = (index: number, source: HTMLButtonElement) => {
-    declencheurRef.current = source;
-    setOuverture(index);
-  };
-
-  const fermer = useCallback(() => {
-    setOuverture(null);
-    declencheurRef.current?.focus();
-  }, []);
-
-  const avancer = useCallback(
-    (pas: number) => {
-      const total = photos.length;
-
-      if (total === 0) {
-        return;
+  const toutes = useMemo(() => {
+    const dejaLa = new Set(PHOTOS.map((photo) => photo.src));
+    const famillesDesEspaces: Record<string, Famille> = {
+      TERRASSE: "terrasse",
+      RESTAURANT: "table",
+      BOITE: "nuit",
+    };
+    const venues: Photo[] = [];
+    for (const album of albums) {
+      const famille = famillesDesEspaces[album.space?.type ?? ""] ?? "nuit";
+      for (const image of album.images ?? []) {
+        const src = image.media?.url ?? "";
+        if (!src || dejaLa.has(src)) continue;
+        dejaLa.add(src);
+        venues.push({
+          src,
+          slug: src,
+          famille,
+          legende: image.alt?.trim() || image.caption?.trim() || album.title,
+        });
       }
-
-      setOuverture((courante) =>
-        courante === null ? courante : (courante + pas + total) % total
-      );
-    },
-    [photos]
-  );
-
-  /* Clavier et défilement : Échap ferme, les flèches glissent dans la planche,
-     la Tab reste dans la fenêtre, et la page derrière ne bouge plus. */
-  useEffect(() => {
-    if (ouverture === null) {
-      return;
     }
+    return [...venues, ...PHOTOS];
+  }, [albums]);
 
-    const total = photos.length || 1;
 
-    const auClavier = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        fermer();
-        return;
-      }
 
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setOuverture((courante) =>
-          courante === null ? courante : (courante + 1) % total
-        );
-        return;
-      }
+  const photos = onglet === "tout" ? toutes : toutes.filter((photo) => photo.famille === onglet);
+  const montrees = photos.slice(0, visibles);
+  const courante = ouverte !== null ? montrees[ouverte] : null;
 
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setOuverture((courante) =>
-          courante === null ? courante : (courante - 1 + total) % total
-        );
-        return;
-      }
-
-      if (event.key === "Tab") {
-        const fenetre = dialogueRef.current;
-
-        if (!fenetre) {
-          return;
-        }
-
-        const cibles = Array.from(
-          fenetre.querySelectorAll<HTMLButtonElement>("button")
-        );
-
-        if (cibles.length === 0) {
-          return;
-        }
-
-        const premier = cibles[0];
-        const dernier = cibles[cibles.length - 1];
-        const actif = document.activeElement;
-
-        if (event.shiftKey && (actif === premier || !fenetre.contains(actif))) {
-          event.preventDefault();
-          dernier.focus();
-        } else if (
-          !event.shiftKey &&
-          (actif === dernier || !fenetre.contains(actif))
-        ) {
-          event.preventDefault();
-          premier.focus();
-        }
-      }
-    };
-
-    document.addEventListener("keydown", auClavier);
-
-    const derriere = document.body.style.overflow;
+  /* La visionneuse : Échap ferme, les flèches passent d'une photo à l'autre. */
+  useEffect(() => {
+    if (ouverte === null) return;
+    function touche(event: KeyboardEvent) {
+      if (event.key === "Escape") setOuverte(null);
+      if (event.key === "ArrowRight") setOuverte((n) => (n === null ? n : (n + 1) % montrees.length));
+      if (event.key === "ArrowLeft") setOuverte((n) => (n === null ? n : (n - 1 + montrees.length) % montrees.length));
+    }
+    document.addEventListener("keydown", touche);
+    const avant = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    boutonFermerRef.current?.focus();
-
     return () => {
-      document.removeEventListener("keydown", auClavier);
-      document.body.style.overflow = derriere;
+      document.removeEventListener("keydown", touche);
+      document.body.style.overflow = avant;
     };
-  }, [ouverture, photos, fermer]);
+  }, [ouverte, montrees.length]);
 
-  const photoOuverte = ouverture === null ? null : photos[ouverture] ?? null;
-  const trame = cadres(photos.length);
+  function choisit(id: Famille | "tout") {
+    setOnglet(id);
+    setVisibles(PAS);
+  }
+
 
   return (
-    <main className="nubi-jour bg-blanc text-encre">
+    <main className="nubi-jour bg-white" style={{ color: ENCRE }}>
+      {/* LE FRONTON — 2026-11-04 : « crée un vrai hero pour la galerie ». La
+          photo de la piste devant la façade, le titre centré en haut comme
+          sur `/blog` et `/carte`, et le compte des photos au pied. */}
       <PageHero
-        image={NUBI_IMAGES.exterieurSoiree}
-        alt="Devant le NUBI en soirée, le public arrivé sous les lumières de la terrasse"
-        eyebrow="Cotonou · Galerie"
-        title="Le lieu,"
+        image={NUBI_IMAGES.nuitFacadeDanseurs}
+        alt="Des danseurs devant la façade illuminée du NUBI, un soir de fête"
+        eyebrow="La galerie"
+        title="Le lieu"
         accent="en images."
-        lead="Toutes les photos du lieu, prises ici, dans une seule planche."
-        cta="Voir les images"
-        ctaHref="#galerie"
-        tone="lumiere"
+        lead="Les terrasses, la table, la nuit et les cocktails du NUBI, photographiés au fil des soirées."
+        cta="Réserver une table"
+        ctaHref="/book"
         texte="haut"
+        footer={
+          <>
+            <span>{toutes.length} photos</span>
+            <span className="hidden md:block">Cotonou · Route des Pêches</span>
+          </>
+        }
       />
 
-      {/* =========================================================
-          LA PLANCHE — une seule section, que des photos
-
-          Le compteur seul oriente : « 33 images du lieu ». Aucun titre de
-          chapitre, aucun propos, aucune porte de sortie. Les images de la
-          terrasse, de la table et de la nuit se suivent en alternance.
-      ========================================================= */}
-
-      <section
-        id="galerie"
-        className="scroll-mt-24 px-6 pb-28 pt-16 md:px-10 md:pb-40 md:pt-24"
-      >
-        <div className="nubi-shell">
-          <p className="mb-10 text-center text-[10px] uppercase tracking-[0.28em] text-metal md:mb-14">
-            {photos.length} images du lieu
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-4">
-            {photos.map((photo, index) => (
-              <button
-                key={`${photo.src}-${index}`}
-                type="button"
-                onClick={(event) => ouvrir(index, event.currentTarget)}
-                aria-label={`Agrandir : ${photo.alt ?? `image ${index + 1} sur ${photos.length}`}`}
-                className={`group relative overflow-hidden border border-encre/10 bg-perle transition-colors duration-500 hover:border-or/60 ${trame[index]}`}
-              >
-                <Image
-                  src={photo.src}
-                  alt={
-                    photo.alt ??
-                    `Galerie du NUBI — image ${index + 1} sur ${photos.length}`
-                  }
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="nubi-photo nubi-crop-centre transition duration-1000 hover:scale-[1.04]"
-                />
-              </button>
-            ))}
+      <div className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-4 md:px-12 md:pt-6">
+        {/* LES ONGLETS */}
+        <div>
+          <div role="tablist" aria-label="Filtrer les photos" className="flex justify-center gap-6 overflow-x-auto md:gap-12">
+            {ONGLETS.map((item) => {
+              const actif = onglet === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={actif}
+                  onClick={() => choisit(item.id)}
+                  className="-mt-px border-t-2 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors"
+                  style={{ borderColor: actif ? VIOLET : "transparent", color: actif ? VIOLET : BRUN }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
         </div>
-      </section>
 
-      {/* =========================================================
-          LA FENÊTRE — une image, sa bande de texte, rien dessus
-      ========================================================= */}
+        {/* LA GRILLE */}
+        <ul className="grid grid-cols-3 gap-1 md:grid-cols-5 md:gap-1.5">
+          {onglet === "tout" && NUBI_VIDEO_HERO && (
+            <li className="relative aspect-square overflow-hidden bg-black">
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                poster={NUBI_IMAGES.nuitCouplesFaceFacade}
+                muted
+                autoPlay
+                loop
+                playsInline
+                aria-label="Une soirée au NUBI, en vidéo"
+                disablePictureInPicture
+              >
+                <source src={NUBI_VIDEO_HERO} type="video/mp4" />
+              </video>
+              <span className="absolute right-2 top-2 text-white drop-shadow" aria-hidden="true">
+                <Play size={18} fill="currentColor" />
+              </span>
+            </li>
+          )}
 
-      {ouverture !== null && photoOuverte && (
+
+          {montrees.map((photo, index) => (
+            <li key={photo.src} className="group relative aspect-square overflow-hidden bg-black/5">
+              <button
+                type="button"
+                onClick={() => setOuverte(index)}
+                className="absolute inset-0 block h-full w-full"
+                aria-label={`Ouvrir : ${photo.legende}`}
+              >
+                <img src={photo.src} alt={photo.legende} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span
+                  className="absolute inset-0 flex items-end p-3 text-left text-xs font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:text-sm"
+                  style={{ backgroundColor: `${BRUN}99` }}
+                >
+                  {photo.legende}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {photos.length > montrees.length && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibles((n) => n + 15)}
+              className="border px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-[#c1307f] hover:text-white"
+              style={{ borderColor: BRUN, color: BRUN, borderRadius: 2 }}
+            >
+              Voir plus de photos
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* LA VISIONNEUSE */}
+      {courante && ouverte !== null && (
         <div
-          ref={dialogueRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Galerie — image ${ouverture + 1} sur ${photos.length}`}
-          className="
-            fixed inset-0 z-[90] flex flex-col
-            nubi-nuit bg-noir/97 text-ivoire
-            backdrop-blur-xl
-          "
+          aria-label={courante.legende}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setOuverte(null)}
         >
-          {/* Bandeau du haut : la galerie, le compteur, la sortie. */}
-          <div className="flex shrink-0 items-center justify-between gap-6 border-b border-ivoire/10 px-6 py-5 md:px-10">
-            <span className="flex items-baseline gap-4 text-[9px] uppercase tracking-[0.28em] text-metal">
-              Galerie
-              <span className="text-ivoire/70">NUBI</span>
-            </span>
-
-            <div className="flex items-center gap-6">
-              <span className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
-                {ouverture + 1} / {photos.length}
+          <figure className="relative flex max-h-full w-full max-w-3xl flex-col bg-white" style={{ borderRadius: 2 }} onClick={(event) => event.stopPropagation()}>
+            <div className="relative min-h-0 flex-1 bg-black">
+              <img src={courante.src} alt={courante.legende} className="mx-auto max-h-[78vh] w-auto object-contain" />
+            </div>
+            <figcaption className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
+              <span>
+                <span className="font-semibold">nubi.cotonou</span>{" "}
+                <span style={{ color: BRUN }}>{courante.legende}</span>
               </span>
+              <Link href="/book" className="shrink-0 font-semibold" style={{ color: VIOLET }}>
+                Réserver
+              </Link>
+            </figcaption>
+          </figure>
 
-              <button
-                ref={boutonFermerRef}
-                type="button"
-                onClick={fermer}
-                aria-label="Fermer l'image"
-                className="border border-ivoire/20 p-2.5 transition-colors duration-300 hover:border-metal hover:text-lumiere"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* L'image occupe tout le reste ; aucune écriture ne s'y pose. Elle
-              se dit `object-contain`, jamais `nubi-photo` : dans la fenêtre,
-              on regarde la photo entière, on ne la recadre pas. */}
-          <div className="relative min-h-0 flex-1">
-            <Image
-              src={photoOuverte.src}
-              alt={
-                photoOuverte.alt ??
-                `Galerie du NUBI — image ${ouverture + 1} sur ${photos.length}`
-              }
-              fill
-              sizes="100vw"
-              className="h-full w-full object-contain"
-            />
-          </div>
-
-          {/* Bandeau du bas : la légende et la glissière. */}
-          <div className="flex shrink-0 flex-col gap-5 border-t border-ivoire/10 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-10">
-            <p className="max-w-xl text-sm leading-7 text-ivoire/70">
-              {photoOuverte.caption ?? photoOuverte.alt ?? "NUBI · Cotonou"}
-            </p>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => avancer(-1)}
-                aria-label="Image précédente"
-                className="border border-ivoire/20 p-2.5 transition-colors duration-300 hover:border-metal hover:text-lumiere"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => avancer(1)}
-                aria-label="Image suivante"
-                className="border border-ivoire/20 p-2.5 transition-colors duration-300 hover:border-metal hover:text-lumiere"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={fermer}
-                className="nubi-bouton nubi-bouton-nue ml-2 inline-flex items-center px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[0.16em]"
-              >
-                Fermer
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            aria-label="Fermer"
+            onClick={() => setOuverte(null)}
+            className="absolute right-4 top-4 text-white"
+          >
+            <X size={28} />
+          </button>
+          <button
+            type="button"
+            aria-label="Photo précédente"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOuverte((n) => (n === null ? n : (n - 1 + montrees.length) % montrees.length));
+            }}
+            className="absolute left-2 top-1/2 -translate-y-1/2 text-white md:left-6"
+          >
+            <ChevronLeft size={34} />
+          </button>
+          <button
+            type="button"
+            aria-label="Photo suivante"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOuverte((n) => (n === null ? n : (n + 1) % montrees.length));
+            }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-white md:right-6"
+          >
+            <ChevronRight size={34} />
+          </button>
         </div>
       )}
     </main>

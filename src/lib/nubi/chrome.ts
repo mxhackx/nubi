@@ -52,7 +52,10 @@ export const NUIT = "bg-noir text-ivoire";
 const PORTEES: Record<string, string> = {
   /* Les terrasses : le jour, et l'accent du dehors (l'or #8a6a1e, jamais le
      violet — loi du 2026-10-06 sur cette portée). */
-  "/terrasse": "nubi-jour nubi-terrasse bg-blanc text-encre",
+  /* 2026-11-03 — le fronton des cinq pages de jour devient clair (`HeroClair`) :
+     le bandeau y reprend sa pierre de jour, comme sur les autres pages, et
+     la terrasse perd son or de chrome pour se lire comme ses voisines. */
+  "/terrasse": JOUR,
   /* La salle : le jour. Son bandeau porte le jour de la marque, pas l'accent
      de la braise. Loi du 2026-10-21 : « la page resto gastro, je préfère que
      son header et son footer soit comme on le faisait avant » — le corps de
@@ -170,21 +173,19 @@ export function reservationOuverte(chemin: string): boolean {
    sombre où cette loi s'appliquerait. */
 const PORTEES_SUR_FRONTON: Record<string, string> = {
   "/": "nubi-nuit text-ivoire",
-  "/terrasse": "nubi-jour nubi-terrasse text-encre",
   "/club": "nubi-club nubi-nuit text-ivoire",
   "/blog": "nubi-agenda nubi-nuit text-ivoire",
   "/events": "nubi-agenda nubi-nuit text-ivoire",
-  "/galerie": "nubi-nuit text-ivoire",
-  "/privatisation": "nubi-nuit text-ivoire",
-  "/about": "nubi-nuit text-ivoire",
-  "/contact": "nubi-nuit text-ivoire",
   "/book": "nubi-nuit text-ivoire",
+  "/galerie": "nubi-nuit text-ivoire",
+  /* Style de l'accueil (2026-11-05) : ces pages ouvrent aussi sur une photo. */
+  "/carte": "nubi-nuit text-ivoire",
+  "/terrasse": "nubi-nuit text-ivoire",
   /* `/carte` est entrée ici le 2026-10-28, avec sa photographie neuve : la
      tablée rendue dans sa partie haute ouvre le cadre sur le noir de la salle
      du bord d'en haut, là où le bandeau pose la marque, les liens et les
      plaques. Elle y était MÉTRISE sous l'ancien fond (plateau de fruits de
      mer), dont la nappe de tissu blanc tombait pile sous le logo. */
-  "/carte": "nubi-nuit text-ivoire",
   /* Entré le 2026-10-29 (soir) avec l'ordre « met la photo du hero en fond du
      header ». Le corps de la page porte encore `nubi-table` et son vin, mais
      le bandeau, lui, ne prend plus la pâleur du lieu : il prend la nuit de sa

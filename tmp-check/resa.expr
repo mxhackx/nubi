@@ -1,47 +1,24 @@
-window.scrollTo(0, 600);
-
-return new Promise((resolve) => {
-  setTimeout(() => {
-    const plaque = document.querySelector(".nubi-resa button");
-
-    if (!plaque) return resolve({ erreur: "plaque absente" });
-
-    plaque.click();
-
-    setTimeout(() => {
-      const panneau = document.querySelector('[role="dialog"]');
-
-      if (!panneau) return resolve({ erreur: "panneau absent" });
-
-      const boutons = [...panneau.querySelectorAll("button")];
-
-      const lectures = boutons.map((b) => {
-        const s = getComputedStyle(b);
-
-        return {
-          texte: b.textContent.trim().slice(0, 28),
-          classe: b.className.replace(/\s+/g, " ").trim().slice(0, 60),
-          fond: s.backgroundColor,
-          ecriture: s.color,
-          densite: s.getPropertyValue("--densite"),
-          glace: s.getPropertyValue("--glace"),
-          lit: s.getPropertyValue("--nubi-givre-lit"),
-          or: s.getPropertyValue("--nubi-or"),
-          plaque: s.getPropertyValue("--nubi-plaque"),
-        };
-      });
-
-      const p = getComputedStyle(panneau);
-
-      return resolve({
-        panneau: {
-          fond: p.backgroundColor,
-          ecriture: p.color,
-          largeur: panneau.getBoundingClientRect().width,
-          hauteur: panneau.getBoundingClientRect().height,
-        },
-        lectures,
-      });
-    }, 600);
-  }, 900);
-});
+(() => {
+  const cs = (el) => { if (!el) return null; const c = getComputedStyle(el); return { bg: c.backgroundColor, color: c.color, opacity: c.opacity, shadow: c.boxShadow.slice(0, 70) }; };
+  const rond = document.querySelector(".nubi-resa-rond");
+  const lab = document.querySelector(".nubi-resa-libelle");
+  const W = innerWidth, H = innerHeight;
+  const blancsBas = [...document.querySelectorAll("body *")].filter((e) => {
+    const r = e.getBoundingClientRect();
+    if (r.width < 20 || r.height < 20) return false;
+    if (r.bottom < H - 260 || r.right < W - 460) return false;
+    const c = getComputedStyle(e);
+    if (c.display === "none" || c.visibility === "hidden") return false;
+    return /rgb\(2[0-9][0-9], 2[0-9][0-9], 2[0-9][0-9]/.test(c.backgroundColor);
+  }).slice(0, 12).map((e) => {
+    const r = e.getBoundingClientRect();
+    return { tag: e.tagName, cls: String(e.className.baseVal ?? e.className).slice(0, 60), bg: getComputedStyle(e).backgroundColor, rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
+  });
+  return {
+    url: location.pathname,
+    portee: rond ? String(rond.closest(".nubi-resa").className) : null,
+    rond: cs(rond),
+    libelle: cs(lab),
+    blancsBas,
+  };
+})()

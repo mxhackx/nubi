@@ -107,9 +107,9 @@ const spaces = [
     slug: "terrasse",
     name: "Les terrasses",
     shortDescription:
-      "Une terrasse de plein air entre les arbres et la mer, où le jour prend son temps.",
+      "Une terrasse de plein air face à l'eau, pour l'apéritif au couchant et les dîners qui s'étirent.",
     description:
-      "Une terrasse de plein air, entre les arbres et la mer, pensée pour les longues journées de Cotonou — du premier café au coucher du soleil.",
+      "Une terrasse de plein air, entre les arbres et la mer, pensée pour les soirées de Cotonou : on s'y installe au coucher du soleil, on y reste jusqu'à la nuit.",
     image: NUBI_IMAGES.terrasseCabanesAlignees,
     location: "Route des Pêches · Togbin · Cotonou",
     position: 2,

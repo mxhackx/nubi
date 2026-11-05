@@ -1,0 +1,18 @@
+(() => {
+  const hex = (rgb) => rgb;
+  const nodes = [...document.querySelectorAll("header a, header button, header span, header p, [data-nubi-chrome='fronton'] h1, [data-nubi-chrome='fronton'] h1 *, [data-nubi-chrome='fronton'] p, [data-nubi-chrome='fronton'] span, [data-nubi-chrome='fronton'] a")];
+  const vus = new Set();
+  const out = [];
+  for (const el of nodes) {
+    const t = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 34);
+    if (!t) continue;
+    const c = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const k = t + "|" + c.color;
+    if (vus.has(k)) continue;
+    vus.add(k);
+    out.push({ t, couleur: c.color, cls: String(el.className).slice(0, 46), y: Math.round(r.y) });
+  }
+  return out.slice(0, 26);
+})()

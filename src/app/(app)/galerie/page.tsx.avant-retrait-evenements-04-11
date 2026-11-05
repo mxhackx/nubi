@@ -1,0 +1,596 @@
+"use client";
+
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Pin, Play, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { IMAGE_ALTS, NUBI_IMAGES } from "@/lib/nubi/images";
+import { PageHero } from "../components/nubi-ui";
+import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
+import { surInscription } from "@/lib/nubi/inscriptions";
+import {
+  fetchGallery,
+  fetchNews,
+  type ApiGalleryAlbum,
+  type ApiNews,
+} from "@/lib/nubi/api";
+
+
+/* =========================================================
+   RENDEZ-VOUS — les libellés de date suivent le fuseau du lieu
+========================================================= */
+
+const TIME_ZONE = "Africa/Porto-Novo";
+
+const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+});
+
+const shortMonthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "short",
+});
+
+/* Les deux libellés longs que la carte de rendez-vous porte sur sa photo et
+   sous elle : le mois entier sous le quantième, la date entière sous l'image.
+   Ils sortent du fuseau du lieu comme le reste, jamais de celui du serveur —
+   une soirée cotée autour de minuit basculerait sinon d'un jour selon la
+   machine qui la rend. */
+const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "long",
+});
+
+const yearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+});
+
+const publishedTime = (news: ApiNews) =>
+  news.publishedAt ? new Date(news.publishedAt).getTime() : 0;
+
+/* --- Le rang d'un rendez-vous dans la bande de l'accueil -----------------
+   ORDRE DU 2026-10-30 — « les événements à venir doivent être prioritaires
+   sur la page d'accueil … les événements proches puis les à la une puis les
+   autres s'il reste une place ». La bande ne se lit donc plus à l'ancienneté
+   de publication : elle se lit au temps qui reste.
+
+   Quatre étages, du plus digne d'une place au moins digne :
+     0 · il approche   — `eventStartAt` est maintenant ou plus tard ; le plus
+                         proche passe devant.
+     1 · il est à la une — `featured`, mais la soirée est déjà tenue.
+     2 · il est passé   — daté, ni à venir ni à la une.
+     3 · il n'a pas de date — il ne peut promettre aucun rendez-vous.
+
+   Un rendez-vous sans heure de fin est jugé sur sa seule heure de début. */
+const ETAGE_A_VENIR = 0;
+
+const debutDe = (news: ApiNews) =>
+  news.eventStartAt ? new Date(news.eventStartAt).getTime() : null;
+
+const finDe = (news: ApiNews) => {
+  const debut = debutDe(news);
+
+  if (debut === null) return null;
+
+  return news.eventEndAt ? new Date(news.eventEndAt).getTime() : debut;
+};
+
+function etageDuRendezVous(news: ApiNews, maintenant: number) {
+  const fin = finDe(news);
+
+  if (fin === null) return 3;
+  if (fin >= maintenant) return ETAGE_A_VENIR;
+  if (news.featured) return 1;
+
+  return 2;
+}
+
+const comparerRang =
+  (maintenant: number) => (left: ApiNews, right: ApiNews) => {
+    const etageGauche = etageDuRendezVous(left, maintenant);
+    const etageDroit = etageDuRendezVous(right, maintenant);
+
+    if (etageGauche !== etageDroit) return etageGauche - etageDroit;
+
+    const debutGauche = debutDe(left);
+    const debutDroit = debutDe(right);
+
+    /* À venir : la date la plus proche ouvre la rangée. Tous les autres
+       étages : la plus récente ferme la marche, à date de publication égale
+       si la soirée n'en porte pas. */
+    if (etageGauche === ETAGE_A_VENIR) {
+      if (debutGauche !== debutDroit) {
+        return (debutGauche ?? Infinity) - (debutDroit ?? Infinity);
+      }
+    } else if (debutGauche !== debutDroit) {
+      return (debutDroit ?? 0) - (debutGauche ?? 0);
+    }
+
+    return publishedTime(right) - publishedTime(left);
+  };
+
+/* L'heure du lieu, prise à l'heure près : « 18 — 23 ». */
+const hourFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const heureDuLieu = (iso: string | null) =>
+  iso ? hourFormatter.format(new Date(iso)).slice(0, 2) : "";
+
+function toHomeEvent(news: ApiNews) {
+  const datedAt = news.eventStartAt ?? news.publishedAt;
+  const date = datedAt ? new Date(datedAt) : null;
+
+  /* LE RENDEZ-VOUS DEVIENT UNE LIGNE — composition de `nubi-blanc`.
+
+     La date était un piédestal : un quantième de 52 px dans une colonne de
+     110 px à gauche, le mois en étiquette au-dessous, et l'heure écrite deux
+     colonnes plus loin. Le lecteur devait donc relier un chiffre isolé à un
+     titre séparé par une photo. Ici tout le temps se lit d'un seul tenant,
+     « 19 SEPT · 18 — 23 », dans l'étiquette posée au-dessus du titre : c'est
+     le titre qui a la parole la plus forte de la ligne, maintenant que le
+     chiffre n'est plus là pour crier.
+
+     Sans heure de fin connue la ligne ne dit qu'une heure ; sans date elle se
+     retire plutôt que d'inventer. */
+  const debut = heureDuLieu(news.eventStartAt);
+  const fin = heureDuLieu(news.eventEndAt);
+  const horaires = debut ? (fin ? `${debut} — ${fin}` : debut) : "";
+
+  const quantieme = date
+    ? `${dayFormatter.format(date)} ${shortMonthFormatter
+        .format(date)
+        .replace(".", "")
+        .toUpperCase()}`
+    : "";
+
+  /* Les trois pièces que la carte sépare — le quantième seul, posé en gros sur
+     la photo ; le mois entier à son pied ; la date longue sous l'image. Elles
+     viennent du gabarit de l'agenda (`EventCard` de `/blog`), où le chiffre
+     doit se lire d'abord et se relire en entier ensuite. */
+  const chiffre = date ? dayFormatter.format(date) : "";
+  const mois = date
+    ? monthFormatter.format(date).replace(".", "").toUpperCase()
+    : "";
+  const dateLongue = date
+    ? `${dayFormatter.format(date)} ${monthFormatter
+        .format(date)
+        .replace(".", "")
+        .toUpperCase()} ${yearFormatter.format(date)}`
+    : "";
+
+  return {
+    slug: news.slug,
+    rendezVous: [quantieme, horaires].filter(Boolean).join(" · "),
+    chiffre,
+    mois,
+    dateLongue,
+    horaires,
+    title: news.title.toUpperCase(),
+    category: (news.category ?? "").toUpperCase(),
+    place: news.space?.name ?? "",
+    description: news.excerpt ?? "",
+    image: news.image?.url ?? "",
+    peutSinscrire: surInscription(news),
+  };
+}
+
+
+/* =========================================================
+   LA GALERIE EN PROFIL — 2026-11-04
+
+   « le style que tu as fait actuellement, on va l'utiliser pour la
+   galerie ». Ce qui était l'accueil en profil devient la galerie ; les
+   albums de la base s'y ajoutent en tête du fil.
+
+   (Version d'origine : l'accueil en profil.)
+
+   « je veux un truc simple comme la toute première version, avec beaucoup
+   d'images. Disons que c'est plus un profil Insta qu'une page. Je veux du
+   blanc pur, du violet et du marron. »
+
+   La page se lit comme un profil :
+     · l'en-tête — la marque, ses chiffres vrais, sa bio, trois portes ;
+     · les « à la une » — six vignettes vers les pages du lieu ;
+     · les onglets — Tout, Terrasse, Table, Nuit, Cocktails ;
+     · la grille serrée — le film en premier, les soirées à venir épinglées,
+       puis les photographies du dossier `public`, qui s'ouvrent en grand.
+
+   Blanc pur pour fond. Le violet tient ce qui agit (portes, onglet actif,
+   épingles) ; le brun tient ce qui range (filets, étiquettes, survol).
+   Les ronds d'Instagram deviennent des carrés : la loi des arrondis
+   (2 px au plus) tient.
+
+   Les versions précédentes restent à côté (`page.tsx.avant-…-04-11`).
+========================================================= */
+
+const VIOLET = "#8b17d4";
+const BRUN = "#6b4532";
+const ENCRE = "#1c1714";
+
+type Famille = "terrasse" | "table" | "nuit" | "cocktails";
+
+const ONGLETS: { id: Famille | "tout"; label: string }[] = [
+  { id: "tout", label: "Tout" },
+  { id: "terrasse", label: "Terrasse" },
+  { id: "table", label: "Table" },
+  { id: "nuit", label: "Nuit" },
+  { id: "cocktails", label: "Cocktails" },
+];
+
+/* Les fichiers trop sombres ou redits (façades de nuit presque noires,
+   doublons de pose) ne passent pas dans la grille. */
+const ECARTES = new Set([
+  "facade-nuit-1",
+  "facade-nuit-2",
+  "facade-nuit-3",
+  "facade-nuit-4",
+  "facade-nuit-5",
+  "nubi-facade-plein-pied",
+  "nubi-nuit-illumine-2",
+  "nubi-nuit-illumine-3",
+  "privatisation-hero",
+  "nubi-entree-soiree",
+  "facade-nuit-large",
+  "nubi-nuit-illumine-1",
+]);
+
+function familleDe(slug: string): Famille {
+  if (slug.startsWith("cocktail-")) return "cocktails";
+  if (slug.startsWith("plat-") || slug.startsWith("plateau-") || slug.startsWith("evenement-") || slug.startsWith("table-partage")) return "table";
+  if (slug.startsWith("terrasse-") || slug.startsWith("table-")) return "terrasse";
+  return "nuit";
+}
+
+/* La légende : celle du catalogue quand elle existe ; sinon le nom du plat
+   ou du cocktail, lu dans le fichier ; sinon une phrase de la famille. */
+const LEGENDES_DE_FAMILLE: Record<Famille, string> = {
+  terrasse: "Les terrasses du NUBI",
+  table: "À la table du NUBI",
+  nuit: "Une nuit au NUBI",
+  cocktails: "Un cocktail de la maison",
+};
+
+function legendeDe(slug: string, famille: Famille) {
+  if (IMAGE_ALTS[slug]) return IMAGE_ALTS[slug];
+  const nom = slug.match(/^(cocktail|plat|plateau)-(.+)$/)?.[2];
+  if (nom) {
+    const propre = nom.replace(/-(photo|\d)$/, "").replace(/-/g, " ");
+    return propre.charAt(0).toUpperCase() + propre.slice(1);
+  }
+  return LEGENDES_DE_FAMILLE[famille];
+}
+
+type Photo = { src: string; slug: string; famille: Famille; legende: string };
+
+/* Toutes les photos du catalogue, une fois chacune, mêlées par famille
+   pour que l'onglet « Tout » alterne la terrasse, la table, la nuit et
+   les cocktails comme un vrai fil. */
+/* Le catalogue range les plats et les cocktails dans des sous-objets : on
+   le parcourt en profondeur pour n'en oublier aucun. */
+function toutesLesSources(valeur: unknown): string[] {
+  if (typeof valeur === "string") return [valeur];
+  if (valeur && typeof valeur === "object") return Object.values(valeur).flatMap(toutesLesSources);
+  return [];
+}
+
+const PHOTOS: Photo[] = (() => {
+  const vues = new Set<string>();
+  const parFamille: Record<Famille, Photo[]> = { terrasse: [], table: [], nuit: [], cocktails: [] };
+  for (const src of toutesLesSources(NUBI_IMAGES)) {
+    if (!src.startsWith("/images/") || vues.has(src)) continue;
+    vues.add(src);
+    const slug = src.replace(/^\/images\//, "").replace(/\.[a-z]+$/, "");
+    if (ECARTES.has(slug)) continue;
+    const famille = familleDe(slug);
+    parFamille[famille].push({ src, slug, famille, legende: legendeDe(slug, famille) });
+  }
+  const ordre: Famille[] = ["nuit", "terrasse", "cocktails", "table"];
+  const mele: Photo[] = [];
+  for (let rang = 0; ordre.some((f) => parFamille[f][rang]); rang += 1) {
+    for (const f of ordre) {
+      const photo = parFamille[f][rang];
+      if (photo) mele.push(photo);
+    }
+  }
+  return mele;
+})();
+
+
+/* 2026-11-04 — « ajoute 2 rangées », deux fois : douze rangées de trois
+   au premier affichage. */
+const PAS = 36;
+
+export default function GaleriePage() {
+  const [onglet, setOnglet] = useState<Famille | "tout">("tout");
+  const [visibles, setVisibles] = useState(PAS);
+  const [ouverte, setOuverte] = useState<number | null>(null);
+  const [news, setNews] = useState<ApiNews[] | null>(null);
+  const [maintenant, setMaintenant] = useState<number | null>(null);
+  const [albums, setAlbums] = useState<ApiGalleryAlbum[]>([]);
+
+  /* Les albums de la base : ce que l'équipe ajoute depuis l'administration
+     passe en tête du fil, rangé dans la famille de son espace. */
+  useEffect(() => {
+    let cancelled = false;
+    fetchGallery()
+      .then((result) => {
+        if (!cancelled) setAlbums(result);
+      })
+      .catch(() => {
+        /* Le catalogue du dossier `public` suffit. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toutes = useMemo(() => {
+    const dejaLa = new Set(PHOTOS.map((photo) => photo.src));
+    const famillesDesEspaces: Record<string, Famille> = {
+      TERRASSE: "terrasse",
+      RESTAURANT: "table",
+      BOITE: "nuit",
+    };
+    const venues: Photo[] = [];
+    for (const album of albums) {
+      const famille = famillesDesEspaces[album.space?.type ?? ""] ?? "nuit";
+      for (const image of album.images ?? []) {
+        const src = image.media?.url ?? "";
+        if (!src || dejaLa.has(src)) continue;
+        dejaLa.add(src);
+        venues.push({
+          src,
+          slug: src,
+          famille,
+          legende: image.alt?.trim() || image.caption?.trim() || album.title,
+        });
+      }
+    }
+    return [...venues, ...PHOTOS];
+  }, [albums]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchNews()
+      .then((result) => {
+        if (cancelled) return;
+        setMaintenant(Date.now());
+        setNews(result);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setMaintenant(Date.now());
+        setNews([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Les soirées à venir, épinglées en tête du fil. */
+  const epingles = useMemo(() => {
+    if (!news || maintenant === null) return [];
+    return news
+      .filter((item) => {
+        const fin = finDe(item);
+        return fin !== null && fin >= maintenant && !!item.image?.url;
+      })
+      .sort(comparerRang(maintenant))
+      .slice(0, 2)
+      .map(toHomeEvent);
+  }, [news, maintenant]);
+
+  const photos = onglet === "tout" ? toutes : toutes.filter((photo) => photo.famille === onglet);
+  const montrees = photos.slice(0, visibles);
+  const courante = ouverte !== null ? montrees[ouverte] : null;
+
+  /* La visionneuse : Échap ferme, les flèches passent d'une photo à l'autre. */
+  useEffect(() => {
+    if (ouverte === null) return;
+    function touche(event: KeyboardEvent) {
+      if (event.key === "Escape") setOuverte(null);
+      if (event.key === "ArrowRight") setOuverte((n) => (n === null ? n : (n + 1) % montrees.length));
+      if (event.key === "ArrowLeft") setOuverte((n) => (n === null ? n : (n - 1 + montrees.length) % montrees.length));
+    }
+    document.addEventListener("keydown", touche);
+    const avant = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", touche);
+      document.body.style.overflow = avant;
+    };
+  }, [ouverte, montrees.length]);
+
+  function choisit(id: Famille | "tout") {
+    setOnglet(id);
+    setVisibles(PAS);
+  }
+
+
+  return (
+    <main className="nubi-jour bg-white" style={{ color: ENCRE }}>
+      {/* LE FRONTON — 2026-11-04 : « crée un vrai hero pour la galerie ». La
+          photo de la piste devant la façade, le titre centré en haut comme
+          sur `/blog` et `/carte`, et le compte des photos au pied. */}
+      <PageHero
+        image={NUBI_IMAGES.nuitFacadeDanseurs}
+        alt="Des danseurs devant la façade illuminée du NUBI, un soir de fête"
+        eyebrow="La galerie"
+        title="Le lieu"
+        accent="en images."
+        lead="Les terrasses, la table, la nuit et les cocktails du NUBI, photographiés au fil des soirées."
+        cta="Réserver une table"
+        ctaHref="/book"
+        texte="haut"
+        footer={
+          <>
+            <span>{toutes.length} photos</span>
+            <span className="hidden md:block">Cotonou · Route des Pêches</span>
+          </>
+        }
+      />
+
+      <div className="mx-auto w-full max-w-[935px] px-4 pb-24 pt-4 md:px-6 md:pt-6">
+        {/* LES ONGLETS */}
+        <div>
+          <div role="tablist" aria-label="Filtrer les photos" className="flex justify-center gap-6 overflow-x-auto md:gap-12">
+            {ONGLETS.map((item) => {
+              const actif = onglet === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={actif}
+                  onClick={() => choisit(item.id)}
+                  className="-mt-px border-t-2 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors"
+                  style={{ borderColor: actif ? VIOLET : "transparent", color: actif ? VIOLET : BRUN }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* LA GRILLE */}
+        <ul className="grid grid-cols-3 gap-1 md:gap-1.5">
+          {onglet === "tout" && NUBI_VIDEO_HERO && (
+            <li className="relative aspect-square overflow-hidden bg-black">
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                poster={NUBI_IMAGES.nuitCouplesFaceFacade}
+                muted
+                autoPlay
+                loop
+                playsInline
+                aria-label="Une soirée au NUBI, en vidéo"
+                disablePictureInPicture
+              >
+                <source src={NUBI_VIDEO_HERO} type="video/mp4" />
+              </video>
+              <span className="absolute right-2 top-2 text-white drop-shadow" aria-hidden="true">
+                <Play size={18} fill="currentColor" />
+              </span>
+            </li>
+          )}
+
+          {onglet === "tout" &&
+            epingles.map((soiree) => (
+              <li key={soiree.slug} className="group relative aspect-square overflow-hidden bg-black/5">
+                <Link href={`/events/${soiree.slug}`} className="absolute inset-0 block">
+                  <img src={soiree.image} alt={soiree.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-white">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.2em]">
+                      {soiree.chiffre} {soiree.mois}
+                    </span>
+                    <span className="mt-1 line-clamp-2 block text-xs font-medium leading-snug md:text-sm">
+                      {soiree.title.charAt(0) + soiree.title.slice(1).toLowerCase()}
+                    </span>
+                  </span>
+                  <span className="absolute left-2 top-2 flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-white" style={{ backgroundColor: VIOLET, borderRadius: 2 }}>
+                    <Pin size={11} />
+                    Épinglé
+                  </span>
+                </Link>
+              </li>
+            ))}
+
+          {montrees.map((photo, index) => (
+            <li key={photo.src} className="group relative aspect-square overflow-hidden bg-black/5">
+              <button
+                type="button"
+                onClick={() => setOuverte(index)}
+                className="absolute inset-0 block h-full w-full"
+                aria-label={`Ouvrir : ${photo.legende}`}
+              >
+                <img src={photo.src} alt={photo.legende} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span
+                  className="absolute inset-0 flex items-end p-3 text-left text-xs font-medium leading-snug text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:text-sm"
+                  style={{ backgroundColor: `${BRUN}99` }}
+                >
+                  {photo.legende}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {photos.length > montrees.length && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibles((n) => n + 12)}
+              className="border px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-[#6b4532] hover:text-white"
+              style={{ borderColor: BRUN, color: BRUN, borderRadius: 2 }}
+            >
+              Voir plus de photos
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* LA VISIONNEUSE */}
+      {courante && ouverte !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={courante.legende}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setOuverte(null)}
+        >
+          <figure className="relative flex max-h-full w-full max-w-3xl flex-col bg-white" style={{ borderRadius: 2 }} onClick={(event) => event.stopPropagation()}>
+            <div className="relative min-h-0 flex-1 bg-black">
+              <img src={courante.src} alt={courante.legende} className="mx-auto max-h-[78vh] w-auto object-contain" />
+            </div>
+            <figcaption className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
+              <span>
+                <span className="font-semibold">nubi.cotonou</span>{" "}
+                <span style={{ color: BRUN }}>{courante.legende}</span>
+              </span>
+              <Link href="/book" className="shrink-0 font-semibold" style={{ color: VIOLET }}>
+                Réserver
+              </Link>
+            </figcaption>
+          </figure>
+
+          <button
+            type="button"
+            aria-label="Fermer"
+            onClick={() => setOuverte(null)}
+            className="absolute right-4 top-4 text-white"
+          >
+            <X size={28} />
+          </button>
+          <button
+            type="button"
+            aria-label="Photo précédente"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOuverte((n) => (n === null ? n : (n - 1 + montrees.length) % montrees.length));
+            }}
+            className="absolute left-2 top-1/2 -translate-y-1/2 text-white md:left-6"
+          >
+            <ChevronLeft size={34} />
+          </button>
+          <button
+            type="button"
+            aria-label="Photo suivante"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOuverte((n) => (n === null ? n : (n + 1) % montrees.length));
+            }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-white md:right-6"
+          >
+            <ChevronRight size={34} />
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}

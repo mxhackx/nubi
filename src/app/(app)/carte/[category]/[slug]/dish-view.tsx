@@ -62,7 +62,7 @@ export default function DishView({
           <div className="nubi-shell grid gap-12 md:grid-cols-[0.35fr_1fr]">
             <Eyebrow>À propos du plat</Eyebrow>
 
-            <p className="font-revolve text-[clamp(1.8rem,3.6vw,3.4rem)] leading-[1.18] tracking-[-0.02em] text-ivoire/85">
+            <p className="font-revolve text-[min(clamp(1.8rem,3.6vw,3.4rem),var(--nubi-plainte))] leading-[1.18] tracking-[-0.02em] text-ivoire/85">
               {item.details}
             </p>
           </div>
@@ -83,7 +83,7 @@ export default function DishView({
           <div>
             <Eyebrow>Le détail</Eyebrow>
 
-            <h2 className="mt-6 font-revolve text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[0.9] text-ivoire">
+            <h2 className="mt-6 font-revolve text-[min(clamp(2.6rem,5.5vw,4.6rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
               Dans
               <br />
               l&#39;assiette.
@@ -174,7 +174,7 @@ export default function DishView({
             <div>
               <Eyebrow>Continuer</Eyebrow>
 
-              <h2 className="mt-5 font-revolve text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[0.9] text-ivoire">
+              <h2 className="mt-5 font-revolve text-[min(clamp(2.4rem,5.5vw,4.5rem),var(--nubi-plainte))] leading-[0.9] text-ivoire">
                 Sur la carte.
               </h2>
             </div>

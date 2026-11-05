@@ -235,17 +235,20 @@ export const TERRACE_GALLERY = [
 ] as const;
 
 export const NIGHT_GALLERY = [
+  /* Ordre revu le 2026-11-05 (« on voit trop la même personne ») : les six
+     premières — celles de la mosaïque du club — montrent six scènes
+     différentes, et chaque visage ne revient qu'une fois. */
   NUBI_IMAGES.salleNeonEscaliers,
   NUBI_IMAGES.nuitLumiereRouge,
-  NUBI_IMAGES.soireeRobeNoire,
+  NUBI_IMAGES.nuitDuoSurPiste,
   NUBI_IMAGES.cocktailsNeon,
-  NUBI_IMAGES.soireeNeon4,
+  NUBI_IMAGES.nuitEcranGeant,
   NUBI_IMAGES.neonEnseigne,
   NUBI_IMAGES.nuitFacadeDanseurs,
   NUBI_IMAGES.nuitPisteFoule,
-  NUBI_IMAGES.nuitDuoSurPiste,
+  NUBI_IMAGES.soireeRobeNoire,
   NUBI_IMAGES.nuitCouplesFaceFacade,
-  NUBI_IMAGES.nuitEcranGeant,
+  NUBI_IMAGES.salleLumiereBleue,
 ] as const;
 
 export const TABLE_GALLERY = [

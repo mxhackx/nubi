@@ -105,8 +105,20 @@ export const NUBI_VIDEO_HERO_CHEMIN = "/videos/hero-nuit.mp4";
             -movflags +faststart public/videos/hero-reel.mp4 */
 export const NUBI_VIDEO_HERO_REEL_CHEMIN = "/videos/hero-reel.mp4";
 
+/** Le reel complet de la pré-ouverture (`pre_opening.mp4`, fourni le
+    2026-11-04 : « mets ça en fond du hero »), coupé à 49,5 s pour retirer le
+    carton final du logo — le fronton porte déjà la marque. 1 280 × 722,
+    24 i/s, muet, ~3,1 Mo.
+     ffmpeg -t 49.5 -i pre_opening.mp4 -an -vf "scale=1280:-2,fps=24" \
+            -c:v libx264 -crf 34 -preset slow -pix_fmt yuv420p \
+            -movflags +faststart public/videos/hero-pre-opening.mp4 */
+export const NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN = "/videos/hero-pre-opening.mp4";
+
+/** L'image tenue pendant le chargement du clip : un plan de la soirée, à 18 s. */
+export const NUBI_VIDEO_HERO_AFFICHE = "/images/hero-pre-opening-affiche.webp";
+
 /** Le clip du fronton, ou `null` sur la photographie. */
-export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_REEL_CHEMIN;
+export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_PRE_OUVERTURE_CHEMIN;
 
 /** Le clip de la piste, lu DANS la section de `/club` par le bouton central.
     CHANGÉ LE 2026-10-28 — brief « utilise ca pour la video de la page de la

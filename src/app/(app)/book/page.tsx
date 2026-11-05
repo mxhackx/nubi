@@ -18,15 +18,12 @@ import {
   UtensilsCrossed,
   MoonStar,
 } from "lucide-react";
-import { useMemo, useState, useEffect } from "react";
+import { Suspense, useCallback, useMemo, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
-import {
-  Cta,
-  Display,
-  Eyebrow,
-  UnderlineLink,
-} from "../components/nubi-ui";
+import { Display, Eyebrow } from "../components/nubi-ui";
+import { ParcoursPrivatisation } from "../components/parcours-privatisation";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT } from "@/lib/nubi/brand";
 import {
@@ -74,7 +71,7 @@ const OCCASIONS = [
  "Aucune occasion particulière",
  "Anniversaire",
  "Dîner romantique",
- "Déjeuner professionnel",
+ "Dîner professionnel",
  "Réunion",
  "Autre",
 ];
@@ -91,6 +88,20 @@ const STEP_LABELS = [
 /* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
    calendrier choisi : toISOString() décalerait la date d'un jour selon
    le fuseau du navigateur. */
+/* L'ORDRE DU PARCOURS — 2026-11-04 : « met la 4e étape à la première, comme
+   ça on sait directement comment rediriger ». Les identifiants des étapes ne
+   bougent pas (le code de chacune reste lu par son numéro), seul l'ordre de
+   passage change : le nombre de convives d'abord — au-delà de
+   `MAX_ONLINE_GUESTS`, le visiteur part aussitôt vers la privatisation —,
+   puis la date, l'espace, l'heure, les informations et le paiement. */
+const ORDRE_DES_ETAPES: Step[] = [4, 1, 2, 3, 5, 6];
+
+const rangDe = (step: Step) => ORDRE_DES_ETAPES.indexOf(step) + 1;
+
+const ETAPES_DANS_L_ORDRE = ORDRE_DES_ETAPES.map(
+  (id) => STEP_LABELS.find((item) => item.id === id)!
+);
+
 function toDateKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -127,7 +138,7 @@ function StepHeading({
     <div className={centered ? "mb-10 text-center" : "mb-10"}>
       <Eyebrow className={centered ? "justify-center" : ""}>{number}</Eyebrow>
 
-      <Display className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">
+      <Display className="mt-5 text-[min(clamp(2.2rem,5vw,3.4rem),var(--nubi-plainte))]">
         {title}
       </Display>
 
@@ -145,8 +156,27 @@ function StepHeading({
   );
 }
 
+/* Le parcours se lit dans l'adresse (`?parcours=privatisation`) : c'est ce
+   que portent le bandeau, l'accueil et les anciennes adresses
+   `/privatisation`. `useSearchParams` vit dans sa propre frontière
+   `Suspense`, comme le demande Next pour une page prérendue. */
+function LectureDuParcours({
+  onChange,
+}: {
+  onChange: (parcours: "reservation" | "privatisation") => void;
+}) {
+  const params = useSearchParams();
+  const demande = params.get("parcours") === "privatisation" ? "privatisation" : "reservation";
+
+  useEffect(() => {
+    onChange(demande);
+  }, [demande, onChange]);
+
+  return null;
+}
+
 export default function BookPage() {
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<Step>(ORDRE_DES_ETAPES[0]);
 
   const [calendarDate, setCalendarDate] = useState(() => {
     const date = new Date();
@@ -161,7 +191,24 @@ export default function BookPage() {
 
   /* Le onzième convive ne s'ajoute pas : il ouvre le relais de
      privatisation à la place du compteur. */
-  const [isPrivatisation, setIsPrivatisation] = useState(false);
+  const router = useRouter();
+  const [parcours, setParcours] = useState<"reservation" | "privatisation">("reservation");
+
+  const allerAuParcours = useCallback(
+    (cible: "reservation" | "privatisation") => {
+      router.push(cible === "privatisation" ? "/book?parcours=privatisation" : "/book", {
+        scroll: false,
+      });
+      setParcours(cible);
+      requestAnimationFrame(() =>
+        document.getElementById("parcours")?.scrollIntoView({ behavior: "smooth" })
+      );
+    },
+    [router]
+  );
+
+  const ouvrirPrivatisation = useCallback(() => allerAuParcours("privatisation"), [allerAuParcours]);
+  const revenirALaReservation = useCallback(() => allerAuParcours("reservation"), [allerAuParcours]);
 
   const [guestInfo, setGuestInfo] = useState<GuestInfo>({
     name: "",
@@ -302,7 +349,7 @@ export default function BookPage() {
     const heure = query.get("time") ?? "";
 
     if (!TIME_SLOTS[espace].includes(heure)) {
-      setStep(3);
+      setStep(4);
 
       return;
     }
@@ -345,19 +392,6 @@ export default function BookPage() {
   /* Le relais écrit la demande à la place du visiteur : WhatsApp et l'appel
      partent avec la date, l'espace et l'heure déjà renseignés. C'est un
      relais, pas une réservation — la base ne bouge pas. */
-  const privatisationMessage = [
-    `Bonjour NUBI, nous souhaiterions privatiser le lieu (plus de ${MAX_ONLINE_GUESTS} personnes).`,
-    `Ma demande : ${selectedSpaceData?.label ?? "espace non sélectionné"}, le ${
-      formattedDate || "date non sélectionnée"
-    } à ${selectedTime || "heure non sélectionnée"}.`,
-    "Pouvez-vous me renseigner ?",
-  ].join(" ");
-
-  const privatisationWhatsAppHref = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
-    privatisationMessage
-  )}`;
-
-  const privatisationCallHref = `tel:${CONTACT.phoneDial}`;
 
   function isSameDay(a: Date | null, b: Date | null) {
     if (!a || !b) return false;
@@ -369,8 +403,10 @@ export default function BookPage() {
     );
   }
 
+  /* Le lundi, le lieu est fermé (2026-11-05) : la date se grise comme une
+     date passée, au lieu de mener à une liste d'heures vide. */
   function isPastDate(date: Date) {
-    return date < today;
+    return date < today || date.getDay() === 1;
   }
 
   function changeMonth(direction: number) {
@@ -403,15 +439,25 @@ export default function BookPage() {
   function selectTime(time: string) {
     setSelectedTime(time);
     setErrorMessage("");
-    setStep(4);
+    setStep(5);
   }
 
   function goBack() {
     setErrorMessage("");
 
-    if (step === 1) return;
+    const rang = ORDRE_DES_ETAPES.indexOf(step);
+    if (rang <= 0) return;
 
-    setStep((current) => (current - 1) as Step);
+    setStep(ORDRE_DES_ETAPES[rang - 1]);
+  }
+
+  /* Après les convives, la première étape qui reste à remplir : une date,
+     un espace ou une heure déjà reçus par l'adresse ne se redemandent pas. */
+  function apresLesConvives(): Step {
+    if (!selectedDate) return 1;
+    if (!selectedSpace) return 2;
+    if (!selectedTime) return 3;
+    return 5;
   }
 
   function goToGuestInformation() {
@@ -421,7 +467,7 @@ export default function BookPage() {
     }
 
     setErrorMessage("");
-    setStep(4);
+    setStep(5);
   }
 
   function updateGuestInfo<K extends keyof GuestInfo>(
@@ -527,12 +573,11 @@ export default function BookPage() {
   }
 
   function resetBooking() {
-    setStep(1);
+    setStep(ORDRE_DES_ETAPES[0]);
     setSelectedDate(null);
     setSelectedSpace(null);
     setSelectedTime("");
     setGuests(2);
-    setIsPrivatisation(false);
 
     setGuestInfo({
       name: "",
@@ -576,7 +621,7 @@ export default function BookPage() {
           cloué et la jointure d'après rendent les mêmes rangs qu'avant. */}
       <section
         data-nubi-chrome="fronton"
-        className="relative overflow-hidden bg-noir"
+        className="nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire"
       >
         {/* LE BANDEAU SE LIT AUSSI SUR CETTE PHOTO — mesure du 2026-10-27.
             Depuis que le bandeau est posé au sommet du document, la rangée des
@@ -608,24 +653,58 @@ export default function BookPage() {
             photo grise SUR TOUT le cadre — l'« assombrissement » retiré. Le
             bloc d'écriture est cloué en bas (`justify-end`, 52 vh de haut) :
             une seule bande tient ce bloc, à la mesure de PageHero. */}
-        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-noir/85 via-noir/35 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
-        <div className="nubi-shell relative z-10 flex min-h-[calc(52vh_+_88px)] flex-col justify-end pb-14 pt-[216px]">
-          <Eyebrow>Réservation</Eyebrow>
+        <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-6 pb-14 pt-[200px] text-left md:px-12">
+          {/* La seule page du site dont le hero est de côté (2026-11-05). */}
+          <Eyebrow tone="ivoire" className="[&_span]:text-ivoire/80">{parcours === "privatisation" ? "Privatisation" : "Réservation"}</Eyebrow>
 
-          <h1 className="mt-7 font-revolve text-[clamp(2.1rem,4.6vw,4.1rem)] leading-[0.86] tracking-[-0.02em] text-ivoire">
-            Réservez
-            <br />
-            <span className="text-or nubi-accent-titre">votre soirée.</span>
+          <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
+            {parcours === "privatisation" ? "Le lieu," : "Réservez"}{" "}
+            <span>
+              {parcours === "privatisation" ? "rien que pour vous." : "votre soirée."}
+            </span>
           </h1>
 
-          <p className="mt-9 max-w-lg text-base leading-8 text-ivoire/60">
-            Une date, un univers, une heure. La terrasse ou la nuit — votre
-            expérience NUBI se compose ici, à Cotonou.
+          <p className="mt-6 max-w-xl text-ivoire/85">
+            {parcours === "privatisation"
+              ? `Au-delà de ${MAX_ONLINE_GUESTS} convives, NUBI s'ouvre en exclusivité : composez votre demande, l'équipe vous répond avec une proposition.`
+              : "Une date, un univers, une heure. La terrasse ou la nuit — votre expérience NUBI se compose ici, à Cotonou."}
           </p>
+
+          {/* « privatiser doit être plus visible, style bouton » (2026-11-04) :
+              la porte de la seconde piste est une plaque comme les autres,
+              pleine sur la photo, où un contour se perdait dans le noir. */}
+          {parcours === "reservation" && (
+            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button
+                type="button"
+                onClick={ouvrirPrivatisation}
+                className="nubi-bouton nubi-bouton-pleine group inline-flex items-center gap-4 px-7 py-4 text-[13px] uppercase tracking-[0.2em]"
+              >
+                Privatiser le lieu
+                <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+              </button>
+              <span className="text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
+                Plus de {MAX_ONLINE_GUESTS} convives
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
+      <div id="parcours" className="scroll-mt-24" />
+      <Suspense fallback={null}>
+        <LectureDuParcours onChange={setParcours} />
+      </Suspense>
+
+      {parcours === "privatisation" ? (
+        <ParcoursPrivatisation
+          dateInitiale={selectedDate ? toDateKey(selectedDate) : ""}
+          onRetour={revenirALaReservation}
+        />
+      ) : (
+      <>
       {/* PROGRESS — la rangée des six chapitres garde le fond de la page :
           l'argent (`--nubi-argent`, #cdd8e2) est retiré du site. ORDRE DU
           2026-10-30 — les lignes séparatrices de sections sont retirées sur
@@ -635,8 +714,9 @@ export default function BookPage() {
       <section>
         <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
-            {STEP_LABELS.map((item, index) => {
-              const active = step >= item.id;
+            {ETAPES_DANS_L_ORDRE.map((item, index) => {
+              const rang = rangDe(item.id as Step);
+              const active = rangDe(step) >= rang;
               const current = step === item.id;
 
               return (
@@ -651,10 +731,10 @@ export default function BookPage() {
                         current ? "ring-4 ring-or/10" : "",
                       ].join(" ")}
                     >
-                      {step > item.id ? (
+                      {rangDe(step) > rang ? (
                         <Check className="h-3.5 w-3.5" />
                       ) : (
-                        item.id
+                        rang
                       )}
                     </div>
 
@@ -672,7 +752,7 @@ export default function BookPage() {
                     <div
                       className={[
  "mx-2 h-px flex-1 transition-colors duration-500",
-                        step > item.id ? "bg-or" : "bg-ivoire/10",
+                        rangDe(step) > rang ? "bg-or" : "bg-ivoire/10",
                       ].join(" ")}
                     />
                   )}
@@ -705,7 +785,7 @@ export default function BookPage() {
             {step === 1 && (
               <div>
                 <StepHeading
-                  number="Étape 01"
+                  number="Étape 02"
                   title="Choisissez votre date"
                   sub="Sélectionnez le jour auquel vous souhaitez profiter de votre expérience."
                 />
@@ -798,7 +878,7 @@ export default function BookPage() {
             {step === 2 && (
               <div>
                 <StepHeading
-                  number="Étape 02"
+                  number="Étape 03"
                   title="Choisissez votre espace"
                   sub={formattedDate}
                 />
@@ -874,7 +954,7 @@ export default function BookPage() {
             {step === 3 && selectedSpace && (
               <div>
                 <StepHeading
-                  number="Étape 03"
+                  number="Étape 04"
                   title="Choisissez votre heure"
                   sub={`${formattedDate} · ${selectedSpaceData?.label}`}
                 />
@@ -898,12 +978,12 @@ export default function BookPage() {
 
             {/* STEP 4 — INVITÉS : dix couverts en ligne. Au-delà, l'étape
                 devient un relais de privatisation. */}
-            {step === 4 && !isPrivatisation && (
+            {step === 4 && (
               <div>
                 <StepHeading
-                  number="Étape 04"
+                  number="Étape 01"
                   title="Combien serez-vous ?"
-                  sub={`${formattedDate} · ${selectedSpaceData?.label} · ${selectedTime}`}
+                  sub={`Jusqu'à ${MAX_ONLINE_GUESTS} personnes, la table se réserve ici en quelques étapes. Au-delà, NUBI s'ouvre en privatisation.`}
                 />
 
                 <div className="max-w-2xl border border-ivoire/15 bg-blanc p-6 md:p-10">
@@ -942,7 +1022,7 @@ export default function BookPage() {
                         type="button"
                         onClick={() => {
                           if (guests >= MAX_ONLINE_GUESTS) {
-                            setIsPrivatisation(true);
+                            ouvrirPrivatisation();
 
                             return;
                           }
@@ -959,12 +1039,12 @@ export default function BookPage() {
                       type="button"
                       onClick={() => {
                         setErrorMessage("");
-                        setIsPrivatisation(true);
+                        ouvrirPrivatisation();
                       }}
-                      className="mt-9 border-b border-ivoire/20 pb-2 text-center text-[9px] uppercase tracking-[0.22em] text-ivoire/60 transition-colors duration-500 hover:border-or hover:text-or"
+                      className="nubi-bouton nubi-bouton-fruste group mt-9 inline-flex items-center justify-center gap-3 px-6 py-3.5 text-[9px] uppercase tracking-[0.18em]"
                     >
-                      Vous serez plus de {MAX_ONLINE_GUESTS} ?{" "}
-                      <span className="text-ivoire">Privatiser le lieu</span>
+                      Plus de {MAX_ONLINE_GUESTS} ? Privatiser le lieu
+                      <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
                     </button>
                   </div>
 
@@ -972,7 +1052,7 @@ export default function BookPage() {
                     type="button"
                     onClick={() => {
                       setErrorMessage("");
-                      setStep(5);
+                      setStep(apresLesConvives());
                     }}
                     className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em]"
                   >
@@ -987,126 +1067,6 @@ export default function BookPage() {
             {/* STEP 4, relais — PRIVATISATION : la demande est déjà écrite,
                 l'équipe la conclut par message ou par appel. Ni acompte, ni
                 ligne en base. */}
-            {step === 4 && isPrivatisation && (
-              <div>
-                <StepHeading
-                  number="Étape 04"
-                  title="Le lieu, rien que pour vous"
-                  sub="Au-delà de 10 couverts, NUBI ouvre en exclusivité : la terrasse ou la boîte, selon votre soirée. Le format, les horaires et le budget se discutent avec l'équipe — rien n'est enregistré ici et aucun acompte ne vous est demandé."
-                />
-
-                <div className="max-w-2xl border border-ivoire/15 bg-blanc">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivoire/10 px-6 py-5 md:px-10">
-                    <p className="text-[9px] uppercase tracking-[0.22em] text-metal">
-                      Privatisation · Cotonou
-                    </p>
-
-                    <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
-                      Votre demande
-                    </p>
-                  </div>
-
-                  <div className="divide-y divide-ivoire/5 px-6 md:px-10">
-                    <div className="flex items-center justify-between py-4">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CalendarDays className="h-4 w-4 text-metal" />
-                        Date
-                      </span>
-
-                      <span className="text-xs capitalize text-ivoire">
-                        {formattedDate || "Non sélectionnée"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between py-4">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Building2 className="h-4 w-4 text-metal" />
-                        Espace
-                      </span>
-
-                      <span className="text-xs text-ivoire">
-                        {selectedSpaceData?.label || "Non sélectionné"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between py-4">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Clock3 className="h-4 w-4 text-metal" />
-                        Heure
-                      </span>
-
-                      <span className="text-xs text-ivoire">
-                        {selectedTime || "Non sélectionnée"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between py-4">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <Users className="h-4 w-4 text-metal" />
-                        Invités
-                      </span>
-
-                      <span className="text-xs text-ivoire">
-                        Plus de {MAX_ONLINE_GUESTS} personnes
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between bg-ivoire/5 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
-                        <CreditCard className="h-4 w-4 text-metal" />
-                        Acompte
-                      </span>
-
-                      <span className="text-xs text-ivoire">À convenir</span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-ivoire/10 px-6 py-8 md:px-10">
-                    {/* Le relais part dans un onglet à part : le parcours en
-                        six étapes reste en place derrière. */}
-                    <a
-                      href={privatisationWhatsAppHref}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                      className="nubi-bouton group inline-flex w-full items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
-                    >
-                      <Phone className="h-4 w-4" />
-
-                      Continuer sur WhatsApp
-
-                      <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
-                    </a>
-
-                    <div className="mt-4">
-                      <Cta className="w-full" href={privatisationCallHref} variant="outline">
-                        Appeler NUBI
-                      </Cta>
-                    </div>
-
-                    <p className="mt-8 text-[10px] leading-6 text-ivoire/60">
-                      L&apos;équipe vous répond du mardi au dimanche et garde
-                      votre date jusqu&apos;à votre accord.
-                    </p>
-
-                    <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-4">
-                      <UnderlineLink href="/privatisation">
-                        Voir la rubrique privatisation
-                      </UnderlineLink>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsPrivatisation(false)}
-                        className="border-b border-ivoire/20 pb-2 text-[9px] uppercase tracking-[0.22em] text-ivoire/60 transition-colors duration-500 hover:border-or hover:text-or"
-                      >
-                        Revenir à la réservation en ligne
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 5 — INFORMATIONS */}
             {step === 5 && (
               <div>
                 <StepHeading
@@ -1310,7 +1270,7 @@ export default function BookPage() {
                           Référence de votre réservation
                         </p>
 
-                        <p className="mt-4 font-revolve text-[clamp(1.5rem,3vw,2rem)] leading-none text-bleu">
+                        <p className="mt-4 font-revolve text-[min(clamp(1.5rem,3vw,2rem),var(--nubi-plainte))] leading-none text-bleu">
                           {booking.reference}
                         </p>
 
@@ -1422,7 +1382,7 @@ export default function BookPage() {
                 À l'étape 06 la colonne est centrée : le lien, lui, est un
                 `flex`, donc son `mx-auto` ne suffit pas, il lui faut
                 `justify-center`. */}
-            {step > 1 && (step < 6 || !booking) && (
+            {rangDe(step) > 1 && (step < 6 || !booking) && (
               <button
                 type="button"
                 onClick={goBack}
@@ -1445,7 +1405,8 @@ export default function BookPage() {
                   blanc pur (#ffffff) posé sur le blanc de la marque
                   (`bg-blanc`, #eef3f7) — la plaque se lit en relief, le
                   formulaire reste sur le papier. */}
-              <div className="sticky top-8 border border-ivoire/15 bg-white">
+              <div className="sticky top-8 space-y-6">
+              <div className="border border-ivoire/15 bg-white">
                 <div className="border-b border-ivoire/10 px-6 py-5">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                     Votre réservation
@@ -1537,10 +1498,46 @@ export default function BookPage() {
                   </div>
                 </div>
               </div>
+
+              {/* LA SECONDE PISTE, TOUJOURS EN VUE — 2026-11-04 : la page ne
+                  montre qu'un parcours, la réservation d'une table ; la
+                  privatisation se tient sous le récapitulatif, présente à
+                  chaque étape, sans prendre la place du premier. */}
+              <div className="relative overflow-hidden border border-ivoire/15 bg-noir">
+                <img
+                  src={NUBI_IMAGES.nuitTerrasseTables}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full object-cover opacity-50"
+                />
+                <div className="nubi-nuit relative p-6 text-ivoire">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/80">
+                    Soirée privée
+                  </p>
+                  <p className="mt-3 font-revolve text-2xl leading-tight">
+                    Plus de {MAX_ONLINE_GUESTS} convives ?
+                  </p>
+                  <p className="mt-2 text-xs leading-6 text-ivoire/80">
+                    La terrasse, la salle, la boîte ou le lieu entier, rien
+                    que pour vous.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={ouvrirPrivatisation}
+                    className="nubi-bouton group mt-5 flex w-full items-center justify-center gap-3 px-6 py-3.5 text-[9px] uppercase tracking-[0.18em]"
+                  >
+                    Privatiser le lieu
+                    <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+                  </button>
+                </div>
+              </div>
+              </div>
             </aside>
           )}
         </div>
       </div>
+      </>
+      )}
 
       {/* LA BANDE « CONTACT » EST RETIRÉE LE 2026-10-29 (« retire ça sur la
           page de réservation : NUBI · Cotonou / Une question avant de

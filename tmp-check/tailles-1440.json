@@ -1,0 +1,63 @@
+{
+ "largeur": 1440,
+ "bienvenuePx": 44,
+ "auDessus": [
+  {
+   "px": 144,
+   "n": 2,
+   "exemples": [
+    "ENTREZ <h2.font-revolve.text-6xl.leading-[0.82]>",
+    "CHEZ NUBI. <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 80,
+   "n": 1,
+   "exemples": [
+    "LES TERRASSES <h3.mt-4.font-revolve.text-[clamp(2.4rem,5.6vw,5rem)]>"
+   ]
+  },
+  {
+   "px": 72,
+   "n": 2,
+   "exemples": [
+    "ILS <h2.mt-7.font-revolve.text-5xl>",
+    "L'ONT VÉCU. <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 57.6,
+   "n": 2,
+   "exemples": [
+    "DU JOURSOIR. <h2.mt-7.font-revolve.text-5xl>",
+    "AU <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 54.4,
+   "n": 2,
+   "exemples": [
+    "AU <h2.mt-7.font-revolve.text-5xl>",
+    "PROGRAMME. <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 48.8,
+   "n": 2,
+   "exemples": [
+    "Trois lieux, <h2.mt-7.font-revolve.text-[clamp(2.1rem,4.2vw,3.05rem)]>",
+    "une seule adresse. <span.text-[#6b4532]>"
+   ]
+  }
+ ],
+ "top": [
+  "144 ×2",
+  "80 ×1",
+  "72 ×2",
+  "57.6 ×2",
+  "54.4 ×2",
+  "48.8 ×2",
+  "44 ×1",
+  "28 ×1"
+ ]
+}

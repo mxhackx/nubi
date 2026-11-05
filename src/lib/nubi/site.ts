@@ -285,6 +285,11 @@ export function slugVersTitre(slug: string): string {
 
 /* Les routes que le crawler doit connaître. Les fiches événements sont
    ajoutées à part, depuis la base, dans `sitemap.ts`. */
-export const PUBLIC_PATHS: string[] = Object.values(PAGES).map(
-  (page) => page.path
-);
+/* `/about` et `/privatisation` sont retirées le 2026-11-04 : leurs adresses
+   redirigent (vers l'accueil et vers le parcours privatisation de `/book`),
+   le plan du site ne les annonce donc plus. */
+const RETIREES = new Set(["/about", "/privatisation"]);
+
+export const PUBLIC_PATHS: string[] = Object.values(PAGES)
+  .map((page) => page.path)
+  .filter((path) => !RETIREES.has(path));

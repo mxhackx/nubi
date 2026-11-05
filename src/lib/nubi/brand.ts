@@ -77,12 +77,13 @@ export const COLORS = {
   perle: "#D2D9DC",
   nacre: "#EAE4D7",
   argent: "#CDD8E2",
-  or: "#B155DD",
-  lumiere: "#46BCE4",
+  /* 2026-11-04 — un seul violet, et le framboise à la place du bleu. */
+  or: "#8B17D4",
+  lumiere: "#C1307F",
 
   /* Néons — la griffe (violet mesuré sur les façades de nuit, 2026-10-06) */
   violet: "#8B17D4",
-  violetClair: "#B155DD",
+  violetClair: "#8B17D4",
   violetProfond: "#130932",
   neon: "#CA16F6",
   neonClair: "#DE7BEA",
@@ -91,7 +92,7 @@ export const COLORS = {
 
   /* Terrasse et piste — l'envers bleu du décor */
   ciel: "#2D7F9D",
-  cielClair: "#46BCE4",
+  cielClair: "#C1307F",
   cielProfond: "#1B4A5C",
   nuit: "#0D1329",
   nuitProfond: "#060A18",
@@ -113,7 +114,6 @@ export const NAV = {
     { name: "La carte", href: "/carte" },
     { name: "À la une", href: "/blog" },
     { name: "Contact", href: "/contact" },
-    { name: "À propos", href: "/about" },
   ],
   /* L'ordre de visite du lieu : dehors d'abord, puis la salle, puis la nuit.
      Le même ordre partout où les trois espaces se suivent (accueil, header,

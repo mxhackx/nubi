@@ -12,7 +12,6 @@ import { Cta, Display, Eyebrow, Glow, Grain } from "./nubi-ui";
 const portes = [
   { label: "La carte", note: "Boire et manger", href: "/carte" },
   { label: "Événements", note: "Ce soir et après", href: "/events" },
-  { label: "À propos", note: "Le lieu, la maison", href: "/about" },
   { label: "Nous écrire", note: "Une question", href: "/contact" },
 ];
 
@@ -84,7 +83,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
 
           <span className="nubi-filet mx-auto mt-9 block h-px w-full max-w-[19rem] bg-gradient-to-r from-transparent via-metal to-transparent" />
 
-          <Display className="mt-10 text-[clamp(2.2rem,5.5vw,4rem)]">
+          <Display className="mt-10 text-[min(clamp(2.2rem,5.5vw,4rem),var(--nubi-plainte))]">
             Cette table
             <br />
             <span className="text-or nubi-accent-titre">n&apos;existe pas.</span>

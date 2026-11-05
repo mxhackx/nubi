@@ -46,7 +46,6 @@ import {
 
 /* La bande du haut mesure 88 px : c'est sa hauteur dans le bandeau, et le
    seuil au-delà duquel elle n'est plus à l'écran. */
-const BANDE = 88;
 
 /* Les pages où la porte n'a rien à ouvrir : on est déjà dedans. `/book` est
    le parcours, `/reservation` son paiement — une plaque « Réserver » posée
@@ -65,7 +64,6 @@ export function ReservationRapide() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [horsBande, setHorsBande] = useState(false);
   const [ouverte, setOuverte] = useState(false);
 
   const [espace, setEspace] = useState<SpaceType | null>(null);
@@ -84,33 +82,10 @@ export function ReservationRapide() {
      reviennent sur `/restaurant` avec les autres portes. */
   const porteFermee = !reservationOuverte(pathname);
 
-  /* Le seuil, mesuré à l'écoute du défilement et non à une classe : la bande
-     de 88 px vit dans le document, c'est sa sortie d'écran qui décide.
-
-     `pathname` figure dans les dépendances pour une raison vécue : d'une page
-     à l'autre, le composant n'est pas remonté et aucun événement de
-     défilement n'est émis quand Next ramène la page à zéro. Sans relance de
-     la mesure, une plaque gagnée en bas d'une page restait affichée sur le
-     bandeau tout neuf de la suivante. La seconde lecture, 300 ms plus tard,
-     prend le défilement après son retour au sommet. */
-  useEffect(() => {
-    if (dejasDedans || porteFermee) return;
-
-    function écoute() {
-      setHorsBande(window.scrollY > BANDE);
-    }
-
-    écoute();
-
-    const reprise = window.setTimeout(écoute, 300);
-
-    window.addEventListener("scroll", écoute, { passive: true });
-
-    return () => {
-      window.clearTimeout(reprise);
-      window.removeEventListener("scroll", écoute);
-    };
-  }, [dejasDedans, porteFermee, pathname]);
+  /* 2026-11-04 — « le bouton réserver du bas, mets-le à chaque fois » : il
+     n'attend plus que le bandeau ait quitté l'écran, il est là dès
+     l'arrivée sur la page. Il reste retiré de `/book` et `/reservation`,
+     où le visiteur est déjà à la porte. */
 
   /* Changer de page ferme la fenêtre : une porte de côté ne traverse pas
      le lieu. Le visiteur repart du seuil, la bande du haut étant revenue. */
@@ -178,24 +153,20 @@ export function ReservationRapide() {
           pierre du bouton (`nubi-bouton`), donc elle se lit sur une
           photographie comme sur une page blanche sans qu'une nappe soit
           peinte sur quoi que ce soit. */}
-      {horsBande && !ouverte && (
+      {!ouverte && (
         <div className={`nubi-resa ${portee}`}>
+          {/* 2026-11-04 — « le popup réserver, mets-le en bas et fais-le style
+              bouton WhatsApp » : un rond plein au coin bas droit, l'icône au
+              centre, le mot qui sort au survol. */}
           <button
             type="button"
             onClick={() => setOuverte(true)}
             aria-haspopup="dialog"
-            className="
-              nubi-bouton
-              flex items-center gap-2.5
-              px-4 py-2.5
-              text-[10px] font-semibold
-              uppercase tracking-[0.16em]
-              sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.2em]
-            "
+            aria-label="Réserver une table"
+            className="nubi-resa-rond group"
           >
-            <CalendarDays className="h-3.5 w-3.5" />
-
-            Réserver
+            <span className="nubi-resa-libelle">Réserver</span>
+            <CalendarDays className="h-6 w-6" />
           </button>
         </div>
       )}
@@ -224,11 +195,11 @@ export function ReservationRapide() {
             aria-label="Réservation rapide"
             className={`
               ${portee}
-              fixed inset-x-0 top-0 z-[80]
+              fixed inset-x-0 bottom-0 z-[80]
               max-h-[calc(100dvh-1rem)] overflow-y-auto
-              border-b border-ivoire/15
+              border-t border-ivoire/15
               outline-none
-              sm:inset-auto sm:right-4 sm:top-4 sm:h-auto sm:w-[26rem] sm:border sm:border-ivoire/15
+              sm:inset-auto sm:bottom-24 sm:right-4 sm:h-auto sm:w-[26rem] sm:border sm:border-ivoire/15
             `}
           >
             <div className="p-5 sm:p-7">
@@ -433,7 +404,7 @@ export function ReservationRapide() {
               <p className="mt-5 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60">
                 Plus de {MAX_ONLINE_GUESTS} ?{" "}
                 <Link
-                  href="/privatisation"
+                  href="/book?parcours=privatisation"
                   className="border-b border-ivoire/25 pb-0.5 transition-colors hover:border-or hover:text-or"
                 >
                   Privatiser le lieu

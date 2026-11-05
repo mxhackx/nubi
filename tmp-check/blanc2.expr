@@ -1,0 +1,32 @@
+(() => {
+  const lis = (sel) => [...document.querySelectorAll(sel)];
+  const pick = (el) => {
+    const c = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return {
+      tag: el.tagName.toLowerCase(),
+      t: (el.innerText || el.getAttribute("src") || "").replace(/\s+/g, " ").trim().slice(0, 30),
+      cls: String(el.className).slice(0, 60),
+      couleur: c.color,
+      filtre: c.filter,
+      fond: c.backgroundColor,
+      marque: c.getPropertyValue("--nubi-marque"),
+      givre: c.getPropertyValue("--nubi-givre-ecriture"),
+      ivoire: c.getPropertyValue("--nubi-ivoire"),
+      y: Math.round(r.y),
+      h: Math.round(r.height),
+    };
+  };
+  const fronton = document.querySelector("[data-nubi-chrome='fronton']");
+  const header = document.querySelector("header") || document.querySelector("[data-nubi-chrome='bandeau']");
+  const mots = fronton
+    ? lis("[data-nubi-chrome='fronton'] h1, [data-nubi-chrome='fronton'] h1 img, [data-nubi-chrome='fronton'] h1 span, [data-nubi-chrome='fronton'] p, [data-nubi-chrome='fronton'] a, [data-nubi-chrome='fronton'] span")
+    : [];
+  return {
+    fronton: fronton && pick(fronton),
+    frontonParent: fronton && pick(fronton.parentElement),
+    header: header && pick(header),
+    nav: header ? lis("header a, header button").map(pick).slice(0, 12) : [],
+    mots: mots.map(pick).slice(0, 18),
+  };
+})()

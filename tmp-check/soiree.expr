@@ -1,0 +1,44 @@
+(() => {
+  const rect = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      x: Math.round(r.x),
+      y: Math.round(r.y),
+      w: Math.round(r.width),
+      h: Math.round(r.height),
+    };
+  };
+  const style = (el) => {
+    if (!el) return null;
+    const c = getComputedStyle(el);
+    return { color: c.color, bg: c.backgroundColor, fs: c.fontSize, top: c.top };
+  };
+
+  const bande = document.querySelector(".nubi-bande-soiree");
+  const porte = document.querySelector(".nubi-bande-soiree-porte");
+  const header = document.querySelector("header");
+  const hero = document.querySelector('[data-nubi-chrome="fronton"]');
+  const croix = document.querySelector(
+    '[aria-label="Fermer l\'annonce de la soirée"]',
+  );
+
+  return JSON.stringify(
+    {
+      url: location.pathname + location.search,
+      bande: rect(bande),
+      bandeStyle: style(bande),
+      texte: bande ? bande.innerText.replace(/\s+/g, " ").trim() : null,
+      href: porte ? porte.closest("a")?.getAttribute("href") : null,
+      porte: rect(porte),
+      porteStyle: style(porte),
+      croix: rect(croix),
+      header: rect(header),
+      headerTop: style(header)?.top,
+      hero: rect(hero),
+      tiroirFond: null,
+    },
+    null,
+    1,
+  );
+})()

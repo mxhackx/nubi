@@ -1,0 +1,155 @@
+"use client";
+
+
+import { HeroClair } from "../components/hero-clair";
+import {
+  Bande,
+  Etiquette,
+  Fiche,
+  LienDeFiche,
+  PiedDeFiche,
+} from "../components/page-blocs";
+import { SelectionProgressive } from "../components/selection-progressive";
+import { FULL_MENU_URL } from "@/lib/nubi/brand";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { findSectionIn, useCarte } from "./use-carte";
+
+/* =========================================================
+   LA CARTE
+
+   ORDRE DU 2026-10-30 — « pour la carte tu fais le design de la carte
+   sur la page boîte […] et je parlais dans la terrasse : pour la carte
+   tu fais le design de la carte sur la page boîte ».
+
+   La page garde donc la grammaire de `/club` — les cartes bordées,
+   décalées en quinconce, avec leur chiffre en pastille et leur titre
+   posé sur la photographie, et une ouverture à trois repères — mais
+   elle reste sur le BLANC de la marque : le fond ne passe pas à la
+   nuit. Seules les bandes changent de dessin.
+
+   ORDRE DU 2026-10-30 — « ce truc-là crée une section à part, ce sera
+   la première section de la page la carte : La table ». Le manifeste
+   « À PARTAGER, SANS COMPTER. » et ses trois repères ne vivent plus
+   dans la bande des plats : il ouvre la page seul, détaché par un
+   filet, et la cuisine commence ensuite. Aucun fond ni halo gris ne
+   subsiste : les cartes et les pastilles sont des filets posés sur le
+   blanc.
+
+   Les surtitres et les accents de titre sont en noir pur : la portée
+   `nubi-accent-noir` retire le violet des étiquettes et des mots
+   levés, sans toucher aux surfaces ni au fronton, qui garde sa
+   photographie de nuit et son écriture claire.
+
+   TROIS LOIS TENUES
+   · la photographie d'un plat n'est jamais noyée : la nappe ne tient
+     que le bloc d'écriture ;
+   · les prix ne sont pas publiés en ligne, la carte complète est
+     remise en salle ;
+   · chaque porte nomme sa destination — la sélection de plats, la
+     sélection de cocktails, la carte entière.
+========================================================= */
+
+/* Une bande ne montre que cette partie de la section ; la suite des
+   références se lit sur le site du bar. */
+/* Les trois repères de la première bande, comme les trois pastilles
+   de `/club` : un mot, un numéro, une couleur. Le violet cède la
+   place au noir, au bleu de piste et à l'argent. */
+const reperes = [
+  { number: "01", title: "La cuisine", label: "Braisés, grillades, fruits de mer" },
+  { number: "02", title: "Les cocktails", label: "Signatures et classiques" },
+  { number: "03", title: "Le partage", label: "Tout se pose au centre" },
+];
+
+export default function CartePage() {
+  const sections = useCarte();
+  const cocktails = findSectionIn(sections, "cocktails");
+  const table = findSectionIn(sections, "la-table");
+
+  return (
+    <main className="nubi-jour min-h-screen bg-blanc text-encre">
+      <HeroClair
+        reperes={["La carte", "Chaque soir dès 18:00"]}
+        title="Ce que nous"
+        accent="servons."
+        lead="Une cuisine généreuse à partager et des cocktails pensés comme des ambiances : braisés, grillades, pizzas, signatures et classiques."
+        image={NUBI_IMAGES.tablePartageNuit}
+        alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde de marbre du NUBI"
+        principale={{ label: "Réserver une table", href: "/book" }}
+        secondaire={{ label: "Voir les cocktails", href: "#bar" }}
+        note="Sur place, du mardi au dimanche"
+        fiche={{ label: "À la carte", value: `${sections.reduce((n, s) => n + s.items.length, 0)} références` }}
+      />
+
+      <Bande eyebrow="01 / La table" title="À partager," accent="sans compter" meta="Chaque soir dès 18:00">
+        <ol className="grid gap-7 md:grid-cols-3">
+          {reperes.map((repere) => (
+            <li key={repere.number} className="flex">
+              <Fiche className="w-full p-6">
+                <span className="font-revolve text-4xl leading-none text-encre/40">
+                  {repere.number}
+                </span>
+
+                <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                  {repere.title}
+                </h3>
+
+                <p className="mt-3 text-sm leading-7 text-encre/70">{repere.label}</p>
+              </Fiche>
+            </li>
+          ))}
+        </ol>
+      </Bande>
+
+      {table && (
+        <Bande
+          eyebrow="02 / La cuisine"
+          title="La cuisine"
+          meta={`${table.items.length} références`}
+        >
+          <SelectionProgressive items={table.items} nom="plats" />
+        </Bande>
+      )}
+
+      {cocktails && (
+        <Bande
+          id="bar"
+          eyebrow="03 / Le bar"
+          title="Cocktails"
+          accent="signatures"
+          meta={`${cocktails.items.length} références`}
+        >
+          <SelectionProgressive items={cocktails.items} nom="cocktails" />
+        </Bande>
+      )}
+
+      <Bande
+        eyebrow="04 / La carte en entier"
+        title="Toutes les rubriques"
+        meta={`${sections.length} familles`}
+        porte={{ href: FULL_MENU_URL, label: "Voir toute la carte", newTab: true }}
+      >
+        <div className="grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => (
+            <Fiche key={section.slug} className="p-6">
+              <div className="flex items-center justify-between">
+                <Etiquette>{section.number}</Etiquette>
+                <Etiquette>{section.items.length} références</Etiquette>
+              </div>
+
+              <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                {section.title}
+              </h3>
+
+              <p className="mb-6 mt-3 text-sm leading-7 text-encre/70">{section.subtitle}</p>
+
+              <PiedDeFiche>
+                <Etiquette>La carte</Etiquette>
+                <LienDeFiche href={`/carte/${section.slug}`}>Voir la rubrique</LienDeFiche>
+              </PiedDeFiche>
+            </Fiche>
+          ))}
+        </div>
+      </Bande>
+    </main>
+  );
+}

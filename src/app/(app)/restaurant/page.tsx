@@ -47,6 +47,7 @@ export default function RestaurantPage() {
            Le hero ne garde que le surtitre et le titre, sur la salle. Rien
            n'est assombri. */
         texte="haut"
+        plein
       />
     </main>
   );

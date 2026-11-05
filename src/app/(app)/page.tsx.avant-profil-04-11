@@ -1,0 +1,1025 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Send, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { NUBI_VIDEO_HERO } from "@/lib/nubi/media";
+import { surInscription } from "@/lib/nubi/inscriptions";
+import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { MAX_ONLINE_GUESTS } from "@/lib/nubi/reservation";
+import { formatPrice, menuSections, type MenuSection } from "@/lib/nubi/menu";
+import {
+  fetchMenu,
+  fetchNews,
+  fetchReviews,
+  sendReviewMessage,
+  type ApiNews,
+  type ApiReview,
+} from "@/lib/nubi/api";
+
+
+/* =========================================================
+   RENDEZ-VOUS — les libellés de date suivent le fuseau du lieu
+========================================================= */
+
+const TIME_ZONE = "Africa/Porto-Novo";
+
+const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  day: "numeric",
+});
+
+const shortMonthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "short",
+});
+
+/* Les deux libellés longs que la carte de rendez-vous porte sur sa photo et
+   sous elle : le mois entier sous le quantième, la date entière sous l'image.
+   Ils sortent du fuseau du lieu comme le reste, jamais de celui du serveur —
+   une soirée cotée autour de minuit basculerait sinon d'un jour selon la
+   machine qui la rend. */
+const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  month: "long",
+});
+
+const yearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+});
+
+const publishedTime = (news: ApiNews) =>
+  news.publishedAt ? new Date(news.publishedAt).getTime() : 0;
+
+/* --- Le rang d'un rendez-vous dans la bande de l'accueil -----------------
+   ORDRE DU 2026-10-30 — « les événements à venir doivent être prioritaires
+   sur la page d'accueil … les événements proches puis les à la une puis les
+   autres s'il reste une place ». La bande ne se lit donc plus à l'ancienneté
+   de publication : elle se lit au temps qui reste.
+
+   Quatre étages, du plus digne d'une place au moins digne :
+     0 · il approche   — `eventStartAt` est maintenant ou plus tard ; le plus
+                         proche passe devant.
+     1 · il est à la une — `featured`, mais la soirée est déjà tenue.
+     2 · il est passé   — daté, ni à venir ni à la une.
+     3 · il n'a pas de date — il ne peut promettre aucun rendez-vous.
+
+   Un rendez-vous sans heure de fin est jugé sur sa seule heure de début. */
+const ETAGE_A_VENIR = 0;
+
+const debutDe = (news: ApiNews) =>
+  news.eventStartAt ? new Date(news.eventStartAt).getTime() : null;
+
+const finDe = (news: ApiNews) => {
+  const debut = debutDe(news);
+
+  if (debut === null) return null;
+
+  return news.eventEndAt ? new Date(news.eventEndAt).getTime() : debut;
+};
+
+function etageDuRendezVous(news: ApiNews, maintenant: number) {
+  const fin = finDe(news);
+
+  if (fin === null) return 3;
+  if (fin >= maintenant) return ETAGE_A_VENIR;
+  if (news.featured) return 1;
+
+  return 2;
+}
+
+const comparerRang =
+  (maintenant: number) => (left: ApiNews, right: ApiNews) => {
+    const etageGauche = etageDuRendezVous(left, maintenant);
+    const etageDroit = etageDuRendezVous(right, maintenant);
+
+    if (etageGauche !== etageDroit) return etageGauche - etageDroit;
+
+    const debutGauche = debutDe(left);
+    const debutDroit = debutDe(right);
+
+    /* À venir : la date la plus proche ouvre la rangée. Tous les autres
+       étages : la plus récente ferme la marche, à date de publication égale
+       si la soirée n'en porte pas. */
+    if (etageGauche === ETAGE_A_VENIR) {
+      if (debutGauche !== debutDroit) {
+        return (debutGauche ?? Infinity) - (debutDroit ?? Infinity);
+      }
+    } else if (debutGauche !== debutDroit) {
+      return (debutDroit ?? 0) - (debutGauche ?? 0);
+    }
+
+    return publishedTime(right) - publishedTime(left);
+  };
+
+/* L'heure du lieu, prise à l'heure près : « 18 — 23 ». */
+const hourFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const heureDuLieu = (iso: string | null) =>
+  iso ? hourFormatter.format(new Date(iso)).slice(0, 2) : "";
+
+function toHomeEvent(news: ApiNews) {
+  const datedAt = news.eventStartAt ?? news.publishedAt;
+  const date = datedAt ? new Date(datedAt) : null;
+
+  /* LE RENDEZ-VOUS DEVIENT UNE LIGNE — composition de `nubi-blanc`.
+
+     La date était un piédestal : un quantième de 52 px dans une colonne de
+     110 px à gauche, le mois en étiquette au-dessous, et l'heure écrite deux
+     colonnes plus loin. Le lecteur devait donc relier un chiffre isolé à un
+     titre séparé par une photo. Ici tout le temps se lit d'un seul tenant,
+     « 19 SEPT · 18 — 23 », dans l'étiquette posée au-dessus du titre : c'est
+     le titre qui a la parole la plus forte de la ligne, maintenant que le
+     chiffre n'est plus là pour crier.
+
+     Sans heure de fin connue la ligne ne dit qu'une heure ; sans date elle se
+     retire plutôt que d'inventer. */
+  const debut = heureDuLieu(news.eventStartAt);
+  const fin = heureDuLieu(news.eventEndAt);
+  const horaires = debut ? (fin ? `${debut} — ${fin}` : debut) : "";
+
+  const quantieme = date
+    ? `${dayFormatter.format(date)} ${shortMonthFormatter
+        .format(date)
+        .replace(".", "")
+        .toUpperCase()}`
+    : "";
+
+  /* Les trois pièces que la carte sépare — le quantième seul, posé en gros sur
+     la photo ; le mois entier à son pied ; la date longue sous l'image. Elles
+     viennent du gabarit de l'agenda (`EventCard` de `/blog`), où le chiffre
+     doit se lire d'abord et se relire en entier ensuite. */
+  const chiffre = date ? dayFormatter.format(date) : "";
+  const mois = date
+    ? monthFormatter.format(date).replace(".", "").toUpperCase()
+    : "";
+  const dateLongue = date
+    ? `${dayFormatter.format(date)} ${monthFormatter
+        .format(date)
+        .replace(".", "")
+        .toUpperCase()} ${yearFormatter.format(date)}`
+    : "";
+
+  return {
+    slug: news.slug,
+    rendezVous: [quantieme, horaires].filter(Boolean).join(" · "),
+    chiffre,
+    mois,
+    dateLongue,
+    horaires,
+    title: news.title.toUpperCase(),
+    category: (news.category ?? "").toUpperCase(),
+    place: news.space?.name ?? "",
+    description: news.excerpt ?? "",
+    image: news.image?.url ?? "",
+    peutSinscrire: surInscription(news),
+  };
+}
+
+
+/* =========================================================
+   REFONTE DU 2026-11-04 (V) — L'ACCUEIL, MAISON FRANÇAISE SUR BLANC
+
+   « je veux un truc français en fond blanc, les mêmes sections qu'avant
+   mais avec un design différent. Le violet on garde, il faudra rajouter une
+   autre couleur, style marron. »
+
+   Les neuf chapitres de la version précédente restent ; leur dessin change :
+     · le blanc pour fond, l'encre pour écriture ;
+     · DEUX COULEURS : le violet de la marque (les portes, les dates) et un
+       brun noyer (les filets, les étiquettes, les mots levés) ;
+     · la manière des grandes maisons françaises : de l'air, une typographie
+       serif posée, des filets fins, les photos sur passe-partout comme des
+       tirages encadrés, la carte en carte imprimée à double filet.
+
+   La vidéo du fronton reste la seule surface sombre de la page.
+   Les versions précédentes restent à côté (`page.tsx.avant-…-04-11`).
+========================================================= */
+
+const BLANC = "#ffffff";
+const ENCRE = "#1c1714";
+const BRUN = "#6b4532";
+const BRUN_DOUX = "#8c6d5a";
+const VIOLET = "#8b17d4";
+const VELIN = "#faf7f2";
+
+const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+
+/* Le filet orné : un trait, un losange, un trait. */
+function Ornement({ couleur = BRUN }: { couleur?: string }) {
+  return (
+    <span aria-hidden="true" className="flex items-center justify-center gap-3">
+      <span className="h-px w-14" style={{ backgroundColor: couleur }} />
+      <span className="h-1.5 w-1.5 rotate-45 border" style={{ borderColor: couleur }} />
+      <span className="h-px w-14" style={{ backgroundColor: couleur }} />
+    </span>
+  );
+}
+
+/* Le chapitre : un chiffre romain et son nom, en petites capitales brunes. */
+function Chapitre({ numero, children }: { numero: number; children: React.ReactNode }) {
+  return (
+    <p className="text-[11px] font-medium uppercase tracking-[0.38em]" style={{ color: BRUN }}>
+      <span className="font-revolve text-[13px] tracking-[0.15em]">{ROMAINS[numero - 1]}.</span>
+      <span className="ml-3">{children}</span>
+    </p>
+  );
+}
+
+function Titre({
+  children,
+  className = "",
+  as: Balise = "h2",
+}: {
+  children: React.ReactNode;
+  className?: string;
+  as?: "h2" | "h3";
+}) {
+  return (
+    <Balise className={`font-revolve font-normal leading-[1.05] tracking-[-0.01em] text-[clamp(2.3rem,4.6vw,4.2rem)] ${className}`}>
+      {children}
+    </Balise>
+  );
+}
+
+/* La photo sur passe-partout : une marge blanche, un filet brun. */
+function Tirage({
+  src,
+  alt,
+  ratio = "aspect-[4/5]",
+  legende,
+}: {
+  src: string;
+  alt: string;
+  ratio?: string;
+  legende?: string;
+}) {
+  return (
+    <figure>
+      <div className="border p-3 md:p-4" style={{ borderColor: `${BRUN}40`, backgroundColor: BLANC }}>
+        <div className={`relative overflow-hidden bg-black/5 ${ratio}`}>
+          <img src={src} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        </div>
+      </div>
+      {legende && (
+        <figcaption className="mt-4 text-center text-[10px] uppercase tracking-[0.32em]" style={{ color: BRUN_DOUX }}>
+          {legende}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/* Les deux portes : pleine violette, ou au filet brun. */
+function Porte({
+  href,
+  children,
+  variante = "violet",
+}: {
+  href: string;
+  children: React.ReactNode;
+  variante?: "violet" | "filet" | "clair";
+}) {
+  const styles: Record<string, React.CSSProperties> = {
+    violet: { backgroundColor: VIOLET, color: BLANC, borderColor: VIOLET },
+    filet: { color: BRUN, borderColor: BRUN },
+    clair: { color: BLANC, borderColor: "rgba(255,255,255,0.75)" },
+  };
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center justify-center border px-9 py-4 text-[11px] font-medium uppercase tracking-[0.3em] transition-opacity duration-300 hover:opacity-80"
+      style={styles[variante]}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Lien({ href, children, newTab = false }: { href: string; children: React.ReactNode; newTab?: boolean }) {
+  return (
+    <Link
+      href={href}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="group inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em]"
+      style={{ color: BRUN }}
+    >
+      <span className="border-b pb-1" style={{ borderColor: `${BRUN}66` }}>
+        {children}
+      </span>
+      <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+    </Link>
+  );
+}
+
+/* L'en-tête centré des chapitres. */
+function EnTete({
+  numero,
+  nom,
+  children,
+}: {
+  numero: number;
+  nom: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-3xl text-center">
+      <Chapitre numero={numero}>{nom}</Chapitre>
+      <Titre className="mt-7">{children}</Titre>
+      <div className="mt-8">
+        <Ornement />
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   III — TROIS ACTES
+========================================================= */
+
+const ACTES = [
+  {
+    heure: "Dès 18:00",
+    titre: "Le couchant",
+    texte:
+      "Sous la pergola et face à l'eau, la soirée commence par un verre. Les cabanes de rotin, les palmiers, la lumière qui baisse sur la Route des Pêches.",
+    image: NUBI_IMAGES.tableToastsPergola,
+    alt: "Des amies trinquent sous la pergola des terrasses du NUBI",
+    href: "/terrasse",
+    lien: "Les terrasses",
+  },
+  {
+    heure: "À table",
+    titre: "La table",
+    texte:
+      "Une cuisine précise, instinctive et généreuse : des braisés, des grillades et des plats à partager, servis au centre de la table.",
+    image: NUBI_IMAGES.evenementDecorFleurs,
+    alt: "Une table dressée de fleurs et de bougies au restaurant du NUBI",
+    href: "/restaurant",
+    lien: "Le restaurant",
+  },
+  {
+    heure: "Jusqu'au bout de la nuit",
+    titre: "La nuit",
+    texte:
+      "Quand la terrasse s'éteint, l'enseigne s'allume. Le bar, la piste, la musique qui monte : la nuit de Cotonou prend le relais.",
+    image: NUBI_IMAGES.soireeNeon2,
+    alt: "Une convive lève son cocktail au bar de la boîte de nuit, sous l'enseigne au néon",
+    href: "/club",
+    lien: "La boîte de nuit",
+  },
+];
+
+/* =========================================================
+   IV — LA CARTE, en carte imprimée
+========================================================= */
+
+function LaCarte() {
+  const [carte, setCarte] = useState<MenuSection[]>(menuSections);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMenu()
+      .then((data) => {
+        if (!cancelled && data.length > 0) setCarte(data);
+      })
+      .catch(() => {
+        /* La carte statique reste en place. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const colonnes = [
+    { titre: "La table", section: carte.find((s) => s.slug === "la-table") },
+    { titre: "Le bar", section: carte.find((s) => s.slug === "cocktails") },
+  ];
+
+  return (
+    <section id="carte" style={{ backgroundColor: VELIN, color: ENCRE }}>
+      <div className="nubi-shell py-28 md:py-36">
+        <EnTete numero={4} nom="La carte">
+          Ce que nous servons
+        </EnTete>
+
+        {/* La carte imprimée : un double filet brun autour des deux colonnes. */}
+        <div className="mx-auto mt-16 max-w-5xl border p-2" style={{ borderColor: `${BRUN}55` }}>
+          <div className="border px-6 py-14 md:px-14 md:py-16" style={{ borderColor: `${BRUN}30`, backgroundColor: BLANC }}>
+            <div className="grid gap-16 md:grid-cols-2 md:gap-14">
+              {colonnes.map(({ titre, section }) => (
+                <div key={titre}>
+                  <h3 className="text-center font-revolve text-2xl" style={{ color: BRUN }}>
+                    {titre}
+                  </h3>
+                  <div className="mt-4">
+                    <Ornement couleur={`${BRUN}99`} />
+                  </div>
+                  <ul className="mt-10 space-y-8">
+                    {(section?.items ?? []).slice(0, 5).map((item) => {
+                      const prix = formatPrice(item);
+                      return (
+                        <li key={item.slug} className="text-center">
+                          <p className="font-revolve text-[1.3rem] leading-snug">
+                            {item.name}
+                            {prix && (
+                              <span className="ml-3 text-sm tabular-nums" style={{ color: VIOLET }}>
+                                {prix}
+                              </span>
+                            )}
+                          </p>
+                          {item.description && (
+                            <p className="mx-auto mt-2 max-w-xs text-sm leading-6" style={{ color: BRUN_DOUX }}>
+                              {item.description}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 flex justify-center">
+          <Porte href="/carte" variante="filet">
+            Toute la carte
+          </Porte>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   V — LES SOIRÉES, l'agenda
+========================================================= */
+
+function LesSoirees() {
+  const [news, setNews] = useState<ApiNews[] | null>(null);
+  const [maintenant, setMaintenant] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchNews()
+      .then((result) => {
+        if (cancelled) return;
+        setMaintenant(Date.now());
+        setNews(result);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setMaintenant(Date.now());
+        setNews([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Seuls les rendez-vous à venir, le plus proche en tête. */
+  const soirees = useMemo(() => {
+    if (!news || maintenant === null) return [];
+    return news
+      .filter((item) => {
+        const fin = finDe(item);
+        return fin !== null && fin >= maintenant;
+      })
+      .sort(comparerRang(maintenant))
+      .slice(0, 3)
+      .map(toHomeEvent);
+  }, [news, maintenant]);
+
+  if (news !== null && soirees.length === 0) return null;
+
+  return (
+    <section id="events" style={{ backgroundColor: BLANC, color: ENCRE }}>
+      <div className="nubi-shell py-28 md:py-36">
+        <EnTete numero={5} nom="Les soirées">
+          Les rendez-vous de la maison
+        </EnTete>
+
+        <div className="mx-auto mt-16 flex max-w-6xl flex-col items-center gap-12 md:flex-row md:flex-wrap md:items-start md:justify-center md:gap-8">
+          {news === null
+            ? [0, 1, 2].map((slot) => <div key={slot} className="aspect-[4/5] w-full max-w-sm animate-pulse bg-black/5 md:w-[calc((100%-4rem)/3)]" />)
+            : soirees.map((soiree) => (
+                <Link key={soiree.slug} href={`/events/${soiree.slug}`} className="group block w-full max-w-sm text-center md:w-[calc((100%-4rem)/3)]">
+                  {soiree.image && <Tirage src={soiree.image} alt={soiree.title} ratio="aspect-[4/5]" />}
+                  <p className="mt-8 font-revolve text-[2.6rem] leading-none" style={{ color: VIOLET }}>
+                    {soiree.chiffre}
+                  </p>
+                  <p className="mt-2 text-[10px] uppercase tracking-[0.35em]" style={{ color: BRUN }}>
+                    {soiree.mois}
+                  </p>
+                  <h3 className="mt-5 font-revolve text-[1.55rem] leading-tight transition-colors duration-300 group-hover:text-[#6b4532]">
+                    {soiree.title.charAt(0) + soiree.title.slice(1).toLowerCase()}
+                  </h3>
+                  <p className="mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: BRUN_DOUX }}>
+                    {[soiree.place, soiree.horaires].filter(Boolean).join(" · ")}
+                  </p>
+                </Link>
+              ))}
+        </div>
+
+        <div className="mt-16 flex justify-center">
+          <Lien href="/blog">Tout l&apos;agenda</Lien>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   VII — ILS EN PARLENT
+========================================================= */
+
+function toTestimonial(review: ApiReview) {
+  return {
+    id: review.id,
+    quote: review.content,
+    author: review.name,
+    lieu: review.space?.name ?? "",
+    /* La note donnée, bornée de 1 à 5 — jamais relevée. */
+    stars: Math.min(5, Math.max(1, Math.round(review.rating ?? 5))),
+  };
+}
+
+const champAvis =
+  "w-full border-0 border-b bg-transparent px-0 py-3 text-sm outline-none transition-colors placeholder:text-black/35 focus:border-[#8b17d4]";
+const etiquetteAvis = "block text-[10px] uppercase tracking-[0.3em]";
+
+function IlsEnParlent() {
+  const [testimonials, setTestimonials] = useState<ReturnType<typeof toTestimonial>[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [ecrire, setEcrire] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchReviews()
+      .then((reviews) => {
+        if (!cancelled) setTestimonials(reviews.map(toTestimonial));
+      })
+      .catch(() => {
+        if (!cancelled) setTestimonials([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const liste = testimonials ?? [];
+  const total = liste.length;
+  const avis = total > 0 ? liste[index % total] : null;
+
+  return (
+    <section id="avis" style={{ backgroundColor: VELIN, color: ENCRE }}>
+      <div className="nubi-shell py-28 text-center md:py-36">
+        <Chapitre numero={7}>Ils en parlent</Chapitre>
+
+        {testimonials === null ? (
+          <div className="mx-auto mt-14 h-40 max-w-3xl animate-pulse bg-black/5" />
+        ) : avis ? (
+          <figure className="mx-auto mt-12 max-w-3xl">
+            <span aria-hidden="true" className="block font-revolve text-7xl leading-none" style={{ color: `${BRUN}55` }}>
+              «
+            </span>
+            <blockquote className="mt-2 font-revolve text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.3]">
+              {avis.quote}
+            </blockquote>
+            <div className="mt-10 flex justify-center gap-1.5" aria-label={`${avis.stars} sur 5`}>
+              {Array.from({ length: 5 }).map((_, n) => (
+                <Star key={n} aria-hidden="true" fill={n < avis.stars ? VIOLET : "none"} stroke={VIOLET} strokeWidth={1} className="h-4 w-4" />
+              ))}
+            </div>
+            <figcaption className="mt-5 text-[11px] uppercase tracking-[0.35em]" style={{ color: BRUN }}>
+              {avis.author}
+              {avis.lieu && <span style={{ color: BRUN_DOUX }}> · {avis.lieu}</span>}
+            </figcaption>
+
+            {total > 1 && (
+              <div className="mt-10 flex justify-center gap-3" role="tablist" aria-label="Choisir un avis">
+                {liste.slice(0, 6).map((item, n) => {
+                  const actif = n === index % total;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={actif}
+                      aria-label={`Avis ${n + 1}`}
+                      onClick={() => setIndex(n)}
+                      className="h-1.5 w-1.5 rotate-45 border transition-colors"
+                      style={{ borderColor: BRUN, backgroundColor: actif ? BRUN : "transparent" }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </figure>
+        ) : (
+          <p className="mx-auto mt-12 max-w-md text-base leading-8" style={{ color: BRUN_DOUX }}>
+            Les premiers avis seront publiés ici après relecture par l&apos;équipe.
+          </p>
+        )}
+
+        <div className="mt-14">
+          <button
+            type="button"
+            aria-expanded={ecrire}
+            onClick={() => setEcrire((valeur) => !valeur)}
+            className="text-[11px] font-medium uppercase tracking-[0.3em]"
+            style={{ color: BRUN }}
+          >
+            <span className="border-b pb-1" style={{ borderColor: `${BRUN}66` }}>
+              {ecrire ? "Refermer" : "Laisser un avis"}
+            </span>
+          </button>
+        </div>
+
+        {ecrire && (
+          <div className="mx-auto mt-12 max-w-xl text-left">
+            <ReviewForm />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ReviewForm() {
+  const [name, setName] = useState("");
+  const [rating, setRating] = useState(5);
+  const [content, setContent] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
+
+  async function sendReview(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSending) return;
+    if (name.trim().length < 2) {
+      setErrorMessage("Indiquez un prénom, au minimum deux lettres.");
+      return;
+    }
+    if (content.trim().length < 20) {
+      setErrorMessage("Encore quelques mots : un avis utile commence à vingt caractères.");
+      return;
+    }
+    setErrorMessage("");
+    setIsSending(true);
+    try {
+      await sendReviewMessage({ name: name.trim(), rating, content: content.trim() });
+      setEnvoye(true);
+      setName("");
+      setContent("");
+      setRating(5);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Impossible d'atteindre le serveur. Réessayez."
+      );
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  const cadre = { borderColor: `${BRUN}40`, backgroundColor: BLANC };
+
+  if (envoye) {
+    return (
+      <div className="border p-8 text-center" style={cadre}>
+        <p className="font-revolve text-2xl">Merci.</p>
+        <p className="mt-4 text-sm leading-7" style={{ color: BRUN_DOUX }}>
+          Votre avis est relu par l&apos;équipe, puis publié sur cette page.
+        </p>
+        <button
+          type="button"
+          onClick={() => setEnvoye(false)}
+          className="mt-6 text-[11px] uppercase tracking-[0.3em]"
+          style={{ color: BRUN }}
+        >
+          Écrire un autre avis
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={sendReview} noValidate className="border p-8 sm:p-10" style={cadre}>
+      <div className="space-y-8">
+        <label className="block">
+          <span className={etiquetteAvis} style={{ color: BRUN }}>Prénom</span>
+          <input
+            className={champAvis}
+            style={{ borderColor: `${BRUN}40` }}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Aïcha"
+            maxLength={40}
+            autoComplete="name"
+          />
+        </label>
+
+        <fieldset>
+          <legend className={etiquetteAvis} style={{ color: BRUN }}>Votre note</legend>
+          <div className="mt-3 flex items-center gap-1.5">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`${value} sur 5`}
+                aria-pressed={rating === value}
+                onClick={() => setRating(value)}
+                className="grid h-8 w-8 place-items-center"
+              >
+                <Star aria-hidden="true" fill={value <= rating ? VIOLET : "none"} stroke={VIOLET} strokeWidth={1} className="h-5 w-5" />
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="block">
+          <span className={etiquetteAvis} style={{ color: BRUN }}>Votre avis</span>
+          <textarea
+            className={`${champAvis} resize-none leading-7`}
+            style={{ borderColor: `${BRUN}40` }}
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+            placeholder="La terrasse, le service, un plat ou un cocktail qui vous ont marqué…"
+            rows={4}
+            maxLength={400}
+          />
+        </label>
+      </div>
+
+      {errorMessage && (
+        <p role="alert" className="mt-6 text-sm" style={{ color: "#9b2c2c" }}>
+          {errorMessage}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={isSending}
+        className="mt-10 inline-flex w-full items-center justify-center gap-3 px-8 py-4 text-[11px] font-medium uppercase tracking-[0.3em] text-white transition-opacity duration-300 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+        style={{ backgroundColor: VIOLET }}
+      >
+        {isSending ? "Envoi…" : "Publier mon avis"}
+        <Send className="h-3.5 w-3.5" />
+      </button>
+    </form>
+  );
+}
+
+/* =========================================================
+   LA PAGE
+========================================================= */
+
+export default function NubiHome() {
+  return (
+    <main className="nubi-jour overflow-x-clip" style={{ backgroundColor: BLANC, color: ENCRE }}>
+      {/* I — FRONTON : le film, la marque, une seule porte */}
+      <section data-nubi-chrome="fronton" className="nubi-nuit relative min-h-dvh overflow-hidden bg-noir text-ivoire">
+        <img
+          src={NUBI_IMAGES.nuitCouplesFaceFacade}
+          alt="Deux convives dansent sur la piste du NUBI, sous les tubulures de néon de la terrasse"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        {NUBI_VIDEO_HERO ? (
+          <video
+            className="absolute inset-0 h-full w-full object-cover object-[54%_46%] md:object-center"
+            poster={NUBI_IMAGES.nuitCouplesFaceFacade}
+            muted
+            autoPlay
+            loop
+            playsInline
+            aria-hidden="true"
+            tabIndex={-1}
+            disablePictureInPicture
+          >
+            <source src={NUBI_VIDEO_HERO} type="video/mp4" />
+          </video>
+        ) : null}
+
+        <div className="absolute inset-0 bg-black/40" />
+
+        <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 pb-16 pt-[160px] text-center">
+          <p className="text-[11px] uppercase tracking-[0.5em] text-white/80">Cotonou</p>
+
+          <h1 className="mt-10 flex justify-center">
+            <span className="sr-only">NUBI</span>
+            <img
+              src="/logo.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-[clamp(84px,15vw,180px)] w-auto [filter:var(--nubi-marque,none)]"
+            />
+          </h1>
+
+          <div className="mt-10">
+            <Ornement couleur="rgba(255,255,255,0.7)" />
+          </div>
+
+          <p className="mt-10 max-w-xl font-revolve text-[clamp(1.3rem,2.2vw,1.8rem)] leading-snug text-white/90">
+            Une table, une terrasse et une nuit,
+            <br className="hidden sm:block" /> au bord de la Route des Pêches.
+          </p>
+
+          <div className="mt-14 flex flex-col gap-4 sm:flex-row">
+            <Porte href="/book">Réserver une table</Porte>
+            <Porte href="/carte" variante="clair">
+              La carte
+            </Porte>
+          </div>
+        </div>
+      </section>
+
+      {/* II — LA MAISON */}
+      <section id="maison" style={{ backgroundColor: BLANC }}>
+        <div className="nubi-shell flex flex-col items-center py-28 text-center md:py-36">
+          <Chapitre numero={2}>La maison</Chapitre>
+
+          <p className="mt-12 max-w-4xl font-revolve text-[clamp(1.8rem,3.4vw,3rem)] leading-[1.3]">
+            À Cotonou, NUBI réunit sous une même enseigne une{" "}
+            <span style={{ color: BRUN }}>table généreuse</span>, une terrasse
+            face à l&apos;eau et une{" "}
+            <span style={{ color: VIOLET }}>nuit qui ne s&apos;arrête pas</span>.
+            Trois manières de recevoir, un même soin du détail.
+          </p>
+
+          <div className="mt-14">
+            <Ornement />
+          </div>
+
+          <p className="mt-8 text-[11px] uppercase tracking-[0.38em]" style={{ color: BRUN_DOUX }}>
+            Du mardi au dimanche · Dès 18:00
+          </p>
+        </div>
+      </section>
+
+      {/* III — TROIS ACTES */}
+      <section id="actes" className="border-t" style={{ backgroundColor: BLANC, borderColor: `${BRUN}22` }}>
+        <div className="nubi-shell py-28 md:py-36">
+          <EnTete numero={3} nom="Une soirée en trois actes">
+            Du couchant au dernier morceau
+          </EnTete>
+
+          <div className="mt-20 space-y-24 md:space-y-32">
+            {ACTES.map((acte, n) => {
+              const inverse = n % 2 === 1;
+              return (
+                <article key={acte.titre} className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+                  <div className={`lg:col-span-6 ${inverse ? "lg:order-2 lg:col-start-7" : ""}`}>
+                    <Tirage src={acte.image} alt={acte.alt} ratio="aspect-[5/4]" />
+                  </div>
+
+                  <div className={`text-center lg:col-span-5 lg:text-left ${inverse ? "lg:order-1 lg:col-start-1" : "lg:col-start-8"}`}>
+                    <p className="font-revolve text-5xl leading-none" style={{ color: `${BRUN}55` }}>
+                      {ROMAINS[n]}
+                    </p>
+                    <p className="mt-6 text-[11px] uppercase tracking-[0.35em]" style={{ color: VIOLET }}>
+                      {acte.heure}
+                    </p>
+                    <Titre as="h3" className="mt-4 text-[clamp(2.1rem,3.6vw,3.2rem)]">
+                      {acte.titre}
+                    </Titre>
+                    <p className="mx-auto mt-6 max-w-md text-base leading-8 lg:mx-0" style={{ color: BRUN_DOUX }}>
+                      {acte.texte}
+                    </p>
+                    <div className="mt-9">
+                      <Lien href={acte.href}>{acte.lien}</Lien>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* IV — LA CARTE */}
+      <LaCarte />
+
+      {/* V — LES SOIRÉES */}
+      <LesSoirees />
+
+      {/* VI — L'ART DE RECEVOIR */}
+      <section id="recevoir" className="border-t" style={{ backgroundColor: BLANC, borderColor: `${BRUN}22` }}>
+        <div className="nubi-shell grid items-center gap-16 py-28 md:py-36 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Tirage
+              src={NUBI_IMAGES.nuitTerrasseTables}
+              alt="La terrasse du NUBI remplie de convives, un soir de réception"
+              ratio="aspect-[4/3]"
+              legende="Une soirée privée · NUBI, Cotonou"
+            />
+          </div>
+
+          <div className="text-center lg:col-span-5 lg:col-start-8 lg:text-left">
+            <Chapitre numero={6}>L&apos;art de recevoir</Chapitre>
+            <Titre className="mt-7">
+              Le lieu,
+              <br />
+              <span style={{ color: BRUN }}>rien que pour vous.</span>
+            </Titre>
+            <p className="mx-auto mt-8 max-w-md text-base leading-8 lg:mx-0" style={{ color: BRUN_DOUX }}>
+              Au-delà de {MAX_ONLINE_GUESTS} convives, la maison s&apos;ouvre en
+              exclusivité : la terrasse, la salle, la boîte de nuit ou le lieu
+              entier. Le format et le service se composent avec l&apos;équipe ;
+              aucun acompte n&apos;est demandé en ligne.
+            </p>
+            <div className="mt-11 flex flex-wrap items-center justify-center gap-8 lg:justify-start">
+              <Porte href="/book?parcours=privatisation">Organiser une soirée</Porte>
+              <Lien href="/contact">Nous écrire</Lien>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* VII — ILS EN PARLENT */}
+      <IlsEnParlent />
+
+      {/* VIII — LE LIEU */}
+      <section id="lieu" style={{ backgroundColor: BLANC, color: ENCRE }}>
+        <div className="nubi-shell py-28 md:py-36">
+          <EnTete numero={8} nom="Le lieu">
+            La maison en lumière
+          </EnTete>
+
+          <div className="mx-auto mt-16 grid max-w-6xl gap-8 md:grid-cols-3">
+            <Tirage src={NUBI_IMAGES.exterieurSoiree} alt="La façade du NUBI illuminée de ses bandes dorées, un soir de fête" legende="La façade" />
+            <Tirage src={NUBI_IMAGES.neonEnseigne} alt="L'enseigne au néon « NUBI BAR »" legende="Le bar" />
+            <Tirage src={NUBI_IMAGES.cocktailRoseFleur} alt="Un cocktail rose couronné d'une fleur, posé sur le bar" legende="Les cocktails" />
+          </div>
+
+          <div className="mt-14 flex justify-center">
+            <Lien href="/galerie">Toute la galerie</Lien>
+          </div>
+        </div>
+      </section>
+
+      {/* IX — INFORMATIONS PRATIQUES */}
+      <section id="contact" className="border-t" style={{ backgroundColor: VELIN, color: ENCRE, borderColor: `${BRUN}22` }}>
+        <div className="nubi-shell py-28 md:py-36">
+          <EnTete numero={9} nom="Informations pratiques">
+            Venir chez NUBI
+          </EnTete>
+
+          <div className="mx-auto mt-16 grid max-w-5xl text-center md:grid-cols-3 md:divide-x" style={{ borderColor: `${BRUN}33` }}>
+            <div className="px-6 py-8">
+              <p className="text-[11px] uppercase tracking-[0.38em]" style={{ color: BRUN }}>Adresse</p>
+              <p className="mt-6 font-revolve text-xl leading-snug">
+                {CONTACT.address.street}
+                <br />
+                {CONTACT.address.district} · {CONTACT.address.city}
+              </p>
+              <div className="mt-6">
+                <Lien href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`} newTab>
+                  Itinéraire
+                </Lien>
+              </div>
+            </div>
+
+            <div className="px-6 py-8" style={{ borderColor: `${BRUN}33` }}>
+              <p className="text-[11px] uppercase tracking-[0.38em]" style={{ color: BRUN }}>Horaires</p>
+              <dl className="mt-6 space-y-2">
+                {HOURS.map((h) => (
+                  <div key={h.days} className="flex justify-center gap-3 text-sm">
+                    <dt style={{ color: BRUN_DOUX }}>{h.days}</dt>
+                    <dd className="tabular-nums">{h.time}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div className="px-6 py-8" style={{ borderColor: `${BRUN}33` }}>
+              <p className="text-[11px] uppercase tracking-[0.38em]" style={{ color: BRUN }}>Réservations</p>
+              <p className="mt-6 font-revolve text-xl leading-snug">
+                <a href={`tel:${CONTACT.phoneDial}`} className="transition-colors hover:text-[#8b17d4]">
+                  {CONTACT.phoneDisplay}
+                </a>
+              </p>
+              <p className="mt-2 text-sm">
+                <a href={`mailto:${CONTACT.email}`} className="transition-colors hover:text-[#8b17d4]">
+                  {CONTACT.email}
+                </a>
+              </p>
+              <div className="mt-6">
+                <Porte href="/book">Réserver en ligne</Porte>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

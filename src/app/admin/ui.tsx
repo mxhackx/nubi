@@ -129,7 +129,7 @@ export function StatCard({
       </p>
 
       <p
-        className={`mt-1.5 text-[24px] font-semibold leading-8 tracking-[-0.02em] ${valueTone[tone]}`}
+        className={`mt-1.5 text-[min(24px,var(--nubi-plainte))] font-semibold leading-8 tracking-[-0.02em] ${valueTone[tone]}`}
       >
         {value}
       </p>

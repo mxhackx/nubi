@@ -1,0 +1,38 @@
+(() => {
+  const sel = (s) => document.querySelector(s);
+  const btn = sel("[data-nubi-chrome='fronton'] a.nubi-bouton-pleine") ||
+    [...document.querySelectorAll("[data-nubi-chrome='fronton'] a")].find((a) =>
+      (a.textContent || "").toLowerCase().includes("réserver une table")
+    );
+  const row = btn && btn.parentElement;
+  const inner = btn && btn.closest("div");
+  const read = (el, nom) => {
+    if (!el) return { nom, absent: true };
+    const c = getComputedStyle(el);
+    return {
+      nom,
+      cls: String(el.className).slice(0, 70),
+      plaque: c.getPropertyValue("--nubi-plaque"),
+      accent: c.getPropertyValue("--nubi-ecriture-accent"),
+      color: c.color,
+      bg: c.backgroundColor,
+      parentCls: el.parentElement && String(el.parentElement.className).slice(0, 70),
+    };
+  };
+  const section = sel("[data-nubi-chrome='fronton']");
+  return {
+    section: read(section, "section"),
+    fils: [...section.children].map((el) => read(el, el.tagName)),
+    rangee: read(row, "rangee"),
+    bouton: read(btn, "a pleine"),
+    chaine: (() => {
+      const out = [];
+      let el = btn;
+      while (el && out.length < 8) {
+        out.push(read(el, el.tagName + "." + String(el.className).slice(0, 24)));
+        el = el.parentElement;
+      }
+      return out;
+    })(),
+  };
+})()

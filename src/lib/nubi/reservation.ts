@@ -83,12 +83,6 @@ export const ESPACES_FERMES_API = ESPACES.filter(
    ouverture : c'est `ouvert` qui la retire, pas cette table. */
 export const TIME_SLOTS: Record<SpaceType, string[]> = {
   terrasse: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
     "19:00",
     "19:30",
     "20:00",
@@ -96,12 +90,6 @@ export const TIME_SLOTS: Record<SpaceType, string[]> = {
     "21:00",
   ],
   gastro: [
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
     "19:00",
     "19:30",
     "20:00",

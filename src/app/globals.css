@@ -185,8 +185,8 @@
   /* --- Piste et terrasse : le bleu, envers du décor violet --- */
   --nubi-electrique: #0772ef; /* projection au sol */
   --nubi-ciel: #2d7f9d; /* encre de la terrasse */
-  --nubi-ciel-clair: #46bce4; /* bleu de mer */
-  --nubi-ciel-profond: #1b4a5c;
+  --nubi-ciel-clair: #c1307f; /* bleu de mer */
+  --nubi-ciel-profond: #c1307f;
   /* LE BLEU FONCÉ DU JOUR — loi du 2026-10-18, valeur remplacée le 2026-10-30.
      Instruction d'origine : « on va combiner bleu foncé, violet et argent … le
      violet et le bleu surtout pour les boutons et inputs … les textes en
@@ -222,7 +222,66 @@
   --nubi-rouge-vin: #840d1d; /* écarlate du photocall */
   --nubi-brique: #ad4c2e; /* grillade, cuir de sac */
   --nubi-rose: #d19c96; /* fleur pleine cadre */
+  /* LA ROSE DE LA BARRE DE SOIRÉE — ordre du 2026-11-04 (« met une petite
+     barre rose … en haut du header »). Portée nommée et non teinte posée en
+     dur : elle n'existe que pour `nubi-bande-soiree`, jamais pour un fond,
+     une écriture de page ou un CTA.
+     Valeur mesurée, pas pressentie : le blanc de la marque dessus tient
+     5,18:1 (le plancher de la maison est 4,5) et la barre se détache du
+     blanc de page comme de l'encre. `#b81f6e` remontait à 6,07 mais virait
+     au prune et ne se lisait plus rose ; `#e0218a` tombait à 4,42, sous le
+     plancher. Elle reste dans la famille du violet de la marque (même
+     bord chaud) sans emprunter aucune de ses deux faces.
+     `--nubi-rose` reste la fleur, inchangé : les deux ne se proxy jamais. */
+  --nubi-rose-soiree: #c9257f;
   --nubi-fuchsia: #b72537; /* rose profond des bouquets */
+
+  /* LA PLAINTE — loi du 2026-11-04, en deux phrases : « aucun texte ne doit
+     depasser la taille de "Bienvenue au NUBI" », porté à « tout le site », puis
+     « le bienvenue au nubi doit etre plus grand que tout ce qui est deja
+     present ». Les deux disent la même chose à deux fins : la frappe est le
+     plafond du site, et elle ne l'effleure pas, elle le tient.
+     La valeur ici est donc le plafond DE TOUT LE RESTE — 28 px à 390, 4,4 vw,
+     44 px plafonné — et le mot d'accueil se rend trois pixels au-dessus
+     (`calc(var(--nubi-plainte) + 3px)` : 47 px à PC, soit exactement les
+     +3 px demandés sur l'enseigne de 44). Le pas de 3 px se lit à chaque
+     largeur, parce que les deux écritures suivent la même courbe.
+     Sous ce plafond, un titre de section rendu à 31 px sur téléphone reste un
+     titre par sa face (Revolve), sa casse et son grain, plus par sa taille :
+     c'est le prix de la loi, mesuré avant d'être écrit.
+     Hors jeu : les mots de marque dessinés (`/club`, la page introuvable,
+     l'ouverture, le porche à 160 px). Ce ne sont pas des textes qu'on lit, ce
+     sont les enseignes, et la loi du 2026-10-21 qui les nomme « le mot est le
+     logo » n'est pas abrogée hors du fronton. */
+  --nubi-plainte: clamp(28px, 4.4vw, 44px);
+
+  /* LES DEUX TAILLES — ordre du 2026-11-04 : « on va utiliser 2 tailles de
+     polices. une pour tous les titres et l'autre pour tous les textes. sauf
+     sur la boite ». L'échelle du lieu tenait en cinq crans rendus (44, 36,
+     28, 24, 20) plus trois écritures courantes (18, 16, 14,5) : ils tombent
+     maintenant dans deux seaux.
+     Le titre se pose à 32 et non à 44, pour deux raisons mesurées. D'abord la
+     hiérarchie : à 44, le mot d'accueil (47) ne dépasserait les titres que de
+     trois pixels, et l'ordre du même jour — « le bienvenue au nubi doit etre
+     plus grand que tout ce qui est deja present » — ne se lirait plus. Ensuite
+     la place : une carte d'univers fait 377 px de boîte et son titre long
+     (« Racontez la soirée. », 19 glyphes) rendait 520 px sous Poppins à 44 ;
+     il montait sur deux lignes dans un cadre qui ne les accepte pas. À 32 il
+     tient, et les grands titres de page descendent de 12 px au lieu que les
+     petits montent de 20.
+     Le texte reste à 17 : c'est la valeur déjà rendue par les paragraphes de
+     18 et de 16, partagée entre les deux, donc aucun corps ne bouge assez pour
+     déplacer une arête.
+     La boîte (`main.nubi-club`) est exclue par la règle, comme le demande
+     l'ordre ; la console d'admin l'est aussi, ce n'est pas un lieu mais un
+     poste de travail, et 44 px dans un tableau de bord est une erreur.
+     `--nubi-plainte` reste le plafond des écritures qui ne sont ni un titre
+     balisé (`h1`–`h4`) ni un corps (`p`) : les étiquettes espacées, les
+     chiffres, les libellés de porte, tous entre 9 et 14 px. Ils ne sont pas
+     « du texte qu'on lit » au sens de l'ordre, et la barre de soirée, le
+     bandeau et leurs pastilles se casseront si on les monte à 17. */
+  --nubi-titre: clamp(24px, 2.9vw, 32px);
+  --nubi-texte: clamp(16px, 1.18vw, 17px);
 
   /* =========================================================
      RÔLES DE LA MARQUE — violet, glace, bleu
@@ -797,6 +856,44 @@
   --nubi-filet-survol: 52%;
 }
 
+/* ORDRE DU 2026-11-04 — « met les textes du header et du hero de la page
+   d'acceuil en blanc ».
+
+   Deux choses n'y étaient pas, et la mesure les a nommées sur `/` à 1 440 :
+
+   · LA PORTE PLEINE DU FRONTON écrivait d'encre. Le cadre est une nuit posée
+     dans une page de jour : la liste de nuit ci-dessus, puis le proxy
+     `.nubi-jour :is([class*="bg-noir"], …)` lui rendaient `--nubi-plaque` au
+     violet clair et `--nubi-ecriture-accent` à l'encre, et « Réserver une
+     table » sortait en rgb(8,9,11) sur rgb(177,85,221) — 4,89. Le blanc que
+     demande l'ordre n'y passerait qu'à 4,03, sous le plancher de la maison. La
+     classe prend donc les DEUX rôles ensemble : la plaque reprend le violet
+     entier (#8b17d4, 3,2 sur la photographie — elle se voit) et l'écriture
+     reprend le blanc de la marque, à 6,64. Elle ne dit que ça, sur ce cadre
+     seul ; la loi des plaques de jour et de nuit reste écrite où elle est.
+   · LES PORTES DU BANDEAU étaient à 70 %. Sur un bandeau de pierre, `text-ivoire`
+     est proxyé à l'encre et l'alpha reste une retenue ; sur un fronton, le
+     bandeau porte `nubi-nuit` et son écriture est déjà le blanc — à 70 %, il ne
+     rendait pas un blanc doux mais un gris posé sur du noir. La règle ne vise
+     que ce cas : un bandeau dont la portée EST la nuit, et parmi ses enfants
+     ceux qui se disaient à 70 %. Les quatre bandeaux qui n'empruntent pas de
+     photographie gardent leur retenue d'encre.
+
+   Écrite ICI, après les deux proxies de la bande sombre, et en DEUX marques
+   (`.nubi-jour .nubi-fronton-blanc`) : posée plus haut à une seule marque, la
+   règle restait derrière le proxy (0,2,0) et ne montait pas — le jeton se lie
+   sur l'élément que le proxy atteint, pas sur celui qu'il traverse. Hors
+   couche, elle tient aussi devant les utilitaires `text-*` de ces liens. */
+.nubi-jour .nubi-fronton-blanc,
+.nubi-fronton-blanc {
+  --nubi-plaque: var(--nubi-violet);
+  --nubi-ecriture-accent: var(--nubi-blanc);
+}
+
+header.nubi-nuit [class~="text-ivoire/70"] {
+  color: var(--nubi-blanc);
+}
+
 /* Le bouton plein hérite de la même bascule : son fond prend la couleur du
    lieu, son étiquette prend la valeur qui s'y lit sur ce fond. Écrite hors
    couche, elle tient devant l'utilitaire Tailwind posé sur le même
@@ -925,9 +1022,9 @@
 
    Le dehors est désormais OR et MER : l'or du sunset mène l'écriture d'accent
    et les aplats, la nuit de mer `#0d2530` tient le fond, et l'argent reste le
-   métal du décor. La famille `ciel` (#46bce4, #2d7f9d, #1b4a5c) ne descend
+   métal du décor. La famille `ciel` (#c1307f, #2d7f9d, #c1307f) ne descend
    plus dans aucun rôle de cette portée — ni écriture, ni halo, ni nappes, ni
-   survols. Mesuré avant le retrait, l'aqua `rgb(70,188,228)` tenait quatre
+   survols. Mesuré avant le retrait, l'aqua `rgb(193,48,127)` tenait quatre
    écritures (l'eyebrow « NUBI · Cotonou · Terrasse », le « NUBI » du hero,
    son second versant « Au soleil. », l'accroche de la bande horaires) plus
    `rgb(27,74,92)` sur « le vent, » / « hors de la ville. ».
@@ -1428,6 +1525,24 @@ body:has(main.nubi-table)::selection {
 }
 
 @theme inline {
+  /* LA PLAINTE AUX UTILITAIRES NOMMÉS — loi du 2026-11-04, voir
+     `--nubi-plainte`. `text-2xl` et au-dessus ne peuvent plus rendre plus que
+     le mot d'accueil : chaque cran garde sa valeur et prend le plafond en
+     `min()`, donc la hiérarchie d'un cran à l'autre se réduit d'elle-même
+     quand l'écran rétrécit, et un `clamp(…, 5rem)` écrit quelque part ne
+     dépasse jamais la frappe à 390 comme à 1 440.
+     Le plafond est posé ici et nulle part ailleurs : les sept crans disent la
+     même loi, et `text-xl` (20 px) reste libre — il est sous la plainte à
+     toutes les largeurs. */
+  --text-2xl: min(1.5rem, var(--nubi-plainte));
+  --text-3xl: min(1.875rem, var(--nubi-plainte));
+  --text-4xl: min(2.25rem, var(--nubi-plainte));
+  --text-5xl: min(3rem, var(--nubi-plainte));
+  --text-6xl: min(3.75rem, var(--nubi-plainte));
+  --text-7xl: min(4.5rem, var(--nubi-plainte));
+  --text-8xl: min(6rem, var(--nubi-plainte));
+  --text-9xl: min(8rem, var(--nubi-plainte));
+
   --color-encre: var(--nubi-encre);
   --color-panneau: var(--nubi-panneau);
   --color-ombre: var(--nubi-ombre);
@@ -1484,6 +1599,10 @@ body:has(main.nubi-table)::selection {
   --color-rouge-vin: var(--nubi-rouge-vin);
   --color-brique: var(--nubi-brique);
   --color-rose: var(--nubi-rose);
+  /* Utilitaire de la barre de soirée : la même valeur, servie en couleur et
+     non en rôle, pour qu'une plaque posée dans le markup (`text-rose-soiree`)
+     lise la rose exacte de sa bande. */
+  --color-rose-soiree: var(--nubi-rose-soiree);
   --color-fuchsia: var(--nubi-fuchsia);
 
   --color-accent: var(--nubi-accent);
@@ -1509,11 +1628,14 @@ body:has(main.nubi-table)::selection {
   --radius-carte: 0rem;
   --radius-cadre: 0rem;
 
-  /* CREATORS TYPE REMPLACE REVOLVE (« remplace revolve par Creators
-     Display », 2026-10-29). Le fichier fourni est octet pour octet la « Free
-     Demo » déjà posée sous `public/creators-type-demo.otf` : seule la chaîne
-     change. Revolve n'y figure plus ; Poppins reste le dernier lit. */
-  --font-display: "Creators Type", var(--font-poppins), sans-serif;
+  /* CREATORS TYPE EST REMIS EN RESERVE (« utilise poppins pour les titres
+     aussi pour le moment », 2026-11-04). « Pour le moment » : la face n'est
+     pas retirée du projet, sa déclaration `@font-face` et son `unicode-range`
+     restent intacts sous cette ligne, et le retour se joue en un mot menant de
+     nouveau la chaîne. Poppins mène donc les titres comme elle mène déjà les
+     corps (`--font-sans`), et les deux tailles de l'ordre du même jour se
+     lisent dans une seule écriture à la fois. */
+  --font-display: var(--font-poppins), sans-serif;
   /* L'ENSEIGNE — Revolve, rechargée le soir du 2026-10-29 (« sur la boîte de
      nuit met revolve. la petite animation de l'accueil aussi. ainsi que le
      loading. »). Elle ne mène que les trois moments de la marque : le mot du
@@ -1610,6 +1732,30 @@ main.nubi-club .font-revolve {
   font-family: var(--font-enseigne);
 }
 
+/* LES DEUX TAILLES, EN DEUX RÈGLES — ordre du 2026-11-04, voir
+   `--nubi-titre` et `--nubi-texte`. La loi se tenait dans les classes
+   (`text-4xl`, `text-[min(…)]`, 45 ancrages posés ce même jour) ; elle passe
+   maintenant par le RÔLE de la balise, donc elle ne se discute plus classe par
+   classe et elle se retire en deux lignes. Unlayered : elle coiffe les
+   utilitaires, qui sont en couches.
+   Le titre = `h1`–`h4`. Le corps = `p`. Deux seaux, comme dit l'ordre.
+   Trois hors-jeu, et ils sont tous voulus :
+     — `main.nubi-club` : « sauf sur la boite », littéralement ;
+     — `main.nubi-console` : le poste de travail n'est pas un lieu ;
+     — les `span` et `div` d'étiquette (9 à 14 px, espacés, capitales) : la
+       barre de soirée, le bandeau, les pastilles, les heures. Ce ne sont pas
+       des corps ni des titres, et les monter à 17 px casserait leurs boîtes.
+   Le mot d'accueil du fronton passe par un `span` portant sa propre classe en
+   `calc(var(--nubi-plainte) + 3px)` : la règle sur `h1` lui rend l'héritage,
+   pas sa taille, et il tient donc 47 px contre 32 pour les titres. */
+main:not(.nubi-club):not(.nubi-console) :is(h1, h2, h3, h4) {
+  font-size: var(--nubi-titre);
+}
+
+main:not(.nubi-club):not(.nubi-console) p {
+  font-size: var(--nubi-texte);
+}
+
 /* =========================================================
    IMPLANTATION
 ========================================================= */
@@ -1660,7 +1806,7 @@ main.nubi-club .font-revolve {
 .nubi-contour {
   position: relative;
   height: 1px;
-  background: rgb(177 85 221 / 0.28);
+  background: rgb(139 23 212 / 0.28);
 }
 
 .nubi-contour::after {
@@ -1670,8 +1816,8 @@ main.nubi-club .font-revolve {
   background-image: linear-gradient(
     90deg,
     transparent,
-    rgb(177 85 221 / 0.75),
-    rgb(70 188 228 / 0.55),
+    rgb(139 23 212 / 0.75),
+    rgb(193 48 127 / 0.6),
     transparent
   );
   background-repeat: no-repeat;
@@ -1718,10 +1864,10 @@ main.nubi-club .font-revolve {
   width: 1px;
   background-image: linear-gradient(
     180deg,
-    rgb(177 85 221 / 0),
-    rgb(177 85 221 / 0.5) 40%,
-    rgb(70 188 228 / 0.4) 62%,
-    rgb(70 188 228 / 0)
+    rgb(139 23 212 / 0),
+    rgb(139 23 212 / 0.5) 40%,
+    rgb(193 48 127 / 0.4) 62%,
+    rgb(193 48 127 / 0)
   );
   background-repeat: no-repeat;
   background-size: 100% 240%;
@@ -1757,11 +1903,62 @@ main.nubi-club .font-revolve {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgb(177 85 221 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(139 23 212 / 0.18);
 }
 
 .nubi-cadre-jour::after {
   box-shadow: inset 0 0 0 1px rgb(19 9 50 / 0.12);
+}
+
+/* =========================================================
+   LA BARRE DE LA SOIRÉE — ordre du 2026-11-04
+
+   « met une petite barre rose sur le dernier evenement en haut du header »,
+   puis, à la question : « en haut du header avec un bouton croix fermer, et
+   c'est juste pour dire de s'inscrire a l'evenement ».
+
+   CE QUE LA BARRE EST, ET CE QU'ELLE N'EST PAS : une annonce de 32 px, posée
+   `absolute` AU SOMMET DU DOCUMENT (`top-0`), devant les 88 px du bandeau —
+   « la bande rose est sense etre avant le header » (ordre du 2026-11-04, qui
+   dépose la barre d'accueil sur la photographie). Le bandeau descend donc à
+   `top-8` sous elle, et la réserve du tiroir avec lui. Elle n'est pas fixe.
+   Elle n'est pas un fond de
+   page : sa rose ne se lit qu'ici (voir `--nubi-rose-soiree`), et elle ne
+   teint aucune photographie, aucune écriture d'un lieu, aucun bouton du site.
+
+   Écrite HORS COUCHE, comme les règles de portée au-dessus : la bande porte
+   des utilitaires Tailwind dans le markup (grains, tailles, `truncate`), et
+   son aplat comme son écriture doivent les battre sans avoir à porter `!`.
+
+   LA PORTE SE PEINT D'ENCRE SUR LE BLANC : rose sur blanc = 5,18 dans les
+   deux sens, ce que la plaque pleine donnait déjà. Un lien de texte nu
+   n'aurait pas nommé la porte. */
+.nubi-bande-soiree {
+  background-color: var(--nubi-rose-soiree);
+  color: var(--nubi-blanc);
+}
+
+.nubi-bande-soiree-porte {
+  background-color: var(--nubi-blanc);
+  color: var(--nubi-rose-soiree);
+}
+
+/* Le curseur de la frappe — il n'est plus dans la barre : « le bienvenue n'est
+   pas sense etre dans la bande rose, il est sense remplacer l'image geante
+   nubi sur le hero » (2026-11-04). Il sert donc au mot d'accueil du fronton,
+   et sa classe a suivi le déménagement. Une baguette de `currentColor`, pleine
+   et fixe : la maison a déjà refusé « ça clignote ». Elle se retire avec la
+   dernière lettre, portée par le markup. Sa hauteur et sa graisse se lisent en
+   `em` pour suivre l'écriture qu'elle suit (10 px de la barre à 44 px du
+   fronton), et son assise est descendue d'autant : posée sur la ligne de base,
+   elle creusait le rang. */
+.nubi-frappe-curleur {
+  display: inline-block;
+  width: max(1px, 0.05em);
+  height: 0.95em;
+  margin-left: 0.2em;
+  vertical-align: -0.12em;
+  background-color: currentColor;
 }
 
 /* =========================================================
@@ -1841,10 +2038,14 @@ main.nubi-club .font-revolve {
      Le survol est un RETOUR À LA COULEUR NORMALE. Instruction du
      2026-10-05 : « quand on fait le hover ça doit revenir à la couleur
      normale ». La glace n'est donc pas une nouvelle teinte — elle est le
-     voile, et la main le retire. Sous la main la plaque de dégradé
-     s'éteint (`--densite: 0`), l'accent entier entre en `background-color`,
-     le filet prend la même couleur, une arête éclairée s'allume en haut de
-     la plaque, un reflet traverse, et le bouton se décolle de deux pixels.
+     voile, et la main le retire. Sous la main l'aplat s'éteint
+     (`--densite: 0`) et l'accent entier entre en `background-color`, le
+     filet prend la même couleur. Rien d'autre : la pente du « dégradé
+     bizarre » (trois paliers diagonal à 22/12/5 %), le reflet qui traversait
+     la plaque et le décollage de deux pixels sont RETIRÉS — ordre du
+     2026-11-04, « le style dégradé bizarre des boutons on va retirer, fais
+     des boutons normaux ». Une porte normale se reconnaît à son aplat et à
+     sa couleur sous la main, pas à une lumière qui court dessus.
      Les trois densités convergent vers le même plein : un bouton frugal ou
      nu devient, exactement comme le principal, la couleur du lieu sans
      voile. L'écriture suit la loi des aplats d'accent —
@@ -1852,11 +2053,15 @@ main.nubi-club .font-revolve {
      calculée par la surface (encre sur une glace, blanc sur une couleur
      pleine).
 
-     `--densite` est une variable, pas un dégradé recopié : héritée par le
+     `--densite` est une variable, pas une couleur recopiée : héritée par le
      `::before`, elle se transitionne en `opacity`, donc la glace MONTE sous
      la main au lieu de cligner. Le `background-color` se transitionne de
-     même ; un dégradé, non — c'est pour cette raison que le plein est une
-     couleur et la glace un calque.
+     même — c'est pour cette raison que le plein est une couleur et la glace
+     un calque d'UN SEUL VALEUR (`--nubi-givre-corps`, le palier du ventre,
+     qui était déjà l'égal des autres le jour : la loi du 2026-10-18
+     demandait un aplat, la pente de nuit n'avait pas suivi).
+     `--nubi-givre-tete` et `--nubi-givre-pied` restent écrits et ne sont
+     plus lus par aucune plaque : c'est le reliquat de la pente.
 
      Écrit en couche `components` pour que les utilitaires Tailwind posés
      sur le même élément gardent la main. Aucun `backdrop-filter`, aucun
@@ -1895,8 +2100,7 @@ main.nubi-club .font-revolve {
       border-color 500ms ease-out,
       background-color 500ms ease-out,
       box-shadow 500ms ease-out,
-      color 500ms ease-out,
-      translate 500ms cubic-bezier(0.16, 1, 0.3, 1);
+      color 500ms ease-out;
   }
 
   /* La plaque : la glace du panneau, teintée de l'accent du bouton — ou la
@@ -1921,60 +2125,34 @@ main.nubi-club .font-revolve {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: linear-gradient(
-      168deg,
-      color-mix(
-        in oklab,
-        var(--glace) var(--nubi-givre-tete),
-        var(--nubi-givre-lit)
-      )
-      0%,
-      color-mix(
-        in oklab,
-        var(--glace) var(--nubi-givre-corps),
-        var(--nubi-givre-lit)
-      )
-      52%,
-      color-mix(
-        in oklab,
-        var(--glace) var(--nubi-givre-pied),
-        var(--nubi-givre-lit)
-      )
-      100%
+    background-color: color-mix(
+      in oklab,
+      var(--glace) var(--nubi-givre-corps),
+      var(--nubi-givre-lit)
     );
     opacity: var(--densite);
     transition: opacity 500ms ease-out;
   }
 
-  /* Le reflet : une bande de lumière qui traverse la plaque sous la main. */
-  .nubi-bouton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-      104deg,
-      transparent 34%,
-      var(--nubi-reflet) 50%,
-      transparent 66%
-    );
-    translate: -150% 0;
-    transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  /* Le reflet a été RETIRÉ (ordre du 2026-11-04 : « le style dégradé bizarre
+     des boutons, on va retirer — fais des boutons normaux »). Une bande de
+     lumière qui traverse la plaque sous la main n'est pas une réponse de
+     bouton : c'est un effet. La plaque reste un aplat, sa réponse est la
+     couleur pleine. */
 
   .nubi-bouton:hover,
   .nubi-bouton:focus-visible {
     /* La glace se retire et LA COULEUR NORMALE revient : le survol ne
        change pas de température, il rend l'accent entier. Les trois
        densités convergent donc vers le même plein — une plaque frugale ou
-       nue devient, sous la main, la lampe sans voile.
-       `--densite: 0` éteint le dégradé pendant que la couleur pleine monte
-       en `background-color` : les deux sont transitionnables, la bascule
-       est continue. L'écriture suit la loi des aplats d'accent — c'est la
+       nue devient, sous la main, la couleur du lieu sans voile.
+       `--densite: 0` éteint l'aplat pendant que la couleur pleine monte en
+       `background-color` : les deux sont transitionnables, la bascule est
+       continue. L'écriture suit la loi des aplats d'accent — c'est la
        valeur qui se lit sur cette couleur, calculée par la surface.
-       Sous la main, le cerne prend la lampe entière et l'ombre se lève :
-       c'est là que la porte s'ALLUME, pas dans l'aplat. */
+       Sous la main, le cerne prend la lampe entière. Pas d'arête éclairée,
+       pas de reflet, pas de décollage : la porte ne bouge pas d'un pixel,
+       elle se remplit (ordre du 2026-11-04). */
     --densite: 0;
 
     background-color: var(--glace);
@@ -1984,16 +2162,7 @@ main.nubi-club .font-revolve {
         var(--nubi-givre-rive-survol, 100%),
       transparent
     );
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
-      var(--nubi-ombre-lumieree, none);
     color: var(--nubi-ecriture-accent);
-    translate: 0 -2px;
-  }
-
-  .nubi-bouton:hover::after,
-  .nubi-bouton:focus-visible::after {
-    translate: 150% 0;
   }
 
   /* Le clavier prend la même couleur normale, et porte en plus l'anneau
@@ -2003,15 +2172,13 @@ main.nubi-club .font-revolve {
   .nubi-bouton:focus-visible {
     outline: none;
     box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--nubi-reflet) 70%, transparent),
       0 0 0 2px var(--nubi-ecriture-accent),
       0 0 0 3px var(--nubi-givre-rive-couleur, var(--glace-nu));
   }
 
-  /* La pression rend la plaque à son fond : le geste est court. */
-  .nubi-bouton:active {
-    translate: 0 0;
-  }
+  /* La pression ne déplace plus rien : la porte ne bouge pas, elle se
+     remplit. Le bloc `.nubi-bouton:active` du décollage a été retiré avec le
+     reflet et la pente (ordre du 2026-11-04). */
 
   /* Un bouton éteint ne fait pas semblant : la main ne déclenche plus son
      montée en couleur. (L'utilitaire `disabled:opacity-50` posé sur
@@ -2193,7 +2360,7 @@ main.nubi-club .font-revolve {
     ),
     radial-gradient(
       70% 50% at 84% 6%,
-      rgb(70 188 228 / 0.12),
+      rgb(193 48 127 / 0.12),
       transparent 60%
     ),
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
@@ -3042,7 +3209,7 @@ select:focus-visible {
   background:
     radial-gradient(
       46% 40% at 38% 44%,
-      rgb(70 188 228 / 0.26),
+      rgb(193 48 127 / 0.26),
       transparent 66%
     ),
     radial-gradient(
@@ -3622,7 +3789,7 @@ html[data-nubi-porche="1"] body {
   background-image: linear-gradient(
     100deg,
     transparent 30%,
-    rgb(177 85 221 / 0.16) 47%,
+    rgb(139 23 212 / 0.16) 47%,
     rgb(205 216 226 / 0.18) 55%,
     transparent 72%
   );
@@ -3700,7 +3867,7 @@ html[data-nubi-porche="1"] body {
 @keyframes nubi-resa-entree {
   from {
     opacity: 0;
-    translate: 0 -10px;
+    translate: 0 14px;
   }
 
   to {
@@ -3712,8 +3879,17 @@ html[data-nubi-porche="1"] body {
 .nubi-resa {
   position: fixed;
   z-index: 58;
-  top: clamp(1rem, 4vw, 1.5rem);
-  right: clamp(1rem, 4vw, 2rem);
+  /* 2026-11-04 — « retire son fond blanc ». Le conteneur recevait la portée
+     complète de sa page, donc sa surface de fond (`bg-blanc` le jour,
+     `bg-noir` sur `/club`) : un carré de 56 px peint derrière un rond. Sur une
+     page blanche il ne se voyait pas, dès qu'il flottait sur une bande sombre
+     il dessinait quatre coins clairs autour du bouton. La portée reste — elle
+     donne ses jetons au libellé et à la fenêtre —, la surface seule est levée.
+     La règle est hors couche, elle prime donc sur l'utilitaire `bg-*`. */
+  background-color: transparent;
+  /* 2026-11-04 — au coin bas droit, comme un bouton WhatsApp. */
+  bottom: calc(clamp(1rem, 4vw, 1.75rem) + env(safe-area-inset-bottom, 0px));
+  right: clamp(1rem, 4vw, 1.75rem);
   animation: nubi-resa-entree 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
@@ -3844,7 +4020,6 @@ html[data-nubi-porche="1"] body {
   .nubi-glass-jour,
   .nubi-bouton,
   .nubi-bouton::before,
-  .nubi-bouton::after,
   .nubi-saisie,
   .phone-field,
   .nubi-seuil::after,
@@ -3853,20 +4028,9 @@ html[data-nubi-porche="1"] body {
     transition: none;
   }
 
-  /* La plaque garde sa montée en température et son arête, elle ne
-     décolle plus et le reflet ne traverse plus : le mouvement seul est
-     coupé, la réponse au survol reste lisible. C'est le reflet (`::after`)
-     qui est épinglé — la plaque (`::before`) reste visible, sa densité
-     change simplement sans transition. */
-  .nubi-bouton:hover,
-  .nubi-bouton:focus-visible,
-  .nubi-bouton:active {
-    translate: 0 0;
-  }
-
-  .nubi-bouton::after {
-    display: none;
-  }
+  /* Le bouton ne se déplace plus du tout depuis le 2026-11-04 (reflet et
+     décollage retirés) : il ne reste à couper ici que sa montée en couleur,
+     déjà traitée par la liste ci-dessus. */
 
   .group:hover .nubi-photo {
     scale: 1;
@@ -4101,3 +4265,406 @@ html[data-nubi-porche="1"] body {
   }
 }
 
+
+
+/* =========================================================
+   LES ICÔNES — 2026-11-04 : « redesign tous les svg pour les rendre
+   cohérents ». Sept épaisseurs de trait se côtoyaient (de 1,2 à 2). Toutes
+   les icônes — `lucide` et les glyphes des réseaux (`.nubi-glyphe`) —
+   prennent le même trait, et les mêmes bouts arrondis. La règle CSS prime
+   sur l'attribut `strokeWidth` écrit dans les composants.
+========================================================= */
+
+svg.lucide,
+svg.nubi-glyphe {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* LE BOUTON FLOTTANT DE RÉSERVATION — le rond de WhatsApp, au violet de
+   la marque. Le libellé sort à gauche au survol et au focus. */
+.nubi-resa-rond {
+  position: relative;
+  display: flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--nubi-violet);
+  color: #ffffff;
+  box-shadow:
+    0 10px 24px -8px rgb(19 9 50 / 0.55),
+    0 0 0 0 color-mix(in oklab, var(--nubi-violet) 45%, transparent);
+  transition:
+    transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 300ms ease-out;
+  /* LE POULS NE S'ARRÊTE PLUS — ordre du 2026-11-04 : « le bouton reserver du
+     bas doit pulse ». Il était écrit en trois passages (`… 1.2s 3`), donc le
+     rond battait pendant 9,6 s après l'entrée puis tenait immobile, ce qui ne
+     se voyait plus depuis la deuxième bande de la page. Il reprend `infinite`
+     sur la même courbe et le même retard de 1,2 s : le geste est identique, il
+     ne se termine plus. `prefers-reduced-motion` le coupe toujours en bas. */
+  animation: nubi-resa-pouls 2.8s ease-out 1.2s infinite;
+}
+
+.nubi-resa-rond:hover,
+.nubi-resa-rond:focus-visible {
+  transform: scale(1.06);
+  outline: none;
+}
+
+.nubi-resa-rond:focus-visible {
+  /* L'anneau de focus passe par `outline` et non plus par `box-shadow`. Le
+     poul est devenu `infinite` (ordre du 2026-11-04) et une animation qui
+     tourne prime sur les déclarations ordinaires : l'anneau de la marque,
+     dessiné en `box-shadow` dans cette règle, n'aurait plus jamais été
+     visible au clavier — trois secondes au chargement, puis rien.
+     L'outline est une autre propriété, le poul ne la dispute pas, et il
+     épouse le `border-radius` du rond dans les trois moteurs. L'ombre portée
+     du repos reste donc la seule que le bouton affiche ; elle est dans
+     `.nubi-resa-rond`. */
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.nubi-resa-libelle {
+  pointer-events: none;
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  top: 50%;
+  translate: 6px -50%;
+  white-space: nowrap;
+  border-radius: 2px;
+  /* 2026-11-04 — « retire son fond blanc » : la bulle se peint du même violet
+     que le rond dont elle sort, plus de blanc posé sur la page. Le mot reste
+     blanc, comme l'icône du bouton, et le contraste ne dépend plus du fond que
+     le bouton traverse. */
+  background-color: var(--nubi-violet);
+  padding: 0.5rem 0.85rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -10px rgb(19 9 50 / 0.45);
+  opacity: 0;
+  transition:
+    opacity 250ms ease-out,
+    translate 250ms ease-out;
+}
+
+.nubi-resa-rond:hover .nubi-resa-libelle,
+.nubi-resa-rond:focus-visible .nubi-resa-libelle {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+@keyframes nubi-resa-pouls {
+  0% {
+    box-shadow:
+      0 10px 24px -8px rgb(19 9 50 / 0.55),
+      0 0 0 0 color-mix(in oklab, var(--nubi-violet) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 10px 24px -8px rgb(19 9 50 / 0.55),
+      0 0 0 16px color-mix(in oklab, var(--nubi-violet) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nubi-resa-rond {
+    animation: none;
+  }
+}
+
+
+/* LE BANDEAU EN VERRE — 2026-11-04. Hors couche : il prime sur le fond
+   de pierre que la portée du bandeau pose (`bg-blanc`). */
+.nubi-verre-nuit,
+.nubi-verre-jour {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.nubi-verre-nuit {
+  background-color: rgb(12 9 18 / 0.32);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.nubi-verre-jour {
+  background-color: rgb(255 255 255 / 0.66);
+  border-bottom: 1px solid rgb(28 23 20 / 0.08);
+}
+
+
+/* =========================================================
+   UN SEUL VIOLET — 2026-11-04
+   « je veux un seul type de couleur violette, celle du bouton réserver du
+   bas (celui qui pulse) ». Le violet clair des surfaces de nuit, la plaque
+   des boutons et ses mélanges à l'encre pointent tous vers `--nubi-violet`
+   (#8b17d4). La règle se pose sur chaque élément : les portées qui
+   redéfinissent la plaque ne la transmettent plus à leurs enfants.
+========================================================= */
+
+:root {
+  --nubi-violet-clair: var(--nubi-violet);
+}
+
+*,
+::before,
+::after {
+  --nubi-violet-clair: var(--nubi-violet);
+  --nubi-plaque: var(--nubi-violet);
+}
+
+/* La porte pleine : le violet entier, sans le voile d'encre qui le
+   rendait plus sombre selon la surface. */
+.nubi-bouton:not(.nubi-bouton-fruste):not(.nubi-bouton-nue) {
+  --densite: 0;
+  background-color: var(--nubi-violet);
+  border-color: var(--nubi-violet);
+  color: #ffffff;
+}
+
+/* La porte secondaire : du verre, cerclé du même violet. */
+.nubi-bouton-fruste {
+  --densite: 0;
+  background-color: rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: var(--nubi-violet);
+}
+
+.nubi-bouton-fruste:hover,
+.nubi-bouton-fruste:focus-visible {
+  background-color: var(--nubi-violet);
+  color: #ffffff;
+}
+
+/* =========================================================
+   QUATRE TAILLES — 2026-11-04
+   « une taille pour les titres, une pour les sous-titres, une pour les
+   textes et une pour les sous-textes. L'exercice, c'est qu'on ne voie pas
+   un titre énorme puis un petit texte : il faut une cohérence. »
+
+   L'échelle est resserrée — chaque pas vaut 1,3 à 1,6 fois le précédent :
+     · titre       28 → 40 px  — les titres de section et de fronton ;
+     · sous-titre  20 → 24 px  — les titres de carte, les propos d'ouverture ;
+     · texte       16 px       — les paragraphes, les champs ;
+     · sous-texte  13 px       — les étiquettes, les boutons, les légendes.
+
+   Chaque élément prend le rôle que dit sa balise ou sa classe de taille.
+   Toutes les règles ont la même force (`:where`) : c'est leur ordre qui
+   tranche, du plus petit au plus grand, et le rôle le plus « titre »
+   l'emporte. Les éléments de ligne (liens, mots levés, gras) héritent de
+   leur paragraphe. Limité au site public (`.nubi-site`) ; l'administration
+   garde ses tailles.
+========================================================= */
+
+.nubi-site {
+  --nubi-taille-titre: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  --nubi-taille-sous-titre: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --nubi-taille-texte: 1rem;
+  --nubi-taille-sous-texte: 0.8125rem;
+}
+
+/* Texte — les blocs de lecture et les champs (16 px : sous ce seuil,
+   Safari agrandit la page à chaque champ touché). */
+.nubi-site :where(p, li, dt, dd, blockquote, td, th, div, input, select, textarea) {
+  font-size: var(--nubi-taille-texte) !important;
+}
+
+/* Les boutons héritent de leur rangée au lieu de la taille système. */
+.nubi-site :where(button) {
+  font-size: inherit;
+}
+
+/* Les mots écrits en `text-sm` au fil d'une ligne prennent le texte. */
+.nubi-site :where([class*="text-sm"]) {
+  font-size: var(--nubi-taille-texte) !important;
+}
+
+/* Sous-texte — étiquettes, capitales, petites mentions, légendes. */
+.nubi-site :where(small, figcaption, label, legend, .uppercase, .nubi-etiquette, [class*="text-xs"], [class*="text-[8px"], [class*="text-[9px"], [class*="text-[10px"], [class*="text-[11px"], [class*="text-[12px"], [class*="text-[13px"]) {
+  font-size: var(--nubi-taille-sous-texte) !important;
+}
+
+.nubi-site :where(.uppercase) {
+  letter-spacing: 0.12em !important;
+}
+
+/* Les champs restent au texte, même étiquetés en petit. */
+.nubi-site :where(input, select, textarea) {
+  font-size: var(--nubi-taille-texte) !important;
+}
+
+/* Sous-titre — titres de carte, propos d'ouverture. */
+.nubi-site :where(h3, h4, h5, h6, [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-[1."], [class*="text-[2"], [class*="text-[3"]) {
+  font-size: var(--nubi-taille-sous-titre) !important;
+  line-height: 1.2 !important;
+}
+
+/* Titre — titres de section et de fronton, grands affichages. */
+.nubi-site :where(h1, h2, [class*="text-[clamp"], [class*="text-5xl"], [class*="text-6xl"], [class*="text-7xl"], [class*="text-8xl"], [class*="text-9xl"]) {
+  font-size: var(--nubi-taille-titre) !important;
+  line-height: 1.05 !important;
+}
+
+/* L'intérieur d'un titre ou d'un sous-titre garde sa taille. */
+.nubi-site :where(h1, h2, h3, h4, h5, h6) :where(*) {
+  font-size: inherit !important;
+}
+
+/* Les intitulés du pied de page sont des étiquettes écrites en titres. */
+.nubi-site :where(footer) :where(h2, h3, h4) {
+  font-size: var(--nubi-taille-sous-texte) !important;
+  line-height: 1.5 !important;
+}
+
+
+/* =========================================================
+   DEUX COULEURS, DEUX RÔLES — 2026-11-04
+   « un unique type de violet, celui du petit bouton réserver qui pulse ;
+   on va rajouter une couleur marron orange ».
+
+     · LE VIOLET (#8b17d4) — ce sur quoi l'on agit : les portes, les liens
+       sous la main, l'onglet, le filtre et l'étape actifs, le bouton qui
+       pulse. Les jetons d'accent (`--nubi-or`, `--nubi-metal`) ne portent
+       plus d'autre teinte : sur le jour, ils écrivaient encore en noir.
+     · LE CUIVRE (#b0602b) — ce que l'on lit d'abord : les surtitres, les
+       mots levés d'un titre, les dates, les étoiles. Il vient des lumières
+       ambrées de la vidéo et des bandes de la façade.
+
+   Le reste est noir et blanc.
+========================================================= */
+
+:root {
+  --nubi-cuivre: var(--nubi-framboise);
+}
+
+*,
+::before,
+::after {
+  --nubi-or: var(--nubi-violet);
+  --nubi-metal: var(--nubi-cuivre);
+  --nubi-metal-violet: var(--nubi-cuivre);
+}
+
+/* L'écriture d'accent posée au repos prend le cuivre ; sous la main
+   (`hover:text-or`, `group-hover:text-or`), elle reste violette. */
+.nubi-site .text-or:not(:hover),
+.nubi-site .text-metal,
+.nubi-site .text-metal-violet {
+  color: var(--nubi-cuivre);
+}
+
+/* Les fonds et les contours d'action restent violets, quelle que soit la
+   portée qui redéfinit le jeton d'accent (le jour l'écrivait en noir). */
+.nubi-site .bg-or,
+.nubi-site [class*="hover:bg-or"]:hover,
+.nubi-site .group:hover [class*="group-hover:bg-or"] {
+  background-color: var(--nubi-violet);
+}
+
+.nubi-site .border-or,
+.nubi-site [class*="hover:border-or"]:hover {
+  border-color: var(--nubi-violet);
+}
+
+.nubi-site [class*="hover:text-or"]:hover,
+.nubi-site .group:hover [class*="group-hover:text-or"] {
+  color: var(--nubi-violet);
+}
+
+
+/* =========================================================
+   LE FRAMBOISE — 2026-11-04
+   « le bleu, on le remplace ; le marron est trop marron, il faut un truc
+   chaud et proche du violet ». La seconde couleur devient un framboise
+   (#c1307f) : un magenta qui tire au rouge, voisin du violet de la marque, et
+   déjà présent dans les néons roses du bar. Il prend le rôle du cuivre (ce
+   qu'on lit d'abord) et la place de tous les bleus : le ciel de la
+   terrasse, la « lumière » des mois et des étiquettes, les pastilles.
+========================================================= */
+
+:root {
+  --nubi-framboise: #c1307f;
+  --nubi-ciel: var(--nubi-framboise);
+  --nubi-ciel-clair: var(--nubi-framboise);
+  --nubi-ciel-profond: var(--nubi-framboise);
+}
+
+*,
+::before,
+::after {
+  --nubi-lumiere: var(--nubi-framboise);
+}
+
+/* La porte secondaire, en verre : écrite en violet sur le jour, en blanc
+   sur une surface de nuit (fronton, bande sombre). */
+.nubi-jour .nubi-bouton-fruste:not(:hover):not(:focus-visible) {
+  color: var(--nubi-violet);
+}
+
+.nubi-jour :is(.nubi-nuit, [class*="bg-noir"], [data-nubi-chrome="fronton"]) .nubi-bouton-fruste:not(:hover):not(:focus-visible),
+.nubi-nuit .nubi-bouton-fruste:not(:hover):not(:focus-visible) {
+  color: #ffffff;
+}
+
+
+/* LE BANDEAU DES AVIS — l'accueil (2026-11-04). Il défile lentement,
+   s'arrête sous la main, et devient un simple défilement manuel quand le
+   système demande moins de mouvement. */
+.nubi-avis-piste {
+  animation: nubi-avis-defile 60s linear infinite;
+}
+
+.nubi-avis-bande:hover .nubi-avis-piste,
+.nubi-avis-bande:focus-within .nubi-avis-piste {
+  animation-play-state: paused;
+}
+
+@keyframes nubi-avis-defile {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nubi-avis-piste {
+    animation: none;
+  }
+  .nubi-avis-bande {
+    overflow-x: auto;
+  }
+}
+
+/* Accueil 2026-11-05 — un avis qui change se fond, il ne saute pas. */
+@keyframes nubi-fondu {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .\[animation\:nubi-fondu_\.5s_ease\] { animation: none !important; }
+}
+
+/* 2026-11-05 — « NUBI AFTER DARK » est le seul élément du site hors de
+   l'échelle à quatre tailles : il reprend la taille écrite sur lui. */
+.nubi-site .nubi-titre-club [class*="text-["] {
+  font-size: revert-layer !important;
+  line-height: revert-layer !important;
+}
+
+/* 2026-11-05 — La boîte de nuit passe ses titres en Poppins simple. Restent
+   en Revolve : « NUBI AFTER DARK » (le titre du hero) et le mot NUBI seul,
+   qui est la marque (`class="font-revolve"` sans autre classe). */
+.nubi-club .font-revolve:not([class="font-revolve"]):not(.nubi-titre-club .font-revolve) {
+  font-family: var(--font-sans);
+}

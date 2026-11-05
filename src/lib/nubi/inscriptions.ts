@@ -65,6 +65,49 @@ export function surInscription(
 }
 
 /* =========================================================
+   LA PROCHAINE SOIRÉE — ORDRE DU 2026-11-04
+
+   « met une petite barre rose sur le dernier evenement en haut du header »,
+   précisé : « c'est juste pour dire de s'inscrire a l'evenement ». Le bandeau
+   du haut n'a donc qu'un nom à porter — celui de la soirée la plus proche qui
+   PRENDE encore des noms.
+
+   « LE DERNIER » SE LIT À L'ENDROIT : ce n'est pas la dernière fiche publiée
+   (une soirée passée se publie la veille et reste la plus fraîche d'un jour),
+   c'est le prochain rendez-vous. Le rang se prend sur l'heure de début ; à
+   égalité, la plus récemment publiée gagne. Une soirée finie ne gagne jamais,
+   parce que `surInscription` l'a déjà écartée — la règle est une seule fois
+   écrite, ici, et la barre ne l'invente pas.
+
+   Le chrome est un composant client : il ne connaît la base que par l'API.
+   Cette fonction ne fait donc que trier ce qu'on lui donne, sans rien
+   chercher elle-même — `instant()` reste privé.
+========================================================= */
+
+export function prochaineSoiree<T extends RendezVous>(
+  liste: readonly T[],
+  maintenant = Date.now(),
+): T | null {
+  const ouvertes = liste.filter((rendezVous) =>
+    surInscription(rendezVous, maintenant),
+  );
+
+  if (ouvertes.length === 0) return null;
+
+  /* Une soirée sans date de début se range derrière toutes les autres : la
+     barre n'annonce pas une date qu'elle ne peut pas lire. */
+  const rang = (rendezVous: T) =>
+    instant(rendezVous.eventStartAt) ||
+    instant(rendezVous.publishedAt) ||
+    Number.MAX_SAFE_INTEGER;
+
+  return [...ouvertes].sort(
+    (a, b) =>
+      rang(a) - rang(b) || instant(b.publishedAt) - instant(a.publishedAt),
+  )[0] ?? null;
+}
+
+/* =========================================================
    LES PLACES — ORDRE DU 2026-10-30
 
    « s'inscrire à certains événements avec des limites de personnes ».

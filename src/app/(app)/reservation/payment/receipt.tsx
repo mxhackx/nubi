@@ -180,7 +180,7 @@ export default function ReservationPaymentReceipt() {
             NUBI · {reference || "Paiement"}
           </Eyebrow>
 
-          <Display className="mt-6 text-[clamp(2.2rem,5vw,3.4rem)]">
+          <Display className="mt-6 text-[min(clamp(2.2rem,5vw,3.4rem),var(--nubi-plainte))]">
             {headline}
           </Display>
 

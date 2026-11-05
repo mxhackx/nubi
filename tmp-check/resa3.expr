@@ -1,0 +1,14 @@
+(() => {
+  const w = document.querySelector(".nubi-resa");
+  if (!w) return { absent: true, url: location.pathname };
+  const lab = document.querySelector(".nubi-resa-libelle");
+  const r = w.getBoundingClientRect();
+  const px = (x, y) => { return null; };
+  return {
+    url: location.pathname,
+    conteneur: getComputedStyle(w).backgroundColor,
+    rond: getComputedStyle(document.querySelector(".nubi-resa-rond")).backgroundColor,
+    libelle: { bg: getComputedStyle(lab).backgroundColor, color: getComputedStyle(lab).color, op: getComputedStyle(lab).opacity },
+    rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+  };
+})()

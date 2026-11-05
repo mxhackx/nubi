@@ -169,7 +169,7 @@ export default function InscriptionEvenementsPage() {
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="justify-center">Inscription</Eyebrow>
 
-            <h1 className="mt-6 font-revolve text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.9] tracking-[-0.03em]">
+            <h1 className="mt-6 font-revolve text-[min(clamp(2.4rem,6vw,4.6rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
               Posez
               <br />
               <span className="text-or">un nom.</span>
@@ -227,7 +227,7 @@ export default function InscriptionEvenementsPage() {
               <Eyebrow className="justify-center">Inscription</Eyebrow>
 
               <Display
-                className="mt-6 text-[clamp(1.9rem,4.2vw,3rem)]"
+                className="mt-6 text-[min(clamp(1.9rem,4.2vw,3rem),var(--nubi-plainte))]"
               >
                 Aucune liste
                 <br />

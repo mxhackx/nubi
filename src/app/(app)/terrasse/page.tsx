@@ -2,30 +2,27 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowDown, MapPin } from "lucide-react";
 import { NUBI_IMAGES, TERRACE_GALLERY } from "@/lib/nubi/images";
 import {
   fetchGallery,
   fetchMenu,
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
-import { CONTACT } from "@/lib/nubi/brand";
+import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import {
   menuSections,
   type MenuItem,
   type MenuSection,
 } from "@/lib/nubi/menu";
+import { HeroClair } from "@/app/(app)/components/hero-clair";
 import {
-  Cta,
-  Display,
-  Eyebrow,
-  PageHero,
-  SectionHeading,
-} from "@/app/(app)/components/nubi-ui";
-import {
-  CarteCards,
-  type PastilleDeCarte,
-} from "@/app/(app)/components/carte-cards";
+  Bande,
+  Etiquette,
+  Fiche,
+  LienDeFiche,
+  Vedette,
+} from "@/app/(app)/components/page-blocs";
+import { SelectionProgressive } from "@/app/(app)/components/selection-progressive";
 
 /* =========================================================
    LES TERRASSES
@@ -61,25 +58,19 @@ import {
    pastille de la première bande ne garde que le mot : les photographies
    des trois moments sont désormais dans la galerie, pas dans des cartes. */
 const moments = [
-  { number: "01", title: "Matin", label: "Lumière douce" },
-  { number: "02", title: "Après-midi", label: "Plein soleil" },
-  { number: "03", title: "Soir", label: "Dernière lumière" },
+  { heure: "18:00", title: "Le couchant", label: "L'apéritif face à l'eau" },
+  { heure: "19:00", title: "Le dîner", label: "La table dressée sous les cabanes" },
+  { heure: "22:00", title: "La nuit", label: "Un dernier verre, la musique monte" },
 ];
 
 /* L'écriture des moments reprend trois métaux du dehors — l'or clair, le
    bleu de mer et l'or profond — descendus à leur valeur lisible sur le
    blanc. La pastille des cartes, elle, vit dans `PALETTE_DES_CARTES`, juste
    en dessous. */
-const ECRITURE_DES_MOMENTS = ["#8a6a1e", "#17657a", "#8a6a1e"];
 
 /* La palette des cartes de la terrasse : les trois mêmes métaux, écrits
    dans la forme attendue par `CarteCards`. La grille, elle, est celle de
    `/carte` — seul le lieu change de couleurs. */
-const PALETTE_DES_CARTES: readonly PastilleDeCarte[] = [
-  { bg: "#e2c47b", fg: "#0a0a0b" },
-  { bg: "#46bce4", fg: "#0a0a0b" },
-  { bg: "#c9a349", fg: "#0a0a0b" },
-];
 
 /* Les plats et les verres, choisis PAR IDENTITÉ — le slug de la base — et
    non par rang : un réordonnancement de la carte dans l'admin ne change pas
@@ -193,298 +184,141 @@ export default function TerrassePage() {
   const tableItems = choisir(
     carte.find((section) => section.slug === "la-table")?.items ?? [],
     PLATS,
-    4,
+    Infinity,
   );
 
   const cocktailItems = choisir(
     carte.find((section) => section.slug === "cocktails")?.items ?? [],
     COCKTAILS,
-    4,
+    Infinity,
   );
 
   return (
-    <main className="nubi-jour nubi-terrasse bg-blanc text-encre">
-      <PageHero
+    <main className="nubi-jour min-h-screen bg-blanc text-encre">
+      <HeroClair
+        reperes={["Terrasse", `${CONTACT.address.district} · ${CONTACT.address.city}`]}
+        title="Dehors,"
+        accent="au couchant."
+        lead="Des tables face à l'eau, à Togbin. On s'installe au coucher du soleil, on reste jusqu'à la nuit."
         image={NUBI_IMAGES.terrasseVueJour}
-        alt="Les terrasses du NUBI vues de jour, tables à l'ombre et ciel ouvert"
-        eyebrow="Cotonou · Terrasse"
-        title="Dehors."
-        accent="Au soleil."
-        lead="Des tables sous les arbres, face à l'eau, du premier café au coucher du soleil."
-        cta="Voir la carte"
-        ctaHref="/carte"
-        tone="lumiere"
-        align="center"
-        footer={
-          <>
-            <span>
-              {CONTACT.address.street} · {CONTACT.address.city}
-            </span>
-
-            <span className="hidden items-center gap-3 md:flex">
-              Découvrir
-              <ArrowDown className="h-3 w-3" />
-            </span>
-          </>
-        }
+        alt="Les terrasses du NUBI, tables dressées face au ciel"
+        principale={{ label: "Réserver une table", href: "/book" }}
+        secondaire={{ label: "Voir la carte", href: "#carte" }}
+        note="Du mardi au dimanche, dès 18:00"
+        fiche={{ label: "Le couchant", value: "18:00" }}
       />
 
-      {/* Le corps de la page reste sur le blanc de la marque : ORDRE DU
-          2026-10-30 — « met le fond de la terrasse en blanc ». La grammaire
-          de `/club` est conservée (sections, cartes bordées, galerie), mais
-          elle se lit désormais sur la dalle claire. */}
-      <div className="nubi-jour relative overflow-hidden bg-blanc text-encre">
-        {/* =========================================================
-            01 — LA JOURNÉE
-        ========================================================= */}
-
-        <section
-          id="heures"
-          className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40"
-        >
-          <div className="nubi-shell relative z-10">
-            <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
-              <div>
-                <div className="mb-6 flex items-center gap-4">
-                  <span className="h-2 w-2 rounded-full bg-encre" />
-
-                  <Eyebrow tone="or">01 / La journée</Eyebrow>
+      <Bande id="heures" eyebrow="01 / La soirée" title="Le même lieu, trois lumières" meta="Dès 18:00">
+        <ol className="grid gap-7 md:grid-cols-3">
+          {moments.map((moment, index) => (
+            <li key={moment.heure} className="flex">
+              <Fiche className="w-full p-6">
+                <div className="flex items-center justify-between">
+                  <Etiquette>{`Moment 0${index + 1}`}</Etiquette>
+                  <span className="text-sm font-medium tabular-nums text-encre">{moment.heure}</span>
                 </div>
 
-                <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                  LE MÊME LIEU,
-                  <br />
-                  <span className="text-or">TROIS LUMIÈRES.</span>
-                </Display>
-              </div>
-
-              <div>
-                <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                  Le premier café au calme, la table à l&apos;ombre des
-                  cabanes, un verre quand la{" "}
-                  <span className="text-or">lumière baisse.</span>
-                </p>
-
-                <div className="mt-12 grid gap-4 md:grid-cols-3">
-                  {moments.map((moment, index) => (
-                    <div
-                      key={moment.number}
-                      className="relative overflow-hidden border border-encre/10 bg-perle p-6 transition-all duration-500 hover:border-or"
-                    >
-                      <span
-                        className="absolute -right-3 -top-6 text-8xl opacity-10"
-                        style={{ color: ECRITURE_DES_MOMENTS[index % ECRITURE_DES_MOMENTS.length] }}
-                        aria-hidden="true"
-                      >
-                        {moment.number}
-                      </span>
-
-                      <span
-                        className="relative z-10 block text-xl font-medium"
-                        style={{ color: ECRITURE_DES_MOMENTS[index % ECRITURE_DES_MOMENTS.length] }}
-                      >
-                        {moment.title}
-                      </span>
-
-                      <span className="relative z-10 mt-2 block text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
-                        {moment.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            02 — LA TABLE
-            La sélection de la table, dans la grille de `/carte`.
-        ========================================================= */}
-
-        <section
-          id="carte"
-          className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40"
-        >
-          <div className="nubi-shell relative z-10">
-            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="02 / La table"
-                title="LA"
-                accent="TABLE."
-                tone="or"
-              />
-
-              <div className="max-w-[350px]">
-                <p className="text-sm leading-7 text-ivoire/65">
-                  Braisés, grillades et plats à partager : les assiettes
-                  arrivent au centre et circulent.
-                </p>
-
-                <Cta
-                  href="/carte/la-table"
-                  variant="outline"
-                  className="mt-7 lg:whitespace-nowrap"
-                >
-                  Toute la table
-                </Cta>
-              </div>
-            </div>
-
-            <CarteCards items={tableItems} palette={PALETTE_DES_CARTES} />
-          </div>
-        </section>
-
-        {/* =========================================================
-            03 — LE BAR
-        ========================================================= */}
-
-        <section
-          id="bar"
-          className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40"
-        >
-          <div className="nubi-shell relative z-10">
-            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="03 / Le bar"
-                title="COCKTAILS"
-                accent="SIGNATURES."
-                tone="or"
-              />
-
-              <div className="max-w-[350px]">
-                <p className="text-sm leading-7 text-ivoire/65">
-                  À la tombée du jour, le bar prend le relais : des cocktails
-                  fruités, épicés, toujours glacés.
-                </p>
-
-                <Cta
-                  href="/carte/cocktails"
-                  variant="outline"
-                  className="mt-7 lg:whitespace-nowrap"
-                >
-                  Notre sélection de cocktails
-                </Cta>
-              </div>
-            </div>
-
-            <CarteCards items={cocktailItems} palette={PALETTE_DES_CARTES} />
-          </div>
-        </section>
-
-        {/* =========================================================
-            04 — LA GALERIE
-        ========================================================= */}
-
-        <section
-          id="galerie"
-          className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40"
-        >
-          <div className="nubi-shell relative z-10">
-            <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="04 / La galerie"
-                title="LES TABLES,"
-                accent="LA LUMIÈRE."
-                tone="or"
-              />
-
-              <p className="max-w-[320px] text-sm leading-7 text-ivoire/70">
-                La même terrasse, du matin au soir, sous une lumière qui
-                change.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-              {isGalleryLoading
-                ? Array.from({ length: GALERIE_CELLULES }).map((_, index) => (
-                    <div
-                      key={`skeleton-${index}`}
-                      className="aspect-[3/4] animate-pulse border border-encre/10 bg-perle"
-                    />
-                  ))
-                : Array.from({ length: GALERIE_CELLULES }).map((_, index) => (
-                    <div
-                      key={photo(index)}
-                      className="group relative aspect-[3/4] overflow-hidden border border-encre/10 transition-colors duration-500 hover:border-encre"
-                    >
-                      <Image
-                        src={photo(index)}
-                        alt={`La terrasse, image ${index + 1} sur ${GALERIE_CELLULES}`}
-                        fill
-                        sizes="(min-width: 768px) 26vw, 52vw"
-                        className="object-cover transition duration-700 group-hover:scale-105"
-                      />
-                    </div>
-                  ))}
-            </div>
-
-            <div className="mt-14 flex justify-center">
-              <Cta href="/galerie" variant="outline">
-                Toute la galerie
-              </Cta>
-            </div>
-          </div>
-        </section>
-
-        {/* =========================================================
-            05 — LE LIEU
-        ========================================================= */}
-
-        <section id="lieu" className="relative overflow-hidden py-28 md:py-40">
-          <div className="nubi-shell relative z-10">
-            <div className="grid gap-12 md:grid-cols-2 md:items-center">
-              <div>
-                <div className="mb-6 flex items-center gap-4">
-                  <span className="h-2 w-2 rounded-full bg-encre" />
-
-                  <Eyebrow tone="or">05 / Le lieu</Eyebrow>
-                </div>
-
-                <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                  VINGT MINUTES
-                  <br />
-                  <span className="text-metal">HORS DE LA VILLE.</span>
-                </Display>
-
-                <p className="mt-7 max-w-md text-sm leading-7 text-ivoire/65">
-                  Elle s&apos;ouvre dès l&apos;arrivée : des tables face à
-                  l&apos;eau, à Togbin, sur la Route des Pêches.
-                </p>
-              </div>
-
-              <div className="relative overflow-hidden border border-encre/10 bg-perle p-8 transition-all duration-500 hover:border-encre md:p-12">
-                <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full border border-or/40 bg-blanc text-or">
-                  <MapPin size={30} />
-                </div>
-
-                <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-ivoire">
-                  {CONTACT.address.district} · {CONTACT.address.city}
+                <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                  {moment.title}
                 </h3>
 
-                <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/65">
-                  {CONTACT.address.street} — pour un déjeuner, un goûter ou un
-                  verre au coucher du soleil.
-                </p>
+                <p className="mt-3 text-sm leading-7 text-encre/70">{moment.label}</p>
+              </Fiche>
+            </li>
+          ))}
+        </ol>
+      </Bande>
 
-                <Cta
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
-                  variant="outline"
-                  newTab
-                  className="mt-10"
-                >
-                  Voir l&apos;itinéraire
-                </Cta>
+      <Bande
+        id="carte"
+        eyebrow="02 / La table"
+        title="À partager"
+        meta={`${tableItems.length} plats`}
+      >
+        <SelectionProgressive items={tableItems} nom="plats" />
+      </Bande>
 
-                <div
-                  className="absolute -bottom-20 -right-20 h-60 w-60 rounded-full border-[35px] border-or/10"
-                  aria-hidden="true"
+      <Bande
+        id="bar"
+        eyebrow="03 / Le bar"
+        title="Cocktails"
+        accent="signatures"
+        meta={`${cocktailItems.length} cocktails`}
+      >
+        <SelectionProgressive items={cocktailItems} nom="cocktails" />
+      </Bande>
+
+      <Bande
+        id="galerie"
+        eyebrow="04 / Galerie"
+        title="La terrasse en images"
+        meta={`${GALERIE_CELLULES} photos`}
+        porte={{ href: "/galerie", label: "Toute la galerie" }}
+      >
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {Array.from({ length: GALERIE_CELLULES }).map((_, index) =>
+            isGalleryLoading ? (
+              <div
+                key={`skeleton-${index}`}
+                className="aspect-[3/4] animate-pulse border border-black/10 bg-noir-profond"
+              />
+            ) : (
+              <div
+                key={`${index}-${photo(index)}`}
+                className="group relative aspect-[3/4] overflow-hidden border border-black/10"
+              >
+                <Image
+                  src={photo(index)}
+                  alt={`La terrasse, image ${index + 1} sur ${GALERIE_CELLULES}`}
+                  fill
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
                 />
               </div>
-            </div>
-          </div>
-        </section>
-      </div>
+            )
+          )}
+        </div>
+      </Bande>
+
+      <Bande id="lieu" eyebrow="05 / Accès" title="Le lieu" meta="20 min du centre">
+        <Vedette
+          image={NUBI_IMAGES.terrasseVueMer}
+          alt="La terrasse du NUBI face à l'eau"
+          eyebrow="Togbin"
+          coin={CONTACT.address.city}
+          title="Vingt minutes hors de la ville."
+          pied={
+            <>
+              <div>
+                <Etiquette>Adresse</Etiquette>
+                <p className="mt-2 text-sm font-medium text-encre">{CONTACT.address.street}</p>
+              </div>
+              <LienDeFiche
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
+                newTab
+              >
+                Voir l&apos;itinéraire
+              </LienDeFiche>
+            </>
+          }
+        >
+          <p className="mt-4 max-w-md text-sm leading-7 text-encre/70">
+            Des tables face à l&apos;eau, à Togbin, sur la Route des Pêches :
+            pour un apéritif au coucher du soleil, un dîner ou un dernier verre.
+          </p>
+
+          <dl className="mt-6 grid grid-cols-2 gap-5">
+            {HOURS.map((hour) => (
+              <div key={hour.days}>
+                <dt>
+                  <Etiquette>{hour.days}</Etiquette>
+                </dt>
+                <dd className="mt-2 text-sm font-medium tabular-nums text-encre">{hour.time}</dd>
+              </div>
+            ))}
+          </dl>
+        </Vedette>
+      </Bande>
     </main>
   );
 }

@@ -1,0 +1,46 @@
+(() => {
+  const x = new XMLHttpRequest();
+  x.open("GET", "/api/news", false);
+  x.send();
+
+  let j = null;
+  try {
+    j = JSON.parse(x.responseText);
+  } catch {}
+
+  const now = Date.now();
+  const inst = (v) => (!v ? 0 : new Date(v).getTime() || 0);
+  const CATS = ["Dining", "Private", "Live", "Special"];
+  const rows = ((j && j.news) || []).map((n) => ({
+    slug: n.slug,
+    cat: n.category,
+    ok:
+      CATS.includes((n.category ?? "").trim()) &&
+      (inst(n.eventEndAt) || inst(n.eventStartAt) || inst(n.publishedAt)) >= now,
+  }));
+
+  const ls = (() => {
+    try {
+      return Object.keys(localStorage);
+    } catch (e) {
+      return "refusé: " + e.message;
+    }
+  })();
+
+  return {
+    status: x.status,
+    total: rows.length,
+    ouvertes: rows.filter((r) => r.ok),
+    ls,
+    lsTest: (() => {
+      try {
+        localStorage.setItem("nubi-sonde", "1");
+        const v = localStorage.getItem("nubi-sonde");
+        localStorage.removeItem("nubi-sonde");
+        return v;
+      } catch (e) {
+        return "écrit refusé: " + e.message;
+      }
+    })(),
+  };
+})()

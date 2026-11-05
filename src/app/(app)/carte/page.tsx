@@ -1,19 +1,19 @@
 "use client";
 
-import Link from "next/link";
 
+import { ArrowRight } from "lucide-react";
+import { HeroClair } from "../components/hero-clair";
+import { Eyebrow } from "../components/nubi-ui";
 import {
-  Cta,
-  Display,
-  Eyebrow,
-  PageHero,
-  SectionHeading,
-  UnderlineLink,
-} from "../components/nubi-ui";
-import { CarteCards } from "../components/carte-cards";
+  Bande,
+  Etiquette,
+  Fiche,
+  LienDeFiche,
+  PiedDeFiche,
+} from "../components/page-blocs";
+import { SelectionProgressive } from "../components/selection-progressive";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
-import { type MenuSection } from "@/lib/nubi/menu";
 import { findSectionIn, useCarte } from "./use-carte";
 
 /* =========================================================
@@ -53,261 +53,137 @@ import { findSectionIn, useCarte } from "./use-carte";
 
 /* Une bande ne montre que cette partie de la section ; la suite des
    références se lit sur le site du bar. */
-const SELECTION_LIMIT = 4;
-
 /* Les trois repères de la première bande, comme les trois pastilles
    de `/club` : un mot, un numéro, une couleur. Le violet cède la
    place au noir, au bleu de piste et à l'argent. */
-const pills = [
-  { number: "01", label: "CUISINE", color: "#0a0a0b" },
-  { number: "02", label: "COCKTAILS", color: "#1b4a5c" },
-  { number: "03", label: "PARTAGE", color: "#4a5661" },
+/* Trois rubriques (2026-11-05) : la section « La table » de la base est
+   partagée par familles — la cuisine, la mer et le partage — et les
+   cocktails gardent la leur. */
+const FAMILLES_DE_LA_MER = ["Fruits de mer", "À partager"];
+
+const reperes = [
+  { number: "01", title: "La cuisine", label: "Braisés, grillades, pizzas et bowls, cuisinés chaque soir.", href: "#cuisine" },
+  { number: "02", title: "La mer & à partager", label: "Fruits de mer, calamars et plateaux pensés pour la tablée.", href: "#partage" },
+  { number: "03", title: "Les cocktails", label: "Signatures de la maison, spritz, mojitos et grands classiques.", href: "#bar" },
 ];
-
-/* Ce qui dépasse la sélection vit sur le site du bar. Le lien se parcourt
-   dans l'onglet actuel : le visiteur revient en arrière pour retrouver la
-   bande qu'il lisait, au lieu de voir la carte s'ouvrir à côté. */
-function FullMenuLink({ section }: { section: MenuSection | undefined }) {
-  if (!section || section.items.length <= SELECTION_LIMIT) return null;
-
-  return (
-    <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-      <p className="hidden text-[10px] uppercase tracking-[0.25em] text-encre/60 sm:block">
-        {section.items.length} références sur la carte du bar
-      </p>
-
-      <UnderlineLink href={FULL_MENU_URL}>Voir toute la carte</UnderlineLink>
-    </div>
-  );
-}
-
-/* Les trois pastilles du manifeste, dessinées comme celles de
-   « BIEN PLUS QU'UNE NUIT. » : un grand numéro en filigrane, le mot
-   au premier plan. Sur le blanc, la pastille est un simple filet. */
-function Reperes() {
-  return (
-    <div className="mt-12 grid gap-4 md:grid-cols-3">
-      {pills.map((pill) => (
-        <div
-          key={pill.number}
-          className="relative overflow-hidden border border-encre/10 p-6 transition-all duration-500 hover:border-encre"
-        >
-          <span
-            className="absolute -right-3 -top-6 text-8xl opacity-10"
-            style={{ color: pill.color }}
-            aria-hidden="true"
-          >
-            {pill.number}
-          </span>
-
-          <span
-            className="relative z-10 text-xl font-medium"
-            style={{ color: pill.color }}
-          >
-            {pill.label}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function CartePage() {
   const sections = useCarte();
   const cocktails = findSectionIn(sections, "cocktails");
   const table = findSectionIn(sections, "la-table");
+  const famille = (item: { categoryLabel?: string; category?: string }) => item.categoryLabel || item.category || "";
+  const cuisine = table ? table.items.filter((item) => !FAMILLES_DE_LA_MER.includes(famille(item))) : [];
+  const partage = table ? table.items.filter((item) => FAMILLES_DE_LA_MER.includes(famille(item))) : [];
 
   return (
-    <main className="nubi-jour bg-blanc text-encre">
-      {/* Le fronton garde sa photographie de table et son écriture claire :
-          il est déjà nuit, il entre dans la page sans couture. Il vit hors
-          de la portée `nubi-accent-noir`, qui ne concerne que le corps. */}
-      <PageHero
-        image={NUBI_IMAGES.tablePartageNuit}
-        alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde de marbre du NUBI, dans le noir de la salle"
-        eyebrow="La carte"
+    <main className="nubi-jour min-h-screen bg-blanc text-encre">
+      <HeroClair
+        reperes={["La carte", "Chaque soir dès 18:00"]}
         title="Ce que nous"
         accent="servons."
-        cta="Le lieu en images"
-        ctaHref="/galerie"
-        texte="haut"
+        lead="Une cuisine généreuse à partager et des cocktails pensés comme des ambiances : braisés, grillades, pizzas, signatures et classiques."
+        image={NUBI_IMAGES.tablePartageNuit}
+        alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde de marbre du NUBI"
+        principale={{ label: "Réserver une table", href: "/book" }}
+        secondaire={{ label: "Voir les cocktails", href: "#bar" }}
+        note="Sur place, du mardi au dimanche"
+        fiche={{ label: "À la carte", value: `${sections.reduce((n, s) => n + s.items.length, 0)} références` }}
       />
 
-      <div className="nubi-accent-noir relative z-10">
-        {/* =========================================================
-            OUVERTURE — LA TABLE
-            Le manifeste ouvre la page, séparé de la liste : le titre à
-            gauche, le propos et les trois repères à droite. Aucune
-            surface grise — le blanc de la marque tient la bande, et un
-            filet la détache de la suite.
-        ========================================================= */}
-
-        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
-          <div className="nubi-shell relative z-10">
-            <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
-              <div>
-                <div className="mb-6 flex items-center gap-4">
-                  <span className="h-2 w-2 rounded-full bg-encre" />
-
-                  <Eyebrow tone="or">La table</Eyebrow>
-                </div>
-
-                <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
-                  À PARTAGER,
-                  <br />
-                  <span className="text-metal-violet">SANS COMPTER.</span>
-                </Display>
-              </div>
-
-              <div>
-                <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                  Braisés, grillés et plats à partager : une cuisine{" "}
-                  <span className="text-or">généreuse</span>, qui se
-                  commande au milieu de la table.
-                </p>
-
-                <Reperes />
-              </div>
-            </div>
+      <section className="mx-auto w-full max-w-[1400px] px-6 py-20 md:px-12 md:py-28">
+        <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="relative min-h-[360px] overflow-hidden border border-black/10 lg:col-span-6">
+            <img
+              src={NUBI_IMAGES.tablePartageTroisAges}
+              alt="Une tablée qui partage les plats au centre de la table, au NUBI"
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </div>
-        </section>
 
-        {/* =========================================================
-            01 — LA CUISINE
-            La sélection de la table, dans les cartes de `/club`.
-        ========================================================= */}
+          <div className="flex flex-col justify-center lg:col-span-6">
+            <Eyebrow>01 / La table</Eyebrow>
+            <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
+              À partager, <span className="text-or">sans compter.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-encre/70">
+              Les plats arrivent au centre de la table, les cocktails suivent, et chacun se sert
+              au fil de la soirée. Une cuisine généreuse, servie du mardi au dimanche dès 18:00.
+            </p>
 
-        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
-          <div className="nubi-shell relative z-10">
-            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="01 / La cuisine"
-                title="LA"
-                accent="CUISINE."
-                tone="or"
-              />
-
-              <div className="max-w-[350px]">
-                <p className="text-sm leading-7 text-encre/60">
-                  {table?.intro ??
-                    "Braisés au feu de bois, grillades, pizzas et fruits de mer : la table se partage au centre."}
-                </p>
-
-                {table && (
-                  <Cta
-                    href={`/carte/${table.slug}`}
-                    variant="outline"
-                    className="mt-7 lg:whitespace-nowrap"
-                  >
-                    Toute la table
-                  </Cta>
-                )}
-              </div>
-            </div>
-
-            {table && (
-              <CarteCards items={table.items.slice(0, SELECTION_LIMIT)} />
-            )}
-
-            <FullMenuLink section={table} />
-          </div>
-        </section>
-
-        {/* =========================================================
-            02 — LE BAR
-        ========================================================= */}
-
-        <section className="relative overflow-hidden border-b border-encre/10 py-28 md:py-40">
-          <div className="nubi-shell relative z-10">
-            <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="02 / Le bar"
-                title="COCKTAILS"
-                accent="SIGNATURES."
-                tone="or"
-              />
-
-              <div className="max-w-[350px]">
-                <p className="text-sm leading-7 text-encre/60">
-                  Des recettes pensées comme des ambiances : fruitées,
-                  épicées, crémeuses, toujours servies bien froides.
-                </p>
-
-                {cocktails && (
-                  <Cta
-                    href={`/carte/${cocktails.slug}`}
-                    variant="outline"
-                    className="mt-7 lg:whitespace-nowrap"
-                  >
-                    Notre sélection de cocktails
-                  </Cta>
-                )}
-              </div>
-            </div>
-
-            {cocktails && (
-              <CarteCards items={cocktails.items.slice(0, SELECTION_LIMIT)} />
-            )}
-
-            <FullMenuLink section={cocktails} />
-          </div>
-        </section>
-
-        {/* =========================================================
-            03 — TOUTES LES RUBRIQUES
-        ========================================================= */}
-
-        <section className="relative overflow-hidden py-28 md:py-40">
-          <div className="nubi-shell relative z-10">
-            <div className="mb-14 flex flex-col justify-between gap-10 md:flex-row md:items-end">
-              <SectionHeading
-                eyebrow="03 / La carte en entier"
-                title="TOUTES"
-                accent="LES RUBRIQUES."
-                lead={`Les ${sections.length} familles du lieu, telles qu'elles sont dressées en salle.`}
-                tone="or"
-              />
-
-              <Cta href={FULL_MENU_URL} variant="outline">
-                Voir toute la carte
-              </Cta>
-            </div>
-
-            <ul className="border-t border-encre/10">
-              {sections.map((section) => (
-                <li key={section.slug}>
-                  <Link
-                    href={`/carte/${section.slug}`}
-                    className="group flex flex-col gap-3 border-b border-encre/10 py-7 sm:flex-row sm:items-baseline sm:gap-8"
-                  >
-                    <span className="w-8 shrink-0 text-[10px] uppercase tracking-[0.25em] text-metal">
-                      {section.number}
-                    </span>
-
-                    <span className="shrink-0">
-                      <span className="block font-revolve text-2xl leading-none tracking-[-0.02em] text-ivoire transition-opacity duration-500 group-hover:opacity-60 md:text-3xl">
-                        {section.title}
+            <ol className="mt-10 border-t border-black/10">
+              {reperes.map((repere) => (
+                <li key={repere.number} className="border-b border-black/10">
+                  <a href={repere.href} className="group grid grid-cols-[3rem_1fr_auto] items-start gap-4 py-5">
+                    <span className="text-[13px] tracking-[0.2em] text-or">{repere.number}</span>
+                    <span>
+                      <span className="block font-revolve uppercase text-encre transition-colors group-hover:text-or">
+                        {repere.title}
                       </span>
-
-                      <span className="mt-2 block text-[11px] uppercase tracking-[0.18em] text-encre/50">
-                        {section.subtitle}
-                      </span>
+                      <span className="mt-1 block text-encre/70">{repere.label}</span>
                     </span>
-
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-encre/60 sm:ml-auto sm:shrink-0">
-                      {section.items.length} références
-                    </span>
-                  </Link>
+                    <ArrowRight className="mt-1 h-4 w-4 text-encre/40 transition-transform group-hover:translate-x-1 group-hover:text-or" />
+                  </a>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La carte se ferme sur son index ; l'adresse et la
-          réservation sont déjà dans le chrome et le pied. */}
+      {cuisine.length > 0 && (
+        <Bande id="cuisine" eyebrow="02 / La cuisine" title="La" accent="cuisine" meta={`${cuisine.length} plats`}>
+          <SelectionProgressive items={cuisine} nom="plats" />
+        </Bande>
+      )}
+
+      {partage.length > 0 && (
+        <Bande id="partage" eyebrow="03 / La mer & à partager" title="À partager," accent="côté mer" meta={`${partage.length} plats`}>
+          <SelectionProgressive items={partage} nom="plats à partager" />
+        </Bande>
+      )}
+
+      {cocktails && (
+        <Bande
+          id="bar"
+          eyebrow="04 / Le bar"
+          title="Cocktails"
+          accent="signatures"
+          meta={`${cocktails.items.length} cocktails`}
+        >
+          <SelectionProgressive items={cocktails.items} nom="cocktails" />
+        </Bande>
+      )}
+
+      <Bande
+        id="rubriques"
+        eyebrow="05 / La carte en entier"
+        title="Toutes les rubriques"
+        meta={`${sections.length} familles`}
+        porte={{ href: FULL_MENU_URL, label: "Voir toute la carte", newTab: true }}
+      >
+        <div className="grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => (
+            <Fiche key={section.slug} className="p-6">
+              <div className="flex items-center justify-between">
+                <Etiquette>{section.number}</Etiquette>
+                <Etiquette>{section.items.length} références</Etiquette>
+              </div>
+
+              <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                {section.title}
+              </h3>
+
+              <p className="mb-6 mt-3 text-sm leading-7 text-encre/70">{section.subtitle}</p>
+
+              <PiedDeFiche>
+                <Etiquette>La carte</Etiquette>
+                <LienDeFiche href={`/carte/${section.slug}`}>Voir la rubrique</LienDeFiche>
+              </PiedDeFiche>
+            </Fiche>
+          ))}
+        </div>
+      </Bande>
     </main>
   );
 }

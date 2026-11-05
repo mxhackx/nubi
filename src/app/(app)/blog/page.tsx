@@ -152,7 +152,7 @@ function toEventItem(news: ApiNews): EventItem {
 function EventCard({ event }: { event: EventItem }) {
   return (
     <div className="group block h-full">
-      <article className="flex h-full flex-col justify-between border border-encre/12 bg-white overflow-hidden transition-all duration-300 hover:border-or/60 hover:shadow-md">
+      <article className="flex h-full flex-col justify-between border border-black/10 bg-white overflow-hidden transition-all duration-300 hover:border-black/25 hover:shadow-md">
         <div>
           <Link
             href={`/events/${event.slug}`}
@@ -233,7 +233,7 @@ function EventCard({ event }: { event: EventItem }) {
 function FeaturedEvent({ event }: { event: EventItem }) {
   return (
     <div className="group block">
-      <article className="grid overflow-hidden border border-encre/12 bg-blanc lg:grid-cols-[1.35fr_1fr] transition-all duration-300 hover:border-or/60 hover:shadow-lg">
+      <article className="grid overflow-hidden border border-black/10 bg-blanc lg:grid-cols-[1.35fr_1fr] transition-all duration-300 hover:border-black/25">
         <Link
           href={`/events/${event.slug}`}
           className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]"
@@ -270,7 +270,7 @@ function FeaturedEvent({ event }: { event: EventItem }) {
             </div>
 
             <Link href={`/events/${event.slug}`} className="block">
-              <Display className="text-[clamp(2.1rem,4.2vw,3.2rem)] text-encre hover:text-or transition-colors">
+              <Display className="text-[min(clamp(2.1rem,4.2vw,3.2rem),var(--nubi-plainte))] text-encre hover:text-or transition-colors">
                 {event.title}
               </Display>
             </Link>
@@ -562,7 +562,7 @@ export default function EventsPage() {
               <section className="nubi-shell py-28 text-center md:py-36">
                 <Eyebrow className="justify-center">Aucun rendez-vous</Eyebrow>
 
-                <Display className="mt-6 text-[clamp(2.4rem,6vw,4.5rem)]">
+                <Display className="mt-6 text-[min(clamp(2.4rem,6vw,4.5rem),var(--nubi-plainte))]">
                   L&apos;agenda est
                   <br />
                   <span className="text-or">vide</span>

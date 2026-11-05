@@ -28,7 +28,7 @@ export const metadata: Metadata = pageMeta("accueil");
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-screen flex-col bg-noir text-ivoire">
+    <div className="nubi-site flex min-h-screen flex-col bg-noir text-ivoire">
       <Grain />
       <NubiJauge />
       <NubiTraversee />

@@ -16,12 +16,13 @@ import {
   MapPin,
   ChevronDown,
   Wine,
-  Sparkles,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { CONTACT, HOURS } from "@/lib/nubi/brand";
 import { porteeChrome, porteePiedSurPhoto, porteeSurFronton, reservationOuverte } from "@/lib/nubi/chrome";
+import { fetchNews, type ApiNews } from "@/lib/nubi/api";
+import { prochaineSoiree } from "@/lib/nubi/inscriptions";
 import { Instagram } from "./marques";
 import { Monogramme } from "./nubi-ui";
 
@@ -103,6 +104,9 @@ const navBarre: NavLink[] = [
     href: "/carte",
     icon: Wine,
   },
+  /* 2026-11-04 — « retire la galerie de L'expérience, mets-la directement
+     dans le header » : elle quitte le déroulant pour la barre. */
+  navGalerie,
   {
     name: "À la une",
     href: "/blog",
@@ -157,20 +161,9 @@ function PorteDeBarre({
   );
 }
 
-const navPrivatisation: NavLink = {
-  name: "Privatisation",
-  href: "/privatisation",
-  icon: Sparkles,
-};
 
-const navFormalites: NavLink[] = [
-  navContact,
-  {
-    name: "À propos de nous",
-    href: "/about",
-    icon: MapPin,
-  },
-];
+/* « À propos » est retiré le 2026-11-04 : l'accueil présente le lieu. */
+const navFormalites: NavLink[] = [navContact];
 
 /* L'étage « Le lieu » du déroulant, à la place des formalités. Ordre du
    2026-10-22 : « dans L'expérience, à la place de Contact, mets Galerie ».
@@ -178,13 +171,11 @@ const navFormalites: NavLink[] = [
    (`mainNavLinks`), le pied le porte, et `/contact` reste sa page. C'est le
    panneau qui change d'étage : il montre ce qu'on regarde (la galerie) avant
    ce qu'on écrit. */
-const navLieu: NavLink[] = [navGalerie, navFormalites[1]];
 
 /* La liste complète, dans l'ordre de visite : le tiroir mobile et toute
    reprise future la parcourent entière. */
 const mainNavLinks: NavLink[] = [
   ...navBarre,
-  navPrivatisation,
   ...navFormalites.filter(
     (lien) => !navBarre.some((porte) => porte.href === lien.href)
   ),
@@ -300,12 +291,108 @@ export function Header() {
   /* Le tiroir parcourt la liste entière, « Privatisation » comprise. Une page
      fermée à la privatisation ne la garde donc pas là : ç'aurait été la même
      porte, dessinée une rangée plus bas. */
-  const autresLiens = mainNavLinks
-    .slice(1)
-    .filter(
-      (lien) => reservationPossible || lien.href !== navPrivatisation.href
-    );
+  /* 2026-11-04 — le bouton « Privatisation » est retiré du bandeau et du
+     tiroir : la privatisation vit dans le parcours de `/book`. */
+  const autresLiens = mainNavLinks.slice(1);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  /* =========================================================
+     LA BARRE ROSE — ordre du 2026-11-04
+     « met une petite barre rose sur le dernier evenement en haut du header »,
+     précisé : « en haut du header avec un bouton croix fermer, et c'est juste
+     pour dire de s'inscrire a l'evenement » ; puis « la bande rose et tout le
+     header tienne sur toute la hauteur », « la bande rose doit s'afficher sur
+     mobile aussi » ; et tranché le soir même : « la bande rose est sense etre
+     avant le header ». Elle n'est donc plus une écriture posée sur la
+     photographie : elle est le premier rang du document, y = 0, et le bandeau
+     descend de 88 px à `top-8` sous elle.
+
+     CE QU'ELLE DIT : la prochaine soirée qui prenne encore des noms, et la
+     porte pour s'y inscrire. Le mot d'accueil n'est pas là — « le bienvenue
+     n'est pas sense etre dans la bande rose » ; il tient le fronton de
+     l'accueil, à la place du mot NUBI géant (`page.tsx`). `prochaineSoiree()`
+     (`lib/nubi/inscriptions.ts`) garde la main sur le rang — la barre ne
+     décide rien, elle ne fait que tendre la porte.
+
+     ELLE N'EST QUE SUR L'ACCUEIL : « c'est sur le hero de l'acceuil ». Les dix
+     autres routes gardent leur bande de tête telle qu'elle a été réglée, et la
+     requête n'est même pas partie hors de `/` — une barre qui ne se montre
+     nulle part ne doit pas coûter douze appels à la base.
+
+     POURQUOI ELLE SE CHARGE ICI ET NON DANS LE SERVEUR : le bandeau est client.
+     La faire venir du serveur rendrait les onze pages dynamiques pour une ligne
+     de 32 px ; elle lit donc `/api/news` comme l'accueil le fait, une fois, et
+     se tait si la requête échoue. L'URL nue ne sert que du `PUBLISHED`.
+
+     ELLE EST `absolute`, COMME LE BANDEAU : posée en flux elle eût poussé la
+     photographie d'un rang, et `transform` est le piège documenté — les
+     panneaux `fixed` du bandeau (tiroir, déroulant) tomberaient dedans. Trois
+     choses suivent donc son existence, chacune par la seule propriété qui
+     compte : le bandeau (`top-0` → `top-8`), la réserve du tiroir
+     (`pt-[88px]` → `pt-[120px]`) et sa croix (`top-6` → `top-10`), qui est peint
+     par le panneau à `z-[62]` et doit dégager les 32 px de la barre pour
+     rester cliquable.
+
+     « TOUTE LA HAUTEUR », SANS ARITHMÉTIQUE : le fronton de l'accueil se
+     réserve déjà 168 px de haut (`pt-[168px]`, dont 88 pour le bandeau). 32 px
+     de plus y tiennent, `min-h-dvh` n'est pas touché et aucune autre page n'a
+     à savoir que la barre existe.
+
+     ELLE SE FERMET D'UNE CROIX ET NE REVIENT PAS : la marque de fermeture est
+     `localStorage`, et elle porte le slug de la soirée. Une soirée neuve
+     reprend donc sa barre sur-le-champ — ce n'est pas la barre qu'on a
+     rangée pour toujours, c'est cette annonce-là. */
+  const [soiree, setSoiree] = useState<ApiNews | null>(null);
+  const [soireeFermee, setSoireeFermee] = useState(false);
+
+  const surAccueil = pathname === "/";
+
+  useEffect(() => {
+    if (!surAccueil) return;
+
+    let vivant = true;
+
+    fetchNews()
+      .then((news) => {
+        const prochaine = prochaineSoiree(news);
+
+        if (!vivant || !prochaine) return;
+
+        try {
+          if (
+            window.localStorage.getItem(`nubi-soiree-${prochaine.slug}`) ===
+            "fermee"
+          ) {
+            return;
+          }
+        } catch {
+          /* la barre se montre */
+        }
+
+        setSoiree(prochaine);
+      })
+      .catch(() => {
+        /* aucune donnée lue : la barre ne se montre pas */
+      });
+
+    return () => {
+      vivant = false;
+    };
+  }, [surAccueil]);
+
+  const bandeDeSoiree = soiree !== null && !soireeFermee;
+
+  function fermerBandeDeSoiree() {
+    setSoireeFermee(true);
+
+    if (!soiree) return;
+
+    try {
+      window.localStorage.setItem(`nubi-soiree-${soiree.slug}`, "fermee");
+    } catch {
+      /* la fermeture ne tient que la visite */
+    }
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -327,12 +414,80 @@ export function Header() {
   /* Le déclencheur s'allume pour tout ce que son panneau porte désormais :
      les trois univers et l'étage « Le lieu ». Une porte pliée sous le
      déroulant qui ne l'allume pas laisse la barre muette sur sa propre page. */
-  const isExperienceActive = [...experienceLinks, ...navLieu].some(
+  const isExperienceActive = experienceLinks.some(
     (link) => link.href === pathname
   );
 
   return (
     <>
+      {/* =========================================================
+          LA BARRE ROSE DU FRONTON
+      ========================================================= */}
+
+      {/* Elle se pose AU SOMMET DU DOCUMENT, y = 0, devant les 88 px du bandeau
+          (« la bande rose est sense etre avant le header »). Elle est
+          `absolute` et non en flux : posée en flux elle eût poussé la
+          photographie d'un rang, et le bandeau — `absolute` lui aussi — ne se
+          fût pas déplacé avec elle. C'est donc son `top` à elle qui dit 0, et
+          le `top` du bandeau qui passe à `top-8` sous elle.
+
+          Elle se montre sur mobile comme sur PC : `h-8` à toutes les largeurs,
+          sans `hidden`. Seul son libellé de rubrique se retire sous 560 px,
+          pour que le titre de la soirée garde sa place et ne setruncate pas
+          dès le premier mot.
+
+          Z-49 : sous le bandeau (`z-50`), au-dessus de la photographie. Elle ne
+          peut donc ni manger une porte du chrome, ni se faire manger par lui.
+          Le tiroir mobile (`z-[62]`) et le déroulant, eux, la recouvrent — un
+          panneau ouvert est une surface pleine, il ne se lit pas à travers.
+
+          PAS DE RAYON, PAS DE FILET, PAS DE VOLET : un aplat de 32 px, écrit en
+          10 px. « diminue la taille surtout » — la barre est passée de 40 px à
+          32 px et son écriture de 12 px à 10 px, porte comprise.
+
+          ELLE NE CLIGNOTE PAS : le mot d'accueil frappé lettre à lettre a quitté
+          la barre pour le fronton de l'accueil ; il ne reste ici qu'une ligne
+          lue d'un coup et une porte. */}
+      {bandeDeSoiree && soiree && (
+        <div className="nubi-bande-soiree absolute inset-x-0 top-0 z-[49] flex h-8 w-full items-center gap-3 px-4 md:px-6 lg:px-10">
+          <Link
+            href={`/events/inscription?soiree=${soiree.slug}`}
+            className="group flex min-w-0 flex-1 items-center gap-3"
+          >
+            <span className="hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.3em] opacity-70 min-[560px]:inline">
+              Prochaine soirée
+            </span>
+
+            <span className="min-w-0 truncate text-[10px] font-medium uppercase tracking-[0.18em]">
+              {soiree.title}
+            </span>
+
+            <span className="nubi-bande-soiree-porte ml-auto inline-flex shrink-0 items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em]">
+              S'inscrire
+
+              <ArrowRight className="h-2.5 w-2.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={fermerBandeDeSoiree}
+            aria-label="Fermer l'annonce de la soirée"
+            className="
+              shrink-0
+              -mr-1
+              inline-flex
+              items-center justify-center
+              p-1
+              transition-opacity duration-300
+              hover:opacity-70
+            "
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* =========================================================
           HEADER SPACER
       ========================================================= */}
@@ -355,8 +510,10 @@ export function Header() {
           La condition est la table : le spacer vit dans le flux et ne peut pas
           dépendre de la position du visiteur — ni, désormais, de la position du
           bandeau lui-même. */}
+      {/* La réserve prend le fond de la page : sous le verre du bandeau, une
+          réserve transparente laissait voir le noir du gabarit (2026-11-04). */}
       {porteeSurFronton(pathname) === null && (
-        <div className="h-[88px]" aria-hidden="true" />
+        <div className={`${portee} h-[88px]`} aria-hidden="true" />
       )}
 
       {/* =========================================================
@@ -396,10 +553,15 @@ export function Header() {
           fil des routes, et un aplat qui passe du blanc à la transparence d'un
           coup de classe se lit comme un clignotement. `will-change` n'y figure
           pas, et `translate` non plus : le bandeau n'a plus rien à replier. */}
+      {/* 2026-11-04 — « le header, applique-lui un fond glassmorphism » : un
+          verre dépoli, sombre sur les photographies de nuit, clair sur les
+          pages de jour (`.nubi-verre-*`, dans `globals.css`). */}
       <header
         className={`
           ${portee}
-          absolute inset-x-0 top-0 z-50
+          ${portee.includes("nubi-nuit") ? "nubi-verre-nuit" : "nubi-verre-jour"}
+          absolute inset-x-0 z-50
+          ${bandeDeSoiree ? "top-8" : "top-0"}
           h-[88px]
           transition-colors duration-500
         `}
@@ -662,64 +824,6 @@ export function Header() {
                       }
                     )}
 
-                    {/* =================================================
-                        LE LIEU — second étage du déroulant
-
-                        Le panneau n'est plus seulement la liste des trois
-                        univers : il devient le pli des portes secondaires. Le
-                        filet et l'étiquette disent que l'on change d'étage, pas
-                        que l'on a fini de lire.
-                    ================================================= */}
-
-                    <div className="mt-2 h-px bg-ivoire/[0.07]" />
-
-                    <div className="px-4 pb-2 pt-3">
-
-                      <span className="text-[10px] uppercase tracking-[0.3em] text-metal">
-                        Le lieu
-                      </span>
-
-                    </div>
-
-                    {navLieu.map(
-                      ({ name, href, icon: Icon }) => {
-                        const active = pathname === href;
-
-                        return (
-                          <Link
-                            key={href}
-                            href={href}
-                            onClick={() => setDropdownOpen(false)}
-                            className={`
-                              flex items-center gap-4
-                              px-4 py-3
-                              text-[12px]
-                              uppercase
-                              tracking-[0.12em]
-                              transition-colors duration-300
-                              ${
-                                active
-                                  ? "text-or"
-                                  : "text-ivoire/70 hover:text-ivoire"
-                              }
-                            `}
-                          >
-                            <Icon
-                              className={`
-                                h-4 w-4
-                                ${
-                                  active
-                                    ? "text-or"
-                                    : "text-ivoire/45"
-                                }
-                              `}
-                            />
-
-                            <span>{name}</span>
-                          </Link>
-                        );
-                      }
-                    )}
 
                   </div>
                 )}
@@ -774,27 +878,6 @@ export function Header() {
             {reservationPossible && (
             <div className="ml-1 flex items-center gap-4">
 
-              {/* PRIVATISATION */}
-
-              <Link
-                href={navPrivatisation.href}
-                aria-current={
-                  pathname === navPrivatisation.href ? "page" : undefined
-                }
-                className="
-                  nubi-bouton
-                  inline-flex
-                  items-center
-                  px-5 py-3
-                  text-[11px]
-                  font-semibold
-                  uppercase
-                  tracking-[0.2em]
-                "
-              >
-                {navPrivatisation.name}
-              </Link>
-
               {/* RESERVER */}
 
               <Link
@@ -832,23 +915,33 @@ export function Header() {
 
           <div className="ml-auto flex items-center gap-3 min-[1200px]:hidden">
 
-            {/* RESERVER */}
+            {/* RESERVER
+
+                ORDRE DU 2026-11-04 : « remplace reserver a cote du menu
+                hamburger par un svg ». Le mot cède la place à `CalendarPlus`,
+                le glyphe déjà employé plus bas pour la même porte (1197) —
+                c'est donc le même signe, pas un neuvième. Le libellé ne
+                disparaît pas pour autant : il passe en `aria-label`, parce
+                qu'une plaque muette ne nomme plus sa porte d'elle-même, et la
+                loi du 2026-10 (« un CTA nomme sa porte ») se tient par là.
+                La plaque garde `nubi-bouton`, donc sa couleur et son rôle de
+                geste principal ; elle prend la geometrie exacte du hamburger
+                (`p-2.5` + glyphe de 20) pour que les deux carrés du bord droit
+                aient le même côté, 40 px. */}
 
             {reservationPossible && (
             <Link
               href="/book"
+              aria-label="Réserver une table"
               className="
                 nubi-bouton
                 inline-flex
                 items-center
-                px-4 py-2.5
-                text-[11px]
-                font-semibold
-                uppercase
-                tracking-[0.14em]
+                justify-center
+                p-2.5
               "
             >
-              Réserver
+              <CalendarPlus className="h-5 w-5" />
             </Link>
             )}
 
@@ -906,15 +999,15 @@ export function Header() {
 
         {open && (
           <div
-            className="
+            className={`
               nubi-tiroir
               fixed inset-y-0 right-0 z-[62]
               flex w-[min(360px,88vw)] flex-col
               border-l border-ivoire/10
-              bg-chrome pt-[88px] pb-10
+              bg-chrome ${bandeDeSoiree ? "pt-[120px]" : "pt-[88px]"} pb-10
               shadow-[-30px_0_70px_-26px_rgb(10_10_11/0.42)]
               min-[1200px]:hidden
-            "
+            `}
           >
             {/* LA CROIX RESTE DANS LE TIROIR — ordre du 2026-10-28. Le bandeau
                 portait lui aussi une croix (`open ? <X/> : <Menu/>`), mais le
@@ -925,19 +1018,22 @@ export function Header() {
                 DANS le panneau, à la place exacte du bouton qu'on vient de
                 toucher : `right-5` (les 20 px de garde du bandeau à cette
                 largeur) et `top-6` — un bouton de 40 px centré dans 88 px
-                tombe à 24 px du bord. Elle est enfant direct du `fixed`, hors
+                tombe à 24 px du bord. Quand la barre rose tient les 32 px du
+                sommet, la surface à dégager fait 120 px et la croix descend à
+                `top-10`. Elle est enfant direct du `fixed`, hors
                 de la zone qui défile, donc elle ne quitte jamais son coin. */}
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Fermer le menu"
-              className="
+              className={`
                 nubi-bouton
                 nubi-bouton-fruste
-                absolute right-5 top-6 z-10
+                absolute right-5 z-10
+                ${bandeDeSoiree ? "top-10" : "top-6"}
                 inline-flex items-center justify-center
                 p-2.5
-              "
+              `}
             >
               <X className="h-5 w-5" />
             </button>
@@ -1152,13 +1248,14 @@ export function Footer() {
      surface qu'il ferme : papier clair et encre sur les routes de jour,
      profondeur nocturne sur la seule route encore noire (`/club`). La galerie
      est passée au blanc le même jour, elle prend donc le pied de jour. */
+  /* L'accueil repasse au blanc (2026-11-05) : son pied prend le jour. */
   const nuit =
     pathname === "/club" ||
     pathname.startsWith("/club/");
 
   const surface = nuit
     ? "bg-[#0a0d18] text-white/80 border-white/[0.08]"
-    : "bg-[#f4f6f8] text-encre/75 border-encre/10";
+    : "bg-white text-encre/75 border-encre/10";
   const filet = nuit ? "border-white/[0.08]" : "border-encre/10";
   /* ORDRE DU 2026-10-30 — « les titres du footer mets-les en couleur de la
      page si possible ». Le titre ne porte plus une teinte fixe : il prend la
@@ -1180,13 +1277,16 @@ export function Footer() {
       className={`
         relative overflow-hidden
         ${surface}
-        border-t
-        px-6 pt-16 pb-14
-        md:px-12 md:pt-24 md:pb-18
-        lg:px-20 lg:pt-28 lg:pb-22
+        ${nuit ? "border-t" : ""}
+        px-6 pb-14
+        md:px-12 md:pb-18
+        ${nuit ? "pt-16 md:pt-24 lg:pt-28" : ""}
       `}
     >
-      <div className="relative mx-auto max-w-[1500px]">
+      {/* 2026-11-05 — « la transition n'est pas top ». Le pied de jour prend
+          le blanc de la page : plus de bande grise ni de bord pleine largeur,
+          un seul filet à la largeur du contenu, comme entre deux sections. */}
+      <div className={`relative mx-auto max-w-[1400px] ${nuit ? "" : `border-t ${filet} pt-16 md:pt-20`}`}>
 
         {/* =====================================================
             TOP

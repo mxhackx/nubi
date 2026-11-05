@@ -322,7 +322,7 @@ export default function AdminShell({
           </Link>
         </header>
 
-        <main className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8">{children}</main>
+        <main className="nubi-console px-4 py-5 sm:px-6 sm:py-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

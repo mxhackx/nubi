@@ -1,0 +1,43 @@
+{
+ "largeur": 1440,
+ "histo": {
+  "t160": 1,
+  "t12.8": 1,
+  "t11": 7,
+  "T12": 16,
+  "T11": 3,
+  "t16": 13,
+  "T47": 1,
+  "t20": 1,
+  "T13": 4,
+  "t27.2": 1,
+  "T44": 6,
+  "t44": 5,
+  "T10": 8,
+  "T24": 3,
+  "t12": 1,
+  "T28": 1,
+  "T13.5": 1,
+  "t14.5": 16,
+  "t12.5": 2,
+  "t13": 2
+ },
+ "ex": {
+  "10": "8| A | nubi-bouton nubi-bouton-fruste  group in | Tous les événements",
+  "11": "10| SPAN | nubi-resa-libelle | Réserver",
+  "12": "17| A | \n        group relative\n        py-3\n    | Accueil",
+  "13": "6| A | nubi-bouton nubi-bouton-pleine  group in | Réserver une table",
+  "16": "13| SPAN | sr-only | Bienvenue au NUBI",
+  "20": "1| P | text-lg leading-8 text-ivoire md:text-xl | Une table singulière, une mixo",
+  "24": "3| SPAN | block font-revolve text-xl leading-tight | LES TERRASSES",
+  "28": "1| H3 | mt-4 font-revolve text-[min(1.75rem,var( | Racontez la soirée.",
+  "44": "11| H2 | \n                mt-7 font-revolve\n      | AUPROGRAMME.",
+  "47": "1| SPAN | \n                  inline-flex items-bas | Bienvenue au NUBI",
+  "160": "1| SPAN | nubi-porche-nom font-enseigne | NUBI",
+  "12.8": "1| SPAN | nubi-porche-baseline | Bar & Restaurant",
+  "27.2": "1| P | mt-3 max-w-xl font-revolve text-2xl lead | Ce qui reste à vivre, dans l'o",
+  "13.5": "1| DIV | \n                mt-6\n                fl | Route des Pêches · Cotonou, Bé",
+  "14.5": "16| SPAN |  | Mardi — Jeudi",
+  "12.5": "2| SPAN | text-balance | © 2026 NUBI Bar & Restaurant. "
+ }
+}

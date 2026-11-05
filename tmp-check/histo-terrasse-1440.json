@@ -1,0 +1,38 @@
+{
+ "largeur": 1440,
+ "histo": {
+  "t11": 2,
+  "T12": 6,
+  "T11": 4,
+  "T44": 7,
+  "t44": 2,
+  "t18": 1,
+  "T10": 50,
+  "t24": 1,
+  "t14": 28,
+  "T24": 3,
+  "T36": 8,
+  "t10": 2,
+  "T13.5": 1,
+  "T13": 2,
+  "t14.5": 16,
+  "t12.5": 2,
+  "t13": 2,
+  "t16": 5
+ },
+ "ex": {
+  "10": "52| A | nubi-bouton nubi-bouton-pleine  group in | Réserver une table",
+  "11": "6| SPAN | nubi-resa-libelle | Réserver",
+  "12": "6| A | \n        group relative\n        py-3\n    | Accueil",
+  "13": "4| H2 | \n                text-[12px]\n            | Horaires",
+  "14": "28| SPAN | text-sm font-medium tabular-nums text-en | 18:00",
+  "16": "5| SCRIPT |  | requestAnimationFrame(function",
+  "18": "1| P | mt-7 max-w-lg text-base leading-8 text-e | Des tables face à l'eau, à Tog",
+  "24": "4| P | mt-2 font-revolve text-2xl leading-none  | 18:00",
+  "36": "8| H3 | font-revolve text-3xl leading-none track | Poisson braisé",
+  "44": "9| H1 | mt-8 font-revolve text-[min(clamp(2.8rem | Dehors,au couchant.",
+  "13.5": "1| DIV | \n                mt-6\n                fl | Route des Pêches · Cotonou, Bé",
+  "14.5": "16| SPAN |  | Mardi — Jeudi",
+  "12.5": "2| SPAN | text-balance | © 2026 NUBI Bar & Restaurant. "
+ }
+}

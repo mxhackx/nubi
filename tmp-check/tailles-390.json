@@ -1,0 +1,62 @@
+{
+ "largeur": 390,
+ "bienvenuePx": 20,
+ "auDessus": [
+  {
+   "px": 60,
+   "n": 2,
+   "exemples": [
+    "ENTREZ <h2.font-revolve.text-6xl.leading-[0.82]>",
+    "CHEZ NUBI. <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 48,
+   "n": 6,
+   "exemples": [
+    "AU <h2.mt-7.font-revolve.text-5xl>",
+    "PROGRAMME. <span.text-[#6b4532]>",
+    "DU JOURSOIR. <h2.mt-7.font-revolve.text-5xl>"
+   ]
+  },
+  {
+   "px": 38.4,
+   "n": 1,
+   "exemples": [
+    "LES TERRASSES <h3.mt-4.font-revolve.text-[clamp(2.4rem,5.6vw,5rem)]>"
+   ]
+  },
+  {
+   "px": 33.6,
+   "n": 2,
+   "exemples": [
+    "Trois lieux, <h2.mt-7.font-revolve.text-[clamp(2.1rem,4.2vw,3.05rem)]>",
+    "une seule adresse. <span.text-[#6b4532]>"
+   ]
+  },
+  {
+   "px": 28,
+   "n": 1,
+   "exemples": [
+    "Racontez la soirée. <h3.mt-4.font-revolve.text-[1.75rem]>"
+   ]
+  },
+  {
+   "px": 24,
+   "n": 1,
+   "exemples": [
+    "Ce qui reste à vivre, dans <p.mt-3.max-w-xl.font-revolve>"
+   ]
+  }
+ ],
+ "top": [
+  "60 ×2",
+  "48 ×6",
+  "38.4 ×1",
+  "33.6 ×2",
+  "28 ×1",
+  "24 ×1",
+  "20 ×1",
+  "20 ×3"
+ ]
+}

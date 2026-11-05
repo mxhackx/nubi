@@ -133,7 +133,7 @@ export default function EventPage({
         <section className="nubi-shell py-24">
           <Eyebrow className="mb-8">À la une</Eyebrow>
 
-          <h1 className="font-revolve text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.9] tracking-[-0.03em]">
+          <h1 className="font-revolve text-[min(clamp(2.6rem,7vw,5.5rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
             Ce rendez-vous est <span className="text-or">passé.</span>
           </h1>
 
@@ -331,7 +331,7 @@ export default function EventPage({
 
               <Display
                 as="h2"
-                className="text-[clamp(1.9rem,3.6vw,2.9rem)]"
+                className="text-[min(clamp(1.9rem,3.6vw,2.9rem),var(--nubi-plainte))]"
               >
                 {event.spaceName}
               </Display>
@@ -403,7 +403,7 @@ export default function EventPage({
 
             {porteInscription ? (
               <>
-                <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                <h2 className="mt-6 font-revolve text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
                   Posez
                   <br />
                   <span className="text-or">un nom.</span>
@@ -438,7 +438,7 @@ export default function EventPage({
               </>
             ) : (
               <>
-                <h2 className="mt-6 font-revolve text-[clamp(2.1rem,4.6vw,4rem)] leading-[0.9] tracking-[-0.02em]">
+                <h2 className="mt-6 font-revolve text-[min(clamp(2.1rem,4.6vw,4rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.02em]">
                   La table
                   <br />
                   <span className="text-or">est prise.</span>

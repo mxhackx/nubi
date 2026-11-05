@@ -1,0 +1,12 @@
+(() => {
+  const out = {};
+  const b = document.querySelector(".nubi-bande-soiree");
+  out.bande = b ? { top: Math.round(b.getBoundingClientRect().top), h: Math.round(b.getBoundingClientRect().height), txt: b.textContent.trim(), bg: getComputedStyle(b).backgroundColor, color: getComputedStyle(b).color } : null;
+  const h = document.querySelector("header");
+  out.header = h ? { cls: h.className.slice(0, 90), top: Math.round(h.getBoundingClientRect().top), h: Math.round(h.getBoundingClientRect().height) } : null;
+  out.ls = Object.keys(localStorage);
+  out.res = performance.getEntriesByType("resource").length; out.api = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("api")).slice(0, 6); out.ready = document.readyState;
+  out.html = document.body.innerHTML.includes("Bienvenue au NUBI");
+  const s = document.createElement("script");
+  return out;
+})()

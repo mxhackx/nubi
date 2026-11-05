@@ -1,0 +1,289 @@
+"use client";
+
+import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
+import { HeroClair } from "../components/hero-clair";
+import {
+  Bande,
+  Etiquette,
+  Fiche,
+  LienDeFiche,
+  PiedDeFiche,
+  Vedette,
+} from "../components/page-blocs";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { sendContactMessage } from "@/lib/nubi/api";
+
+interface Form {
+  name: string;
+  telephone: string;
+  email: string;
+  message: string;
+}
+
+const inputClasses = "nubi-saisie w-full px-4 py-3.5 text-sm";
+const labelClasses = "mb-3 block text-[10px] uppercase tracking-[0.25em] text-encre/70";
+
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
+
+const COORDONNEES: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  detail: string;
+  href: string;
+  lien: string;
+  newTab?: boolean;
+}[] = [
+  {
+    icon: MapPin,
+    label: "Adresse",
+    value: `${CONTACT.address.district} · ${CONTACT.address.city}`,
+    detail: CONTACT.address.street,
+    href: mapsHref,
+    lien: "Itinéraire",
+    newTab: true,
+  },
+  {
+    icon: Phone,
+    label: "Téléphone",
+    value: CONTACT.phoneDisplay,
+    detail: "Du mardi au dimanche, dès 18:00",
+    href: `tel:${CONTACT.phoneDial}`,
+    lien: "Appeler",
+  },
+  {
+    icon: Mail,
+    label: "Email",
+    value: CONTACT.email,
+    detail: "Réponse sous 24 h",
+    href: `mailto:${CONTACT.email}`,
+    lien: "Écrire",
+  },
+];
+
+export default function ContactPage() {
+  const [form, setForm] = useState<Form>({
+    name: "",
+    telephone: "",
+    email: "",
+    message: "",
+  });
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
+
+  async function sendContact(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isSending) return;
+    setErrorMessage("");
+    setSuccessMessage("");
+    setIsSending(true);
+    try {
+      await sendContactMessage({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.telephone.trim(),
+        message: form.message.trim(),
+      });
+      setSuccessMessage("Votre message a bien été envoyé.");
+      setForm({ name: "", telephone: "", email: "", message: "" });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Impossible de contacter le serveur. Veuillez réessayer."
+      );
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <main className="nubi-jour min-h-screen bg-blanc text-encre">
+      <HeroClair
+        reperes={["Contact", "Réponse sous 24 h"]}
+        title="Parlons"
+        accent="ensemble."
+        lead="Une réservation, une question, un événement : l'équipe NUBI vous répond par téléphone, par email ou via le formulaire ci-dessous."
+        image={NUBI_IMAGES.terrasseFacadeJour}
+        alt="La façade et la terrasse du NUBI"
+        principale={{ label: "Nous écrire", href: "#message" }}
+        secondaire={{ label: "Appeler NUBI", href: `tel:${CONTACT.phoneDial}` }}
+        note={CONTACT.phoneDisplay}
+        fiche={{ label: "Ouvert ce soir", value: "Dès 18:00" }}
+      />
+
+      <Bande eyebrow="01 / Coordonnées" title="Nous joindre" meta="Mardi — Dimanche">
+        <div className="grid gap-x-7 gap-y-10 md:grid-cols-3">
+          {COORDONNEES.map((item) => (
+            <Fiche key={item.label} className="p-6">
+              <div className="flex items-center justify-between">
+                <Etiquette>{item.label}</Etiquette>
+                <item.icon size={16} strokeWidth={1.4} className="text-metal" />
+              </div>
+
+              <p className="mt-6 break-all font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
+                {item.value}
+              </p>
+
+              <p className="mb-6 mt-2 text-sm leading-7 text-encre/70">{item.detail}</p>
+
+              <PiedDeFiche>
+                <Etiquette>NUBI</Etiquette>
+                <LienDeFiche href={item.href} newTab={item.newTab}>
+                  {item.lien}
+                </LienDeFiche>
+              </PiedDeFiche>
+            </Fiche>
+          ))}
+        </div>
+
+        <Fiche className="mt-7 p-6 sm:p-8">
+          <Etiquette>Horaires d&apos;ouverture</Etiquette>
+
+          <dl className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {HOURS.map((hour) => (
+              <div key={hour.days}>
+                <dt className="text-sm text-encre/70">{hour.days}</dt>
+                <dd className="mt-2 text-sm font-medium tabular-nums text-encre">{hour.time}</dd>
+              </div>
+            ))}
+          </dl>
+        </Fiche>
+      </Bande>
+
+      <Bande id="message" eyebrow="02 / Message" title="Votre message" meta="Réponse sous 24 h">
+        <Fiche className="p-6 sm:p-8">
+          <form onSubmit={sendContact} className="flex flex-1 flex-col">
+            <div className="grid gap-x-7 gap-y-7 md:grid-cols-3">
+              <div>
+                <label htmlFor="name" className={labelClasses}>Nom</label>
+                <input
+                  id="name"
+                  type="text"
+                  placeholder="Votre nom"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.currentTarget.value })}
+                  required
+                  className={inputClasses}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="telephone" className={labelClasses}>Téléphone</label>
+                <div className="phone-field">
+                  <PhoneInput
+                    defaultCountry="bj"
+                    value={form.telephone}
+                    onChange={(phone) => setForm({ ...form, telephone: phone })}
+                    inputProps={{
+                      id: "telephone",
+                      name: "telephone",
+                      autoComplete: "tel",
+                      required: true,
+                      placeholder: "01 90 00 00 00",
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="email" className={labelClasses}>Adresse email</label>
+                <input
+                  id="email"
+                  type="email"
+                  placeholder="vous@exemple.com"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.currentTarget.value })}
+                  required
+                  className={inputClasses}
+                />
+              </div>
+
+              <div className="md:col-span-3">
+                <label htmlFor="message" className={labelClasses}>Votre message</label>
+                <textarea
+                  id="message"
+                  placeholder="Une réservation, une question, un événement…"
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.currentTarget.value })}
+                  required
+                  rows={6}
+                  className={`${inputClasses} resize-none leading-7`}
+                />
+              </div>
+            </div>
+
+            {errorMessage && (
+              <p className="mt-6 border border-lumiere/30 bg-lumiere/10 px-4 py-4 text-sm text-lumiere">
+                {errorMessage}
+              </p>
+            )}
+
+            {successMessage && (
+              <p className="mt-6 border border-black/10 px-4 py-4 text-sm text-encre">
+                {successMessage}
+              </p>
+            )}
+
+            <div className="mt-8">
+              <PiedDeFiche>
+                <p className="max-w-md text-sm leading-7 text-encre/70">
+                  Vos coordonnées ne servent qu&apos;à vous répondre. Elles ne
+                  sont jamais revendues.
+                </p>
+
+                <button
+                  type="submit"
+                  disabled={isSending}
+                  className="inline-flex items-center gap-2 bg-or px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-blanc shadow-sm transition-colors duration-300 hover:bg-noir disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isSending ? "Envoi…" : "Envoyer"}
+                  <Send size={13} strokeWidth={1.6} />
+                </button>
+              </PiedDeFiche>
+            </div>
+          </form>
+        </Fiche>
+      </Bande>
+
+      <Bande eyebrow="03 / Accès" title="Nous trouver" meta="20 min du centre">
+        <Vedette
+          media={
+            <iframe
+              title="NUBI — Cotonou, Bénin"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`}
+              className="absolute inset-0 h-full w-full border-0 grayscale-[0.85] contrast-[0.95]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          }
+          eyebrow="Accès"
+          coin={CONTACT.address.country}
+          title={`${CONTACT.address.district}, ${CONTACT.address.city}.`}
+          pied={
+            <>
+              <div>
+                <Etiquette>Adresse</Etiquette>
+                <p className="mt-2 text-sm font-medium text-encre">{CONTACT.address.street}</p>
+              </div>
+              <LienDeFiche href={mapsHref} newTab>
+                Ouvrir l&apos;itinéraire
+              </LienDeFiche>
+            </>
+          }
+        >
+          <p className="mt-4 max-w-md text-sm leading-7 text-encre/70">
+            À vingt minutes du centre de Cotonou, sur la Route des Pêches. Le
+            restaurant, les terrasses et la boîte sont à la même adresse.
+          </p>
+        </Vedette>
+      </Bande>
+    </main>
+  );
+}

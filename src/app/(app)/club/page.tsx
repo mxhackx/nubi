@@ -26,14 +26,8 @@ import {
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
 import { RendezVousDuLieu } from "@/app/(app)/components/lieu-extraits";
-import {
-  Cta,
-  Display,
-  Eyebrow,
-  Glow,
-  SectionHeading,
-  UnderlineLink,
-} from "@/app/(app)/components/nubi-ui";
+import { Cta, Glow, UnderlineLink } from "@/app/(app)/components/nubi-ui";
+import { Display, Eyebrow, SectionHeading } from "@/app/(app)/components/club-ui";
 import { Instagram } from "@/app/(app)/components/marques";
 
 const MENU_LIMIT = 6;
@@ -66,6 +60,32 @@ function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
     )
     .filter(Boolean)
     .slice(0, limit);
+}
+
+/* « On voit trop la même personne » (2026-11-05) : ces photos montrent la
+   même invitée sous plusieurs angles. La mosaïque n'en garde qu'une par
+   groupe et complète avec les autres scènes de la nuit. */
+const MEMES_PERSONNES = [
+  ["soiree-robe-noire-bar", "soiree-bar-neon-2", "soiree-bar-neon-3", "soiree-bar-neon-4", "soiree-bar-neon-5", "soiree-bar-neon-6"],
+  ["bar-cocktails-neon", "bar-ambiance-rosees", "bar-lecture-menu-neon", "bar-neon-comptoir"],
+];
+
+function sansRepetition(urls: string[], total: number) {
+  const groupeDe = (url: string) =>
+    MEMES_PERSONNES.findIndex((groupe) => groupe.some((nom) => url.includes(nom)));
+  const vus = new Set<number>();
+  const gardees: string[] = [];
+  for (const url of [...urls, ...NIGHT_GALLERY]) {
+    if (gardees.includes(url)) continue;
+    const groupe = groupeDe(url);
+    if (groupe >= 0) {
+      if (vus.has(groupe)) continue;
+      vus.add(groupe);
+    }
+    gardees.push(url);
+    if (gardees.length === total) break;
+  }
+  return gardees;
 }
 
 const pills = [
@@ -207,7 +227,7 @@ export default function NubiNightPage() {
 
     fetchGallery("BOITE")
       .then((albums) => {
-        const urls = albumUrls(albums, galleryCells.length);
+        const urls = sansRepetition(albumUrls(albums, 60), galleryCells.length);
 
         if (!cancelled && urls.length > 0) {
           setGallery(urls);
@@ -269,8 +289,8 @@ export default function NubiNightPage() {
       >
         <div className="absolute inset-0">
           <img
-            src={NUBI_IMAGES.nuitPisteFoule}
-            alt="La piste du NUBI pleine, un soir de nuit"
+            src={NUBI_IMAGES.nuitCouplesFaceFacade}
+            alt="Des couples qui dansent devant la façade illuminée du NUBI"
             className="h-full w-full object-cover object-top"
           />
 
@@ -317,10 +337,10 @@ export default function NubiNightPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-10 flex items-center gap-4"
             >
-              <span className="h-2 w-2 rounded-full bg-or shadow-[0_0_20px_#B155DD]" />
+              <span className="h-2 w-2 rounded-full bg-or shadow-[0_0_20px_#8b17d4]" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
-                Cotonou · Bénin · Tous les soirs
+                Cotonou · Bénin · Du mardi au dimanche
               </span>
             </motion.div>
 
@@ -328,7 +348,7 @@ export default function NubiNightPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
-              className="relative"
+              className="nubi-titre-club relative"
             >
               <div className="relative z-30">
                 <StrangeWord
@@ -369,10 +389,6 @@ export default function NubiNightPage() {
                   sur la photographie, sans attache avec le texte — est retiré
                   le même jour : « les cercles et carrés bizarres sur le hero ».
                   Il ne restait que lui de ces formes flottantes. */}
-              <div className="absolute bottom-[3%] right-[4%] hidden rotate-90 text-[9px] uppercase tracking-[0.4em] text-ivoire/60 md:block">
-                No sleep / No rules / Just{" "}
-                <span className="font-revolve">NUBI</span>
-              </div>
             </motion.div>
 
             <motion.div
@@ -397,16 +413,6 @@ export default function NubiNightPage() {
           </div>
         </div>
 
-        <div className="absolute bottom-10 right-6 z-10 hidden md:block">
-          <div className="flex items-center gap-4 [writing-mode:vertical-rl]">
-            <span className="text-[10px] uppercase tracking-[0.35em] text-ivoire/60">
-              Musique · Cuisine · Public · Énergie
-            </span>
-
-            <span className="h-20 w-px bg-gradient-to-b from-transparent via-ivoire/50 to-transparent" />
-          </div>
-        </div>
-
         {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
         <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
           <ArrowDown className="text-ivoire/60" />
@@ -425,12 +431,12 @@ export default function NubiNightPage() {
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#46BCE4]" />
+                <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#C1307F]" />
 
                 <Eyebrow tone="ivoire">À propos de NUBI</Eyebrow>
               </div>
 
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
                 BIEN
                 <br />
                 PLUS QU&apos;UNE
@@ -602,7 +608,7 @@ export default function NubiNightPage() {
             vidéo. Aucun `muted` n'est ajouté ici : la lecture est déclenchée
             par le clic, donc le geste autorise le son. */}
         <img
-          src={NUBI_IMAGES.soireeNeon6}
+          src={NUBI_IMAGES.salleLumiereBleue}
           alt=""
           className={`
             absolute inset-0 h-full w-full object-cover
@@ -614,7 +620,7 @@ export default function NubiNightPage() {
         {pisteEnLecture && NUBI_VIDEO_CLUB ? (
           <video
             src={NUBI_VIDEO_CLUB}
-            poster={NUBI_IMAGES.soireeNeon6}
+            poster={NUBI_IMAGES.salleLumiereBleue}
             className="absolute inset-0 h-full w-full bg-noir object-cover"
             autoPlay
             playsInline
@@ -668,7 +674,7 @@ export default function NubiNightPage() {
                 scale: 1.08,
                 rotate: 8,
               }}
-              className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(177,85,221,0.5)] md:h-48 md:w-48"
+              className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(139,23,212,0.5)] md:h-48 md:w-48"
             >
               <Play fill="currentColor" className="ml-2 text-noir" size={45} />
             </motion.button>
@@ -684,7 +690,7 @@ export default function NubiNightPage() {
         >
           <div className="nubi-shell">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
                 RESSENTEZ
                 <br />
                 LA<span className="text-lumiere"> NUIT.</span>
@@ -772,7 +778,7 @@ export default function NubiNightPage() {
                 03 / Réservez votre nuit
               </Eyebrow>
 
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
                 ON
                 <br />
                 Y VA<span className="text-or">.</span>
@@ -827,7 +833,7 @@ export default function NubiNightPage() {
                 Trouver NUBI
               </Eyebrow>
 
-              <Display className="text-[clamp(2.1rem,4.6vw,4.1rem)]">
+              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
                 ON
                 <br />
                 SE VOIT

@@ -191,7 +191,7 @@ function CarteDeCarte({
         </p>
 
         <div className="mt-3 flex items-baseline justify-between gap-4">
-          <h3 className="font-revolve text-[1.6rem] leading-[1.05] tracking-[-0.01em] text-ivoire">
+          <h3 className="font-revolve text-[min(1.6rem,var(--nubi-plainte))] leading-[1.05] tracking-[-0.01em] text-ivoire">
             {item.name}
           </h3>
         </div>
@@ -358,7 +358,7 @@ export function RendezVousDuLieu({
                     )}
                   </div>
 
-                  <h3 className="mt-6 font-revolve text-[clamp(1.9rem,4vw,2.9rem)] leading-[0.95] text-ivoire">
+                  <h3 className="mt-6 font-revolve text-[min(clamp(1.9rem,4vw,2.9rem),var(--nubi-plainte))] leading-[0.95] text-ivoire">
                     {item.title}
                   </h3>
 
