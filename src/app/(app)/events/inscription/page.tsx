@@ -97,6 +97,7 @@ export default function InscriptionEvenementsPage() {
 
     let annule = false;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remet à zéro la fiche pendant le chargement de la suivante
     setDetail(null);
 
     fetchNewsBySlug(choix)

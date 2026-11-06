@@ -267,12 +267,12 @@ function UneSoiree() {
                 </Apparition>
                 <Apparition
                   delai={200}
-                  className={`flex flex-col justify-center px-0 py-8 md:min-h-[380px] md:px-10 md:py-10 lg:px-14 ${
+                  className={`flex flex-col justify-center px-0 py-8 md:min-h-[380px] md:px-6 md:py-10 lg:px-8 ${
                     rang % 2 === 1 ? "md:order-1" : "md:order-2"
                   }`}
                 >
                   <p className="text-sm uppercase tracking-[0.3em] text-or">{temps.heure}</p>
-                  <h3 className="mt-3 font-revolve text-3xl uppercase leading-[1.05] text-ivoire md:text-4xl">
+                  <h3 className="mt-3 font-revolve text-3xl uppercase leading-[1.05] text-ivoire">
                     {temps.titre}
                   </h3>
                   <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ivoire/85">{temps.texte}</p>
@@ -290,7 +290,7 @@ function UneSoiree() {
 
         <div className="mt-16 flex flex-col gap-6 border-t border-black/10 pt-8 md:mt-24 md:flex-row md:items-center md:justify-between">
           <p className="max-w-md text-[17px] leading-relaxed text-ivoire/85">
-            Une table pour l'apéritif, le dîner ou la nuit : réservez, on vous attend.
+            Une table pour l&apos;apéritif, le dîner ou la nuit : réservez, on vous attend.
           </p>
           <div className="w-full md:w-auto">
             <Cta href="/book" variant="pleine" size="lg">
@@ -350,8 +350,8 @@ function Apparition({ children, delai = 0, className = "" }: { children: ReactNo
     if (!noeud) return;
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calme || typeof IntersectionObserver === "undefined") {
-      setVu(true);
-      return;
+      const trame = requestAnimationFrame(() => setVu(true));
+      return () => cancelAnimationFrame(trame);
     }
     const obs = new IntersectionObserver(
       ([entree]) => {
@@ -659,11 +659,11 @@ function LesAvis() {
               onMouseEnter={() => setPause(true)}
               onMouseLeave={() => setPause(false)}
               aria-live="polite"
-              className="relative min-h-[420px]"
+              className={`relative ${courant ? "min-h-[420px]" : ""}`}
             >
-              <span aria-hidden="true" className="pointer-events-none absolute -top-10 -left-2 select-none font-revolve text-[9rem] leading-none text-or/25 md:-top-14 md:text-[12rem]">
+              {courant ? <span aria-hidden="true" className="pointer-events-none absolute -top-10 -left-2 select-none font-revolve text-[9rem] leading-none text-or/25 md:-top-14 md:text-[12rem]">
                 &ldquo;
-              </span>
+              </span> : null}
               {courant ? (
                 <div key={courant.id} className="relative pt-16 md:pt-24 [animation:nubi-fondu_.5s_ease]">
                   <Etoiles note={courant.note} className="h-5 w-5" />
@@ -683,7 +683,7 @@ function LesAvis() {
                   </figcaption>
                 </div>
               ) : (
-                <p className="relative pt-24 text-lg text-ivoire/60">
+                <p className="relative text-lg text-ivoire/60">
                   {avis === null ? "Chargement des avis…" : "Soyez le premier à raconter votre soirée."}
                 </p>
               )}

@@ -241,15 +241,15 @@ export function Cta({
      pour cela toute la place qu'on lui donne : `w-full` sur la colonne du
      hero, 64 px de haut pour que la porte se voie de loin. */
   const sizes = {
-    md: "gap-4 px-7 py-4 text-[10px]",
-    lg: "h-16 w-full gap-5 px-10 text-[13px]",
+    md: "gap-4 px-7 py-4 text-[10px] tracking-[0.25em]",
+    lg: "min-h-16 w-full gap-3 px-6 py-3 text-center text-[12px] tracking-[0.2em]",
   };
 
   return (
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`nubi-bouton ${densites[variant]} ${teintes[tone]} group inline-flex items-center justify-center font-medium uppercase tracking-[0.25em] ${sizes[size]} ${className}`}
+      className={`nubi-bouton ${densites[variant]} ${teintes[tone]} group inline-flex items-center justify-center font-medium uppercase ${sizes[size]} ${className}`}
     >
       {children}
 

@@ -120,6 +120,8 @@ export default function RootLayout({
       lang="fr"
       data-scroll-behavior="smooth"
       className={`${revolve.variable} ${poppins.variable}`}
+      /* Le script ci-dessous pose `data-nubi-ouverture` avant l'hydratation. */
+      suppressHydrationWarning
     >
       <head>
         {/* Creators Type mène le display depuis le 2026-10-29 et se charge par

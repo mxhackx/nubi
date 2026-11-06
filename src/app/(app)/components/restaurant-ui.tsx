@@ -1503,7 +1503,7 @@ export function Footer() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-[12px] md:text-[13px]">
+          <div className="flex flex-wrap items-center justify-center gap-6 pr-0 text-[12px] md:pr-16 md:text-[13px]">
             <Link
               href="/contact"
               className={`transition-colors ${survol}`}

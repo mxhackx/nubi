@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
+  /* Un package-lock.json traîne dans le dossier parent : sans racine
+     explicite, Turbopack le prend pour celle du projet. */
+  turbopack: { root: path.resolve(__dirname) },
   /* Les anciennes URLs restent vivables : les liens partagés sur les réseaux
      et dans les bios pointent encore vers /menu et /reservation. */
   async redirects() {

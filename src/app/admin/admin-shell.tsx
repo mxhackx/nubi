@@ -141,9 +141,11 @@ export default function AdminShell({
   const [isClosing, setIsClosing] = useState(false);
 
   /* Le tiroir mobile se ferme au changement de page. */
-  useEffect(() => {
+  const [pathnameVu, setPathnameVu] = useState(pathname);
+  if (pathnameVu !== pathname) {
+    setPathnameVu(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   /* ...et le défilement du document reste disponible sous le tiroir fermé. */
   useEffect(() => {

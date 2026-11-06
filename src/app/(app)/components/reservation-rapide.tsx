@@ -107,9 +107,11 @@ export function ReservationRapide() {
 
   /* Changer de page ferme la fenêtre : une porte de côté ne traverse pas
      le lieu. Le visiteur repart du seuil, la bande du haut étant revenue. */
-  useEffect(() => {
+  const [pathnameVu, setPathnameVu] = useState(pathname);
+  if (pathnameVu !== pathname) {
+    setPathnameVu(pathname);
     setOuverte(false);
-  }, [pathname]);
+  }
 
   /* Pendant que la fenêtre est ouverte, la page ne défile plus derrière :
      deux défilements sous un seul geste se lisent comme un clignotement. */
@@ -228,11 +230,11 @@ export function ReservationRapide() {
                   </p>
 
                   <h2 className="mt-3 font-revolve text-2xl leading-tight">
-                    L'essentiel d'abord.
+                    L&apos;essentiel d&apos;abord.
                   </h2>
 
                   <p className="mt-3 text-xs leading-6 text-ivoire/60">
-                    L'espace, le jour, l'heure et les couverts. Le nom et le
+                    L&apos;espace, le jour, l&apos;heure et les couverts. Le nom et le
                     téléphone se donnent juste après, sur la page
                     de réservation.
                   </p>
@@ -359,7 +361,7 @@ export function ReservationRapide() {
 
                   {!espace && (
                     <span className="normal-case tracking-normal text-ivoire/40">
-                      — à choisir d'abord
+                      — à choisir d&apos;abord
                     </span>
                   )}
                 </p>

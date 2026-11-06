@@ -293,6 +293,7 @@ export default function BookPage() {
        d'un rang dans le calendrier. */
     if (toDateKey(date) !== dateClé || date < today) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'URL, impossible au rendu serveur (voir plus haut)
     setSelectedDate(date);
     setCalendarDate(new Date(annee, mois - 1, 1));
 
