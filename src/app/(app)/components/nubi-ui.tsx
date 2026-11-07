@@ -242,7 +242,7 @@ export function Cta({
      hero, 64 px de haut pour que la porte se voie de loin. */
   const sizes = {
     md: "gap-4 px-7 py-4 text-[10px] tracking-[0.25em]",
-    lg: "min-h-16 w-full gap-3 px-6 py-3 text-center text-[12px] tracking-[0.2em]",
+    lg: "min-h-14 w-full sm:min-h-16 gap-3 px-6 py-3 text-center text-[12px] tracking-[0.2em]",
   };
 
   return (
@@ -311,6 +311,8 @@ export function PageHero({
   lead,
   cta,
   ctaHref,
+  cta2,
+  cta2Href,
   footer,
   plein = false,
 }: {
@@ -324,6 +326,10 @@ export function PageHero({
   lead?: ReactNode;
   cta?: string;
   ctaHref?: string;
+  /* Deuxième porte, en glace : toute page à fronton en pose deux
+     (sauf la boîte, le restaurant et la réservation). */
+  cta2?: string;
+  cta2Href?: string;
   tone?: "or" | "rouge" | "lumiere";
   footer?: ReactNode;
   texte?: "bas" | "haut";
@@ -338,12 +344,12 @@ export function PageHero({
   return (
     <section
       {...(porteLeFronton ? { "data-nubi-chrome": "fronton" } : {})}
-      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire ${plein ? "min-h-dvh" : "min-h-[88vh]"}`}
+      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire min-h-dvh`}
     >
       <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
-      <div className={`relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-20 pt-[120px] text-center md:px-12 ${plein ? "min-h-dvh" : "min-h-[88vh]"}`}>
+      <div className={`relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-24 pt-[104px] text-center md:px-12 md:pt-[120px] min-h-dvh`}>
         <Eyebrow tone="ivoire" className="justify-center [&_span]:text-ivoire/80">{eyebrow}</Eyebrow>
         <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
           {title}
@@ -356,10 +362,15 @@ export function PageHero({
         </h1>
         {lead && <p className="mt-6 max-w-xl text-ivoire/85">{enMarque(lead)}</p>}
         {cta && ctaHref && (
-          <div className="mt-10">
-            <Cta href={ctaHref} variant="pleine" size="lg">
+          <div className="mt-10 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row">
+            <Cta href={ctaHref} variant="pleine" size="lg" className="whitespace-nowrap">
               {cta}
             </Cta>
+            {cta2 && cta2Href && (
+              <Cta href={cta2Href} variant="outline" size="lg" className="whitespace-nowrap">
+                {cta2}
+              </Cta>
+            )}
           </div>
         )}
         {footer && (

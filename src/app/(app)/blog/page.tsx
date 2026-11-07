@@ -523,6 +523,8 @@ export default function EventsPage() {
            après avoir vu les soirs, on en réserve un. */
         cta="Réserver pour un soir"
         ctaHref="/book"
+        cta2="Privatiser le lieu"
+        cta2Href="/privatisation"
       />
 
       {/* ORDRE DU 2026-10-30 — « retire les lignes séparatrices des sections

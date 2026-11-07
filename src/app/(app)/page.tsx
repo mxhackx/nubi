@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, MessageCircle, Phone, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, MessageCircle, Phone, Quote, Star } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { NUBI_VIDEO_HERO, NUBI_VIDEO_HERO_AFFICHE } from "@/lib/nubi/media";
@@ -127,7 +127,7 @@ function Fronton() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#311e17] md:h-56"
       />
 
-      <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center pb-24 pt-[120px] text-center`}>
+      <div className={`${PAGE} relative z-10 flex min-h-dvh flex-col items-center justify-center pb-20 pt-24 text-center md:pb-24 md:pt-[120px]`}>
         {/* Le mot est le logo, comme avant le 2026-11-05 (« remplace bienvenue
             au nubi par nubi tel que c'était avant »). */}
         <span className="text-[12px] uppercase tracking-[0.35em] text-ivoire/70">
@@ -659,16 +659,14 @@ function LesAvis() {
               onMouseEnter={() => setPause(true)}
               onMouseLeave={() => setPause(false)}
               aria-live="polite"
-              className={`relative ${courant ? "min-h-[420px]" : ""}`}
+              className={`relative ${courant ? "md:min-h-[400px]" : ""}`}
             >
-              {courant ? <span aria-hidden="true" className="pointer-events-none absolute -top-10 -left-2 select-none font-revolve text-[9rem] leading-none text-or/25 md:-top-14 md:text-[12rem]">
-                &ldquo;
-              </span> : null}
               {courant ? (
-                <div key={courant.id} className="relative pt-16 md:pt-24 [animation:nubi-fondu_.5s_ease]">
-                  <Etoiles note={courant.note} className="h-5 w-5" />
+                <div key={courant.id} className="relative [animation:nubi-fondu_.5s_ease]">
+                  <Quote aria-hidden="true" className="h-10 w-10 text-or/35 md:h-12 md:w-12" fill="currentColor" stroke="none" />
+                  <Etoiles note={courant.note} className="mt-6 h-5 w-5" />
                   <blockquote className="mt-6">
-                    <p className="text-balance font-revolve text-[1.65rem] leading-snug text-ivoire md:text-4xl md:leading-[1.2]">
+                    <p className="text-pretty text-xl font-light leading-relaxed text-ivoire md:text-[1.7rem] md:leading-[1.5]">
                       {courant.texte}
                     </p>
                   </blockquote>

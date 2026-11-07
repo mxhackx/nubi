@@ -217,6 +217,8 @@ export default function EventPage({
             ? `/events/inscription?soiree=${event.slug}`
             : "/contact"
         }
+        cta2="Tous les rendez-vous"
+        cta2Href="/events"
         footer={
           <>
             <Link

@@ -40,12 +40,12 @@ export function HeroClair({
   return (
     <section
       data-nubi-chrome="fronton"
-      className="nubi-fronton-blanc nubi-nuit relative min-h-[88vh] overflow-hidden text-ivoire"
+      className="nubi-fronton-blanc nubi-nuit relative min-h-dvh overflow-hidden text-ivoire"
     >
       <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
-      <div className="relative z-10 mx-auto flex min-h-[88vh] w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-24 pt-[120px] text-center md:px-12">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-28 pt-[104px] text-center md:px-12 md:pt-[120px]">
         {etiquette && (
           <p className="text-[13px] uppercase tracking-[0.3em] text-ivoire/80">{etiquette}</p>
         )}

@@ -48,7 +48,7 @@ function menuImage(src: string, index: number) {
 }
 
 /* Rotation des couleurs des pastilles, comme sur la version statique. */
-const cardColors = [COLORS.or, COLORS.lumiere, COLORS.ivoireEteint];
+const cardColors = [COLORS.or, COLORS.lumiere, "#de7bea"];
 
 function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
   return [...albums]
@@ -285,7 +285,7 @@ export default function NubiNightPage() {
           bâtiment éclairé à droite. */}
       <section
         data-nubi-chrome="fronton"
-        className="relative flex min-h-[calc(100svh_+_88px)] items-center overflow-hidden pt-[88px]"
+        className="relative flex min-h-svh items-center md:min-h-[calc(100svh_+_88px)] overflow-hidden pt-[88px]"
       >
         <div className="absolute inset-0">
           <img
@@ -330,12 +330,12 @@ export default function NubiNightPage() {
             signature verticale en bas à droite, la flèche immobile, et les
             apparitions simples (`initial`/`animate` sur l'opacité et la
             montée) qui ne jouent qu'une fois à l'entrée. */}
-        <div className="nubi-shell relative z-10 w-full pt-36 md:pt-28">
+        <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-28 md:pb-0">
           <div className="max-w-[1200px]">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-10 flex items-center gap-4"
+              className="mb-5 flex md:mb-10 items-center gap-4"
             >
               <span className="h-2 w-2 rounded-full bg-or shadow-[0_0_20px_#8b17d4]" />
 
@@ -395,7 +395,7 @@ export default function NubiNightPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="mt-12 flex max-w-[750px] flex-col gap-7 md:flex-row md:items-end"
+              className="mt-6 flex max-w-[750px] md:mt-12 flex-col gap-7 md:flex-row md:items-end"
             >
               <p className="max-w-[500px] text-sm leading-7 text-ivoire/60 md:text-base">
                 Un lieu où la cuisine, les cocktails, la musique et les nuits

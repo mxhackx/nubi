@@ -166,7 +166,7 @@ export default function InscriptionEvenementsPage() {
             entre dans une colonne centrée sur l'axe du cadre, comme les heroes
             de `/galerie` et `/carte` : surtitre, titre, phrase et porte l'un
             sous l'autre, et non plus contre le bord gauche. */}
-        <div className="nubi-shell relative z-10 min-h-[calc(58vh_+_88px)] pb-16 pt-[152px] md:pb-20">
+        <div className="nubi-shell relative z-10 min-h-dvh pb-16 pt-[152px] md:pb-20">
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow className="justify-center">Inscription</Eyebrow>
 
@@ -186,8 +186,9 @@ export default function InscriptionEvenementsPage() {
                 qu'un lien de texte sous sa phrase, et le visiteur qui ne veut
                 pas de liste ne voyait pas la sortie. La porte est centrée comme
                 le reste, et garde sa flèche de retour. */}
-            <div className="mt-10 flex justify-center">
-              <Cta href="/events">Tous les rendez-vous</Cta>
+            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+              <Cta href="/events" variant="pleine">Tous les rendez-vous</Cta>
+              <Cta href="/book" variant="outline">Réserver une table</Cta>
             </div>
           </div>
         </div>

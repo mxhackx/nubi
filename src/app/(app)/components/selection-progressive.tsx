@@ -86,7 +86,9 @@ export function SelectionProgressive({
             onClick={() => setVisibles((n) => n + PAS)}
             className="nubi-bouton nubi-bouton-fruste group flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3.5 text-[13px] uppercase tracking-[0.15em] sm:gap-4 sm:px-7 sm:tracking-[0.2em]"
           >
-            Voir plus<span className="hidden sm:inline">&nbsp;de {nom}</span>
+            <span>
+              Voir plus<span className="hidden sm:inline">&nbsp;de {nom}</span>
+            </span>
             <span className="opacity-70">({restants})</span>
             <ArrowRight
               size={15}

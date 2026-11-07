@@ -38,6 +38,10 @@ export default function DishView({
         eyebrow={`${item.category} · ${item.categoryLabel}`}
         title={item.name}
         lead={item.description}
+        cta="Réserver une table"
+        ctaHref="/book"
+        cta2={`Voir ${section.title}`}
+        cta2Href={`/carte/${section.slug}`}
         tone="lumiere"
         footer={
           <>

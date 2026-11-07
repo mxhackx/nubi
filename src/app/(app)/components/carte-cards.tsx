@@ -29,9 +29,9 @@ import type { MenuItem } from "@/lib/nubi/menu";
 export type PastilleDeCarte = { bg: string; fg: string };
 
 const PALETTE_DE_LA_MAISON: readonly PastilleDeCarte[] = [
-  { bg: "#0a0a0b", fg: "#eef3f7" },
-  { bg: "#c1307f", fg: "#0a0a0b" },
-  { bg: "#cdd8e2", fg: "#0a0a0b" },
+  { bg: "#6b3f27", fg: "#ffffff" },
+  { bg: "#4e302b", fg: "#ffffff" },
+  { bg: "#d9c2ad", fg: "#2b1a12" },
 ];
 
 export function CarteCards({

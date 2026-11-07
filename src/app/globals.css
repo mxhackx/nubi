@@ -1483,10 +1483,6 @@ body:has(main.nubi-terrasse) .nubi-traversee::before {
   color: #6b3f27;
 }
 
-body:has(main.nubi-terrasse) .nubi-pied-titre {
-  color: var(--nubi-dore-profond);
-}
-
 body:has(main.nubi-club) .nubi-pied-titre {
   color: var(--nubi-violet-clair);
 }
@@ -4389,8 +4385,16 @@ svg.nubi-glyphe {
 
 /* LE BANDEAU EN VERRE — 2026-11-04. Hors couche : il prime sur le fond
    de pierre que la portée du bandeau pose (`bg-blanc`). */
-.nubi-verre-nuit,
-.nubi-verre-jour {
+/* Le flou vit sur un pseudo-élément et NON sur le bandeau : un `backdrop-filter`
+   fait de son élément le bloc contenant de ses descendants `fixed`, et le
+   tiroir mobile se retrouvait enfermé dans les 88 px du bandeau (2026-11-06). */
+.nubi-verre-nuit::before,
+.nubi-verre-jour::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
 }
@@ -4723,9 +4727,9 @@ svg.nubi-glyphe {
    `plaque` la porte pleine sous écriture blanche (#6b3f27). Les pages qui ont
    leur propre teinte (terrasse, table, agenda, boîte) restent comme elles
    sont. Écrit en dernier, avec la même portée que les règles violettes. */
-.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club),
-.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club) :is([class~="text-ivoire"], [class~="text-blanc"]),
-.nubi-jour:not(.nubi-table):not(.nubi-terrasse):not(.nubi-agenda):not(.nubi-club) .nubi-fronton-blanc {
+.nubi-jour:not(.nubi-club),
+.nubi-jour:not(.nubi-club) :is([class~="text-ivoire"], [class~="text-blanc"]),
+.nubi-jour:not(.nubi-club) .nubi-fronton-blanc {
   --nubi-or: #8f5530;
   --nubi-plaque: #6b3f27;
   --nubi-vert: #8f5530;
@@ -4740,6 +4744,16 @@ svg.nubi-glyphe {
   --nubi-cuivre: #8f5530;
   --nubi-violet: #6b3f27;
   --nubi-violet-clair: #8f5530;
+  /* 2026-11-06 — une seule paire par thème : en clair, marron + café, sans
+     exception de page (l'agenda ne vire plus au rose, la salle au vin, la
+     terrasse à l'or). La nuit garde violet + framboise. */
+  --nubi-lumiere: #8f5530;
+  --nubi-dehors: #8f5530;
+  --nubi-halo: #c9a98c;
+  --nubi-rouge-vin: #6b3f27;
+  --nubi-dore-profond: #6b3f27;
+  --nubi-dore: #8f5530;
+  --nubi-dore-clair: #b07a55;
 }
 
 /* Galerie de l'accueil : défilement continu et lent, en pause au survol.
@@ -4753,4 +4767,41 @@ svg.nubi-glyphe {
 .nubi-defile-zone:focus-within .nubi-defile { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .nubi-defile { animation: none; }
+}
+
+/* =========================================================
+   LE MARRON PARTOUT OÙ IL EST PRESCRIT — 2026-11-06
+   Sur toute page claire (tout sauf la boîte), le bandeau, son tiroir, la
+   jauge de lecture, le bouton flottant et le pied sont des frères du
+   `<main>` : les valeurs que la page pose sur `.nubi-jour` ne les atteignent
+   pas, et ils restaient violets. La paire est donc posée sur le `body`, d'où
+   tout hérite. Violet + framboise ne restent que sur la nuit de `/club`.
+========================================================= */
+body:has(main.nubi-jour:not(.nubi-club)) {
+  --nubi-cuivre: #8f5530;
+  --nubi-violet: #6b3f27;
+  --nubi-violet-clair: #8f5530;
+  --nubi-accent: #8f5530;
+  --nubi-accent-in: #6b3f27;
+  --nubi-accent-soft: #b07a55;
+  --nubi-framboise: #8f5530;
+  --nubi-rouge-vin: #6b3f27;
+  --nubi-rouge-clair: #8f5530;
+  --nubi-dore: #8f5530;
+  --nubi-dore-clair: #b07a55;
+  --nubi-dore-profond: #6b3f27;
+}
+
+body:has(main.nubi-jour:not(.nubi-club)) .nubi-jauge {
+  background-image: linear-gradient(90deg, #6b3f27, #b07a55);
+}
+
+/* Le bandeau et son tiroir sont posés sur une scène sombre : leur accent
+   d'écriture est le café au lait, lisible sur l'encre, jamais le framboise. */
+body:has(main.nubi-jour:not(.nubi-club)) header {
+  --nubi-cuivre: #b07a55;
+  --nubi-or: #b07a55;
+  --nubi-lumiere: #b07a55;
+  --nubi-ciel-clair: #b07a55;
+  --nubi-ciel-profond: #8f5530;
 }

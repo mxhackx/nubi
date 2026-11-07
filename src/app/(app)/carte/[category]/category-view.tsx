@@ -35,6 +35,10 @@ export default function CarteCategoryView({ category }: { category: string }) {
         title={section.title}
         accent="."
         lead={section.intro}
+        cta="Réserver une table"
+        ctaHref="/book"
+        cta2="Toute la carte"
+        cta2Href="/carte"
         footer={
           <>
             <Link
