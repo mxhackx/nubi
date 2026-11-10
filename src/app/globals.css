@@ -178,15 +178,15 @@
   --nubi-violet: #8b17d4; /* le tube « NUBI BAR » et la façade, mesurés */
   --nubi-violet-clair: #b155dd; /* sa face lisible sur fond sombre */
   --nubi-violet-profond: #2a0b3f; /* violet nuit, sans bleu */
-  --nubi-neon: #ca16f6; /* magenta de la piste */
-  --nubi-neon-clair: #de7bea;
+  --nubi-neon: #a83bf0; /* violet vif de la piste */
+  --nubi-neon-clair: #c9a4f2;
   --nubi-neon-profond: #64378d;
 
   /* --- Piste et terrasse : le bleu, envers du décor violet --- */
   --nubi-electrique: #0772ef; /* projection au sol */
   --nubi-ciel: #2d7f9d; /* encre de la terrasse */
-  --nubi-ciel-clair: #c1307f; /* bleu de mer */
-  --nubi-ciel-profond: #c1307f;
+  --nubi-ciel-clair: #8e4fd8; /* bleu de mer */
+  --nubi-ciel-profond: #8e4fd8;
   /* LE BLEU FONCÉ DU JOUR — loi du 2026-10-18, valeur remplacée le 2026-10-30.
      Instruction d'origine : « on va combiner bleu foncé, violet et argent … le
      violet et le bleu surtout pour les boutons et inputs … les textes en
@@ -233,7 +233,7 @@
      plancher. Elle reste dans la famille du violet de la marque (même
      bord chaud) sans emprunter aucune de ses deux faces.
      `--nubi-rose` reste la fleur, inchangé : les deux ne se proxy jamais. */
-  --nubi-rose-soiree: #c9257f;
+  --nubi-rose-soiree: #7a35c9;
   --nubi-fuchsia: #b72537; /* rose profond des bouquets */
 
   /* LA PLAINTE — loi du 2026-11-04, en deux phrases : « aucun texte ne doit
@@ -1818,7 +1818,7 @@ main:not(.nubi-club):not(.nubi-console) p {
     90deg,
     transparent,
     rgb(139 23 212 / 0.75),
-    rgb(193 48 127 / 0.6),
+    rgb(142 79 216 / 0.6),
     transparent
   );
   background-repeat: no-repeat;
@@ -1867,8 +1867,8 @@ main:not(.nubi-club):not(.nubi-console) p {
     180deg,
     rgb(139 23 212 / 0),
     rgb(139 23 212 / 0.5) 40%,
-    rgb(193 48 127 / 0.4) 62%,
-    rgb(193 48 127 / 0)
+    rgb(142 79 216 / 0.4) 62%,
+    rgb(142 79 216 / 0)
   );
   background-repeat: no-repeat;
   background-size: 100% 240%;
@@ -2361,7 +2361,7 @@ main:not(.nubi-club):not(.nubi-console) p {
     ),
     radial-gradient(
       70% 50% at 84% 6%,
-      rgb(193 48 127 / 0.12),
+      rgb(142 79 216 / 0.12),
       transparent 60%
     ),
     linear-gradient(180deg, #ffffff, var(--nubi-perle));
@@ -3210,7 +3210,7 @@ select:focus-visible {
   background:
     radial-gradient(
       46% 40% at 38% 44%,
-      rgb(193 48 127 / 0.26),
+      rgb(142 79 216 / 0.26),
       transparent 66%
     ),
     radial-gradient(
@@ -4601,7 +4601,7 @@ svg.nubi-glyphe {
 ========================================================= */
 
 :root {
-  --nubi-framboise: #c1307f;
+  --nubi-framboise: #8e4fd8;
   --nubi-ciel: var(--nubi-framboise);
   --nubi-ciel-clair: var(--nubi-framboise);
   --nubi-ciel-profond: var(--nubi-framboise);
@@ -4804,4 +4804,26 @@ body:has(main.nubi-jour:not(.nubi-club)) header {
   --nubi-lumiere: #b07a55;
   --nubi-ciel-clair: #b07a55;
   --nubi-ciel-profond: #8f5530;
+}
+
+/* LES RANGÉES DE LA GALERIE — 2026-11-08. Défilement continu en boucle : la
+   rangée est écrite deux fois, on glisse d'exactement la moitié. Une rangée
+   survolée (ou au clavier) s'arrête ; les suivantes continuent. */
+@keyframes nubi-rangee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.nubi-rangee-piste {
+  animation: nubi-rangee var(--duree, 80s) linear infinite;
+}
+.nubi-rangee-retour {
+  animation-direction: reverse;
+}
+.nubi-rangee:hover .nubi-rangee-piste,
+.nubi-rangee:focus-within .nubi-rangee-piste {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nubi-rangee-piste { animation: none; }
+  .nubi-rangee { overflow-x: auto; }
 }

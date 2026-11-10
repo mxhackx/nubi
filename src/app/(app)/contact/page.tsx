@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
-import { CONTACT, HOURS } from "@/lib/nubi/brand";
+import { CONTACT } from "@/lib/nubi/brand";
 import { sendContactMessage } from "@/lib/nubi/api";
 
 /* =========================================================
@@ -28,7 +28,6 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
 
 const COORDONNEES = [
   { label: "Adresse", value: `${CONTACT.address.street}, ${CONTACT.address.district} · ${CONTACT.address.city}`, href: mapsHref, lien: "Itinéraire", newTab: true },
-  { label: "Téléphone", value: CONTACT.phoneDisplay, href: `tel:${CONTACT.phoneDial}`, lien: "Appeler" },
   { label: "WhatsApp", value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, lien: "Écrire", newTab: true },
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, lien: "Écrire" },
 ];
@@ -76,8 +75,8 @@ export default function ContactPage() {
             Parlons <span className="text-or">ensemble.</span>
           </h1>
           <p className="mt-6 max-w-md leading-8 text-encre/70">
-            Une table à réserver, une soirée à préparer ou simplement une question : écrivez-nous,
-            appelez-nous, ou passez nous voir à Togbin. L&apos;équipe vous répond sous 24 h.
+            Une table à réserver, une soirée à préparer ou simplement une question : écrivez-nous sur
+            WhatsApp ou par email, ou passez nous voir à Togbin. L&apos;équipe vous répond sous 24 h.
           </p>
 
           <ul className="mt-12 border-t border-black/10">
@@ -102,18 +101,6 @@ export default function ContactPage() {
               </li>
             ))}
           </ul>
-
-          <div className="mt-10">
-            <p className="text-[12px] uppercase tracking-[0.2em] text-encre/55">Horaires</p>
-            <dl className="mt-4 space-y-2 text-sm">
-              {HOURS.map((h) => (
-                <div key={h.days} className="flex justify-between gap-6">
-                  <dt className="text-encre/70">{h.days}</dt>
-                  <dd className="tabular-nums text-encre">{h.time}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </div>
 
         <div className="nubi-douceur nubi-douceur-2 lg:col-span-7">

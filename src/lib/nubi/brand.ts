@@ -120,22 +120,22 @@ export const COLORS = {
   perle: "#D2D9DC",
   nacre: "#EAE4D7",
   argent: "#CDD8E2",
-  /* 2026-11-04 — un seul violet, et le framboise à la place du bleu. */
+  /* 2026-11-04 — un seul violet, et une nuance de violet (#8e4fd8) à la place du rose. */
   or: "#8B17D4",
-  lumiere: "#C1307F",
+  lumiere: "#8E4FD8",
 
   /* Néons — la griffe (violet mesuré sur les façades de nuit, 2026-10-06) */
   violet: "#8B17D4",
   violetClair: "#8B17D4",
   violetProfond: "#2a0b3f",
-  neon: "#CA16F6",
-  neonClair: "#DE7BEA",
+  neon: "#A83BF0",
+  neonClair: "#C9A4F2",
   vert: "#2a0b3f",
   vertProfond: "#0C0620",
 
   /* Terrasse et piste — l'envers bleu du décor */
   ciel: "#2D7F9D",
-  cielClair: "#C1307F",
+  cielClair: "#8E4FD8",
   cielProfond: "#1B4A5C",
   nuit: "#0D1329",
   nuitProfond: "#060A18",

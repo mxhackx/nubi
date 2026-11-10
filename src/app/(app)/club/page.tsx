@@ -48,7 +48,7 @@ function menuImage(src: string, index: number) {
 }
 
 /* Rotation des couleurs des pastilles, comme sur la version statique. */
-const cardColors = [COLORS.or, COLORS.lumiere, "#de7bea"];
+const cardColors = [COLORS.or, COLORS.lumiere, "#c9a4f2"];
 
 function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
   return [...albums]
@@ -337,7 +337,7 @@ export default function NubiNightPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-5 flex md:mb-10 items-center gap-4"
             >
-              <span className="h-2 w-2 rounded-full bg-or shadow-[0_0_20px_#8b17d4]" />
+              <span className="h-2 w-2 bg-or" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
                 Cotonou · Bénin · Du mardi au dimanche
@@ -431,7 +431,7 @@ export default function NubiNightPage() {
           <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <span className="h-2 w-2 rounded-full bg-lumiere shadow-[0_0_25px_#C1307F]" />
+                <span className="h-2 w-2 bg-lumiere" />
 
                 <Eyebrow tone="ivoire">À propos de NUBI</Eyebrow>
               </div>
@@ -656,7 +656,7 @@ export default function NubiNightPage() {
             className="
               absolute right-6 top-6 z-20
               flex h-12 w-12 items-center justify-center
-              rounded-full border border-ivoire/25 bg-noir/60
+              border border-ivoire/25 bg-noir/60
               text-ivoire
               transition-colors duration-300 hover:border-or hover:text-or
               md:right-10 md:top-10
@@ -674,7 +674,7 @@ export default function NubiNightPage() {
                 scale: 1.08,
                 rotate: 8,
               }}
-              className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(139,23,212,0.5)] md:h-48 md:w-48"
+              className="group flex h-36 w-36 cursor-pointer items-center justify-center bg-or md:h-48 md:w-48"
             >
               <Play fill="currentColor" className="ml-2 text-noir" size={45} />
             </motion.button>
@@ -758,19 +758,6 @@ export default function NubiNightPage() {
         id="book"
         className="relative overflow-hidden bg-vert py-28 md:py-40"
       >
-        <Glow color={COLORS.or} opacity="18" size={500} className="left-[20%] top-[20%]" />
-        <Glow color={COLORS.lumiere} opacity="10" size={400} className="bottom-[-10%] right-[10%]" />
-
-        <motion.div
-          animate={{ rotate: [0, 10, -10, 0] }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-          }}
-          className="absolute right-[-100px] top-[-100px] h-[350px] w-[350px] rounded-full border-[50px] border-argent/25"
-          aria-hidden="true"
-        />
-
         <div className="nubi-shell relative z-10">
           <div className="grid gap-14 md:grid-cols-[1fr_0.7fr] md:items-end">
             <div>
@@ -843,7 +830,7 @@ export default function NubiNightPage() {
             </div>
 
             <div className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-8 transition-all duration-500 hover:border-or md:p-12">
-              <div className="mb-10 flex h-20 w-20 items-center justify-center rounded-full bg-argent text-noir shadow-[0_0_40px_rgba(205,216,226,0.35)]">
+              <div className="mb-10 flex h-20 w-20 items-center justify-center bg-argent text-noir">
                 <MapPin size={30} />
               </div>
 
@@ -867,10 +854,7 @@ export default function NubiNightPage() {
                 <ArrowUpRight size={18} />
               </a>
 
-              <div
-                className="absolute -bottom-20 -right-20 h-60 w-60 rounded-full border-[35px] border-argent/12"
-                aria-hidden="true"
-              />
+              
             </div>
           </div>
         </div>
