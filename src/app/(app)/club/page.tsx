@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
@@ -266,32 +265,27 @@ export default function NubiNightPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(20,19,18,0.7)_100%)]" />
       </div>
 
-      {/* ORDRE DU 2026-10-29 — « retire les textes bizarres qui sont sur la
-          photo du fond du hero ». Ces textes sont IMPRIMÉS DANS L'IMAGE : le
-          tee-shirt noir d'un danseur porte six lignes d'anglais brouillé
-          (« NOT D… », « NT INFLUENCER », « I MAKE MY MONEY »), un reste de
-          génération qu'aucune règle de la feuille ne peut retirer. On ne
-          retouche pas une photographie : la file de nuit cède donc le cadre à
-          `nuit-piste-foule`, la piste pleine, qui ne porte aucune écriture
-          sur un vêtement. L'ancienne reste sur le disque — elle habite déjà
-          le cadre 9 de l'album de nuit, sous le nom `nuit-duo-sur-piste`.
+      {/* ORDRE DU 2026-11-11 — « interchange les photos de la vidéo et de la
+          photo du hero ». Le fronton prend la salle au comptoir violet
+          (`salle-lumiere-bleue`, jusqu'ici l'affiche du clip) ; la section
+          vidéo reçoit la façade et les danseurs (`nuit-couples-face-facade`,
+          l'ancien fond du fronton). Les deux visuels restent sur le disque,
+          et leurs cadrages suivent : la salle est verticale, le fronton la
+          recadre au centre pour garder le bar et ses marches ; la façade est
+          horizontale et remplit la bande vidéo sans la rogner.
 
           Le fronton garde sa règle du 2026-10-27 : la photographie monte
-          jusqu'à y = 0 et le bandeau la traverse. La réserve de 88 px reste
-          donc DESCENDUE ici — le `pt` du cadre la reprend, et la ligne de
-          pieds ne bouge pas. `object-top` est un cadrage, pas un voile : il
-          ne coupe que 91 px de bas de photo et garde le ciel noir sous le
-          bandeau, où l'ivoire tient 18:1 — 9,7:1 au pire sixième, celui du
-          bâtiment éclairé à droite. */}
+          jusqu'à y = 0 et le bandeau la traverse, d'où la réserve de 88 px
+          reprise par le `pt` du cadre. */}
       <section
         data-nubi-chrome="fronton"
-        className="relative flex min-h-svh items-center md:min-h-[calc(100svh_+_88px)] overflow-hidden pt-[88px]"
+        className="relative flex min-h-svh items-center overflow-hidden pt-[88px]"
       >
         <div className="absolute inset-0">
           <img
-            src={NUBI_IMAGES.nuitCouplesFaceFacade}
-            alt="Des couples qui dansent devant la façade illuminée du NUBI"
-            className="h-full w-full object-cover object-top"
+            src={NUBI_IMAGES.salleLumiereBleue}
+            alt="Le bar du NUBI et son comptoir violet, éclairés dans la salle"
+            className="h-full w-full object-cover object-[50%_58%]"
           />
 
           {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
@@ -300,7 +294,8 @@ export default function NubiNightPage() {
               laissait passer que 75 % de ses 80 %, donc la photo était grise
               jusque dans son ciel, où l'écriture ne descend jamais. Il n'en
               reste qu'une, directionnelle, du côté où le titre se lit. */}
-          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/10" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-noir/80 to-transparent" />
         </div>
 
         {/* LES CERCLES DU FRONTON SONT RETIRÉS — ordre du 2026-10-28 (« les
@@ -330,16 +325,16 @@ export default function NubiNightPage() {
             signature verticale en bas à droite, la flèche immobile, et les
             apparitions simples (`initial`/`animate` sur l'opacité et la
             montée) qui ne jouent qu'une fois à l'entrée. */}
-        <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-28 md:pb-0">
-          <div className="max-w-[1200px]">
+        <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-10 md:pb-20">
+          <div className="mx-auto max-w-[1200px] text-center md:mx-0 md:text-left">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-5 flex md:mb-10 items-center gap-4"
+              className="mb-8 flex items-center justify-center gap-4 md:mb-10 md:justify-start"
             >
-              <span className="h-2 w-2 bg-or" />
+              <span className="h-px w-10 bg-or" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
+              <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-ivoire/80">
                 Cotonou · Bénin · Du mardi au dimanche
               </span>
             </motion.div>
@@ -348,13 +343,13 @@ export default function NubiNightPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
-              className="nubi-titre-club relative"
+              className="nubi-titre-club relative mx-auto w-fit"
             >
               <div className="relative z-30">
                 <StrangeWord
                   color={COLORS.or}
                   rotate={-2}
-                  className="font-revolve text-[clamp(5.5rem,18vw,17rem)] leading-[0.72] tracking-[-0.04em]"
+                  className="font-revolve text-[clamp(5rem,min(16vw,21vh),15rem)] leading-[0.72] tracking-[-0.04em]"
                 >
                   NUBI
                 </StrangeWord>
@@ -365,7 +360,7 @@ export default function NubiNightPage() {
                   color={COLORS.lumiere}
                   outline
                   rotate={2}
-                  className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
+                  className="font-revolve text-[clamp(3.5rem,min(10vw,13vh),9rem)] leading-[0.75] tracking-[-0.03em]"
                 >
                   {/* RANGÉE RENDUE LE 2026-10-28 (« met NUBI AFTER DARK au lieu
                       de NUBI TOMBÉE DE NUIT »). Le mot de la marque reste chef,
@@ -379,7 +374,7 @@ export default function NubiNightPage() {
                 <StrangeWord
                   color={COLORS.ivoireEteint}
                   rotate={-1}
-                  className="font-revolve text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
+                  className="font-revolve text-[clamp(4.5rem,min(13vw,17vh),12rem)] leading-[0.7] tracking-[-0.035em]"
                 >
                   DARK
                 </StrangeWord>
@@ -395,9 +390,9 @@ export default function NubiNightPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="mt-6 flex max-w-[750px] md:mt-12 flex-col gap-7 md:flex-row md:items-end"
+              className="mt-8 flex max-w-[560px] flex-col items-center gap-7 text-center md:mt-10 md:items-start md:text-left"
             >
-              <p className="max-w-[500px] text-sm leading-7 text-ivoire/60 md:text-base">
+              <p className="max-w-[500px] text-base leading-8 text-ivoire/80">
                 Un lieu où la cuisine, les cocktails, la musique et les nuits
                 de Cotonou se rencontrent.
               </p>
@@ -406,7 +401,7 @@ export default function NubiNightPage() {
                   (`PageHero`) : la porte de la nuit était une glace sans fond
                   sur une photographie de néons, elle s'y dissolvait. Elle prend
                   la plaque pleine, comme le bouton principal de l'accueil. */}
-              <Cta href="/book" variant="pleine">
+              <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap sm:!w-auto sm:min-w-[280px]">
                 Entrer dans la nuit
               </Cta>
             </motion.div>
@@ -414,9 +409,6 @@ export default function NubiNightPage() {
         </div>
 
         {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
-        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
-          <ArrowDown className="text-ivoire/60" />
-        </div>
       </section>
 
       {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
@@ -459,15 +451,14 @@ export default function NubiNightPage() {
                     className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-6 transition-all duration-500 hover:border-or"
                   >
                     <span
-                      className="absolute -right-3 -top-6 text-8xl opacity-10"
-                      style={{ color: pill.color }}
+                      className="relative z-10 mb-6 block text-[12px] tracking-[0.3em] text-ivoire/50"
                       aria-hidden="true"
                     >
                       {pill.number}
                     </span>
 
                     <span
-                      className="relative z-10 text-xl font-medium"
+                      className="relative z-10 block text-xl font-medium"
                       style={{ color: pill.color }}
                     >
                       {pill.label}
@@ -608,10 +599,10 @@ export default function NubiNightPage() {
             vidéo. Aucun `muted` n'est ajouté ici : la lecture est déclenchée
             par le clic, donc le geste autorise le son. */}
         <img
-          src={NUBI_IMAGES.salleLumiereBleue}
+          src={NUBI_IMAGES.nuitCouplesFaceFacade}
           alt=""
           className={`
-            absolute inset-0 h-full w-full object-cover
+            absolute inset-0 h-full w-full object-cover object-center
             transition-opacity duration-700
             ${pisteEnLecture ? "opacity-0" : "opacity-100"}
           `}
@@ -620,7 +611,7 @@ export default function NubiNightPage() {
         {pisteEnLecture && NUBI_VIDEO_CLUB ? (
           <video
             src={NUBI_VIDEO_CLUB}
-            poster={NUBI_IMAGES.salleLumiereBleue}
+            poster={NUBI_IMAGES.nuitCouplesFaceFacade}
             className="absolute inset-0 h-full w-full bg-noir object-cover"
             autoPlay
             playsInline
@@ -815,22 +806,31 @@ export default function NubiNightPage() {
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-12 md:grid-cols-2 md:items-center">
-            <div>
-              <Eyebrow tone="ivoire" className="mb-6">
+            {/* ORDRE DU 2026-11-11 — « remplace ça par une photo plutôt :
+                ON SE VOIT CHEZ NOUS. / les horaires ». Le titre et la table
+                des horaires quittent la colonne de gauche ; la façade
+                illuminée prend leur place, et l'étiquette « Trouver NUBI »
+                descend sur la photo, en légende. Les horaires ne sont pas
+                perdus : ils restent au pied de page et à l'accueil. */}
+            <div className="relative min-h-[420px] overflow-hidden border border-ivoire/10 md:min-h-[560px]">
+              <img
+                src={NUBI_IMAGES.nuitFacadeDanseurs}
+                alt="Des invités dansent devant la façade illuminée du NUBI"
+                className="h-full w-full object-cover object-bottom"
+              />
+
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-noir/85 via-noir/10 to-transparent"
+              />
+
+              <Eyebrow tone="ivoire" className="absolute bottom-6 left-6 md:bottom-8 md:left-8">
                 Trouver NUBI
               </Eyebrow>
-
-              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
-                ON
-                <br />
-                SE VOIT
-                <br />
-                <span className="text-metal">CHEZ NOUS.</span>
-              </Display>
             </div>
 
             <div className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-8 transition-all duration-500 hover:border-or md:p-12">
-              <div className="mb-10 flex h-20 w-20 items-center justify-center bg-argent text-noir">
+              <div className="mb-10 flex h-20 w-20 items-center justify-center bg-or text-white">
                 <MapPin size={30} />
               </div>
 

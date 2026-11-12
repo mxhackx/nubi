@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-} from "lucide-react";
-import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   fetchNews,
   type ApiNews,
@@ -15,10 +10,9 @@ import {
 } from "@/lib/nubi/api";
 import { surInscription } from "@/lib/nubi/inscriptions";
 import {
+  Cta,
   Display,
   Eyebrow,
-  LogoDeMarque,
-  PageHero,
   SectionHeading,
 } from "../components/nubi-ui";
 
@@ -63,6 +57,9 @@ const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
   weekday: "long",
 });
+
+/* La ligne d'édition de la manchette : le journal dit le jour où il paraît,
+   comme la date en marge dit le jour de chaque article. */
 
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
@@ -146,166 +143,327 @@ function toEventItem(news: ApiNews): EventItem {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                                EVENT CARD                                  */
+/*                              LE JOURNAL — 2026-11-10                       */
+/*                                                                            */
+/* « On va faire le blog dans ce style finalement : le journal »              */
+/* (maquette `public/blog_html/blog-01-journal.html`, retenue parmi quatre).  */
+/*                                                                            */
+/* La page se lit comme un journal papier :                                   */
+/*   · LA MANCHETTE — la une n'est plus une carte fermée. La photographie     */
+/*     tient la colonne large, le texte se pose à sa droite sur le blanc de   */
+/*     la page, et un seul filet les ouvre tous les deux, tendu au-dessus     */
+/*     de l'article. Le quantième vit sur la photographie, en tampon.         */
+/*   · LE FIL — les rendez-vous ne sont plus des cartes cadrees : chaque      */
+/*     article se pose sur un filet, la date en marge à gauche (chiffre en    */
+/*     Revolve, mois et jour en capitales dessous), le titre, deux lignes     */
+/*     de récit, puis le lieu et l'heure alignés à droite.                    */
+/*   · LA RÉTROSPECTIVE — le même fil, lu à rebours, posé sur le noir de      */
+/*     la nuit : la bande prend toute la largeur et l'ivoire y retrouve      */
+/*     sa lumière.                                                            */
+/*                                                                            */
+/* Ce qui ne change pas : les données (`fetchNews`), le découpage en trois    */
+/* bandes numérotées, la une jamais redite dans les fils, les compteurs      */
+/* « voir plus » qui ouvrent le fil entier.                                   */
 /* -------------------------------------------------------------------------- */
 
-function EventCard({ event }: { event: EventItem }) {
+/* -------------------------------------------------------------------------- */
+/*                         LES UNES, DANS LE FRONTON                          */
+/*                                                                            */
+/* 2026-11-10 — « au lieu de mettre un hero stupide, on met les events dans   */
+/* la section de hero : on retire À la une de la page pour le mettre à la     */
+/* place du hero, avec un défilement pour voir les autres events ».           */
+/*                                                                            */
+/* Le fronton de l'agenda n'est plus une photographie de la maison : c'est la */
+/* une elle-même. Chaque rendez-vous prend toute la hauteur de l'écran avec   */
+/* son affiche, son tampon de date, son titre et ses portes ; on passe de l'un */
+/* à l'autre en faisant défiler (doigt, trackpad, molette horizontale), avec  */
+/* les flèches ou les segments du bas. La première est la une de la base,     */
+/* les suivantes sont les prochains soirs.                                    */
+/* -------------------------------------------------------------------------- */
+
+function UnesDuFronton({ events }: { events: EventItem[] }) {
+  const [rang, setRang] = useState(0);
+  const total = events.length;
+  const event = events[Math.min(rang, total - 1)];
+
+  function aller(index: number) {
+    setRang((index + total) % total);
+  }
+
+  const cadreFleche =
+    "grid h-10 w-10 place-items-center border border-[#3b2117]/25 bg-white text-[#3b2117] transition-colors hover:border-[#8f5530] hover:bg-[#f6efe8]";
+
   return (
-    <div className="group block h-full">
-      <article className="flex h-full flex-col justify-between border border-black/10 bg-white overflow-hidden transition-all duration-300 hover:border-black/25 hover:shadow-md">
-        <div>
+    <section
+      aria-roledescription="carousel"
+      aria-label="À la une"
+      data-nubi-chrome="fronton"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") aller(rang + 1);
+        if (e.key === "ArrowLeft") aller(rang - 1);
+      }}
+      className="nubi-fronton-blanc nubi-nuit relative flex min-h-dvh flex-col overflow-hidden bg-[#120a06] text-[#f4ece3]"
+    >
+      <h1 className="sr-only">Les rendez-vous du NUBI</h1>
+
+      {/* LE FOND — ORDRE DU 2026-11-11 : « mettre le event en fond du header et
+          mettre le texte par dessus ». La photographie du rendez-vous tient
+          tout le cadre ; les autres affiches sont posées dessous et se
+          relaient en fondu quand on change de une. */}
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+        {events.map((item, index) =>
+          item.image ? (
+            <img
+              key={item.id}
+              src={item.image}
+              alt=""
+              loading={index === 0 ? "eager" : "lazy"}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+                index === rang ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : null,
+        )}
+
+        {/* Le voile reste directionnel — il protège l'écriture à gauche — mais
+            il laisse respirer la photographie : plus de 95 % d'opacité, c'était
+            éteindre l'affiche. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#120a06]/80 via-[#1d0f09]/40 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#120a06]/85 via-[#120a06]/35 to-transparent" />
+      </div>
+
+      {/* L'ÉCRITURE SUR L'IMAGE — la une, sa date, son récit et ses portes. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-6 pb-12 pt-[120px] md:px-12 md:pb-16">
+        <div key={event.id} className="max-w-[760px] [animation:nubi-fondu_.5s_ease]">
+          <div className="flex items-center gap-4">
+            <Eyebrow tone="ivoire">
+              {["À la une", event.categoryLabel, event.placeLabel].filter(Boolean).join(" · ")}
+            </Eyebrow>
+
+            <span className="whitespace-nowrap text-[11px] tabular-nums tracking-[0.25em] text-[#e8d8c8]/55">
+              {String(rang + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div className="mt-6 flex items-end gap-4 md:gap-6">
+            <span className="font-revolve leading-[0.8] text-[#f4ece3]" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
+              {event.day}
+            </span>
+            <span className="flex flex-col gap-1 pb-1 text-[10px] uppercase leading-tight tracking-[0.22em] text-[#e8d8c8]/75 md:text-[11px]">
+              <span>{event.monthLabel}</span>
+              <span>{[event.weekday, event.time].filter(Boolean).join(" · ")}</span>
+            </span>
+          </div>
+
+          <h2 className="mt-5 max-w-2xl font-revolve uppercase tracking-[0.04em] text-[#f4ece3]">
+            <span className="block text-[calc(var(--nubi-plainte)+3px)] leading-[1.02]">{event.title}</span>
+          </h2>
+
+          {event.description ? (
+            <p className="mt-5 max-w-lg text-[15px] leading-7 text-[#e8d8c8]/80 md:text-base">
+              {event.description}
+            </p>
+          ) : null}
+
+          <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row">
+            <Cta href={`/events/${event.slug}`} variant="pleine" size="lg" className="whitespace-nowrap">
+              Voir l&apos;événement
+            </Cta>
+            {event.canRegister ? (
+              <Cta
+                href={`/events/inscription?soiree=${event.slug}`}
+                variant="outline"
+                size="lg"
+                className="whitespace-nowrap"
+              >
+                S&apos;inscrire
+              </Cta>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* LES RENDEZ-VOUS QUI DÉFILENT — la bande sous l'image : chaque tuile
+          ramène sa une au premier plan. Elle se fait glisser au doigt et au
+          trackpad ; les flèches la commandent aussi. */}
+      {total > 1 ? (
+        <div className="relative z-20 border-t border-[#3b2117]/15 bg-white/95 backdrop-blur-sm">
+          <div className="mx-auto w-full max-w-[1400px] px-6 py-4 md:px-12 md:py-5">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-[#6b4a38]/80">
+                Les rendez-vous
+              </p>
+
+              <span className="flex gap-2">
+                <button type="button" aria-label="Rendez-vous précédent" onClick={() => aller(rang - 1)} className={cadreFleche}>
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button type="button" aria-label="Rendez-vous suivant" onClick={() => aller(rang + 1)} className={cadreFleche}>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </span>
+            </div>
+
+            <ul className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {events.map((item, index) => (
+                <li key={item.id} className="shrink-0 snap-start">
+                  <button
+                    type="button"
+                    onClick={() => setRang(index)}
+                    aria-label={`Voir le rendez-vous ${index + 1} : ${item.title}`}
+                    aria-current={index === rang}
+                    className={`group flex w-[250px] items-center gap-3 border p-2 text-left transition-colors md:w-[300px] ${
+                      index === rang
+                        ? "border-[#8f5530]/70 bg-[#f6efe8]"
+                        : "border-[#3b2117]/15 hover:border-[#8f5530]/50"
+                    }`}
+                  >
+                    <span className="relative block h-14 w-20 shrink-0 overflow-hidden bg-[#f6efe8]">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt=""
+                          loading="lazy"
+                          className={`h-full w-full object-cover transition-opacity duration-300 ${
+                            index === rang ? "opacity-100" : "opacity-65 group-hover:opacity-90"
+                          }`}
+                        />
+                      ) : null}
+                    </span>
+
+                    <span className="min-w-0">
+                      <span className="block text-[9px] uppercase tracking-[0.2em] text-[#8f5530]">
+                        {item.day} {item.monthLabel}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-[11px] uppercase leading-4 tracking-[0.08em] text-[#2a1710]">
+                        {item.title}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/* Quand la une n'est pas encore là (chargement, erreur, agenda vide), la
+   page garde une bande sombre sous le bandeau : le chrome y est écrit en
+   blanc, il lui faut un fond qui le porte. */
+function BandeSombre() {
+  return <div data-nubi-chrome="fronton" aria-hidden="true" className="nubi-nuit h-[120px] bg-noir" />;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              L'ARTICLE DU FIL                              */
+/*                                                                            */
+/* Une ligne du journal : pas de cadre, un filet au-dessous. La marge gauche  */
+/* porte le quantième, la marge droite le lieu et l'heure — le corps dit le   */
+/* reste. Sur la rétrospective (`passe`), la même ligne se lit sur le noir de */
+/* la nuit : les teintes suivent l'ivoire, les filets s'adoucissent.         */
+/*                                                                            */
+/* LA VIGNETTE — 2026-11-10, ordre « je veux voir une image à côté de chaque  */
+/* event dans la mini-section de chaque event ». Le fil du journal n'en avait */
+/* pas : la maquette ne montrait que la manchette. La photo du rendez-vous    */
+/* prend donc sa place entre le quantième et le titre, à la mesure d'une       */
+/* vignette de journal — jamais une seconde manchette. Elle suit le motif de  */
+/* `lieu-extraits` : 16/10, filet de la surface, léger grossissement au       */
+/* survol. La ligne se resserre en marge (`210` → `130` / `160`) pour que le  */
+/* titre garde sa largeur de lecture.                                        */
+/* -------------------------------------------------------------------------- */
+
+function ArticleFil({
+  event,
+  passe = false,
+}: {
+  event: EventItem;
+  passe?: boolean;
+}) {
+  const teinteQuand = passe ? "text-[#6b4a38]/65" : "text-[#6b4a38]/80";
+  const teinteResume = passe ? "text-[#4a3024]/70" : "text-[#4a3024]/80";
+  const teinteOu = passe ? "text-[#6b4a38]/65" : "text-[#6b4a38]/80";
+
+  return (
+    <li
+      className={`
+        group grid grid-cols-1 gap-3.5 border-b py-8 transition-colors duration-300
+        md:grid-cols-[130px_1fr_150px] md:items-start md:gap-6
+        lg:grid-cols-[160px_1fr_190px] lg:gap-8
+        ${
+          passe
+            ? "border-[#8f5530]/15 hover:bg-[rgb(143_85_48/0.04)]"
+            : "border-[#8f5530]/20 hover:bg-[rgb(143_85_48/0.06)]"
+        }
+      `}
+    >
+      {/* LA MARGE GAUCHE — le quantième. */}
+      <div>
+        <span
+          className={`block font-revolve text-[1.6rem] leading-none text-or`}
+        >
+          {event.day}
+        </span>
+
+        <p
+          className={`mt-2.5 text-[10px] uppercase tracking-[0.22em] ${teinteQuand}`}
+        >
+          {[event.monthLabel, event.weekday].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+
+      {/* LE CORPS — la vignette, le titre, puis le récit. */}
+      <div className="flex items-start gap-4 lg:gap-6">
+        {event.image && (
           <Link
             href={`/events/${event.slug}`}
-            className="relative block aspect-[4/3] overflow-hidden bg-noir-profond"
+            className={`
+              relative block aspect-[16/10] w-24 shrink-0 overflow-hidden border
+              sm:w-32 lg:w-44
+              border-[#8f5530]/15
+            `}
           >
             <img
               src={event.image}
               alt={event.title}
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
+          </Link>
+        )}
 
-            <div className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-noir via-noir/70 to-transparent" />
-
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
-              <div className="flex items-end gap-2">
-                <span className="font-revolve text-5xl leading-none text-metal">
-                  {event.day}
-                </span>
-
-                <span className="pb-1 text-[10px] uppercase tracking-[0.25em] text-lumiere">
-                  {event.monthLabel}
-                </span>
-              </div>
-
-              <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/60">
-                {event.categoryLabel}
-              </span>
-            </div>
-
-            <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-or transition-all duration-700 group-hover:w-full" />
+        <div className="min-w-0">
+          <Link href={`/events/${event.slug}`} className="block">
+            <Display
+              as="h3"
+              className="transition-colors duration-300 group-hover:text-or"
+            >
+              {event.title}
+            </Display>
           </Link>
 
-          <div className="p-6">
-            <div className="mb-3 flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.2em] text-metal">
-              <span>{event.date}</span>
-              <span>{event.time}</span>
-            </div>
-
+          {event.description && (
             <Link href={`/events/${event.slug}`} className="block">
-              <Display className="text-2xl leading-none md:text-3xl text-encre hover:text-or transition-colors">
-                {event.title}
-              </Display>
-            </Link>
-
-            <Link href={`/events/${event.slug}`} className="block">
-              <p className="mt-4 text-sm leading-7 text-encre/70 line-clamp-3">
+              <p className={`mt-2.5 line-clamp-2 max-w-[560px] ${teinteResume}`}>
                 {event.description}
               </p>
-            </Link>
-          </div>
-        </div>
-
-        <div className="px-6 pb-6 pt-3 border-t border-encre/10 flex items-center justify-between gap-3">
-          {event.placeLabel ? (
-            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-encre/70">
-              {event.placeLabel}
-            </span>
-          ) : <span />}
-
-          {event.canRegister && (
-            <Link
-              href={`/events/inscription?soiree=${event.slug}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
-            >
-              <span>S&apos;inscrire</span>
             </Link>
           )}
         </div>
-      </article>
-    </div>
-  );
-}
+      </div>
 
-/* -------------------------------------------------------------------------- */
-/*                              FEATURED EVENT                                */
-/* -------------------------------------------------------------------------- */
+      {/* LA MARGE DROITE — le lieu et l'heure, alignés au bord. À la main
+          (sous `md`), la marge redevient une ligne de texte : une colonne
+          étroite ne tient pas deux capitales alignées à droite. */}
+      <div
+        className={`text-[10px] uppercase leading-[1.9] tracking-[0.2em] ${teinteOu} md:text-right`}
+      >
+        {event.placeLabel && <p>{event.placeLabel}</p>}
 
-function FeaturedEvent({ event }: { event: EventItem }) {
-  return (
-    <div className="group block">
-      <article className="grid overflow-hidden border border-black/10 bg-blanc lg:grid-cols-[1.35fr_1fr] transition-all duration-300 hover:border-black/25">
-        <Link
-          href={`/events/${event.slug}`}
-          className="relative h-[220px] overflow-hidden bg-noir-profond sm:h-[280px] lg:h-auto lg:min-h-[240px]"
-        >
-          <img
-            src={event.image}
-            alt={event.title}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
-          />
-
-          <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-noir/70 to-transparent" />
-
-          <div className="absolute bottom-5 left-5 flex items-center gap-3 border border-ivoire/20 bg-noir/80 px-4 py-3 backdrop-blur-sm">
-            <CalendarDays size={16} strokeWidth={1.4} className="text-metal" />
-
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                {event.weekday}
-              </p>
-
-              <p className="mt-1 text-sm text-ivoire">{event.date}</p>
-            </div>
-          </div>
-        </Link>
-
-        <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-8">
-          <div>
-            <div className="mb-5 flex items-center justify-between">
-              <Eyebrow>À la une</Eyebrow>
-
-              <span className="text-[10px] uppercase tracking-[0.25em] text-metal">
-                {event.categoryLabel}
-              </span>
-            </div>
-
-            <Link href={`/events/${event.slug}`} className="block">
-              <Display className="text-[min(clamp(2.1rem,4.2vw,3.2rem),var(--nubi-plainte))] text-encre hover:text-or transition-colors">
-                {event.title}
-              </Display>
-            </Link>
-
-            <Link href={`/events/${event.slug}`} className="block">
-              <p className="mt-4 max-w-md text-sm leading-7 text-encre/70">
-                {event.description}
-              </p>
-            </Link>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-encre/10 pt-5">
-            <div>
-              <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-metal">
-                <Clock3 size={13} className="text-metal" />
-                Horaires
-              </p>
-
-              <p className="mt-2 text-sm text-encre font-medium">{event.time}</p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {event.canRegister && (
-                <Link
-                  href={`/events/inscription?soiree=${event.slug}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] bg-or text-blanc hover:bg-noir transition-colors duration-300 shadow-sm"
-                >
-                  <span>S&apos;inscrire</span>
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
+        {event.time && <p className="mt-1.5">{event.time}</p>}
+      </div>
+    </li>
   );
 }
 
@@ -316,34 +474,55 @@ function FeaturedEvent({ event }: { event: EventItem }) {
 function EventsSkeleton() {
   return (
     <section className="nubi-shell animate-pulse py-20 md:py-28">
-      <div className="mb-12">
-        <div className="h-3 w-28 bg-ivoire/10" />
-        <div className="mt-6 h-10 w-56 bg-ivoire/10" />
+      <div className="mb-14">
+        <div className="h-3 w-28 bg-[#3b2117]/10" />
+        <div className="mt-6 h-10 w-56 bg-[#3b2117]/10" />
       </div>
 
-      <div className="border border-ivoire/10 bg-blanc">
-        <div className="min-h-[240px] w-full lg:min-h-[420px]" />
+      <div className="grid border-t border-[#3b2117]/15 lg:grid-cols-[1.35fr_1fr]">
+        <div className="min-h-[300px] bg-[#f4efe9] sm:min-h-[340px] lg:min-h-[420px]" />
 
-        <div className="space-y-4 p-8 sm:p-10 lg:p-12">
-          <div className="h-3 w-24 bg-ivoire/10" />
-          <div className="h-10 w-3/4 bg-ivoire/10" />
-          <div className="h-3 w-full max-w-md bg-ivoire/10" />
-          <div className="h-3 w-40 bg-ivoire/10" />
+        <div className="space-y-4 p-6 pt-8 sm:p-8 lg:py-9 lg:pl-11 lg:pr-9">
+          <div className="h-3 w-24 bg-[#3b2117]/10" />
+          <div className="h-10 w-3/4 bg-[#3b2117]/10" />
+          <div className="h-3 w-full bg-[#3b2117]/10" />
+          <div className="h-3 w-2/3 bg-[#3b2117]/10" />
         </div>
       </div>
 
-      <div className="mt-20 grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((slot) => (
-          <div key={slot} className="border-b border-ivoire/10">
-            <div className="aspect-[4/3] w-full bg-noir-profond" />
+      <div className="mt-20 md:mt-28">
+        <div className="mb-14">
+          <div className="h-3 w-28 bg-[#3b2117]/10" />
+          <div className="mt-6 h-10 w-40 bg-[#3b2117]/10" />
+        </div>
 
-            <div className="space-y-4 py-6">
-              <div className="h-3 w-40 bg-ivoire/10" />
-              <div className="h-8 w-52 bg-ivoire/10" />
-              <div className="h-3 w-full bg-ivoire/10" />
+        <div className="border-t border-[#3b2117]/15">
+          {[0, 1, 2].map((slot) => (
+            <div
+              key={slot}
+              className="grid grid-cols-1 gap-3.5 border-b border-[#3b2117]/15 py-8 md:grid-cols-[130px_1fr_150px] md:gap-6 lg:grid-cols-[160px_1fr_190px] lg:gap-8"
+            >
+              <div className="space-y-3">
+                <div className="h-6 w-10 bg-[#3b2117]/10" />
+                <div className="h-3 w-24 bg-[#3b2117]/10" />
+              </div>
+
+              <div className="flex items-start gap-4 lg:gap-6">
+                <div className="aspect-[16/10] w-24 shrink-0 bg-[#3b2117]/10 sm:w-32 lg:w-44" />
+
+                <div className="flex-1 space-y-3">
+                  <div className="h-6 w-2/3 bg-[#3b2117]/10" />
+                  <div className="h-3 w-full max-w-[560px] bg-[#3b2117]/10" />
+                </div>
+              </div>
+
+              <div className="hidden space-y-3 md:block">
+                <div className="ml-auto h-3 w-32 bg-[#3b2117]/10" />
+                <div className="ml-auto h-3 w-20 bg-[#3b2117]/10" />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -352,7 +531,7 @@ function EventsSkeleton() {
 function EventsError({ message }: { message: string }) {
   return (
     <section className="nubi-shell py-20 md:py-28">
-      <p className="border border-ivoire/15 px-6 py-5 text-sm text-ivoire/60">
+      <p className="border border-[#3b2117]/20 px-6 py-5 text-sm text-[#6b4a38]">
         {message}
       </p>
     </section>
@@ -396,67 +575,45 @@ export default function EventsPage() {
     };
   }, []);
 
-  /* LOI DU 2026-10-27 : le mois ne se durcissait plus — le sélecteur proposait
-     les mois que la base contient vraiment. La liste `monthFilters` part le
-     2026-10-30 avec les filtres ; le groupement par mois de la bande « À venir »
-     se calcule toujours, lui, sur les rendez-vous eux-mêmes. */
+  /* LOI DU 2026-10-27 (« section dédiée aux événements passés, distincte des
+     à venir ») : le calendrier ne se découpe plus par mois codés en dur — il
+     se découpe par temps. Ce qui vient de passer ferme la page en
+     rétrospective ; ce qui reste à venir garde son fil chronologique. La une
+     reste la une et ne se redit dans aucune des deux files.
+
+     LE FIL DU JOURNAL, 2026-11-10 : le groupement par mois de la bande « À
+     venir » part avec les cartes. Dans un journal, la date se lit dans la
+     marge de chaque article — un sous-titre de mois entre les lignes ne
+     ferait que couper le fil. La page garde trois comptes : la une, ce qui
+     vient, ce qui a été vécu. */
 
   /* L'agenda n'est plus filtré (ordre du 2026-10-30) : `liste` est la liste
      telle que la base la publie. Le nom court, parce que « filteredEvents »
-    promettait un tri qui n'existe plus. */
+     promettait un tri qui n'existe plus. */
   const liste = eventItems ?? [];
 
   const featuredEvent =
     liste.find((event) => event.featured) ??
     liste[0];
 
-  /* PHOTO DU FRONTON — ORDRE DU 2026-10-28 : « change la photo d'arrière-plan ».
+  /* LES UNES — la une de la base d'abord (si elle est encore à venir), puis les
+     prochains soirs dans l'ordre du calendrier : six au plus, qui défilent dans
+     le fronton. Ce qui s'y lit ne se redit pas dans « À venir ». Si la une est
+     déjà passée et que rien ne vient, elle reste seule en fronton. */
+  const prochains = liste
+    .filter((event) => !event.passed && event.id !== featuredEvent?.id)
+    .sort((gauche, droite) => gauche.startsAt - droite.startsAt);
 
-     Elle était `soiree-bar-neon-5`, et son `alt` disait « la piste baignée de
-     néons » : la figure ouverte sur la dernière rangée de la galerie du club,
-     une hôtesse au comptoir. Le fronton de l'agenda montrait donc une personne,
-     et son légende décrivait un lieu qui n'est pas dans l'image.
+  const unes = [
+    ...(featuredEvent && (!featuredEvent.passed || prochains.length === 0)
+      ? [featuredEvent]
+      : []),
+    ...prochains,
+  ].slice(0, 6);
 
-     Le fronton de l'agenda prend la maison entière, allumée :
-     `nubi-nuit-illumine-1`, la façade vue des terrasses à la nuit tombée. C'est
-     le seul cadre de la série qui ne soit employé nulle part ailleurs, et le
-     plus sombre du lot à la mesure (`basphoto.mjs`, bande 50 → 92 % du cadre
-     rendu : L médian 0,000, p95 0,157 — l'ancien rendait 0,016 / 0,282).
-     L'écriture blanche y porte 21:1 sans voile, et la loi du 21-10 — une seule
-     bande, à la hauteur du bloc d'écriture — n'a pas à rattraper la photo.
+  const idsDesUnes = new Set(unes.map((event) => event.id));
 
-     LOI DU 2026-10-21, conservée : le fronton ne prend pas l'affiche du
-     rendez-vous à la une. Une affiche change à chaque publication, tantôt
-     claire tantôt sombre, et l'écriture, elle, reste. */
-  const heroImage = NUBI_IMAGES.nuitIlluminee1;
-
-  /* LE PROCHAIN SOIR, AU PIED DU FRONTON — la recomposition demandée le
-     2026-10-28 (« le hero du blog, propose-moi un autre »).
-
-     Ce qui se lisait au pied du cadre ne disait aucune date : « 5 rendez-vous
-     à venir » (un compte, qui se redit dans le titre de la première section)
-     et « Togbin · Cotonou » (un toponyme périmé — Cotonou a été remis seul sur
-     l'accueil le 2026-10-17). Trois lignes plus haut, le verbe « rendez-vous »
-     était écrit trois fois : le titre, l'accroche et ce pied.
-
-     Un agenda a une seule chose à dire qu'aucune autre page ne dit : QUAND. Le
-     pied prend donc la file des trois soirs qui viennent, chacun lié à sa
-     fiche. L'accroche et sa porte « Le lieu en images » tombent avec elle : la
-     galerie est déjà dans le bandeau du haut et dans le pied de page, et ce que
-     le chrome offre ne se redit pas dans le corps. */
-  const prochainsSoirs = (eventItems ?? [])
-    .filter((event) => !event.passed)
-    .sort((gauche, droite) => gauche.startsAt - droite.startsAt)
-    .slice(0, 3);
-
-  /* LOI DU 2026-10-27 (« section dédiée aux événements passés, distincte des
-     à venir ») : le calendrier ne se découpe plus par mois codés en dur — il
-     se découpe par temps. Ce qui vient de passer ferme la page en
-     rétrospective ; ce qui reste à venir garde son fil chronologique, groupé
-     par mois. La une reste la une et ne se redit dans aucune des deux files. */
-  const reste = liste.filter(
-    (event) => event.id !== featuredEvent?.id
-  );
+  const reste = liste.filter((event) => !idsDesUnes.has(event.id));
 
   const aVenir = reste
     .filter((event) => !event.passed)
@@ -468,71 +625,26 @@ export default function EventsPage() {
 
   const visiblesAVenir = aVenir.slice(0, visibleCount);
 
-  /* Le « voir plus » ouvre le fil entier : un rendez-vous caché derrière un
-     plafond de trois serait sinon injoignable. */
-  const groupesAVenir: {
-    cle: string;
-    titre: string;
-    annee: number;
-    events: EventItem[];
-  }[] = [];
-
-  visiblesAVenir.forEach((event) => {
-    const cle = `${event.year}-${event.month}`;
-    const dernier = groupesAVenir[groupesAVenir.length - 1];
-
-    if (dernier && dernier.cle === cle) {
-      dernier.events.push(event);
-      return;
-    }
-
-    groupesAVenir.push({
-      cle,
-      titre: event.monthLabel || "À programmer",
-      annee: event.year,
-      events: [event],
-    });
-  });
-
   const visiblesPasses = passes.slice(0, visiblePastCount);
 
   return (
-    <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
-      <PageHero
-        image={heroImage}
-        alt="Le NUBI vu des terrasses à la nuit tombée, façade et bar allumés"
-        eyebrow="Événements"
-        title="Les rendez-vous"
-        accent={<LogoDeMarque />}
-        /* ORDRE DU 2026-10-28 — « la façon dont tu as fais pour La carte, fais
-           le pour À la une », puis « retire la barre avec togbin et tout », puis
-           « sur a la une et gallerie aussi ». Le fronton se compose comme celui
-           de `/carte` : écriture centrée sur son axe, calée en haut sur sa
-           réserve. « centre un peu plus » a été fait puis REMIS TEL QUE C'ÉTAIT
-           le même jour (ordre « non met ca tel que c'etait ») : le bloc reste
-           donc en `"haut"`. SA LIGNE DE PIED EST RETIRÉE : la file des prochains
-           soirs y vivait (quantième, heure, titre, « Cotonou ») ; elle se lit dès
-           la première bande de la page, « À la une », et dans la liste qui la
-           suit — un avant-goût au pied d'un fronton ne faisait que doubler ce que
-           la page annonce trois rangs plus bas. */
-        texte="haut"
-        /* ORDRE DU 2026-10-28 (« rajoute un petit cta sur la page blog au niveau
-           du hero ») : le fronton reprend la porte que `/carte` et `/galerie`
-           portent déjà — `md`, le petit des deux pas de `Cta`, centré sous le
-           titre par la portée `"haut"`. Elle se nomme du geste d'un agenda :
-           après avoir vu les soirs, on en réserve un. */
-        cta="Réserver pour un soir"
-        ctaHref="/book"
-        cta2="Privatiser le lieu"
-        cta2Href="/privatisation"
-      />
+    <main className="nubi-agenda nubi-journal nubi-jour min-h-screen bg-white text-[#2a1a12]">
 
       {/* ORDRE DU 2026-10-30 — « retire les lignes séparatrices des sections
-          sur la page "à la une" » : les bandes ne portent plus de filet bas
-          (`border-b`). L'air de `py-20` / `py-28` les détache, et le noir du
-          fronton fait la couture du haut. Les filets internes aux cartes
-          (la ligne de lieu et l'horaires de la une) restent, eux : ils
-          séparent deux informations dans un même cadre, pas deux sections. */}
+          sur la page "à la une" » : les bandes ne portent pas de filet bas
+          (`border-b`) et restent détachées par l'air de `py-20` / `py-28`, le
+          noir du fronton et de la rétrospective faisant la couture.
+
+          LE JOURNAL, 2026-11-10 : les filets REVIVENT, mais dedans — un filet
+          ouvre et ferme chaque article du fil, comme les règles d'un journal
+          papier. Ce ne sont plus des séparateurs de sections : les trois
+          bandes restent tenues par l'air et leurs surtitres numérotés. */}
+
+      {eventItems && !error && unes.length > 0 ? (
+        <UnesDuFronton events={unes} />
+      ) : (
+        <BandeSombre />
+      )}
 
       {!eventItems && !error && <EventsSkeleton />}
 
@@ -541,27 +653,8 @@ export default function EventsPage() {
       {eventItems &&
         !error && (
           <>
-            {featuredEvent && (
-              <section className="nubi-shell py-20 md:py-28">
-                {/* ORDRE DU 2026-10-30 (« légers soucis d'espacements entre
-                    les sections ») : la respiration sous le titre était de
-                    48 px ici et de 56 px sur les deux sections suivantes.
-                    Elle passe à 56 partout — c'est le seul écart mesuré, et
-                    les surtitres numérotés (01 / 02 / 03) suffisent à dire la
-                    section sans qu'on remette un filet. */}
-                <div className="mb-14">
-                  <SectionHeading
-                    eyebrow="01 / Sélection"
-                    title="À la une"
-                  />
-                </div>
-
-                <FeaturedEvent event={featuredEvent} />
-              </section>
-            )}
-
             {liste.length === 0 && (
-              <section className="nubi-shell py-28 text-center md:py-36">
+              <section className="nubi-fil-jour nubi-shell py-28 text-center md:py-36">
                 <Eyebrow className="justify-center">Aucun rendez-vous</Eyebrow>
 
                 <Display className="mt-6 text-[min(clamp(2.4rem,6vw,4.5rem),var(--nubi-plainte))]">
@@ -570,7 +663,7 @@ export default function EventsPage() {
                   <span className="text-or">vide</span>
                 </Display>
 
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-ivoire/60">
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-[#6b4a38]">
                   Aucune soirée n&apos;est publiée pour l&apos;instant. La
                   programmation du NUBI se lit aussi sur la page
                   d&apos;accueil et au bandeau du haut.
@@ -578,26 +671,29 @@ export default function EventsPage() {
               </section>
             )}
 
-            {groupesAVenir.length > 0 && (
-              <section className="nubi-shell py-20 md:py-28">
+            {aVenir.length > 0 && (
+              <section className="nubi-fil-jour nubi-shell py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
-                    eyebrow="02 / Calendrier"
+                    eyebrow="01 / Calendrier"
                     title="À venir"
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-[#6b4a38]/80 sm:block">
                     {aVenir.length} événement
                     {aVenir.length > 1 ? "s" : ""}
                   </span>
                 </div>
 
-                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                <ol className="border-t border-[#8f5530]/25">
                   {visiblesAVenir.map((event) => (
-                    <EventCard key={event.id} event={event} />
+                    <ArticleFil key={event.id} event={event} />
                   ))}
-                </div>
+                </ol>
 
+                {/* Le « voir plus » ouvre le fil entier : un rendez-vous
+                    caché derrière un plafond de trois serait sinon
+                    injoignable. */}
                 {aVenir.length > visiblesAVenir.length && (
                   <div className="mt-14 flex justify-center">
                     <button
@@ -620,47 +716,52 @@ export default function EventsPage() {
 
             {/* 03 — la rétrospective. Les rendez-vous donnés ne disparaissent
                 pas de l'agenda : ils changent de bande et se lisent à rebours,
-                du plus récent au plus ancien. */}
+                du plus récent au plus ancien. Le journal du lieu se ferme sur
+                son noir de nuit, pleine largeur — l'ivoire y reprend sa
+                lumière et les filets s'adoucissent, la même mise en page
+                lue sur l'encre. */}
             {visiblesPasses.length > 0 && (
-              <section className="nubi-shell py-20 md:py-28">
-                <div className="mb-14 flex items-end justify-between gap-8">
-                  <SectionHeading
-                    eyebrow="03 / Rétrospective"
-                    title="Ce qui a été"
-                    accent="vécu"
-                  />
+              <section className="nubi-fil-jour bg-white text-[#2a1a12]">
+                <div className="nubi-shell py-20 md:py-28">
+                  <div className="mb-14 flex items-end justify-between gap-8">
+                    <SectionHeading
+                      eyebrow="02 / Rétrospective"
+                      title="Ce qui a été"
+                      accent="vécu"
+                    />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-ivoire/60 sm:block">
-                    {passes.length} événement
-                    {passes.length > 1 ? "s" : ""}
-                  </span>
-                </div>
-
-                <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-                  {visiblesPasses.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
-                </div>
-
-                {passes.length > visiblesPasses.length && (
-                  <div className="mt-14 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVisiblePastCount((current) => current + 3)
-                      }
-                      className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
-                    >
-                      Voir plus d&apos;événements passés
-
-                      <ArrowRight
-                        size={15}
-                        strokeWidth={1.4}
-                        className="transition-transform duration-300 group-hover:translate-x-1"
-                      />
-                    </button>
+                    <span className="hidden text-[10px] uppercase tracking-[0.25em] text-[#6b4a38]/80 sm:block">
+                      {passes.length} événement
+                      {passes.length > 1 ? "s" : ""}
+                    </span>
                   </div>
-                )}
+
+                  <ol className="border-t border-[#8f5530]/25">
+                    {visiblesPasses.map((event) => (
+                      <ArticleFil key={event.id} event={event} passe />
+                    ))}
+                  </ol>
+
+                  {passes.length > visiblesPasses.length && (
+                    <div className="mt-14 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVisiblePastCount((current) => current + 3)
+                        }
+                        className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
+                      >
+                        Voir plus d&apos;événements passés
+
+                        <ArrowRight
+                          size={15}
+                          strokeWidth={1.4}
+                          className="transition-transform duration-300 group-hover:translate-x-1"
+                        />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </section>
             )}
           </>

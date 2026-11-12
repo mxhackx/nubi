@@ -313,11 +313,22 @@ export function PageHero({
   ctaHref,
   cta2,
   cta2Href,
+  cta2NewTab = false,
   footer,
   plein = false,
+  variante = "plein",
+  edition,
 }: {
   /* Toute la hauteur de l'écran (2026-11-05 : le restaurant gastronomique). */
   plein?: boolean;
+  /* LE FRONTON SE DÉCLINE EN DEUX GRAINS (2026-11-10) :
+     · `plein` — le hero de l'accueil, écriture centrée sur toute la hauteur ;
+     · `journal` — la manchette d'une page éditoriale : bande plus courte,
+       écriture calée en bas à gauche sur la gouttière du corps, filet et
+       ligne d'édition en tête. La photographie et son voile ne changent pas. */
+  variante?: "plein" | "journal";
+  /* La ligne d'édition, à droite du filet de la manchette. */
+  edition?: ReactNode;
   image: string;
   alt: string;
   eyebrow: string;
@@ -330,6 +341,9 @@ export function PageHero({
      (sauf la boîte, le restaurant et la réservation). */
   cta2?: string;
   cta2Href?: string;
+  /* La seconde porte peut aussi sortir (itinéraire, plan) : elle garde alors
+     la page en place, comme la `newTab` de `Cta`. */
+  cta2NewTab?: boolean;
   tone?: "or" | "rouge" | "lumiere";
   footer?: ReactNode;
   texte?: "bas" | "haut";
@@ -340,18 +354,50 @@ export function PageHero({
      entière, un voile uniforme, le texte blanc centré. Aucun dégradé, et la
      photo s'arrête net sur le blanc de la page. */
   const porteLeFronton = porteeSurFronton(usePathname()) !== null;
+  const journal = variante === "journal";
+
+  /* La manchette du journal ne prend pas toute la hauteur : la première
+     bande de la page doit s'annoncer sous elle. Sa réserve haute reste
+     celle du chrome (`pt-[150px]`), et sa gouttière est celle du corps
+     (`nubi-shell`) pour que le filet d'édition tombe exactement sur les
+     filets du fil. */
+  const hauteur = journal ? "min-h-[76vh]" : "min-h-dvh";
 
   return (
     <section
       {...(porteLeFronton ? { "data-nubi-chrome": "fronton" } : {})}
-      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire min-h-dvh`}
+      className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire ${hauteur}`}
     >
       <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
-      <div className={`relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-24 pt-[104px] text-center md:px-12 md:pt-[120px] min-h-dvh`}>
-        <Eyebrow tone="ivoire" className="justify-center [&_span]:text-ivoire/80">{eyebrow}</Eyebrow>
-        <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
+      <div
+        className={
+          journal
+            ? `nubi-shell relative z-10 flex w-full flex-col items-start justify-end pb-14 pt-[120px] text-left md:pt-[150px] ${hauteur}`
+            : `relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-24 pt-[104px] text-center md:px-12 md:pt-[120px] ${hauteur}`
+        }
+      >
+        {journal ? (
+          /* LE FILET D'ÉDITION — le surtitre à gauche, la date à droite :
+             c'est la seule règle de la manchette, et elle ouvre le journal. */
+          <div className="flex w-full flex-wrap items-baseline justify-between gap-4 border-b border-ivoire/25 pb-4">
+            <Eyebrow tone="ivoire" className="[&_span]:text-ivoire/80">{eyebrow}</Eyebrow>
+
+            {edition && (
+              <span
+                suppressHydrationWarning
+                className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60"
+              >
+                {edition}
+              </span>
+            )}
+          </div>
+        ) : (
+          <Eyebrow tone="ivoire" className="justify-center [&_span]:text-ivoire/80">{eyebrow}</Eyebrow>
+        )}
+
+        <h1 className={`${journal ? "mt-8" : "mt-5"} font-revolve uppercase tracking-[0.06em] text-ivoire`}>
           {title}
           {accent && (
             <>
@@ -362,21 +408,33 @@ export function PageHero({
         </h1>
         {lead && <p className="mt-6 max-w-xl text-ivoire/85">{enMarque(lead)}</p>}
         {cta && ctaHref && (
-          <div className="mt-10 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row">
+          <div
+            className={`flex w-full max-w-xl flex-col gap-4 sm:flex-row ${
+              journal ? "mt-9" : "mt-10 justify-center"
+            }`}
+          >
             <Cta href={ctaHref} variant="pleine" size="lg" className="whitespace-nowrap">
               {cta}
             </Cta>
             {cta2 && cta2Href && (
-              <Cta href={cta2Href} variant="outline" size="lg" className="whitespace-nowrap">
+              <Cta href={cta2Href} variant="outline" size="lg" newTab={cta2NewTab} className="whitespace-nowrap">
                 {cta2}
               </Cta>
             )}
           </div>
         )}
         {footer && (
-          <div className="absolute inset-x-6 bottom-8 flex items-center justify-center gap-8 text-[13px] uppercase tracking-[0.2em] text-ivoire/80 md:inset-x-12">
-            {enMarque(footer)}
-          </div>
+          journal ? (
+            /* LE COLOPHON — le pied de la manchette, sur le même filet que le
+               corps, au lieu du bandeau centré du hero d'accueil. */
+            <div className="mt-10 flex w-full flex-wrap items-center gap-x-8 gap-y-2 border-t border-ivoire/20 pt-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+              {enMarque(footer)}
+            </div>
+          ) : (
+            <div className="absolute inset-x-6 bottom-8 flex items-center justify-center gap-8 text-[13px] uppercase tracking-[0.2em] text-ivoire/80 md:inset-x-12">
+              {enMarque(footer)}
+            </div>
+          )
         )}
       </div>
     </section>

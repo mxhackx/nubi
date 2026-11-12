@@ -98,7 +98,7 @@ export function SelectionProgressive({
           </button>
         )}
 
-        <Cta href={FULL_MENU_URL} variant="pleine" newTab className="whitespace-nowrap max-sm:!px-4 max-sm:!tracking-[0.15em]">
+        <Cta href={FULL_MENU_URL} variant="pleine" className="whitespace-nowrap max-sm:!px-4 max-sm:!tracking-[0.15em]">
           <span className="sm:hidden">Toute la carte</span>
           <span className="hidden sm:inline">Voir toute la carte</span>
         </Cta>

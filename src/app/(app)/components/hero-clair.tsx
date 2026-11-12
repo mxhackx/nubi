@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { Cta, enMarque } from "./nubi-ui";
 
 /* =========================================================
@@ -9,6 +11,12 @@ import { Cta, enMarque } from "./nubi-ui";
    texte blanc centré, la photo s'arrête net sur le blanc. Les props
    d'origine sont gardées pour que carte, contact et terrasse n'aient
    rien à changer. Version d'avant : `hero-clair.tsx.avant-style-accueil-05-11`.
+
+   DIAPORAMA EN FONDU — 2026-11-12, ordre « la terrasse met son fond de
+   hero en défilement d'images en fondu ». Quand `diaporama` porte
+   plusieurs photos, elles se relaient au même endroit toutes les huit
+   secondes, par un simple croisement d'opacité : pas de zoom, pas de
+   bouton, pas de découpe. Le mouvement réduit laisse la première image.
 ========================================================= */
 
 export function HeroClair({
@@ -22,6 +30,7 @@ export function HeroClair({
   secondaire,
   note,
   fiche,
+  diaporama,
 }: {
   reperes: string[];
   title: ReactNode;
@@ -33,16 +42,52 @@ export function HeroClair({
   secondaire?: { label: string; href: string; newTab?: boolean };
   note?: string;
   fiche?: { label: string; value: ReactNode };
+  diaporama?: string[];
 }) {
   const [etiquette, ...autres] = reperes;
   const pied = [...autres, ...(note ? [note] : [])];
+
+  const reduit = useReducedMotion();
+  const [actif, setActif] = useState(0);
+  const total = diaporama?.length ?? 0;
+
+  useEffect(() => {
+    if (reduit || total < 2) return;
+
+    const minuteur = window.setInterval(
+      () => setActif((rang) => (rang + 1) % total),
+      8000,
+    );
+
+    return () => window.clearInterval(minuteur);
+  }, [reduit, total]);
 
   return (
     <section
       data-nubi-chrome="fronton"
       className="nubi-fronton-blanc nubi-nuit relative min-h-dvh overflow-hidden text-ivoire"
     >
-      <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      {total > 1 ? (
+        <div
+          role="img"
+          aria-label={alt}
+          className="absolute inset-0 overflow-hidden"
+        >
+          {(diaporama ?? []).map((src, rang) => (
+            <img
+              key={`${src}-${rang}`}
+              src={src}
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ease-in-out ${
+                rang === actif ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+        </div>
+      ) : (
+        <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      )}
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
 
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-28 pt-[104px] text-center md:px-12 md:pt-[120px]">

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · La grille — À la une · NUBI</title>
+<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     02 — LA GRILLE
+     Toutes les soirées d'un coup d'œil : un bandeau court en
+     tête, des pastilles de mois, puis une grille dense de
+     cartes. La page se PARCOURT plus qu'elle ne se lit.
+  ========================================================= */
+
+  .bandeau {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 152px 24px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .bandeau h1 { margin-top: 18px; font-size: clamp(2.4rem, 6vw, 4.6rem); }
+  .bandeau h1 span { color: var(--or); }
+
+  .bandeau .lead {
+    max-width: 380px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: rgba(10, 10, 11, 0.62);
+  }
+
+  .bandeau .compte-ligne {
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(10, 10, 11, 0.45);
+  }
+
+  /* Les pastilles de mois : un tri visuel, sans moteur réel. */
+  .mois-rang {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mois {
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border: 1px solid rgba(10, 10, 11, 0.16);
+    color: rgba(10, 10, 11, 0.6);
+    transition: all 0.3s;
+  }
+
+  .mois:hover { border-color: var(--encre); color: var(--encre); }
+
+  .mois.actif {
+    background: var(--encre);
+    border-color: var(--encre);
+    color: var(--blanc);
+  }
+
+  .mois sup {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: inherit;
+    opacity: 0.55;
+    margin-left: 4px;
+  }
+
+  /* La grille : cartes denses, images basses, date en coin. */
+  .grille {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 24px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  }
+
+  .carte {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid rgba(10, 10, 11, 0.12);
+    overflow: hidden;
+    transition: border-color 0.35s, box-shadow 0.35s, transform 0.35s;
+  }
+
+  .carte:hover {
+    border-color: rgba(10, 10, 11, 0.3);
+    box-shadow: 0 24px 48px -36px rgba(10, 10, 11, 0.45);
+    transform: translateY(-3px);
+  }
+
+  .carte-photo { position: relative; overflow: hidden; background: var(--noir-profond); }
+
+  .carte-photo img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .carte:hover .carte-photo img { transform: scale(1.04); }
+
+  .carte-photo .date {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: rgba(5, 5, 5, 0.82);
+    color: var(--ivoire);
+    padding: 7px 12px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .carte-photo .categorie {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--or);
+    color: #fff;
+    padding: 7px 12px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .carte-body { padding: 20px 22px 22px; flex: 1; display: flex; flex-direction: column; }
+
+  .carte-body .titre-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(10, 10, 11, 0.45);
+  }
+
+  .carte-body h3 {
+    margin-top: 12px;
+    font-size: 1.35rem;
+    line-height: 1.05;
+    transition: color 0.3s;
+  }
+
+  .carte:hover h3 { color: var(--or); }
+
+  .carte-body p {
+    margin-top: 10px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: rgba(10, 10, 11, 0.58);
+    flex: 1;
+  }
+
+  .carte-pied {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(10, 10, 11, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(10, 10, 11, 0.55);
+  }
+
+  .carte-pied .sinscrire {
+    color: var(--or);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .carte-pied .sinscrire::after { content: "→"; }
+
+  .plus {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 112px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* La bande de bas de page : une porte, pas une pub. */
+  .bas {
+    background: var(--noir);
+    color: var(--ivoire);
+    text-align: center;
+    padding: 88px 24px 104px;
+  }
+
+  .bas .display { font-size: clamp(2rem, 5vw, 3.8rem); }
+  .bas .display span { color: var(--neon-clair); }
+
+  .bas p {
+    margin: 20px auto 0;
+    max-width: 440px;
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: rgba(238, 243, 247, 0.6);
+  }
+
+  .bas .btn { margin-top: 36px; }
+</style>
+</head>
+<body>
+  <nav class="mocks-nav">
+    <strong>NUBI · maquettes blog</strong>
+    <ul>
+      <li><a href="index.html">Index</a></li>
+      <li><a href="blog-01-journal.html">01 Journal</a></li>
+      <li><a class="is-current" href="blog-02-grille.html">02 Grille</a></li>
+      <li><a href="blog-03-couverture.html">03 Couverture</a></li>
+      <li><a href="blog-04-etageres.html">04 Étagères</a></li>
+    </ul>
+  </nav>
+
+  <header class="bandeau">
+    <div>
+      <p class="eyebrow">Événements · Togbin, Cotonou</p>
+      <h1 class="display">Les rendez-vous <span>NUBI.</span></h1>
+    </div>
+    <div>
+      <p class="compte-ligne">9 soirées publiées</p>
+      <p class="lead">La programmation du lieu en un seul regard : la une, le calendrier, et ce qui reste à vivre cette saison.</p>
+    </div>
+  </header>
+
+  <nav class="mois-rang" aria-label="Filtrer par mois">
+    <a class="mois actif" href="#">Tous <sup>9</sup></a>
+    <a class="mois" href="#">Novembre <sup>4</sup></a>
+    <a class="mois" href="#">Décembre <sup>5</sup></a>
+    <a class="mois" href="#">Passées <sup>2</sup></a>
+  </nav>
+
+  <main class="grille">
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/evenement-decor-fleurs.webp" alt="La salle dressée, fleurs et bougies">
+        <span class="date">21 Nov · 20:00</span>
+        <span class="categorie">Dining</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>La salle</span><span>Vendredi</span></div>
+        <h3 class="display">Nuit des saveurs.</h3>
+        <p>Menu unique en cinq services dressé sous les cabanes, carte signature au bar jusqu'à 3 h.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>40 couverts</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/soiree-terrasse-bar.webp" alt="Le bar des terrasses au couchant">
+        <span class="date">29 Nov · 18:00</span>
+        <span class="categorie">Sunset</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Les Terrasses</span><span>Samedi</span></div>
+        <h3 class="display">Sunset Afro House.</h3>
+        <p>Trois DJs, la mer à trois pas, et la boîte qui prend le relais quand la terrasse s'éteint.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>Entrée 5 000 F</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/terrasse-pizza-weekend.webp" alt="Les pizzas du four des terrasses">
+        <span class="date">05 Déc · 19:00</span>
+        <span class="categorie">Live</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Les Terrasses</span><span>Vendredi</span></div>
+        <h3 class="display">Blues &amp; Braises.</h3>
+        <p>Le trio du bar joue pendant que la braise tourne : poissons, épices douces, un set entre chaque service.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>Sans supplément</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/evenement-grande-table.webp" alt="La grande table dressée pour le dîner">
+        <span class="date">06 Déc · 20:00</span>
+        <span class="categorie">Dining</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Restaurant</span><span>Samedi</span></div>
+        <h3 class="display">Table d'hôtes.</h3>
+        <p>Une seule grande table, vingt convives, quatre services et une consommation à chaque temps.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>20 places</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/salle-lumiere-bleue.webp" alt="La salle de la boîte baignée de lumière bleue">
+        <span class="date">13 Déc · 23:00</span>
+        <span class="categorie">Club</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>La boîte</span><span>Samedi</span></div>
+        <h3 class="display">La nuit bleue.</h3>
+        <p>Une fois par saison, la boîte s'habille d'un seul bleu. Un résident invité ferme la nuit.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>10 000 F</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/terrasse-vue-mer.webp" alt="La terrasse face à la mer en fin de journée">
+        <span class="date">19 Déc · 18:00</span>
+        <span class="categorie">Sunset</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Les Terrasses</span><span>Samedi</span></div>
+        <h3 class="display">Le dernier couchant.</h3>
+        <p>La terrasse ferme l'année sur son couchant : service continu, musique douce, la mer en première loge.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>Sur liste</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/nuit-ecran-geant.webp" alt="L'écran géant de la soirée">
+        <span class="date">26 Déc · 22:00</span>
+        <span class="categorie">Special</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>La boîte</span><span>Samedi</span></div>
+        <h3 class="display">La nuit des écrans.</h3>
+        <p>L'écran géant descend sur la piste : projections, sets live, et un final que la maison garde secret.</p>
+        <div class="carte-pied">
+          <span>S'inscrire</span>
+          <span>15 000 F</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/pre-ouverture-tapis-rouge.webp" alt="Le tapis rouge de la nuit d'ouverture">
+        <span class="date">31 Oct · passé</span>
+        <span class="categorie">Special</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Le lieu entier</span><span>Samedi</span></div>
+        <h3 class="display">Nuit d'ouverture.</h3>
+        <p>Le porche s'est ouvert sur la file et le tapis rouge. Trois heures de queue, une seule photo par convive.</p>
+        <div class="carte-pied">
+          <span>Le récit</span>
+          <span>Rétrospective</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="carte">
+      <div class="carte-photo">
+        <img src="/images/soiree-cocktail-terrasse.webp" alt="Les cocktails servis sur la terrasse">
+        <span class="date">07 Nov · passé</span>
+        <span class="categorie">Sunset</span>
+      </div>
+      <div class="carte-body">
+        <div class="titre-ligne"><span>Les Terrasses</span><span>Vendredi</span></div>
+        <h3 class="display">Le couchant du vendredi.</h3>
+        <p>La première grande soirée des terrasses : cocktails au couchant, pizzas du four, une mer couleur jusqu'à 20 h.</p>
+        <div class="carte-pied">
+          <span>Le récit</span>
+          <span>Rétrospective</span>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <div class="plus">
+    <a class="btn btn--ghost" href="#">Voir plus de soirées</a>
+  </div>
+
+  <footer class="bas">
+    <p class="eyebrow" style="color: var(--neon-clair);">NUBI · Cotonou</p>
+    <h2 class="display">Prenez <span>place.</span></h2>
+    <p>Une soirée se réserve depuis la fiche de chacune ; la table, elle, se réserve depuis le parcours de réservation.</p>
+    <a class="btn" href="#">Réserver une table</a>
+  </footer>
+</body>
+</html>

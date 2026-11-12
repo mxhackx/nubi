@@ -358,6 +358,14 @@ export async function sendContactMessage(input: {
   return apiPost("/api/contact", input);
 }
 
+/* --- Newsletter --- */
+
+export async function subscribeNewsletter(
+  email: string
+): Promise<{ message: string }> {
+  return apiPost("/api/newsletter", { email });
+}
+
 /* --- Inscriptions aux événements --- */
 
 /* La route garde elle-même la règle du « certains événements »

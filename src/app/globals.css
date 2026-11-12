@@ -3408,8 +3408,8 @@ select:focus-visible {
    première venue. Quatre battements, dans le même ordre à chaque fois :
 
      0,1 s        `NUBI` arrive, d'invisible à présent — 1,15 s ;
-     0,25 s       il se pose : les lettres se resserrent de 0,34 em à 0,2 em
-                  et le flou de 6 px se leve — 1,2 s ;
+     0,25 s       il se pose : le tracé se réduit de 1,06 à 1 et le flou de
+                  6 px se lève — 1,2 s ;
      0,85 s       la ligne « Bar & Restaurant » monte de 8 px sous le nom,
                   ses deux filets la tiennent à droite et à gauche — 0,8 s ;
      1,9 s        la scène entière s'efface en montant de 26 px, la toile
@@ -3530,17 +3530,18 @@ html[data-nubi-porche="1"] body {
   animation: nubi-porche-sortie 700ms var(--porche-ease) both;
 }
 
-.nubi-porche-nom {
-  /* ORDRE DU 2026-10-31 — « met le nubi de l'animation de l'accueil en
-     violet ». Le mot du seuil reprend le violet de la marque (#8b17d4),
-     celui du tube « NUBI BAR » : c'est le seul moment où le nom se montre
-     en entier, il peut porter la couleur du lieu. */
-  color: #000000; /* ordre du 2026-11-05 : le nom de l'ouverture passe du violet au noir */
-  line-height: 0.9;
-  font-size: clamp(4rem, 15vw, 10rem);
-  letter-spacing: 0.2em;
-  /* la dernière lettre doit rester centrée sous le nom */
-  margin-right: -0.2em;
+.nubi-porche-logo {
+  /* ORDRE DU 2026-11-12 — « sers-toi du logo plutôt et mets-le en marron,
+     comme ça ». Le tracé de `/logo.svg` remplace le mot composé : il est
+     posé en aplat par un masque, dans le bois de la marque, et non plus en
+     noir. Le SVG est noir à la source, d'où le masque plutôt qu'un filtre :
+     la couleur reste exacte, sans dérive. */
+  display: block;
+  width: clamp(12rem, 46vw, 30rem);
+  aspect-ratio: 336 / 146;
+  background-color: var(--nubi-porche-marque, #a57a5c);
+  -webkit-mask: url(/logo.svg) center / contain no-repeat;
+  mask: url(/logo.svg) center / contain no-repeat;
   animation:
     nubi-porche-nom 1150ms var(--porche-ease) 100ms both,
     nubi-porche-tenue 1200ms var(--porche-ease) 250ms both;
@@ -3554,7 +3555,7 @@ html[data-nubi-porche="1"] body {
   letter-spacing: 0.42em;
   text-transform: uppercase;
   font-weight: 500;
-  color: color-mix(in oklab, var(--nubi-encre) 66%, transparent);
+  color: var(--nubi-porche-marque, #a57a5c);
   animation: nubi-porche-ligne 800ms var(--porche-ease) 850ms both;
 }
 
@@ -3578,12 +3579,12 @@ html[data-nubi-porche="1"] body {
 
 @keyframes nubi-porche-tenue {
   from {
-    letter-spacing: 0.34em;
+    transform: scale(1.06);
     filter: blur(6px);
   }
 
   to {
-    letter-spacing: 0.2em;
+    transform: none;
     filter: blur(0);
   }
 }
@@ -4767,6 +4768,7 @@ svg.nubi-glyphe {
 .nubi-defile-zone:focus-within .nubi-defile { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .nubi-defile { animation: none; }
+  .nubi-defile-zone { overflow-x: auto; }
 }
 
 /* =========================================================
@@ -4826,4 +4828,77 @@ body:has(main.nubi-jour:not(.nubi-club)) header {
 @media (prefers-reduced-motion: reduce) {
   .nubi-rangee-piste { animation: none; }
   .nubi-rangee { overflow-x: auto; }
+}
+
+/* =========================================================
+   LE JOURNAL AU BOIS — 2026-11-12
+
+   ORDRE DU 2026-11-12 — « pour la page blog j'aimerais que tu te serves
+   de marron et de beige sur toute la page donc pas de violet », puis
+   « mets la page blog en full white ».
+
+   L'agenda était le dernier royaume du ciel : sa portée rendait les
+   survols, les liens faibles et l'accent de jour au bleu. Le journal
+   garde donc le cuivre de la marque — le même brun que `/carte` — mais
+   sur un fond blanc : l'écriture reste au bois, la page respire au
+   papier. La une garde sa nuit de photographie ; la rétrospective, elle,
+   se lit désormais sur le même blanc que le fil. Aucune nuance de violet
+   ne descend plus dans la portée.
+========================================================= */
+.nubi-agenda.nubi-journal {
+  --nubi-bleu: #8f5530;
+  --nubi-or: #8f5530;
+  --nubi-plaque: #6b3f27;
+  --nubi-lumiere: #8f5530;
+  --nubi-dehors: #8f5530;
+  --nubi-dehors-nu: #6b3f27;
+  --nubi-table: #8f5530;
+  --nubi-table-nu: #6b3f27;
+  --nubi-halo: #b07a55;
+  --nubi-metal: #8f5530;
+  --nubi-vert: #6b3f27;
+  --nubi-vert-profond: #2a1710;
+  --nubi-ciel-clair: #b07a55;
+  --nubi-ciel-profond: #8f5530;
+  --nubi-argent-clair: #e8d8c8;
+  --nubi-argent-profond: #8f5530;
+}
+
+/* La une : le bois profond de la photographie, écrit en beige clair. */
+.nubi-journal .nubi-nuit {
+  --nubi-bleu: #d9b896;
+  --nubi-or: #d9b896;
+  --nubi-plaque: #b07a55;
+  --nubi-lumiere: #c9a68a;
+  --nubi-dehors: #c9a68a;
+  --nubi-dehors-nu: #d9b896;
+  --nubi-table: #b07a55;
+  --nubi-table-nu: #d9b896;
+  --nubi-halo: #b07a55;
+  --nubi-metal: #c9a68a;
+  --nubi-ciel-clair: #c9a68a;
+  --nubi-ciel-profond: #b07a55;
+}
+
+/* Les titres posés sur la nuit portent `text-ivoire` : la règle de jour
+   leur rendait l'accent d'écriture sombre. Dans le journal, ils gardent
+   l'accent clair de la surface qui les porte. */
+.nubi-journal .nubi-nuit :is([class~="text-ivoire"], [class~="text-blanc"]) {
+  --nubi-bleu: #d9b896;
+  --nubi-or: #d9b896;
+  --nubi-plaque: #b07a55;
+  --nubi-lumiere: #c9a68a;
+  --nubi-dehors: #c9a68a;
+  --nubi-dehors-nu: #d9b896;
+  --nubi-table: #b07a55;
+  --nubi-table-nu: #d9b896;
+  --nubi-ecriture-accent: #f4ece3;
+}
+
+/* Le fil de jour du journal écrit au bois : les titres quittent l'encre
+   noire pour le brun de la carte, sur le blanc. La une garde son beige
+   clair, par la portée `.nubi-nuit` ci-dessus. */
+.nubi-journal .nubi-fil-jour h2,
+.nubi-journal .nubi-fil-jour h3 {
+  color: #3b2117;
 }

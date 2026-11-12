@@ -202,6 +202,12 @@ export default function TerrassePage() {
         lead="Des tables face à l'eau, à Togbin. On s'installe au coucher du soleil, on reste jusqu'à la nuit."
         image={NUBI_IMAGES.terrasseVueJour}
         alt="Les terrasses du NUBI, tables dressées face au ciel"
+        diaporama={[
+          NUBI_IMAGES.terrasseVueJour,
+          NUBI_IMAGES.terrasseCabanesAlignees,
+          NUBI_IMAGES.terrasseChaisesColoriees,
+          NUBI_IMAGES.terrasseVueMer,
+        ]}
         principale={{ label: "Réserver une table", href: "/book" }}
         secondaire={{ label: "Voir la carte", href: "#carte" }}
         note="Du mardi au dimanche, dès 18:00"

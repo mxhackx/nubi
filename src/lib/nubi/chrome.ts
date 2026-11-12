@@ -180,6 +180,12 @@ const PORTEES_SUR_FRONTON: Record<string, string> = {
   "/galerie": "nubi-nuit text-ivoire",
   /* Style de l'accueil (2026-11-05) : ces pages ouvrent aussi sur une photo. */
   "/carte": "nubi-nuit text-ivoire",
+  /* `/contact` revient ici le 2026-11-10 avec son fronton : la photographie
+     de l'entrée de nuit (`entreeSoiree`), celle-là même qui avait été mesurée
+     à 0,001 sur les trois zones du bandeau. La page avait perdu son hero le
+     2026-11-05 ; elle le reprend, et le chrome se fond de nouveau dans la
+     photo. */
+  "/contact": "nubi-nuit text-ivoire",
   "/terrasse": "nubi-nuit text-ivoire",
   /* `/carte` est entrée ici le 2026-10-28, avec sa photographie neuve : la
      tablée rendue dans sa partie haute ouvre le cadre sur le noir de la salle

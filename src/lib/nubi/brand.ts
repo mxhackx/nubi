@@ -41,7 +41,7 @@ export const CONTACT = {
 /* Le site ne montre qu'une sélection : la carte complète, avec toutes ses
    références, se lit sur le site du bar. Le lien se parcourt dans l'onglet
    actuel — le visiteur revient en arrière, il ne perd pas la page. */
-export const FULL_MENU_URL = "https://nubibar.com";
+export const FULL_MENU_URL = "/menu";
 
 /* LA SEMAINE, UNE SEULE FOIS (2026-11-05). L'affichage des horaires (`HOURS`)
    et le statut « ouvert ce soir » de l'accueil se calculent tous deux d'ici :

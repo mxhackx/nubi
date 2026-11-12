@@ -653,9 +653,9 @@ export default function BookPage() {
                       className={[
  "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
-                          ? "border-encre/40 bg-encre/15 text-encre"
-                          : "border-encre/10 bg-perle text-encre/60",
-                        current ? "ring-4 ring-or/10" : "",
+                          ? "border-[#8f5530] bg-[#8f5530] text-[#f7efe6]"
+                          : "border-[#8f5530]/25 bg-[#f4ece3] text-[#6b3f27]/70",
+                        current ? "ring-4 ring-[#8f5530]/15" : "",
                       ].join(" ")}
                     >
                       {rangDe(step) > rang ? (
@@ -668,7 +668,7 @@ export default function BookPage() {
                     <span
                       className={[
  "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
-                        active ? "text-ivoire/70" : "text-ivoire/60",
+                        active ? "text-[#6b3f27]" : "text-[#6b3f27]/55",
                       ].join(" ")}
                     >
                       {item.label}
@@ -679,7 +679,7 @@ export default function BookPage() {
                     <div
                       className={[
  "mx-2 h-px flex-1 transition-colors duration-500",
-                        rangDe(step) > rang ? "bg-or" : "bg-ivoire/10",
+                        rangDe(step) > rang ? "bg-[#8f5530]" : "bg-[#8f5530]/20",
                       ].join(" ")}
                     />
                   )}

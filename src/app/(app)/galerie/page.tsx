@@ -137,27 +137,56 @@ const PHOTOS: Photo[] = (() => {
    montre plus que des images, et le compte du fronton reste le leur. */
 const PAS = 60;
 
-/* LES RANGÉES QUI GLISSENT — 2026-11-08, d'après la capture fournie :
-   chaque rangée a une hauteur fixe et des photos de largeurs différentes
-   (paysage, portrait, carré), serrées, qui dépassent l'écran des deux côtés ;
-   quand on défile, la rangée glisse sur l'horizontale, dans un sens, puis
-   dans l'autre à la rangée suivante. Les proportions sont données d'avance
-   (et non lues sur l'image) pour que rien ne bouge au chargement. */
-const PAR_RANGEE = 4;
-const PROPORTIONS = [4 / 3, 3 / 4, 1, 16 / 10, 4 / 5, 3 / 2, 1, 5 / 4] as const;
+/* LES PLANCHES — 2026-11-10, « trouve un autre moyen de designer la page de
+   la galerie ». Plus de rangées qui défilent : le fil se lit comme les
+   planches d'un magazine. Quatre mises en page se répètent, chacune sur une
+   grille de douze colonnes et à pleine largeur :
+     A — une grande photo à gauche, deux petites empilées à droite ;
+     B — trois portraits égaux ;
+     C — le miroir de A, la grande photo à droite ;
+     D — un panoramique et un carré.
+   Les cadres se touchent presque (12 px), c'est le blanc entre eux qui
+   dessine la planche. Les hauteurs sont fixées par la grille : rien ne bouge
+   au chargement des images. */
+type Cadre = string;
+type ModelePlanche = { grille: string; cadres: Cadre[] };
 
-function Rangee({
-  sens,
-  duree,
-  children,
-}: {
-  sens: 1 | -1;
-  duree: number;
-  /* Appelée deux fois : la rangée est écrite en double pour que la boucle
-     n'ait pas de couture. Le second jeu est muet pour les lecteurs d'écran. */
-  children: (doublon: boolean) => ReactNode;
-}) {
-  const cadre = useRef<HTMLDivElement>(null);
+const MODELES: readonly ModelePlanche[] = [
+  {
+    grille: "md:auto-rows-[min(24vw,340px)]",
+    cadres: [
+      "col-span-2 aspect-[4/3] md:col-span-7 md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto",
+      "aspect-square md:col-span-5 md:col-start-8 md:row-start-1 md:aspect-auto",
+      "aspect-square md:col-span-5 md:col-start-8 md:row-start-2 md:aspect-auto",
+    ],
+  },
+  {
+    grille: "md:auto-rows-[min(31vw,440px)]",
+    cadres: [
+      "aspect-[3/4] md:col-span-4 md:aspect-auto",
+      "aspect-[3/4] md:col-span-4 md:aspect-auto",
+      "col-span-2 aspect-[16/10] md:col-span-4 md:aspect-auto",
+    ],
+  },
+  {
+    grille: "md:auto-rows-[min(24vw,340px)]",
+    cadres: [
+      "col-span-2 aspect-[4/3] md:col-span-7 md:col-start-6 md:row-span-2 md:row-start-1 md:aspect-auto",
+      "aspect-square md:col-span-5 md:col-start-1 md:row-start-1 md:aspect-auto",
+      "aspect-square md:col-span-5 md:col-start-1 md:row-start-2 md:aspect-auto",
+    ],
+  },
+  {
+    grille: "md:auto-rows-[min(28vw,400px)]",
+    cadres: [
+      "col-span-2 aspect-[16/10] md:col-span-8 md:aspect-auto",
+      "col-span-2 aspect-[16/9] md:col-span-4 md:aspect-auto",
+    ],
+  },
+];
+
+function Planche({ modele, children }: { modele: ModelePlanche; children: ReactNode }) {
+  const cadre = useRef<HTMLUListElement>(null);
   const [vue, setVue] = useState(false);
 
   useEffect(() => {
@@ -174,24 +203,20 @@ function Rangee({
           obs.disconnect();
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0.08 },
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
   return (
-    <div ref={cadre} data-vue={vue} className="group/rangee nubi-rangee overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
-      <div
-        className={`nubi-rangee-piste flex w-max will-change-transform ${sens === 1 ? "" : "nubi-rangee-retour"}`}
-        style={{ ["--duree" as string]: `${duree}s` }}
-      >
-        <ul className="flex shrink-0 gap-2 pr-2 md:gap-3 md:pr-3">{children(false)}</ul>
-        <ul aria-hidden="true" className="flex shrink-0 gap-2 pr-2 md:gap-3 md:pr-3">
-          {children(true)}
-        </ul>
-      </div>
-    </div>
+    <ul
+      ref={cadre}
+      data-vue={vue}
+      className={`group/planche grid grid-cols-2 gap-2 md:grid-cols-12 md:gap-3 ${modele.grille}`}
+    >
+      {children}
+    </ul>
   );
 }
 
@@ -247,18 +272,23 @@ export default function GaleriePage() {
   const montrees = photos.slice(0, visibles);
   const courante = ouverte !== null ? montrees[ouverte] : null;
 
-  /* Les entrées de la planche — la vidéo d'abord — découpées en
-     rangées de PAR_RANGEE. `index` est le rang dans `montrees`, celui que la
+  /* Les entrées — la vidéo d'abord — découpées en planches selon les
+     modèles ci-dessus. `index` est le rang dans `montrees`, celui que la
      visionneuse attend. */
-  const rangees = useMemo(() => {
+  const planches = useMemo(() => {
     type Entree =
-      | { type: "video"; rang: number }
-      | { type: "photo"; rang: number; photo: Photo; index: number };
+      | { type: "video" }
+      | { type: "photo"; photo: Photo; index: number };
     const entrees: Entree[] = [];
-    if (NUBI_VIDEO_HERO) entrees.push({ type: "video", rang: 0 });
-    montrees.forEach((photo, index) => entrees.push({ type: "photo", rang: entrees.length, photo, index }));
-    const lots: Entree[][] = [];
-    for (let i = 0; i < entrees.length; i += PAR_RANGEE) lots.push(entrees.slice(i, i + PAR_RANGEE));
+    if (NUBI_VIDEO_HERO) entrees.push({ type: "video" });
+    montrees.forEach((photo, index) => entrees.push({ type: "photo", photo, index }));
+    const lots: { modele: ModelePlanche; entrees: Entree[] }[] = [];
+    let i = 0;
+    for (let n = 0; i < entrees.length; n += 1) {
+      const modele = MODELES[n % MODELES.length];
+      lots.push({ modele, entrees: entrees.slice(i, i + modele.cadres.length) });
+      i += modele.cadres.length;
+    }
     return lots;
   }, [montrees]);
 
@@ -323,83 +353,59 @@ export default function GaleriePage() {
           </h2>
         </div>
 
-        {/* LES RANGÉES */}
-        <div className="mt-12 flex flex-col gap-10 md:mt-16 md:gap-14">
-          {rangees.map((rangee, r) => {
-            const haute = r % 2 === 0;
-            return (
-              <Rangee key={r} sens={haute ? 1 : -1} duree={80 + (r % 3) * 14}>
-                {(doublon) =>
-                  rangee.map((entree) => {
-                    const proportion = PROPORTIONS[(entree.rang * 3 + r) % PROPORTIONS.length];
-                    const hauteur = haute ? "h-[42vh] md:h-[50vh]" : "h-[30vh] md:h-[36vh]";
-                    const apparition =
-                      "transition-[opacity,transform] duration-700 ease-out opacity-0 translate-y-6 group-data-[vue=true]/rangee:opacity-100 group-data-[vue=true]/rangee:translate-y-0 motion-reduce:opacity-100 motion-reduce:translate-y-0";
-                    const numero = String(entree.rang + 1).padStart(2, "0");
-                    if (entree.type === "video") {
-                      return (
-                        <li key={doublon ? "video-bis" : "video"} className={`shrink-0 ${apparition}`}>
-                          <div className={`relative overflow-hidden bg-black ${hauteur}`} style={{ aspectRatio: 3 / 4 }}>
-                            <video
-                              className="absolute inset-0 h-full w-full object-cover"
-                              poster={NUBI_IMAGES.nuitCouplesFaceFacade}
-                              muted
-                              autoPlay
-                              loop
-                              playsInline
-                              aria-label="Une soirée au NUBI, en vidéo"
-                              disablePictureInPicture
-                            >
-                              <source src={NUBI_VIDEO_HERO ?? undefined} type="video/mp4" />
-                            </video>
-                            <span className="absolute right-3 top-3 text-white drop-shadow" aria-hidden="true">
-                              <Play size={18} fill="currentColor" />
-                            </span>
-                          </div>
-                          <p className="mt-3 flex gap-3 text-[11px] uppercase tracking-[0.2em]" style={{ color: BRUN }}>
-                            <span>{numero}</span>
-                            <span style={{ color: ENCRE }}>En mouvement</span>
-                          </p>
-                        </li>
-                      );
-                    }
-                    return (
-                      <li
-                        key={doublon ? `${entree.photo.src}-bis` : entree.photo.src}
-                        className={`group shrink-0 ${apparition}`}
-                        style={{ transitionDelay: `${(entree.rang % PAR_RANGEE) * 90}ms` }}
+        {/* LES PLANCHES */}
+        <div className="mt-12 flex flex-col gap-2 px-2 md:mt-16 md:gap-3 md:px-3">
+          {planches.map((planche, p) => (
+            <Planche key={p} modele={planche.modele}>
+              {planche.entrees.map((entree, k) => {
+                const classe = planche.modele.cadres[k];
+                const apparition =
+                  "transition-[opacity,transform] duration-700 ease-out opacity-0 translate-y-6 group-data-[vue=true]/planche:opacity-100 group-data-[vue=true]/planche:translate-y-0 motion-reduce:opacity-100 motion-reduce:translate-y-0";
+                if (entree.type === "video") {
+                  return (
+                    <li key="video" className={`relative overflow-hidden bg-black ${classe} ${apparition}`}>
+                      <video
+                        className="absolute inset-0 h-full w-full object-cover"
+                        poster={NUBI_IMAGES.nuitCouplesFaceFacade}
+                        muted
+                        autoPlay
+                        loop
+                        playsInline
+                        aria-label="Une soirée au NUBI, en vidéo"
+                        disablePictureInPicture
                       >
-                        <button
-                          type="button"
-                          tabIndex={doublon ? -1 : 0}
-                          onClick={() => setOuverte(entree.index)}
-                          aria-label={`Ouvrir : ${entree.photo.legende}`}
-                          className={`relative block overflow-hidden bg-black/5 ${hauteur}`}
-                          style={{ aspectRatio: proportion }}
-                        >
-                          <img
-                            src={entree.photo.src}
-                            alt={entree.photo.legende}
-                            loading="lazy"
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                          />
-                        </button>
-                        <p
-                          className="mt-3 flex gap-3 border-t pt-3 text-[11px] uppercase tracking-[0.2em]"
-                          style={{ borderColor: `${BRUN}40`, color: BRUN, maxWidth: "100%" }}
-                        >
-                          <span>{numero}</span>
-                          <span className="truncate" style={{ color: ENCRE }}>
-                            {entree.photo.legende}
-                          </span>
-                        </p>
-                      </li>
-                    );
-                  })
+                        <source src={NUBI_VIDEO_HERO ?? undefined} type="video/mp4" />
+                      </video>
+                      <span className="absolute right-3 top-3 text-white drop-shadow" aria-hidden="true">
+                        <Play size={18} fill="currentColor" />
+                      </span>
+                    </li>
+                  );
                 }
-              </Rangee>
-            );
-          })}
+                return (
+                  <li
+                    key={entree.photo.src}
+                    className={`group relative overflow-hidden bg-black/5 ${classe} ${apparition}`}
+                    style={{ transitionDelay: `${k * 90}ms` }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOuverte(entree.index)}
+                      aria-label={`Ouvrir : ${entree.photo.legende}`}
+                      className="absolute inset-0 block h-full w-full"
+                    >
+                      <img
+                        src={entree.photo.src}
+                        alt={entree.photo.legende}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </Planche>
+          ))}
         </div>
 
         {photos.length > montrees.length && (

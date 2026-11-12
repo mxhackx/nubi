@@ -90,6 +90,14 @@ const PAGES = {
     image: "/images/bar-lecture-menu-neon.webp",
     imageAlt: "La carte lue au comptoir, sous un néon violet",
   },
+  menu: {
+    path: "/menu",
+    title: "Le menu complet",
+    description:
+      "Toute la carte du NUBI avec les prix : cocktails, vins, spiritueux, tapas, grillades, burgers, pizzas et desserts.",
+    image: "/images/bar-lecture-menu-neon.webp",
+    imageAlt: "La carte lue au comptoir, sous un néon violet",
+  },
   blog: {
     path: "/blog",
     title: "À la une",

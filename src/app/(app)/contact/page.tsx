@@ -1,17 +1,18 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import { CONTACT } from "@/lib/nubi/brand";
 import { sendContactMessage } from "@/lib/nubi/api";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
+import { PageHero } from "../components/nubi-ui";
 
 /* =========================================================
-   CONTACT — simple, sans photo (2026-11-05)
-   Un accueil et les coordonnées à gauche, le formulaire dans un cadre à
-   droite. Versions précédentes : `page.tsx.avant-minimaliste-05-11`,
-   `page.tsx.avant-adouci-05-11`.
+   CONTACT
+   Un fronton comme les autres pages, puis les coordonnées et le
+   formulaire côte à côte sur le fond clair de la maison.
 ========================================================= */
 
 interface Form {
@@ -22,9 +23,20 @@ interface Form {
 }
 
 const VIDE: Form = { name: "", telephone: "", email: "", message: "" };
-const CHAMP = "nubi-saisie w-full px-4 py-3";
-const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-encre/60";
+const CHAMP = "nubi-saisie w-full px-4 py-3.5";
+const LIBELLE = "mb-2 block text-[12px] uppercase tracking-[0.2em] text-encre/70";
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
+const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`;
+
+/* Les filets de saisie de la maison sont tenus à 26 % de l'accent, ce qui
+   les efface sur la carte blanche du formulaire. Ici ils montent à 45 % au
+   repos et 70 % sous la main — sans peindre les champs (loi du 2026-10-18 :
+   une saisie se reconnaît à son filet). Les deux variables sont lues par
+   `.nubi-saisie` comme par `.phone-field`, un seul réglage suffit donc. */
+const FILETS = {
+  "--nubi-filet-saisie": "45%",
+  "--nubi-filet-survol": "70%",
+} as CSSProperties;
 
 const COORDONNEES = [
   { label: "Adresse", value: `${CONTACT.address.street}, ${CONTACT.address.district} · ${CONTACT.address.city}`, href: mapsHref, lien: "Itinéraire", newTab: true },
@@ -61,22 +73,44 @@ export default function ContactPage() {
 
   return (
     <main className="nubi-jour min-h-screen bg-blanc text-encre">
-      {/* ADOUCIE LE 2026-11-05 — « la page de contact est simple mais c'est
-          brusque ». Le titre commençait à 56 px du haut, sous un bandeau fixe
-          de 88 : il arrivait collé au chrome, puis une rangée de liens en
-          capitales et le formulaire s'enchaînaient sans respirer. La page
-          reste sans photo, mais elle prend la réserve du bandeau, s'ouvre en
-          deux colonnes, détaille les coordonnées et se pose en fondu.
-          Version précédente : `page.tsx.avant-adouci-05-11`. */}
-      <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 pb-24 pt-[152px] md:px-12 md:pb-32 md:pt-[184px] lg:grid-cols-12 lg:gap-20">
+      {/* LE FRONTON — 2026-11-10 : la page s'ouvre comme les autres sur la
+          photographie de l'entrée du lieu (« passez nous voir »), le titre
+          centré dessus et les deux gestes du contact dans le même cadre :
+          écrire, ou venir. Le chrome se fond dans la photo (`/contact` est
+          entré dans `PORTEES_SUR_FRONTON`) ; la mesure de nuit qui l'y
+          autorise est celle de `chrome.ts`, tenue à 0,001 sur ses trois
+          zones de lecture. La page perd sa réserve haute (`pt-[152px]`) :
+          c'est le fronton qui occupe désormais le dessus. */}
+      <PageHero
+        image={NUBI_IMAGES.entreeSoiree}
+        alt="L'entrée du NUBI à la nuit tombée, ouverte sur la rue"
+        eyebrow="Contact"
+        title="Parlons"
+        accent="ensemble."
+        lead="Une table à réserver, une soirée à préparer ou simplement une question : écrivez-nous, ou passez nous voir à Togbin. L'équipe vous répond sous 24 h."
+        cta="Nous écrire"
+        ctaHref="#formulaire"
+        cta2="Itinéraire"
+        cta2Href={mapsHref}
+        cta2NewTab
+        texte="haut"
+        footer={
+          <>
+            <span>{CONTACT.address.full}</span>
+            <span className="hidden md:block">{CONTACT.phoneDisplay}</span>
+          </>
+        }
+      />
+
+      <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-20">
         <div className="nubi-douceur lg:col-span-5">
-          <p className="text-[13px] uppercase tracking-[0.3em] text-or">Contact</p>
-          <h1 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
-            Parlons <span className="text-or">ensemble.</span>
-          </h1>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-or">Nous joindre</p>
+          <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
+            Choisissez <span className="text-or">votre porte.</span>
+          </h2>
           <p className="mt-6 max-w-md leading-8 text-encre/70">
-            Une table à réserver, une soirée à préparer ou simplement une question : écrivez-nous sur
-            WhatsApp ou par email, ou passez nous voir à Togbin. L&apos;équipe vous répond sous 24 h.
+            De vive voix, sur WhatsApp ou par email : votre message arrive à l&apos;équipe, qui
+            repart vers vous sur le même canal.
           </p>
 
           <ul className="mt-12 border-t border-black/10">
@@ -103,8 +137,11 @@ export default function ContactPage() {
           </ul>
         </div>
 
-        <div className="nubi-douceur nubi-douceur-2 lg:col-span-7">
-          <div className="border border-black/10 p-6 md:p-10">
+        <div id="formulaire" className="nubi-douceur nubi-douceur-2 scroll-mt-24 lg:col-span-7">
+          <div
+            className="border border-black/10 bg-white p-6 shadow-[0_28px_70px_-50px_rgb(10_8_16/0.45)] md:p-10"
+            style={FILETS}
+          >
             {envoye ? (
               <div role="status" className="py-10 text-center">
                 <p className="text-[13px] uppercase tracking-[0.3em] text-or">Message reçu</p>
@@ -197,6 +234,38 @@ export default function ContactPage() {
               </form>
             )}
           </div>
+        </div>
+
+        {/* LA CARTE — sous les deux colonnes : le formulaire et le bloc de
+            texte qui l'accompagne finissent ensemble, et l'adresse se lit en
+            situation sur toute la largeur. Le pied de la carte garde la porte
+            « Itinéraire ». */}
+        <div className="overflow-hidden border border-black/10 bg-white lg:col-span-12">
+          <iframe
+            title="Le NUBI sur Google Maps"
+            src={mapsEmbed}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="block h-[300px] w-full border-0 md:h-[380px]"
+          />
+          <a
+            href={mapsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center justify-between gap-6 border-t border-black/10 px-5 py-4"
+          >
+            <span className="min-w-0">
+              <span className="block text-[12px] uppercase tracking-[0.2em] text-encre/55">Adresse</span>
+              <span className="mt-1 block break-words text-encre transition-colors group-hover:text-or">
+                {CONTACT.address.full}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-encre/60 transition-colors group-hover:text-or">
+              Itinéraire
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
         </div>
       </div>
     </main>
