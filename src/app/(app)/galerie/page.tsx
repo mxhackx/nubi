@@ -66,6 +66,56 @@ const ECARTES = new Set([
   "nubi-nuit-illumine-1",
 ]);
 
+/* CE QUI N'ENTRE PAS DANS LA GALERIE — 2026-11-13, « on va éviter de mettre
+   les photos utilisées pour les événements, le design du site et les plats
+   dans la galerie ». Trois familles de fichiers restent ailleurs :
+     · les plats, les plateaux et les cocktails de la carte (`plat-`,
+       `plateau-`, `cocktail-`) ;
+     · les photos des rendez-vous et des privatisations (`evenement-`,
+       `soiree-`, `privatisation-`, `pre-ouverture-`, `hero-`) ;
+     · les photos que les pages du site emploient déjà (héros, fonds,
+       vignettes) : la liste ci-dessous, relevée dans le code le 2026-11-13.
+   La galerie montre donc ce que rien d'autre n'utilise, plus ce que l'équipe
+   téléverse depuis l'administration. Une photo qui servirait à une page
+   plus tard doit être ajoutée à cette liste. */
+const PREFIXES_HORS_GALERIE = /^(plat-|plateau-|cocktail-|evenement-|soiree-|privatisation-|pre-ouverture-|hero-)/;
+
+const UTILISEES_AILLEURS = new Set([
+  "bar-ambiance-rosees",
+  "bar-cocktails-neon",
+  "bar-lecture-menu-neon",
+  "bar-neon-comptoir",
+  "bar-neon-violet",
+  "facade-nuit-2",
+  "facade-nuit-large",
+  "nubi-entree-soiree",
+  "nubi-exterieur-soiree",
+  "nuit-couples-face-facade",
+  "nuit-duo-sur-piste",
+  "nuit-facade-danseurs",
+  "nuit-piste-foule",
+  "nuit-table-convives",
+  "nuit-terrasse-tables",
+  "salle-lumiere-bleue",
+  "salle-neon-escaliers",
+  "table-couple-eclate",
+  "table-partage-trois-ages",
+  "table-partage-nuit",
+  "table-robe-noire-cocktail",
+  "table-toasts-pergola",
+  "terrasse-cabanes-alignees",
+  "terrasse-chaises-coloriees",
+  "terrasse-pizza-weekend",
+  "terrasse-pizza-weekend-3",
+  "terrasse-vue-jour",
+  "terrasse-vue-mer",
+  "venir-robe-satin-terrasse",
+]);
+
+function horsGalerie(slug: string) {
+  return PREFIXES_HORS_GALERIE.test(slug) || UTILISEES_AILLEURS.has(slug) || ECARTES.has(slug);
+}
+
 function familleDe(slug: string): Famille {
   if (slug.startsWith("cocktail-")) return "cocktails";
   if (slug.startsWith("plat-") || slug.startsWith("plateau-") || slug.startsWith("evenement-") || slug.startsWith("table-partage")) return "table";
@@ -112,7 +162,7 @@ const PHOTOS: Photo[] = (() => {
     if (!src.startsWith("/images/") || vues.has(src)) continue;
     vues.add(src);
     const slug = src.replace(/^\/images\//, "").replace(/\.[a-z]+$/, "");
-    if (ECARTES.has(slug)) continue;
+    if (horsGalerie(slug)) continue;
     const famille = familleDe(slug);
     parFamille[famille].push({ src, slug, famille, legende: legendeDe(slug, famille) });
   }
@@ -254,6 +304,7 @@ export default function GaleriePage() {
       for (const image of album.images ?? []) {
         const src = image.media?.url ?? "";
         if (!src || dejaLa.has(src)) continue;
+        if (src.startsWith("/images/") && horsGalerie(src.replace(/^\/images\//, "").replace(/\.[a-z]+$/, ""))) continue;
         dejaLa.add(src);
         venues.push({
           src,
@@ -317,8 +368,8 @@ export default function GaleriePage() {
           photo de la piste devant la façade, le titre centré en haut comme
           sur `/blog` et `/carte`, et le compte des photos au pied. */}
       <PageHero
-        image={NUBI_IMAGES.nuitFacadeDanseurs}
-        alt="Des danseurs devant la façade illuminée du NUBI, un soir de fête"
+        image={NUBI_IMAGES.tablePartageNuit}
+        alt="Deux cocktails et deux fourchettes qui se croisent au-dessus de la table ronde du NUBI"
         eyebrow="La galerie"
         title="Le lieu"
         accent="en images."

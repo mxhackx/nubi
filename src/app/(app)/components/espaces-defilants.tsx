@@ -72,7 +72,7 @@ export function EspacesDefilants({ espaces }: { espaces: Espace[] }) {
           />
         </AnimatePresence>
 
-        <div className="absolute inset-0 bg-gradient-to-t from-noir/90 via-noir/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent" />
 
         {/* 2026-11-04 — les onglets nommés sous le cadre sont retirés ; deux
             flèches en verre gardent la main sur le défilement. */}

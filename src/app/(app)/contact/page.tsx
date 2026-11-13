@@ -42,6 +42,7 @@ const COORDONNEES = [
   { label: "Adresse", value: `${CONTACT.address.street}, ${CONTACT.address.district} · ${CONTACT.address.city}`, href: mapsHref, lien: "Itinéraire", newTab: true },
   { label: "WhatsApp", value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, lien: "Écrire", newTab: true },
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, lien: "Écrire" },
+  { label: "Instagram", value: "@nubi.cotonou", href: CONTACT.instagram, lien: "Suivre", newTab: true },
 ];
 
 export default function ContactPage() {

@@ -154,41 +154,45 @@ export default function InscriptionEvenementsPage() {
           le tiers haut du fichier — tient l'écriture sans voile ajouté. */}
       <section
         data-nubi-chrome="fronton"
-        className="nubi-nuit relative overflow-hidden text-ivoire"
+        className="nubi-nuit relative flex min-h-[68svh] items-end overflow-hidden bg-noir text-ivoire"
       >
         <img
-          src={NUBI_IMAGES.nuitTableConvives}
-          alt="Deux convives à une table de la terrasse, les fourchettes levées sous les lumières de nuit"
-          className="absolute inset-0 h-full w-full object-cover object-top"
+          src={fiche?.heroImage ?? NUBI_IMAGES.nuitTableConvives}
+          alt={fiche ? `L'image de « ${fiche.title} » au NUBI` : "Deux convives à une table de la terrasse, sous les lumières de nuit"}
+          className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
         />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-noir/60 via-noir/20 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-noir/45 to-transparent" />
 
-        {/* ORDRE DU 2026-10-30 — « mets les textes du hero centrés ». Le bloc
-            entre dans une colonne centrée sur l'axe du cadre, comme les heroes
-            de `/galerie` et `/carte` : surtitre, titre, phrase et porte l'un
-            sous l'autre, et non plus contre le bord gauche. */}
-        <div className="nubi-shell relative z-10 min-h-dvh pb-16 pt-[152px] md:pb-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow className="justify-center">Inscription</Eyebrow>
+        {/* 2026-11-13 — « revois le hero de la page d'inscription » : le titre
+            se lit à gauche, la soirée choisie en est la photo, et sa date est
+            dite d'emblée. Le bandeau ne prend plus l'écran entier : c'est un
+            formulaire, il doit apparaître sous le pli. */}
+        <div className="nubi-shell relative z-10 w-full pb-14 pt-[140px] md:pb-20">
+          <div className="max-w-2xl">
+            <Eyebrow>Inscription</Eyebrow>
 
-            <h1 className="mt-6 font-revolve text-[min(clamp(2.4rem,6vw,4.6rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
-              Posez
+            <h1 className="mt-5 font-revolve text-[min(clamp(2.6rem,6.5vw,5rem),var(--nubi-plainte))] leading-[0.95] tracking-[-0.03em]">
+              Rejoignez
               <br />
-              <span className="text-or">un nom.</span>
+              <span className="text-or">la soirée.</span>
             </h1>
 
-            <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-ivoire/70">
-              Les soirées qui tiennent une liste se rejoignent sur cette page.
-              Choisissez la vôtre, laissez un nom, un numéro et le nombre de
-              convives : l&apos;équipe rappelle pour confirmer.
+            {fiche ? (
+              <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] uppercase tracking-[0.22em] text-ivoire/85">
+                <span className="font-revolve text-2xl normal-case tracking-normal text-ivoire">{fiche.title}</span>
+                <span>{fiche.time ? `${fiche.date} · ${fiche.time}` : fiche.date}</span>
+              </p>
+            ) : null}
+
+            <p className="mt-5 max-w-md text-[15px] leading-7 text-ivoire/75">
+              Choisissez votre soirée, laissez un nom, un numéro et le nombre de convives :
+              l&apos;équipe vous rappelle pour confirmer.
             </p>
 
-            {/* « Tous les rendez-vous » devient une plaque : la page n'ouvrait
-                qu'un lien de texte sous sa phrase, et le visiteur qui ne veut
-                pas de liste ne voyait pas la sortie. La porte est centrée comme
-                le reste, et garde sa flèche de retour. */}
-            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-              <Cta href="/events" variant="pleine">Tous les rendez-vous</Cta>
-              <Cta href="/book" variant="outline">Réserver une table</Cta>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Cta href="#formulaire" variant="pleine">S&apos;inscrire</Cta>
+              <Cta href="/events" variant="outline">Tous les rendez-vous</Cta>
             </div>
           </div>
         </div>

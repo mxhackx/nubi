@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   fetchNews,
   type ApiNews,
@@ -182,68 +182,38 @@ function toEventItem(news: ApiNews): EventItem {
 /* -------------------------------------------------------------------------- */
 
 function UnesDuFronton({ events }: { events: EventItem[] }) {
-  const [rang, setRang] = useState(0);
-  const total = events.length;
-  const event = events[Math.min(rang, total - 1)];
-
-  function aller(index: number) {
-    setRang((index + total) % total);
-  }
-
-  const cadreFleche =
-    "grid h-10 w-10 place-items-center border border-[#3b2117]/25 bg-white text-[#3b2117] transition-colors hover:border-[#8f5530] hover:bg-[#f6efe8]";
+  /* 2026-11-13 — « il est préférable de mettre uniquement l'event à la une » :
+     le fronton ne montre plus que la une, sans bande de rendez-vous ni
+     flèches. Les autres rendez-vous se lisent dans « À venir », dessous. */
+  const event = events[0];
 
   return (
     <section
-      aria-roledescription="carousel"
       aria-label="À la une"
       data-nubi-chrome="fronton"
-      onKeyDown={(e) => {
-        if (e.key === "ArrowRight") aller(rang + 1);
-        if (e.key === "ArrowLeft") aller(rang - 1);
-      }}
       className="nubi-fronton-blanc nubi-nuit relative flex min-h-dvh flex-col overflow-hidden bg-[#120a06] text-[#f4ece3]"
     >
       <h1 className="sr-only">Les rendez-vous du NUBI</h1>
 
-      {/* LE FOND — ORDRE DU 2026-11-11 : « mettre le event en fond du header et
-          mettre le texte par dessus ». La photographie du rendez-vous tient
-          tout le cadre ; les autres affiches sont posées dessous et se
-          relaient en fondu quand on change de une. */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-        {events.map((item, index) =>
-          item.image ? (
-            <img
-              key={item.id}
-              src={item.image}
-              alt=""
-              loading={index === 0 ? "eager" : "lazy"}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
-                index === rang ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ) : null,
-        )}
-
-        {/* Le voile reste directionnel — il protège l'écriture à gauche — mais
-            il laisse respirer la photographie : plus de 95 % d'opacité, c'était
-            éteindre l'affiche. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#120a06]/80 via-[#1d0f09]/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#120a06]/85 via-[#120a06]/35 to-transparent" />
+        {event.image ? (
+          <img
+            src={event.image}
+            alt=""
+            loading="eager"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
+          />
+        ) : null}
+        {/* Voile léger : seulement du côté du texte, pour ne pas éteindre la photo. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#120a06]/40 via-transparent to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#120a06]/30 to-transparent" />
       </div>
 
-      {/* L'ÉCRITURE SUR L'IMAGE — la une, sa date, son récit et ses portes. */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-6 pb-12 pt-[120px] md:px-12 md:pb-16">
-        <div key={event.id} className="max-w-[760px] [animation:nubi-fondu_.5s_ease]">
-          <div className="flex items-center gap-4">
-            <Eyebrow tone="ivoire">
-              {["À la une", event.categoryLabel, event.placeLabel].filter(Boolean).join(" · ")}
-            </Eyebrow>
-
-            <span className="whitespace-nowrap text-[11px] tabular-nums tracking-[0.25em] text-[#e8d8c8]/55">
-              {String(rang + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-            </span>
-          </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-6 pb-16 pt-[140px] md:px-12 md:pb-20 md:pt-[160px]">
+        <div className="max-w-[760px]">
+          <Eyebrow tone="ivoire">
+            {["À la une", event.categoryLabel, event.placeLabel].filter(Boolean).join(" · ")}
+          </Eyebrow>
 
           <div className="mt-6 flex items-end gap-4 md:gap-6">
             <span className="font-revolve leading-[0.8] text-[#f4ece3]" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
@@ -260,92 +230,21 @@ function UnesDuFronton({ events }: { events: EventItem[] }) {
           </h2>
 
           {event.description ? (
-            <p className="mt-5 max-w-lg text-[15px] leading-7 text-[#e8d8c8]/80 md:text-base">
-              {event.description}
-            </p>
+            <p className="mt-5 max-w-lg text-[15px] leading-7 text-[#e8d8c8]/80 md:text-base">{event.description}</p>
           ) : null}
 
-          <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:flex-row">
             <Cta href={`/events/${event.slug}`} variant="pleine" size="lg" className="whitespace-nowrap">
               Voir l&apos;événement
             </Cta>
             {event.canRegister ? (
-              <Cta
-                href={`/events/inscription?soiree=${event.slug}`}
-                variant="outline"
-                size="lg"
-                className="whitespace-nowrap"
-              >
+              <Cta href={`/events/inscription?soiree=${event.slug}`} variant="outline" size="lg" className="whitespace-nowrap">
                 S&apos;inscrire
               </Cta>
             ) : null}
           </div>
         </div>
       </div>
-
-      {/* LES RENDEZ-VOUS QUI DÉFILENT — la bande sous l'image : chaque tuile
-          ramène sa une au premier plan. Elle se fait glisser au doigt et au
-          trackpad ; les flèches la commandent aussi. */}
-      {total > 1 ? (
-        <div className="relative z-20 border-t border-[#3b2117]/15 bg-white/95 backdrop-blur-sm">
-          <div className="mx-auto w-full max-w-[1400px] px-6 py-4 md:px-12 md:py-5">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#6b4a38]/80">
-                Les rendez-vous
-              </p>
-
-              <span className="flex gap-2">
-                <button type="button" aria-label="Rendez-vous précédent" onClick={() => aller(rang - 1)} className={cadreFleche}>
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button type="button" aria-label="Rendez-vous suivant" onClick={() => aller(rang + 1)} className={cadreFleche}>
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </span>
-            </div>
-
-            <ul className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {events.map((item, index) => (
-                <li key={item.id} className="shrink-0 snap-start">
-                  <button
-                    type="button"
-                    onClick={() => setRang(index)}
-                    aria-label={`Voir le rendez-vous ${index + 1} : ${item.title}`}
-                    aria-current={index === rang}
-                    className={`group flex w-[250px] items-center gap-3 border p-2 text-left transition-colors md:w-[300px] ${
-                      index === rang
-                        ? "border-[#8f5530]/70 bg-[#f6efe8]"
-                        : "border-[#3b2117]/15 hover:border-[#8f5530]/50"
-                    }`}
-                  >
-                    <span className="relative block h-14 w-20 shrink-0 overflow-hidden bg-[#f6efe8]">
-                      {item.image ? (
-                        <img
-                          src={item.image}
-                          alt=""
-                          loading="lazy"
-                          className={`h-full w-full object-cover transition-opacity duration-300 ${
-                            index === rang ? "opacity-100" : "opacity-65 group-hover:opacity-90"
-                          }`}
-                        />
-                      ) : null}
-                    </span>
-
-                    <span className="min-w-0">
-                      <span className="block text-[9px] uppercase tracking-[0.2em] text-[#8f5530]">
-                        {item.day} {item.monthLabel}
-                      </span>
-                      <span className="mt-1 line-clamp-2 block text-[11px] uppercase leading-4 tracking-[0.08em] text-[#2a1710]">
-                        {item.title}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -609,7 +508,7 @@ export default function EventsPage() {
       ? [featuredEvent]
       : []),
     ...prochains,
-  ].slice(0, 6);
+  ].slice(0, 1);
 
   const idsDesUnes = new Set(unes.map((event) => event.id));
 
@@ -725,7 +624,7 @@ export default function EventsPage() {
                 <div className="nubi-shell py-20 md:py-28">
                   <div className="mb-14 flex items-end justify-between gap-8">
                     <SectionHeading
-                      eyebrow="02 / Rétrospective"
+                      eyebrow="02 / Souvenirs"
                       title="Ce qui a été"
                       accent="vécu"
                     />
@@ -751,7 +650,7 @@ export default function EventsPage() {
                         }
                         className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
                       >
-                        Voir plus d&apos;événements passés
+                        Voir plus de souvenirs
 
                         <ArrowRight
                           size={15}

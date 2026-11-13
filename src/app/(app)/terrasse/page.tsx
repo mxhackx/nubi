@@ -58,7 +58,7 @@ import { SelectionProgressive } from "@/app/(app)/components/selection-progressi
    pastille de la première bande ne garde que le mot : les photographies
    des trois moments sont désormais dans la galerie, pas dans des cartes. */
 const moments = [
-  { heure: "18:00", title: "Le couchant", label: "L'apéritif face à l'eau" },
+  { heure: "18:00", title: "Le couchant", label: "L'apéritif sur la terrasse" },
   { heure: "19:00", title: "Le dîner", label: "La table dressée sous les cabanes" },
   { heure: "22:00", title: "La nuit", label: "Un dernier verre, la musique monte" },
 ];
@@ -199,7 +199,7 @@ export default function TerrassePage() {
         reperes={["Terrasse", `${CONTACT.address.district} · ${CONTACT.address.city}`]}
         title="Dehors,"
         accent="au couchant."
-        lead="Des tables face à l'eau, à Togbin. On s'installe au coucher du soleil, on reste jusqu'à la nuit."
+        lead="Des tables en plein air, à Togbin. On s'installe au coucher du soleil, on reste jusqu'à la nuit."
         image={NUBI_IMAGES.terrasseVueJour}
         alt="Les terrasses du NUBI, tables dressées face au ciel"
         diaporama={[
@@ -289,7 +289,7 @@ export default function TerrassePage() {
       <Bande id="lieu" eyebrow="05 / Accès" title="Le lieu" meta="20 min du centre">
         <Vedette
           image={NUBI_IMAGES.terrasseVueMer}
-          alt="La terrasse du NUBI face à l'eau"
+          alt="La terrasse du NUBI en plein air"
           eyebrow="Togbin"
           coin={CONTACT.address.city}
           title="Vingt minutes hors de la ville."
@@ -309,7 +309,7 @@ export default function TerrassePage() {
           }
         >
           <p className="mt-4 max-w-md text-sm leading-7 text-encre/70">
-            Des tables face à l&apos;eau, à Togbin, sur la Route des Pêches :
+            Des tables en plein air, à Togbin, sur la Route des Pêches :
             pour un apéritif au coucher du soleil, un dîner ou un dernier verre.
           </p>
 

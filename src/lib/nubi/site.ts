@@ -78,7 +78,7 @@ const PAGES = {
     path: "/",
     title: { absolute: SITE_TITLE },
     description:
-      "Terrasses, table gastronomique et boîte de nuit au bord de l'Atlantique. NUBI compose à Cotonou une soirée entière : le dîner, les cocktails, la musique, la nuit.",
+      "Terrasses, table gastronomique et boîte de nuit à Cotonou. NUBI compose à Cotonou une soirée entière : le dîner, les cocktails, la musique, la nuit.",
     image: "/images/facade-nuit-large.webp",
     imageAlt: "La façade de NUBI illuminée, vue de la rue la nuit",
   },
@@ -110,7 +110,7 @@ const PAGES = {
     path: "/terrasse",
     title: "Les terrasses",
     description:
-      "Dehors, face à l'Atlantique : tables basses, couchers de soleil et première partie de soirée jusqu'à la nuit tombée.",
+      "Dehors, en plein air : tables basses, couchers de soleil et première partie de soirée jusqu'à la nuit tombée.",
     image: "/images/terrasse-vue-jour.webp",
     imageAlt: "Les terrasses de NUBI vues de jour",
   },
@@ -168,7 +168,7 @@ const PAGES = {
     path: "/about",
     title: "À propos",
     description:
-      "Un lieu au bord de l'eau, trois ambiances sous une même enseigne : les terrasses, le restaurant et la boîte de nuit de NUBI.",
+      "Un lieu à Cotonou, trois ambiances sous une même enseigne : les terrasses, le restaurant et la boîte de nuit de NUBI.",
     image: "/images/facade-nuit-large.webp",
     imageAlt: "La façade de NUBI illuminée, vue de la rue la nuit",
   },

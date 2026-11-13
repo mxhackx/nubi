@@ -73,7 +73,7 @@ export function CarteCards({
                   et laisse le plat à sa valeur vraie sur les deux tiers
                   hauts. L'écriture reste blanche — elle est posée sur la
                   photographie, pas sur la page. */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/35 to-transparent p-5 pt-14">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent p-5 pt-14">
                 <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-blanc md:text-4xl">
                   {item.name}
                 </h3>

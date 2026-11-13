@@ -34,7 +34,7 @@ import { MAX_ONLINE_GUESTS } from "@/lib/nubi/reservation";
 ========================================================= */
 
 const ESPACES = [
-  { id: "terrasse", label: "Les terrasses", note: "En plein air, face à l'eau", icon: Building2, privatisable: true },
+  { id: "terrasse", label: "Les terrasses", note: "En plein air", icon: Building2, privatisable: true },
   /* Le restaurant gastronomique se montre mais ne se privatise pas
      (2026-11-05) : il reste ouvert à la réservation classique. */
   { id: "salle", label: "Le restaurant gastronomique", note: "Sur réservation classique uniquement", icon: UtensilsCrossed, privatisable: false },

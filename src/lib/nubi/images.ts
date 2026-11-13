@@ -282,10 +282,10 @@ export const TABLE_GALLERY = [
 export const IMAGE_ALTS: Record<string, string> = {
   /* Les terrasses */
   "terrasse-cabanes-alignees": "Les cabanes alignées de la terrasse",
-  "terrasse-vue-mer": "La terrasse ouverte sur la mer",
+  "terrasse-vue-mer": "La terrasse en plein air",
   "terrasse-salon-noir": "Le salon noir de la terrasse",
   "terrasse-chaises-coloriees": "Les chaises colorées du lounge",
-  "terrasse-canapes-tresses": "Les canapés tressés, face à la mer",
+  "terrasse-canapes-tresses": "Les canapés tressés de la terrasse",
   "terrasse-lounge": "Le lounge de la terrasse en journée",
   "nuit-terrasse-tables": "Les tables de la terrasse dressées de nuit",
   "nuit-terrasse-haute": "La terrasse haute, vue depuis la nuit",

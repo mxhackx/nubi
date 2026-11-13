@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { NIGHT_GALLERY, NUBI_IMAGES } from "@/lib/nubi/images";
 import { NUBI_VIDEO_CLUB } from "@/lib/nubi/media";
+import { prixDuCocktail } from "@/lib/nubi/menu-prix";
 import { COLORS, CONTACT } from "@/lib/nubi/brand";
 import {
   menuSections,
@@ -87,11 +89,6 @@ function sansRepetition(urls: string[], total: number) {
   return gardees;
 }
 
-const pills = [
-  { number: "01", label: "CUISINE", color: COLORS.or },
-  { number: "02", label: "MUSIQUE", color: COLORS.lumiere },
-  { number: "03", label: "PUBLIC", color: COLORS.ivoireEteint },
-];
 
 /* Six photos, douze colonnes et huit rangées : la mosaïque se pose par
    place, pas par flux.
@@ -249,6 +246,10 @@ export default function NubiNightPage() {
   const sections = carteSections ?? FALLBACK_SECTIONS;
   const items: MenuItem[] = sections
     .flatMap((section) => section.items)
+    /* 2026-11-13 — « les cocktails avec prix uniquement sur la page Boîte » :
+       la carte de la boîte ne montre que les cocktails dont la carte papier
+       donne le prix. */
+    .filter((item) => prixDuCocktail(item.name) !== null)
     .slice(0, MENU_LIMIT);
   const images = gallery ?? FALLBACK_GALLERY;
 
@@ -279,13 +280,16 @@ export default function NubiNightPage() {
           reprise par le `pt` du cadre. */}
       <section
         data-nubi-chrome="fronton"
-        className="relative flex min-h-svh items-center overflow-hidden pt-[88px]"
+        className="relative flex min-h-svh items-center overflow-hidden bg-noir pt-[88px]"
       >
+        {/* 2026-11-13 — « une photo qui recouvre tout le truc, ambiance nuit » :
+            la piste en pleine nuit couvre tout le fronton ; la nappe sombre ne
+            tient que du côté où le titre se lit. */}
         <div className="absolute inset-0">
           <img
-            src={NUBI_IMAGES.salleLumiereBleue}
-            alt="Le bar du NUBI et son comptoir violet, éclairés dans la salle"
-            className="h-full w-full object-cover object-[50%_58%]"
+            src={NUBI_IMAGES.nuitPisteFoule}
+            alt="La piste du NUBI en pleine nuit, une foule qui danse sous les lumières"
+            className="h-full w-full object-cover object-[50%_60%]"
           />
 
           {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
@@ -294,8 +298,7 @@ export default function NubiNightPage() {
               laissait passer que 75 % de ses 80 %, donc la photo était grise
               jusque dans son ciel, où l'écriture ne descend jamais. Il n'en
               reste qu'une, directionnelle, du côté où le titre se lit. */}
-          <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/55 to-noir/10" />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-noir/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-noir/35 via-transparent to-transparent" />
         </div>
 
         {/* LES CERCLES DU FRONTON SONT RETIRÉS — ordre du 2026-10-28 (« les
@@ -325,16 +328,16 @@ export default function NubiNightPage() {
             signature verticale en bas à droite, la flèche immobile, et les
             apparitions simples (`initial`/`animate` sur l'opacité et la
             montée) qui ne jouent qu'une fois à l'entrée. */}
-        <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-10 md:pb-20">
-          <div className="mx-auto max-w-[1200px] text-center md:mx-0 md:text-left">
+        <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-28 md:pb-0">
+          <div className="max-w-[1200px]">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 flex items-center justify-center gap-4 md:mb-10 md:justify-start"
+              className="mb-5 flex md:mb-10 items-center gap-4"
             >
-              <span className="h-px w-10 bg-or" />
+              <span className="h-2 w-2 bg-or" />
 
-              <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-ivoire/80">
+              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
                 Cotonou · Bénin · Du mardi au dimanche
               </span>
             </motion.div>
@@ -343,13 +346,13 @@ export default function NubiNightPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
-              className="nubi-titre-club relative mx-auto w-fit"
+              className="nubi-titre-club relative"
             >
               <div className="relative z-30">
                 <StrangeWord
                   color={COLORS.or}
                   rotate={-2}
-                  className="font-revolve text-[clamp(5rem,min(16vw,21vh),15rem)] leading-[0.72] tracking-[-0.04em]"
+                  className="font-revolve text-[clamp(5.5rem,18vw,17rem)] leading-[0.72] tracking-[-0.04em]"
                 >
                   NUBI
                 </StrangeWord>
@@ -360,7 +363,7 @@ export default function NubiNightPage() {
                   color={COLORS.lumiere}
                   outline
                   rotate={2}
-                  className="font-revolve text-[clamp(3.5rem,min(10vw,13vh),9rem)] leading-[0.75] tracking-[-0.03em]"
+                  className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
                 >
                   {/* RANGÉE RENDUE LE 2026-10-28 (« met NUBI AFTER DARK au lieu
                       de NUBI TOMBÉE DE NUIT »). Le mot de la marque reste chef,
@@ -374,7 +377,7 @@ export default function NubiNightPage() {
                 <StrangeWord
                   color={COLORS.ivoireEteint}
                   rotate={-1}
-                  className="font-revolve text-[clamp(4.5rem,min(13vw,17vh),12rem)] leading-[0.7] tracking-[-0.035em]"
+                  className="font-revolve text-[clamp(5rem,14vw,13rem)] leading-[0.7] tracking-[-0.035em]"
                 >
                   DARK
                 </StrangeWord>
@@ -390,9 +393,9 @@ export default function NubiNightPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="mt-8 flex max-w-[560px] flex-col items-center gap-7 text-center md:mt-10 md:items-start md:text-left"
+              className="mt-6 flex max-w-[750px] md:mt-12 flex-col gap-7 md:flex-row md:items-end"
             >
-              <p className="max-w-[500px] text-base leading-8 text-ivoire/80">
+              <p className="max-w-[500px] text-sm leading-7 text-ivoire/60 md:text-base">
                 Un lieu où la cuisine, les cocktails, la musique et les nuits
                 de Cotonou se rencontrent.
               </p>
@@ -401,7 +404,7 @@ export default function NubiNightPage() {
                   (`PageHero`) : la porte de la nuit était une glace sans fond
                   sur une photographie de néons, elle s'y dissolvait. Elle prend
                   la plaque pleine, comme le bouton principal de l'accueil. */}
-              <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap sm:!w-auto sm:min-w-[280px]">
+              <Cta href="/book" variant="pleine">
                 Entrer dans la nuit
               </Cta>
             </motion.div>
@@ -409,76 +412,23 @@ export default function NubiNightPage() {
         </div>
 
         {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
+        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
+          <ArrowDown className="text-ivoire/60" />
+        </div>
       </section>
 
       {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
           un bandeau blanc plein travers la nuit de la page, avec ses mots en
           boucle, cassait le contre-jour du hero et de « BIEN PLUS QU'UNE
           NUIT. ». Rien ne la remplace — la page descend du noir au noir. */}
-      <section className="relative overflow-hidden py-28 md:py-40">
-        <Glow color={COLORS.vert} opacity="40" size={450} className="right-[-20%] top-[10%]" />
-        <Glow color={COLORS.argent} opacity="14" size={400} className="bottom-[-20%] left-[-15%]" />
-
-        <div className="nubi-shell relative z-10">
-          <div className="grid gap-16 md:grid-cols-[0.7fr_1.3fr] md:items-center">
-            <div>
-              <div className="mb-6 flex items-center gap-4">
-                <span className="h-2 w-2 bg-lumiere" />
-
-                <Eyebrow tone="ivoire">À propos de NUBI</Eyebrow>
-              </div>
-
-              <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">
-                BIEN
-                <br />
-                PLUS QU&apos;UNE
-                <br />
-                <span className="text-metal-violet">NUIT.</span>
-              </Display>
-            </div>
-
-            <div>
-              <p className="max-w-[850px] font-revolve text-3xl leading-[1.05] tracking-[-0.02em] text-ivoire md:text-5xl">
-                <span className="font-revolve">NUBI</span> est un espace où
-                l&apos;on vient manger, boire, danser, rencontrer et surtout{" "}
-                <span className="text-lumiere">vivre la nuit.</span>
-              </p>
-
-              <div className="mt-12 grid gap-4 md:grid-cols-3">
-                {pills.map((pill) => (
-                  <div
-                    key={pill.number}
-                    className="relative overflow-hidden border border-ivoire/10 bg-noir-profond p-6 transition-all duration-500 hover:border-or"
-                  >
-                    <span
-                      className="relative z-10 mb-6 block text-[12px] tracking-[0.3em] text-ivoire/50"
-                      aria-hidden="true"
-                    >
-                      {pill.number}
-                    </span>
-
-                    <span
-                      className="relative z-10 block text-xl font-medium"
-                      style={{ color: pill.color }}
-                    >
-                      {pill.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section
         id="carte"
-        className="relative overflow-hidden bg-noir-profond py-28 md:py-40"
+        className="relative overflow-hidden border-y border-ivoire/15 bg-noir-profond pb-16 pt-28 md:pb-24 md:pt-44"
       >
         <Glow color={COLORS.lumiere} opacity="10" size={450} className="left-[-15%] top-[20%]" />
 
         <div className="nubi-shell relative z-10">
-          <div className="mb-20 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="mb-16 flex flex-col justify-between gap-8 md:mb-20 md:flex-row md:items-end">
             <SectionHeading
               eyebrow="01 / La carte"
               title="LA"
@@ -543,7 +493,7 @@ export default function NubiNightPage() {
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                       />
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent" />
 
                       <div
                         className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
@@ -566,10 +516,17 @@ export default function NubiNightPage() {
                         {item.description}
                       </p>
 
-                      <div className="mt-6 border-t border-ivoire/10 pt-5">
+                      <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-ivoire/10 pt-5">
                         <span className="text-sm text-ivoire">
                           {item.categoryLabel}
                         </span>
+
+                        {prixDuCocktail(item.name) ? (
+                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-ivoire">
+                            {prixDuCocktail(item.name)}
+                            <span className="ml-1 text-[9px] font-normal tracking-wide text-ivoire/50">FCFA</span>
+                          </span>
+                        ) : null}
                       </div>
                     </div>
                   </motion.article>
@@ -633,7 +590,7 @@ export default function NubiNightPage() {
         <div
           className={`
             absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t
-            from-noir/85 to-transparent
+            from-noir/25 to-transparent
             transition-opacity duration-500
             ${pisteEnLecture ? "opacity-0" : "opacity-100"}
           `}
@@ -647,7 +604,7 @@ export default function NubiNightPage() {
             className="
               absolute right-6 top-6 z-20
               flex h-12 w-12 items-center justify-center
-              border border-ivoire/25 bg-noir/60
+              rounded-full border border-ivoire/25 bg-noir/60
               text-ivoire
               transition-colors duration-300 hover:border-or hover:text-or
               md:right-10 md:top-10
@@ -665,7 +622,7 @@ export default function NubiNightPage() {
                 scale: 1.08,
                 rotate: 8,
               }}
-              className="group flex h-36 w-36 cursor-pointer items-center justify-center bg-or md:h-48 md:w-48"
+              className="group flex h-36 w-36 cursor-pointer items-center justify-center rounded-full bg-or shadow-[0_0_80px_rgba(139,23,212,0.5)] md:h-48 md:w-48"
             >
               <Play fill="currentColor" className="ml-2 text-noir" size={45} />
             </motion.button>
@@ -688,7 +645,7 @@ export default function NubiNightPage() {
               </Display>
 
               <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
-                <span className="font-revolve">NUBI</span> / Cotonou
+                NUBI / Cotonou
               </span>
             </div>
           </div>
@@ -697,7 +654,7 @@ export default function NubiNightPage() {
 
       <section
         id="gallery"
-        className="relative overflow-hidden py-28 md:py-40"
+        className="relative overflow-hidden border-t border-ivoire/20 py-28 md:py-44"
       >
         <Glow color={COLORS.lumiere} opacity="12" size={400} className="right-[-10%] top-[10%]" />
 
@@ -747,7 +704,7 @@ export default function NubiNightPage() {
 
       <section
         id="book"
-        className="relative overflow-hidden bg-vert py-28 md:py-40"
+        className="relative overflow-hidden border-t border-ivoire/20 bg-vert py-28 md:py-44"
       >
         <div className="nubi-shell relative z-10">
           <div className="grid gap-14 md:grid-cols-[1fr_0.7fr] md:items-end">
@@ -767,7 +724,7 @@ export default function NubiNightPage() {
               <p className="mb-8 max-w-[450px] text-sm leading-7 text-ivoire/70">
                 Une table, un groupe, une soirée. Les nuits s&apos;annoncent à
                 l&apos;agenda : choisissez la vôtre et venez vivre{" "}
-                <span className="font-revolve">NUBI</span>.
+                NUBI.
               </p>
 
               {/* La page garde sa porte de nuit — l'agenda des soirées.
@@ -800,7 +757,7 @@ export default function NubiNightPage() {
 
       <section
         id="location"
-        className="relative overflow-hidden py-28 md:py-40"
+        className="relative overflow-hidden border-t border-ivoire/20 py-28 md:py-44"
       >
         <Glow color={COLORS.argent} opacity="12" size={400} className="bottom-[-20%] right-[-10%]" />
 
@@ -812,16 +769,16 @@ export default function NubiNightPage() {
                 illuminée prend leur place, et l'étiquette « Trouver NUBI »
                 descend sur la photo, en légende. Les horaires ne sont pas
                 perdus : ils restent au pied de page et à l'accueil. */}
-            <div className="relative min-h-[420px] overflow-hidden border border-ivoire/10 md:min-h-[560px]">
+            <div className="relative aspect-[4/3] overflow-hidden border border-ivoire/10 md:aspect-auto md:h-[440px]">
               <img
                 src={NUBI_IMAGES.nuitFacadeDanseurs}
                 alt="Des invités dansent devant la façade illuminée du NUBI"
-                className="h-full w-full object-cover object-bottom"
+                className="absolute inset-0 h-full w-full object-cover object-[50%_70%]"
               />
 
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-noir/85 via-noir/10 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-noir/30 via-transparent to-transparent"
               />
 
               <Eyebrow tone="ivoire" className="absolute bottom-6 left-6 md:bottom-8 md:left-8">
@@ -839,7 +796,7 @@ export default function NubiNightPage() {
               </h3>
 
               <p className="mt-3 max-w-[400px] text-sm leading-7 text-ivoire/50">
-                Retrouvez <span className="font-revolve">NUBI</span> à{" "}
+                Retrouvez NUBI à{" "}
                 {CONTACT.address.district}, {CONTACT.address.street}, pour vos
                 soirées, dîners et événements.
               </p>

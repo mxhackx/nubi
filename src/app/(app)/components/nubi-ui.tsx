@@ -127,21 +127,10 @@ export function Glow({
    les pages n'ont pas à ledger un span, et aucune occurrence ne peut
    être oubliée. Une chaîne qui ne porte pas le nom ressort intacte. */
 export function enMarque(texte: ReactNode): ReactNode {
-  if (typeof texte !== "string" || !texte.includes("NUBI")) {
-    return texte;
-  }
-
-  return texte
-    .split(/(NUBI)/g)
-    .map((partie, index) =>
-      partie === "NUBI" ? (
-        <span key={index} className="font-revolve">
-          NUBI
-        </span>
-      ) : (
-        partie
-      )
-    );
+  /* 2026-11-13 — « les NUBI que j'ai mis en police différente dans du texte,
+     remets-les en police normale » : le nom ne change plus de police dans une
+     phrase. La fonction reste, pour que les appels n'aient pas à changer. */
+  return texte;
 }
 
 export function Eyebrow({
@@ -369,7 +358,7 @@ export function PageHero({
       className={`nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire ${hauteur}`}
     >
       <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
       <div
         className={

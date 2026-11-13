@@ -1499,7 +1499,7 @@ export function Footer() {
         >
           <div className="flex flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3.5">
             <span className="text-balance">
-              © 2026 <span className={`font-revolve ${fort}`}>NUBI</span> Bar & Restaurant. Tous droits réservés.
+              © 2026 <span className={fort}>NUBI</span> Bar & Restaurant. Tous droits réservés.
             </span>
           </div>
 

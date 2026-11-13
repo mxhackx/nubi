@@ -92,7 +92,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
           <p className="mx-auto mt-8 max-w-md text-sm leading-7 text-ivoire/60">
             La page que vous cherchez semble avoir quitté la salle. Revenez à
             l&apos;accueil, ou découvrez ce que{" "}
-            <span className="font-revolve">NUBI</span> vous réserve.
+            NUBI vous réserve.
           </p>
 
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">

@@ -129,7 +129,10 @@ export const NUBI_VIDEO_HERO: string | null = NUBI_VIDEO_HERO_REEL_CHEMIN;
     section ») était tenue à l'image mais pas au son : on appuyait sur lire et
     rien ne s'entendait. 952 × 720 natif, 30 i/s, crf 30 + AAC 96k, 1,7 Mo.
     Le clip muet qu'il remplace reste dans `club-piste-ambiance.mp4`. */
-export const NUBI_VIDEO_CLUB_CHEMIN = "/videos/club-piste.mp4";
+/* 2026-11-13 — « utilise cette vidéo » : la piste de `/club` lit désormais le
+   reel de la pré-ouverture (`hero-pre-opening.mp4`). `club-piste.mp4` reste sur
+   le disque. */
+export const NUBI_VIDEO_CLUB_CHEMIN = "/videos/hero-pre-opening.mp4";
 
 export const NUBI_VIDEO_CLUB: string | null = NUBI_VIDEO_CLUB_CHEMIN;
 

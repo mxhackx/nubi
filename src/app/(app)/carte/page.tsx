@@ -1,30 +1,18 @@
 "use client";
 
 import { HeroClair } from "../components/hero-clair";
-import {
-  SelectionDefilante,
-  type PartieDuMenu,
-} from "../components/selection-defilante";
+import { CarteSections, type SectionDeCarte } from "../components/carte-sections";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { MENU_COMPLET, type GroupeDuMenu } from "@/lib/nubi/menu-archive";
 
 /* =========================================================
    LA CARTE
 
-   ORDRE DU 2026-11-11 — « une photo de plat puis une section avec les
-   textes et informations d'une partie du menu ». Puis, le 2026-11-12 :
-   « retire les liens sur les plats de la carte ».
-
-   La page quitte les longues listes et les fiches à pastilles. Sous le
-   fronton, deux bandes seulement avancent seules, comme la galerie de
-   l'accueil : la photographie d'un plat, puis la page d'une partie de la
-   carte — Tapas, Salades, Grillades, Burgers, Plateaux, Pizzas, puis les
-   familles du bar. Chaque page porte ses plats, leurs descriptions et
-   leurs prix, telle que la carte imprimée les donne.
-
-   Aucun plat n'est cliquable : la carte se lit sur place. Les données
-   viennent de `menu-archive`, la réserve complète transcrite depuis les
-   pages fournies par la direction.
+   ORDRE DU 2026-11-13 — « retire le menu style livre, retire le
+   défilement » : la page n'avance plus seule. Sous le fronton, des sections
+   — une grande photo d'un côté, la liste des plats avec leurs prix et leurs
+   vignettes de l'autre, en alternant — et des filtres rapides au-dessus
+   (`CarteSections`). Les données viennent de `menu-archive`.
 ========================================================= */
 
 const food =
@@ -43,32 +31,37 @@ function partie(
   id: string,
   photo: string,
   alt: string,
-): PartieDuMenu | null {
+  famille: "food" | "drinks",
+): SectionDeCarte | null {
   const groupe = source.find((entree) => entree.titre === titre);
 
-  return groupe ? { ...groupe, id, photo, alt } : null;
+  return groupe ? { ...groupe, id, photo, alt, famille } : null;
 }
 
-const estUnePartie = (valeur: PartieDuMenu | null): valeur is PartieDuMenu =>
+const estUnePartie = (valeur: SectionDeCarte | null): valeur is SectionDeCarte =>
   valeur !== null;
 
-const PLATS: PartieDuMenu[] = [
-  partie(food, "Tapas", "tapas", NUBI_IMAGES.plats.neemsPoulets, "Neems poulets et sauce de la maison"),
-  partie(food, "Salades", "salades", NUBI_IMAGES.plats.bowlLegumes, "Salade fraîche du NUBI"),
-  partie(food, "Grillades · Terre", "grillades-terre", NUBI_IMAGES.plats.brochettes, "Brochettes grillées et leurs sauces"),
-  partie(food, "Grillades · Mer", "grillades-mer", NUBI_IMAGES.plats.poissonBraise, "Poisson braisé au feu de bois"),
-  partie(food, "Burgers", "burgers", NUBI_IMAGES.plats.burgerFrites, "Burger du NUBI et frites maison"),
-  partie(food, "Plateaux", "plateaux", NUBI_IMAGES.plateauFruitsDeMer, "Plateau de fruits de mer à partager"),
-  partie(food, "Pizzas", "pizzas", NUBI_IMAGES.plats.pizzaGarnie, "Pizza sortie du four"),
-].filter(estUnePartie);
+/* LA SECTION « PLATS » — 2026-11-13 : « au lieu de Grillades · Terre, mets Plats,
+   et rajoute un élément avec photo d'une autre section ». Trois grillades de
+   la terre, puis le poisson braisé, pris dans « Grillades · Mer ». */
+const terre = partie(food, "Grillades · Terre", "plats", NUBI_IMAGES.plats.brochettes, "Brochettes grillées et leurs sauces", "food");
+const poisson = food
+  .find((groupe) => groupe.titre === "Grillades · Mer")
+  ?.items.find((plat) => plat.nom === "Poisson braisé");
 
-const COCKTAILS: PartieDuMenu[] = [
-  partie(drinks, "Classiques revisités", "classiques", NUBI_IMAGES.cocktails.margarita, "Margarita du NUBI"),
-  partie(drinks, "Old school", "old-school", NUBI_IMAGES.cocktails.longIslandIceTea, "Long Island Ice Tea"),
-  partie(drinks, "Cocktails signatures", "signatures", NUBI_IMAGES.cocktails.dragonKiss, "Dragon Kiss, cocktail signature"),
-  partie(drinks, "Spécial signature", "sur-mesure", NUBI_IMAGES.cocktails.tentation, "Cocktail sur-mesure du mixologue"),
-  partie(drinks, "Spritz", "spritz", NUBI_IMAGES.cocktails.aperolSpritz, "Aperol Spritz"),
-  partie(drinks, "NUBI — Mocktails", "mocktails", NUBI_IMAGES.cocktails.freshUp, "Fresh Up sans alcool"),
+const PLATS: SectionDeCarte[] = terre
+  ? [
+      {
+        ...terre,
+        titre: "Notre sélection de plats",
+        sous: undefined,
+        items: [terre.items[0], terre.items[3], terre.items[4], ...(poisson ? [poisson] : [])],
+      },
+    ]
+  : [];
+
+const COCKTAILS: SectionDeCarte[] = [
+  partie(drinks, "Cocktails signatures", "signatures", NUBI_IMAGES.cocktails.dragonKiss, "Dragon Kiss, cocktail signature", "drinks"),
 ].filter(estUnePartie);
 
 const REFERENCES = MENU_COMPLET.reduce(
@@ -97,28 +90,12 @@ export default function CartePage() {
         image={NUBI_IMAGES.plateauFruitsDeMer}
         alt="Un plateau de gambas grillées, pommes de terre et sauces, servi à la table du NUBI"
         principale={{ label: "Réserver une table", href: "/book" }}
-        secondaire={{ label: "Voir les cocktails", href: "#cocktails" }}
+        secondaire={{ label: "Voir tout le menu", href: "/menu" }}
         note="Sur place, du mardi au dimanche"
         fiche={{ label: "À la carte", value: `${REFERENCES} références` }}
       />
 
-      <SelectionDefilante
-        id="plats"
-        parties={PLATS}
-        eyebrow="La table"
-        titre="Notre sélection"
-        accent="de plats."
-        intro="Une cuisine qui se partage au centre de la table, de la braise au four à pizza. Une photographie, puis une page de la carte : faites défiler."
-      />
-
-      <SelectionDefilante
-        id="cocktails"
-        parties={COCKTAILS}
-        eyebrow="Le bar"
-        titre="Notre sélection"
-        accent="de cocktails."
-        intro="Des signatures de la maison aux grands classiques, chaque verre a son ambiance. Une photographie, puis une page de la carte : laissez le bar guider la soirée."
-      />
+      <CarteSections sections={[...PLATS, ...COCKTAILS]} />
     </main>
   );
 }

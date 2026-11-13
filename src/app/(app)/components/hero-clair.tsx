@@ -88,7 +88,7 @@ export function HeroClair({
       ) : (
         <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col items-center justify-center px-6 pb-28 pt-[104px] text-center md:px-12 md:pt-[120px]">
         {etiquette && (

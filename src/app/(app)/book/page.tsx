@@ -580,7 +580,7 @@ export default function BookPage() {
             photo grise SUR TOUT le cadre — l'« assombrissement » retiré. Le
             bloc d'écriture est cloué en bas (`justify-end`, 52 vh de haut) :
             une seule bande tient ce bloc, à la mesure de PageHero. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.5)]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
         <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-6 pb-14 pt-[200px] text-left md:px-12">
           {/* La seule page du site dont le hero est de côté (2026-11-05). */}

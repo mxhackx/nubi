@@ -116,7 +116,7 @@ function Fronton() {
             <source src={NUBI_VIDEO_HERO} type="video/mp4" />
           </video>
         ) : null}
-        <div className="absolute inset-0 bg-[rgb(10_8_16/0.35)]" />
+        <div className="absolute inset-0 bg-[rgb(10_8_16/0.18)]" />
       </div>
 
       {/* Le bas du film vire au brun de la première vague (#311e17) : pas de
@@ -143,7 +143,7 @@ function Fronton() {
           />
         </h1>
         <p className="max-w-xl text-lg leading-8 text-ivoire/70 md:text-xl">
-          Cocktails signatures, tapas et grillades, dans une ambiance unique.
+          Mixologie créative, tapas et grillades, dans une ambiance unique.
         </p>
         <div className="mt-12 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row md:mt-14">
           <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap">
@@ -200,7 +200,7 @@ const TEMPS = [
     heure: "01",
     titre: "Le couchant",
     texte:
-      "On arrive pour l'apéritif, face à l'eau. Cocktails de la maison, musique douce, la lumière qui tombe sur la terrasse.",
+      "On arrive pour l'apéritif, sur la terrasse. Cocktails de la maison, musique douce, la lumière qui tombe sur la terrasse.",
     image: NUBI_IMAGES.terrasseVueMer,
     href: "/terrasse",
     lien: "Voir la terrasse",
@@ -898,7 +898,7 @@ function Venir() {
           <div className="relative min-h-[280px]">
             <img
               src={NUBI_IMAGES.venirRobeSatin}
-              alt="Une invitée en robe satinée sur la terrasse du NUBI, la mer derrière elle"
+              alt="Une invitée en robe satinée sur la terrasse du NUBI"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
             />
