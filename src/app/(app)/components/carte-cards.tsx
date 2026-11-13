@@ -73,32 +73,16 @@ export function CarteCards({
                   et laisse le plat à sa valeur vraie sur les deux tiers
                   hauts. L'écriture reste blanche — elle est posée sur la
                   photographie, pas sur la page. */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent p-5 pt-14">
+              {/* 2026-11-13 — « la petite description aussi sur l'image » : le
+                  nom et sa description sont posés ensemble sur le bas de la
+                  photo, avec une ombre d'écriture plutôt qu'un voile. */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/45 via-transparent to-transparent p-5 pt-16">
                 <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-blanc md:text-4xl">
                   {item.name}
                 </h3>
-              </div>
-
-              <div
-                className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em]"
-                style={{
-                  backgroundColor: pastille.bg,
-                  color: pastille.fg,
-                }}
-              >
-                0{index + 1}
-              </div>
-            </div>
-
-            <div className="p-6">
-              <p className="min-h-[75px] text-sm leading-7 text-encre/60">
-                {item.description}
-              </p>
-
-              <div className="mt-6 border-t border-encre/10 pt-5">
-                <span className="text-sm text-encre">
-                  {item.categoryLabel}
-                </span>
+                <p className="mt-3 max-w-[32ch] text-sm leading-6 text-blanc/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.65)]">
+                  {item.description}
+                </p>
               </div>
             </div>
           </motion.article>

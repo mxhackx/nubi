@@ -83,7 +83,7 @@ export default function MenuPage() {
         {/* L'EN-TÊTE : le titre à gauche, les filtres à droite */}
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="max-w-md">
-            <h1 className="font-revolve uppercase leading-[0.95] text-encre">Nos menus</h1>
+            <h1 className="font-revolve uppercase leading-[0.95] text-encre">Notre menu</h1>
             <p className="mt-4 text-encre/60">
               La carte du NUBI en entier : la cuisine, les cocktails, les vins et les spiritueux. Prix en
               FCFA.

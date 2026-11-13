@@ -1006,219 +1006,109 @@ export function Header() {
             className={`
               nubi-tiroir
               fixed inset-y-0 right-0 z-[62]
-              flex w-[min(360px,88vw)] flex-col
-              border-l border-ivoire/10
-              bg-chrome ${bandeDeSoiree ? "pt-[120px]" : "pt-[88px]"} pb-10
-              shadow-[-30px_0_70px_-26px_rgb(10_10_11/0.42)]
+              flex w-[min(380px,90vw)] flex-col
+              bg-white text-encre
+              shadow-[-30px_0_70px_-26px_rgb(10_10_11/0.35)]
               min-[1200px]:hidden
             `}
           >
-            {/* LA CROIX RESTE DANS LE TIROIR — ordre du 2026-10-28. Le bandeau
-                portait lui aussi une croix (`open ? <X/> : <Menu/>`), mais le
-                panneau est `fixed inset-y-0` et passe au-dessus du header
-                (`z-[62]` contre `z-50`) : dès l'ouverture, sa propre surface
-                peignait les 88 px du haut et cachait la croix. Le geste de
-                sortie n'avait plus de cible visible. La croix se pose donc
-                DANS le panneau, à la place exacte du bouton qu'on vient de
-                toucher : `right-5` (les 20 px de garde du bandeau à cette
-                largeur) et `top-6` — un bouton de 40 px centré dans 88 px
-                tombe à 24 px du bord. Quand la barre rose tient les 32 px du
-                sommet, la surface à dégager fait 120 px et la croix descend à
-                `top-10`. Elle est enfant direct du `fixed`, hors
-                de la zone qui défile, donc elle ne quitte jamais son coin. */}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Fermer le menu"
-              className={`
-                nubi-bouton
-                nubi-bouton-fruste
-                absolute right-5 z-10
-                ${bandeDeSoiree ? "top-10" : "top-6"}
-                inline-flex items-center justify-center
-                p-2.5
-              `}
-            >
-              <X className="h-5 w-5" />
-            </button>
+            {/* LE TIROIR BLANC — 2026-11-13, « mets le menu hamburger en blanc
+                et redesigne-le un peu » : fond blanc, liens en grandes
+                lignes séparées d'un filet, accent marron, la porte de
+                réservation en plaque pleine et les coordonnées au pied. */}
+            <div className={`flex items-center justify-between px-6 ${bandeDeSoiree ? "pt-[44px]" : ""} h-[88px] shrink-0`}>
+              <span
+                role="img"
+                aria-label="NUBI"
+                className="block aspect-[336/146] h-9 bg-[#6b3f27]"
+                style={{
+                  WebkitMask: "url(/logo.svg) left center / contain no-repeat",
+                  mask: "url(/logo.svg) left center / contain no-repeat",
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Fermer le menu"
+                className="inline-flex h-11 w-11 items-center justify-center border border-encre/15 text-encre transition-colors hover:border-[#6b3f27] hover:text-[#6b3f27]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-            <div className="relative flex-1 overflow-y-auto overscroll-contain p-3">
-
-              {/* MENU LABEL */}
-
-              <div className="px-4 pb-4 pt-3">
-
-                <span className="text-[10px] uppercase tracking-[0.35em] text-metal">
-                  Navigation
-                </span>
-
-              </div>
-
-              {/* ACCUEIL */}
-
+            <nav aria-label="Menu principal" className="flex-1 overflow-y-auto overscroll-contain px-6 py-4">
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className={`
-                  flex items-center gap-4
-                  px-4 py-4
-                  text-[13px]
-                  uppercase
-                  tracking-[0.15em]
-                  transition-all duration-300
-                  ${
-                    pathname === "/"
-                      ? "text-or"
-                      : "text-ivoire/70 hover:bg-ivoire/[0.04] hover:text-ivoire"
-                  }
-                `}
+                className={`flex items-center justify-between border-b border-encre/10 py-5 text-[15px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                  pathname === "/" ? "text-[#8f5530]" : "text-encre hover:text-[#8f5530]"
+                }`}
               >
-                <HomeIcon className="h-4 w-4" />
-
                 Accueil
               </Link>
 
-              {/* EXPERIENCE */}
-
-              <div className="my-1 border-y border-ivoire/[0.07]">
-
+              <div className="border-b border-encre/10">
                 <button
                   type="button"
                   onClick={() => setMobileExpOpen(!mobileExpOpen)}
-                  className="
-                    flex w-full
-                    items-center justify-between
-                    px-4 py-4
-                    text-[13px]
-                    uppercase
-                    tracking-[0.15em]
-                    text-ivoire/70
-                    transition-colors
-                    hover:text-ivoire
-                  "
+                  aria-expanded={mobileExpOpen}
+                  className="flex w-full items-center justify-between py-5 text-[15px] font-medium uppercase tracking-[0.14em] text-encre transition-colors hover:text-[#8f5530]"
                 >
-                  <span className="flex items-center gap-4">
-                    L&apos;Expérience
-                  </span>
-
+                  L&apos;Expérience
                   <ChevronDown
-                    className={`
-                      h-4 w-4
-                      transition-transform duration-300
-                      ${
-                        mobileExpOpen
-                          ? "rotate-180 text-or"
-                          : ""
-                      }
-                    `}
+                    className={`h-4 w-4 transition-transform duration-300 ${mobileExpOpen ? "rotate-180 text-[#8f5530]" : ""}`}
                   />
-
                 </button>
-
                 {mobileExpOpen && (
-                  <div className="bg-ivoire/[0.04] px-2 py-2">
-
-                    {experienceLinks.map(
-                      ({ name, href, icon: Icon }) => {
-
-                        const active = pathname === href;
-
-                        return (
-                          <Link
-                            key={href}
-                            href={href}
-                            onClick={() => setOpen(false)}
-                            className={`
-                              flex items-center gap-3
-                              px-3 py-3
-                              text-[12px]
-                              uppercase
-                              tracking-[0.1em]
-                              transition-all duration-300
-                              ${
-                                active
-                                  ? "text-or"
-                                  : "text-ivoire/70 hover:text-ivoire"
-                              }
-                            `}
-                          >
-                            <Icon className="h-4 w-4" />
-
-                            {name}
-                          </Link>
-                        );
-                      }
-                    )}
-
+                  <div className="mb-5 ml-1 border-l-2 border-[#8f5530]/60 pl-5">
+                    {experienceLinks.map(({ name, href }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        className={`block py-3 text-[13px] uppercase tracking-[0.12em] transition-colors ${
+                          pathname === href ? "text-[#8f5530]" : "text-encre/75 hover:text-[#8f5530]"
+                        }`}
+                      >
+                        {name}
+                      </Link>
+                    ))}
                   </div>
                 )}
-
               </div>
 
-              {/* AUTRES LIENS */}
+              {autresLiens.map(({ name, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center justify-between border-b border-encre/10 py-5 text-[15px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                    pathname === href ? "text-[#8f5530]" : "text-encre hover:text-[#8f5530]"
+                  }`}
+                >
+                  {name}
+                </Link>
+              ))}
+            </nav>
 
-              {autresLiens.map(
-                ({ name, href, icon: Icon }) => {
-
-                  const active = pathname === href;
-
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setOpen(false)}
-                      className={`
-                        flex items-center gap-4
-                        px-4 py-4
-                        text-[13px]
-                        uppercase
-                        tracking-[0.15em]
-                        transition-all duration-300
-                        ${
-                          active
-                            ? "text-or"
-                            : "text-ivoire/70 hover:bg-ivoire/[0.04] hover:text-ivoire"
-                        }
-                      `}
-                    >
-                      <Icon className="h-4 w-4" />
-
-                      {name}
-                    </Link>
-                  );
-                }
-              )}
-
-              {/* RESERVATION */}
-
+            <div className="shrink-0 border-t border-encre/10 bg-[#f6efe8] px-6 pb-8 pt-6">
               {reservationPossible && (
-              <Link
-                href="/book"
-                onClick={() => setOpen(false)}
-                className="
-                  nubi-bouton
-                  mt-2
-                  flex items-center justify-between
-                  px-4 py-4
-                  text-[12px]
-                  font-semibold
-                  uppercase
-                  tracking-[0.16em]
-                "
-              >
-                <span className="flex items-center gap-3">
-
-                  <CalendarPlus className="h-4 w-4" />
-
+                <Link
+                  href="/book"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between bg-[#6b3f27] px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#8f5530]"
+                >
                   Réserver une table
-
-                </span>
-
-                <ArrowRight className="h-4 w-4" />
-
-              </Link>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               )}
-
+              <p className="mt-5 text-[12px] leading-6 text-encre/65">
+                {CONTACT.address.street}, {CONTACT.address.district}
+                <br />
+                <a href={`tel:${CONTACT.phoneDial}`} className="text-encre hover:text-[#8f5530]">
+                  {CONTACT.phoneDisplay}
+                </a>
+              </p>
             </div>
           </div>
         )}

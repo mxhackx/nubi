@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   fetchNews,
   type ApiNews,
@@ -274,94 +274,50 @@ function BandeSombre() {
 /* titre garde sa largeur de lecture.                                        */
 /* -------------------------------------------------------------------------- */
 
-function ArticleFil({
-  event,
-  passe = false,
-}: {
-  event: EventItem;
-  passe?: boolean;
-}) {
-  const teinteQuand = passe ? "text-[#6b4a38]/65" : "text-[#6b4a38]/80";
-  const teinteResume = passe ? "text-[#4a3024]/70" : "text-[#4a3024]/80";
-  const teinteOu = passe ? "text-[#6b4a38]/65" : "text-[#6b4a38]/80";
-
+/* LA CARTE D'ÉVÉNEMENT — 2026-11-13, « le style carte de la page d'accueil
+   pour les events, fais-le pour la page event » : une photo en carte, la
+   tuile de date en haut à gauche, le jour, l'heure, le lieu et le titre en
+   bas, la flèche à droite. Toute la carte est un lien vers la fiche. */
+function CarteEvenement({ event }: { event: EventItem }) {
   return (
-    <li
-      className={`
-        group grid grid-cols-1 gap-3.5 border-b py-8 transition-colors duration-300
-        md:grid-cols-[130px_1fr_150px] md:items-start md:gap-6
-        lg:grid-cols-[160px_1fr_190px] lg:gap-8
-        ${
-          passe
-            ? "border-[#8f5530]/15 hover:bg-[rgb(143_85_48/0.04)]"
-            : "border-[#8f5530]/20 hover:bg-[rgb(143_85_48/0.06)]"
-        }
-      `}
-    >
-      {/* LA MARGE GAUCHE — le quantième. */}
-      <div>
-        <span
-          className={`block font-revolve text-[1.6rem] leading-none text-or`}
-        >
-          {event.day}
+    <li>
+      <Link
+        href={`/events/${event.slug}`}
+        className="group relative block aspect-[4/5] overflow-hidden bg-[#120a06] text-white"
+        style={{ borderRadius: 2 }}
+      >
+        {event.image ? (
+          <img
+            src={event.image}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          />
+        ) : null}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/45 to-transparent" />
+
+        <span className="absolute left-4 top-4 flex flex-col items-center bg-[#c79a73] px-3.5 py-2.5 text-[#2a0b3f]">
+          <span className="font-revolve text-3xl leading-none">{event.day}</span>
+          <span className="mt-1 text-[13px] uppercase tracking-[0.2em]">{event.monthLabel.slice(0, 3)}</span>
         </span>
 
-        <p
-          className={`mt-2.5 text-[10px] uppercase tracking-[0.22em] ${teinteQuand}`}
-        >
-          {[event.monthLabel, event.weekday].filter(Boolean).join(" · ")}
-        </p>
-      </div>
-
-      {/* LE CORPS — la vignette, le titre, puis le récit. */}
-      <div className="flex items-start gap-4 lg:gap-6">
-        {event.image && (
-          <Link
-            href={`/events/${event.slug}`}
-            className={`
-              relative block aspect-[16/10] w-24 shrink-0 overflow-hidden border
-              sm:w-32 lg:w-44
-              border-[#8f5530]/15
-            `}
-          >
-            <img
-              src={event.image}
-              alt={event.title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-          </Link>
-        )}
-
-        <div className="min-w-0">
-          <Link href={`/events/${event.slug}`} className="block">
-            <Display
-              as="h3"
-              className="transition-colors duration-300 group-hover:text-or"
-            >
+        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
+          <span className="min-w-0">
+            <span className="block text-[13px] uppercase tracking-[0.18em] [text-shadow:0_1px_10px_rgb(0_0_0/0.7)]">
+              {[event.weekday, event.time.split(" — ")[0]].filter(Boolean).join(" · ")}
+            </span>
+            <span className="mt-2 block font-revolve text-3xl uppercase leading-[1.05] [text-shadow:0_2px_16px_rgb(0_0_0/0.7)]">
               {event.title}
-            </Display>
-          </Link>
-
-          {event.description && (
-            <Link href={`/events/${event.slug}`} className="block">
-              <p className={`mt-2.5 line-clamp-2 max-w-[560px] ${teinteResume}`}>
-                {event.description}
-              </p>
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* LA MARGE DROITE — le lieu et l'heure, alignés au bord. À la main
-          (sous `md`), la marge redevient une ligne de texte : une colonne
-          étroite ne tient pas deux capitales alignées à droite. */}
-      <div
-        className={`text-[10px] uppercase leading-[1.9] tracking-[0.2em] ${teinteOu} md:text-right`}
-      >
-        {event.placeLabel && <p>{event.placeLabel}</p>}
-
-        {event.time && <p className="mt-1.5">{event.time}</p>}
-      </div>
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 transition-colors group-hover:bg-white group-hover:text-[#2a0b3f]"
+          >
+            <ArrowUpRight className="h-5 w-5" />
+          </span>
+        </span>
+      </Link>
     </li>
   );
 }
@@ -574,7 +530,7 @@ export default function EventsPage() {
               <section className="nubi-fil-jour nubi-shell py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
                   <SectionHeading
-                    eyebrow="01 / Calendrier"
+                    eyebrow="Calendrier"
                     title="À venir"
                   />
 
@@ -584,11 +540,11 @@ export default function EventsPage() {
                   </span>
                 </div>
 
-                <ol className="border-t border-[#8f5530]/25">
+                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {visiblesAVenir.map((event) => (
-                    <ArticleFil key={event.id} event={event} />
+                    <CarteEvenement key={event.id} event={event} />
                   ))}
-                </ol>
+                </ul>
 
                 {/* Le « voir plus » ouvre le fil entier : un rendez-vous
                     caché derrière un plafond de trois serait sinon
@@ -624,7 +580,7 @@ export default function EventsPage() {
                 <div className="nubi-shell py-20 md:py-28">
                   <div className="mb-14 flex items-end justify-between gap-8">
                     <SectionHeading
-                      eyebrow="02 / Souvenirs"
+                      eyebrow="Souvenirs"
                       title="Ce qui a été"
                       accent="vécu"
                     />
@@ -635,11 +591,11 @@ export default function EventsPage() {
                     </span>
                   </div>
 
-                  <ol className="border-t border-[#8f5530]/25">
+                  <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {visiblesPasses.map((event) => (
-                      <ArticleFil key={event.id} event={event} passe />
+                      <CarteEvenement key={event.id} event={event} />
                     ))}
-                  </ol>
+                  </ul>
 
                   {passes.length > visiblesPasses.length && (
                     <div className="mt-14 flex justify-center">

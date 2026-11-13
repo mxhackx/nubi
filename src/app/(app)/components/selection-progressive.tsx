@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
+
 import type { MenuItem } from "@/lib/nubi/menu";
 import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { CarteCards } from "./carte-cards";
@@ -23,10 +23,16 @@ const PAS = 4;
 export function SelectionProgressive({
   items,
   nom,
+  avecFiltres = true,
+  deuxSurMobile = false,
 }: {
   items: MenuItem[];
   /* Le pluriel de ce que la section montre : « plats », « cocktails ». */
   nom: string;
+  /* `false` : pas de filtres par famille (2026-11-13, « retire les filtres »). */
+  avecFiltres?: boolean;
+  /* Sur mobile, deux cartes seulement tant qu'on n'a pas demandé la suite. */
+  deuxSurMobile?: boolean;
 }) {
   const [famille, setFamille] = useState<string | null>(null);
   const [visibles, setVisibles] = useState(PAS);
@@ -44,7 +50,6 @@ export function SelectionProgressive({
     ? items.filter((item) => (item.categoryLabel || item.category) === famille)
     : items;
   const montres = filtres.slice(0, visibles);
-  const restants = filtres.length - montres.length;
 
   function choisit(cle: string | null) {
     setFamille(cle);
@@ -53,7 +58,7 @@ export function SelectionProgressive({
 
   return (
     <div>
-      {familles.length > 1 && (
+      {avecFiltres && familles.length > 1 && (
         <div className="mb-10 flex flex-wrap gap-3" role="group" aria-label={`Filtrer les ${nom}`}>
           {[[null, "Tout"] as const, ...familles].map(([cle, libelle]) => {
             const actif = famille === cle;
@@ -77,30 +82,19 @@ export function SelectionProgressive({
         </div>
       )}
 
-      <CarteCards items={montres} />
+      <div
+        className={
+          deuxSurMobile && visibles <= PAS
+            ? "max-sm:[&_article:nth-child(n+3)]:hidden"
+            : undefined
+        }
+      >
+        <CarteCards items={montres} />
+      </div>
 
       <div className="mt-12 flex flex-row flex-nowrap items-stretch justify-center gap-3 sm:gap-4">
-        {restants > 0 && (
-          <button
-            type="button"
-            onClick={() => setVisibles((n) => n + PAS)}
-            className="nubi-bouton nubi-bouton-fruste group flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3.5 text-[13px] uppercase tracking-[0.15em] sm:gap-4 sm:px-7 sm:tracking-[0.2em]"
-          >
-            <span>
-              Voir plus<span className="hidden sm:inline">&nbsp;de {nom}</span>
-            </span>
-            <span className="opacity-70">({restants})</span>
-            <ArrowRight
-              size={15}
-              strokeWidth={1.4}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </button>
-        )}
-
-        <Cta href={FULL_MENU_URL} variant="pleine" className="whitespace-nowrap max-sm:!px-4 max-sm:!tracking-[0.15em]">
-          <span className="sm:hidden">Toute la carte</span>
-          <span className="hidden sm:inline">Voir toute la carte</span>
+        <Cta href={FULL_MENU_URL} variant="pleine" className="whitespace-nowrap">
+          Voir toute la carte
         </Cta>
       </div>
     </div>

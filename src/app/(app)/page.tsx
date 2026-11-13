@@ -153,14 +153,6 @@ function Fronton() {
             Voir la carte
           </Cta>
         </div>
-
-        <p className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
-          <span
-            aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${soir === "ferme" ? "bg-ivoire/40" : "animate-pulse bg-white"}`}
-          />
-          {statut}
-        </p>
       </div>
     </section>
   );
@@ -240,7 +232,7 @@ function UneSoiree() {
 
         {/* Mosaïque : une grande photo à gauche, à droite un damier photo / texte. */}
         <div className="grid gap-0 md:grid-cols-2">
-          <Apparition className="relative aspect-[4/5] md:aspect-auto md:min-h-full">
+          <Apparition className="relative hidden md:block md:min-h-full">
             <img
               src={NUBI_IMAGES.soireeMenuDrinksNeon}
               alt="Une invitée feuillette le menu drinks au bar du NUBI, sous le néon"
@@ -271,8 +263,7 @@ function UneSoiree() {
                     rang % 2 === 1 ? "md:order-1" : "md:order-2"
                   }`}
                 >
-                  <p className="text-sm uppercase tracking-[0.3em] text-or">{temps.heure}</p>
-                  <h3 className="mt-3 font-revolve text-3xl uppercase leading-[1.05] text-ivoire">
+                                    <h3 className="mt-3 font-revolve text-3xl uppercase leading-[1.05] text-ivoire">
                     {temps.titre}
                   </h3>
                   <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ivoire/85">{temps.texte}</p>
@@ -286,17 +277,6 @@ function UneSoiree() {
               </li>
             ))}
           </ol>
-        </div>
-
-        <div className="mt-16 flex flex-col gap-6 border-t border-black/10 pt-8 md:mt-24 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-md text-[17px] leading-relaxed text-ivoire/85">
-            Une table pour l&apos;apéritif, le dîner ou la nuit : réservez, on vous attend.
-          </p>
-          <div className="w-full md:w-auto">
-            <Cta href="/book" variant="pleine" size="lg">
-              Réserver une table
-            </Cta>
-          </div>
         </div>
       </div>
     </section>

@@ -18,7 +18,6 @@ import { HeroClair } from "@/app/(app)/components/hero-clair";
 import {
   Bande,
   Etiquette,
-  Fiche,
   LienDeFiche,
   Vedette,
 } from "@/app/(app)/components/page-blocs";
@@ -57,11 +56,6 @@ import { SelectionProgressive } from "@/app/(app)/components/selection-progressi
    la maison parle français depuis le 2026-10-22, il devient « Soir ». La
    pastille de la première bande ne garde que le mot : les photographies
    des trois moments sont désormais dans la galerie, pas dans des cartes. */
-const moments = [
-  { heure: "18:00", title: "Le couchant", label: "L'apéritif sur la terrasse" },
-  { heure: "19:00", title: "Le dîner", label: "La table dressée sous les cabanes" },
-  { heure: "22:00", title: "La nuit", label: "Un dernier verre, la musique monte" },
-];
 
 /* L'écriture des moments reprend trois métaux du dehors — l'or clair, le
    bleu de mer et l'or profond — descendus à leur valeur lisible sur le
@@ -75,7 +69,8 @@ const moments = [
 /* Les plats et les verres, choisis PAR IDENTITÉ — le slug de la base — et
    non par rang : un réordonnancement de la carte dans l'admin ne change pas
    la sélection de la page. Quatre par service, comme sur `/carte`. */
-const PLATS = ["poisson-braise", "neems-poulets", "calamars-ail-persil"];
+/* 2026-11-13 — « change les 2 photos de plats » : la terrasse ouvre sur la pizza et le poulet grillé. */
+const PLATS = ["pizza-reine", "poulet-grille-sauces", "ailes-poulet", "brochettes-sauces"];
 const COCKTAILS = ["nubi-vibes", "passion-royale", "aperol-spritz"];
 
 /* La sélection se fait par identité, dans l'ordre de `choix` ; un slug
@@ -214,49 +209,38 @@ export default function TerrassePage() {
         fiche={{ label: "Le couchant", value: "18:00" }}
       />
 
-      <Bande id="heures" eyebrow="01 / La soirée" title="Le même lieu, trois lumières" meta="Dès 18:00">
-        <ol className="grid gap-7 md:grid-cols-3">
-          {moments.map((moment, index) => (
-            <li key={moment.heure} className="flex">
-              <Fiche className="w-full p-6">
-                <div className="flex items-center justify-between">
-                  <Etiquette>{`Moment 0${index + 1}`}</Etiquette>
-                  <span className="text-sm font-medium tabular-nums text-encre">{moment.heure}</span>
-                </div>
-
-                <h3 className="mt-6 font-revolve text-2xl leading-tight tracking-[-0.01em] text-encre">
-                  {moment.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-encre/70">{moment.label}</p>
-              </Fiche>
-            </li>
-          ))}
-        </ol>
+      {/* 2026-11-13 — « les trois trucs, remplace par un texte simple qui décrit
+          la terrasse » : les trois fiches (couchant, dîner, nuit) sont
+          remplacées par un court texte. */}
+      <Bande id="heures" eyebrow="La terrasse" title="Dehors," accent="jusqu'à la nuit.">
+        <p className="max-w-xl text-[17px] leading-8 text-encre/75">
+          Une grande terrasse en plein air, à Togbin : des tables à l&apos;ombre des cabanes, des
+          canapés tressés et de la verdure. On y vient pour l&apos;apéritif, on y reste jusqu&apos;à la nuit.
+        </p>
       </Bande>
 
       <Bande
         id="carte"
-        eyebrow="02 / La table"
+        eyebrow="La table"
         title="À partager"
         meta={`${tableItems.length} plats`}
       >
-        <SelectionProgressive items={tableItems} nom="plats" />
+        <SelectionProgressive items={tableItems} nom="plats" avecFiltres={false} deuxSurMobile />
       </Bande>
 
       <Bande
         id="bar"
-        eyebrow="03 / Le bar"
+        eyebrow="Le bar"
         title="Cocktails"
         accent="signatures"
         meta={`${cocktailItems.length} cocktails`}
       >
-        <SelectionProgressive items={cocktailItems} nom="cocktails" />
+        <SelectionProgressive items={cocktailItems} nom="cocktails" avecFiltres={false} deuxSurMobile />
       </Bande>
 
       <Bande
         id="galerie"
-        eyebrow="04 / Galerie"
+        eyebrow="Galerie"
         title="La terrasse en images"
         meta={`${GALERIE_CELLULES} photos`}
         porte={{ href: "/galerie", label: "Toute la galerie" }}
@@ -286,7 +270,7 @@ export default function TerrassePage() {
         </div>
       </Bande>
 
-      <Bande id="lieu" eyebrow="05 / Accès" title="Le lieu" meta="20 min du centre">
+      <Bande id="lieu" eyebrow="Accès" title="Le lieu" meta="20 min du centre">
         <Vedette
           image={NUBI_IMAGES.terrasseVueMer}
           alt="La terrasse du NUBI en plein air"

@@ -412,19 +412,6 @@ export function PageHero({
             )}
           </div>
         )}
-        {footer && (
-          journal ? (
-            /* LE COLOPHON — le pied de la manchette, sur le même filet que le
-               corps, au lieu du bandeau centré du hero d'accueil. */
-            <div className="mt-10 flex w-full flex-wrap items-center gap-x-8 gap-y-2 border-t border-ivoire/20 pt-4 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
-              {enMarque(footer)}
-            </div>
-          ) : (
-            <div className="absolute inset-x-6 bottom-8 flex items-center justify-center gap-8 text-[13px] uppercase tracking-[0.2em] text-ivoire/80 md:inset-x-12">
-              {enMarque(footer)}
-            </div>
-          )
-        )}
       </div>
     </section>
   );

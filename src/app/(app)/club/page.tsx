@@ -430,7 +430,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="mb-16 flex flex-col justify-between gap-8 md:mb-20 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="01 / La carte"
+              eyebrow="La carte"
               title="LA"
               accent="CARTE."
               tone="or"
@@ -449,7 +449,7 @@ export default function NubiNightPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 max-md:[&>article:nth-child(n+4)]:hidden md:grid-cols-3">
             {isCarteLoading
               ? [0, 1, 2].map((row) => (
                   <div
@@ -494,15 +494,6 @@ export default function NubiNightPage() {
                       />
 
                       <div className="absolute inset-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent" />
-
-                      <div
-                        className="absolute left-5 top-5 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-noir"
-                        style={{
-                          backgroundColor: cardColors[index % cardColors.length],
-                        }}
-                      >
-                        0{index + 1}
-                      </div>
 
                       <div className="absolute bottom-5 left-5 right-5">
                         <h3 className="font-revolve text-4xl leading-none tracking-[-0.02em] text-ivoire md:text-5xl">
@@ -661,7 +652,7 @@ export default function NubiNightPage() {
         <div className="nubi-shell relative z-10">
           <div className="mb-20 flex items-end justify-between">
             <SectionHeading
-              eyebrow="02 / L'expérience"
+              eyebrow="L'expérience"
               title="LES NUITS"
               accent="NUBI."
               tone="lumiere"
@@ -710,7 +701,7 @@ export default function NubiNightPage() {
           <div className="grid gap-14 md:grid-cols-[1fr_0.7fr] md:items-end">
             <div>
               <Eyebrow tone="lumiere" className="mb-6">
-                03 / Réservez votre nuit
+                Réservez votre nuit
               </Eyebrow>
 
               <Display className="text-[min(clamp(2.1rem,4.6vw,4.1rem),var(--nubi-plainte))]">

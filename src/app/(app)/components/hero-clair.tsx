@@ -19,6 +19,10 @@ import { Cta, enMarque } from "./nubi-ui";
    bouton, pas de découpe. Le mouvement réduit laisse la première image.
 ========================================================= */
 
+/* 2026-11-13 — « 3 s » : chaque photo du
+   diaporama reste 3 s, et le passage à la suivante se fait en fondu. */
+const DUREE_IMAGE_MS = 3000;
+
 export function HeroClair({
   reperes,
   title,
@@ -56,7 +60,7 @@ export function HeroClair({
 
     const minuteur = window.setInterval(
       () => setActif((rang) => (rang + 1) % total),
-      8000,
+      DUREE_IMAGE_MS,
     );
 
     return () => window.clearInterval(minuteur);
@@ -79,7 +83,7 @@ export function HeroClair({
               src={src}
               alt=""
               aria-hidden="true"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ease-in-out ${
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
                 rang === actif ? "opacity-100" : "opacity-0"
               }`}
             />
@@ -109,19 +113,6 @@ export function HeroClair({
             </Cta>
           )}
         </div>
-
-        {(pied.length > 0 || fiche) && (
-          <p className="absolute inset-x-6 bottom-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
-            {pied.map((element) => (
-              <span key={element}>{element}</span>
-            ))}
-            {fiche && (
-              <span>
-                {fiche.label} · {fiche.value}
-              </span>
-            )}
-          </p>
-        )}
       </div>
     </section>
   );

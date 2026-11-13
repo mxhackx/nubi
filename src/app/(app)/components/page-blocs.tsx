@@ -35,7 +35,7 @@ export function Bande({
   porte?: { href: string; label: string; newTab?: boolean };
 }) {
   return (
-    <section id={id} className="mx-auto w-full max-w-[1400px] scroll-mt-24 px-6 py-20 md:px-12 md:py-28">
+    <section id={id} className="mx-auto w-full max-w-[1400px] scroll-mt-24 px-6 py-14 md:px-12 md:py-24">
       <div className="mb-12 flex items-end justify-between gap-8 md:mb-16">
         <SectionHeading eyebrow={eyebrow} title={title} accent={accent} />
 

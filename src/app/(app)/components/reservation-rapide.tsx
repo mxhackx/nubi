@@ -215,25 +215,24 @@ export function ReservationRapide() {
             aria-label="Réservation rapide"
             className={`
               ${portee}
-              fixed inset-x-0 bottom-0 z-[80]
-              max-h-[calc(100dvh-1rem)] overflow-y-auto
-              border-t border-ivoire/15
+              fixed bottom-24 right-4 z-[80]
+              max-h-[calc(100dvh-7rem)] w-[min(19rem,calc(100vw-2rem))] sm:w-[26rem] overflow-y-auto
+              border border-ivoire/15
               outline-none
-              sm:inset-auto sm:bottom-24 sm:right-4 sm:h-auto sm:w-[26rem] sm:border sm:border-ivoire/15
             `}
           >
-            <div className="p-5 sm:p-7">
+            <div className="p-4 sm:p-7">
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.22em] text-or">
                     Réservation rapide
                   </p>
 
-                  <h2 className="mt-3 font-revolve text-2xl leading-tight">
+                  <h2 className="mt-2 font-revolve text-xl leading-tight sm:mt-3 sm:text-2xl">
                     L&apos;essentiel d&apos;abord.
                   </h2>
 
-                  <p className="mt-3 text-xs leading-6 text-ivoire/60">
+                  <p className="mt-3 hidden text-xs leading-6 text-ivoire/60 sm:block">
                     L&apos;espace, le jour, l&apos;heure et les couverts. Le nom et le
                     téléphone se donnent juste après, sur la page
                     de réservation.
@@ -256,12 +255,12 @@ export function ReservationRapide() {
               </div>
 
               {/* L'ESPACE : les portes ouvertes, dans l'ordre de visite du lieu. */}
-              <div className="mt-8">
+              <div className="mt-5 sm:mt-8">
                 <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                   Espace
                 </p>
 
-                <div className="mt-3 grid gap-2">
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3 sm:grid-cols-1">
                   {ESPACES_OUVERTS.map((option) => {
                     const choisi = espace === option.id;
 
@@ -276,7 +275,7 @@ export function ReservationRapide() {
                              alignées ne disent plus laquelle est prise. Le
                              choisi prend la pleine couleur, comme partout
                              dans la maison. */
-                          "nubi-bouton flex items-center justify-between gap-3 px-4 py-3 text-left",
+                          "nubi-bouton flex items-center justify-between gap-2 px-3 py-2.5 text-left sm:gap-3 sm:px-4 sm:py-3",
                           choisi ? "nubi-bouton-pleine" : "nubi-bouton-nue",
                         ].join(" ")}
                       >
@@ -293,7 +292,7 @@ export function ReservationRapide() {
 
               {/* LE JOUR et LES COUVERTS : la saisie n'a pas de fond, seul son
                   filet — la loi de la maison sur toute saisie du site. */}
-              <div className="mt-7 grid gap-6 sm:grid-cols-2">
+              <div className="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-6">
                 <div>
                   <label
                     htmlFor="resa-rapide-date"
@@ -308,7 +307,7 @@ export function ReservationRapide() {
                     value={date}
                     min={aujourdhui()}
                     onChange={(event) => setDate(event.target.value)}
-                    className="nubi-saisie mt-3 w-full px-4 py-3 text-sm"
+                    className="nubi-saisie mt-2 w-full px-3 py-2.5 text-sm sm:mt-3 sm:px-4 sm:py-3"
                   />
                 </div>
 
@@ -317,20 +316,20 @@ export function ReservationRapide() {
                     Convives
                   </p>
 
-                  <div className="mt-3 flex items-center border border-ivoire/15">
+                  <div className="mt-2 flex items-center border border-ivoire/15 sm:mt-3">
                     <button
                       type="button"
                       onClick={() => setCouverts((v) => Math.max(1, v - 1))}
                       disabled={couverts <= 1}
                       aria-label="Un couvert de moins"
-                      className="flex h-11 w-11 items-center justify-center text-ivoire/70 transition-colors hover:text-or disabled:opacity-25"
+                      className="flex h-10 w-11 items-center justify-center text-ivoire/70 transition-colors hover:text-or disabled:opacity-25"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
 
                     <span
                       aria-live="polite"
-                      className="flex h-11 flex-1 items-center justify-center border-x border-ivoire/15 text-sm"
+                      className="flex h-10 flex-1 items-center justify-center border-x border-ivoire/15 text-sm"
                     >
                       {couverts}
                     </span>
@@ -344,7 +343,7 @@ export function ReservationRapide() {
                       }
                       disabled={couverts >= MAX_ONLINE_GUESTS}
                       aria-label="Un couvert de plus"
-                      className="flex h-11 w-11 items-center justify-center text-ivoire/70 transition-colors hover:text-or disabled:opacity-25"
+                      className="flex h-10 w-11 items-center justify-center text-ivoire/70 transition-colors hover:text-or disabled:opacity-25"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -353,7 +352,7 @@ export function ReservationRapide() {
               </div>
 
               {/* L'HEURE : les créneaux de l'espace choisi, rien d'autre. */}
-              <div className="mt-7">
+              <div className="mt-5 sm:mt-7">
                 <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
                   <Clock3 className="h-3.5 w-3.5" />
 
@@ -367,7 +366,7 @@ export function ReservationRapide() {
                 </p>
 
                 {espace && (
-                  <div className="mt-3 grid grid-cols-4 gap-2">
+                  <div className="mt-2 grid grid-cols-4 gap-1.5 sm:mt-3 sm:gap-2">
                     {heures.map((créneau) => {
                       const choisi = heure === créneau;
 
@@ -382,7 +381,7 @@ export function ReservationRapide() {
                                plaques pleines dans un panneau de 420 px
                                feraient un mur de violet, et le créneau retenu
                                n'y serait plus qu'un carré de plus. */
-                            "nubi-bouton px-2 py-2.5 text-[11px] tabular-nums",
+                            "nubi-bouton px-1 py-2 text-[11px] tabular-nums sm:px-2 sm:py-2.5",
                             choisi ? "nubi-bouton-pleine" : "nubi-bouton-nue",
                           ].join(" ")}
                         >
@@ -400,8 +399,8 @@ export function ReservationRapide() {
                 disabled={Boolean(manque)}
                 className="
                   nubi-bouton group
-                  mt-8 flex w-full items-center justify-center gap-3
-                  px-5 py-3.5
+                  mt-5 flex w-full items-center justify-center gap-3 sm:mt-8
+                  px-5 py-3
                   text-[11px] font-semibold uppercase tracking-[0.18em]
                 "
               >
@@ -421,7 +420,7 @@ export function ReservationRapide() {
 
               {/* Le onzième couvert n'est pas un clic de plus : c'est une
                   autre porte. */}
-              <p className="mt-5 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60">
+              <p className="mt-4 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60 sm:mt-5">
                 Plus de {MAX_ONLINE_GUESTS} ?{" "}
                 <Link
                   href="/book?parcours=privatisation"

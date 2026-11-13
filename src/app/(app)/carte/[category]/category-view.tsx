@@ -31,7 +31,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
       <PageHero
         image={section.image}
         alt={`L'ambiance ${section.title.toLowerCase()} du NUBI`}
-        eyebrow={`${section.number}`}
+        eyebrow={section.subtitle}
         title={section.title}
         accent="."
         lead={section.intro}
@@ -92,10 +92,6 @@ export default function CarteCategoryView({ category }: { category: string }) {
                           sur les cartes de `/carte` (voir la note de la loi).
                           Le numéro du haut n'a ni voile ni ombre depuis le
                           2026-10-29 : il se lit sur la photo. */}
-                      <span className="absolute left-5 top-5 text-[10px] tracking-[0.25em] text-metal">
-                        {String(itemIndex + 1).padStart(2, "0")}
-                      </span>
-
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-5 pt-14">
                         <h2 className="font-revolve text-2xl leading-tight text-ivoire">
                           {item.name}
