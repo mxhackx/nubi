@@ -87,7 +87,7 @@ function PorteDeBarre({
         text-[12px]
         font-medium
         uppercase
-        tracking-[0.2em]
+        tracking-[0.14em]
         transition-colors duration-300
         ${active ? "text-ivoire" : "text-ivoire/70 hover:text-ivoire"}
       `}
@@ -220,15 +220,15 @@ export function Header() {
             href={`/events/inscription?soiree=${soiree.slug}`}
             className="group flex min-w-0 flex-1 items-center gap-3"
           >
-            <span className="hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.3em] opacity-70 min-[560px]:inline">
+            <span className="hidden shrink-0 text-[12px] font-medium uppercase tracking-[0.14em] opacity-70 min-[560px]:inline">
               Prochaine soirée
             </span>
 
-            <span className="min-w-0 truncate text-[10px] font-medium uppercase tracking-[0.18em]">
+            <span className="min-w-0 truncate text-[12px] font-medium uppercase tracking-[0.14em]">
               {soiree.title}
             </span>
 
-            <span className="nubi-bande-soiree-porte ml-auto inline-flex shrink-0 items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em]">
+            <span className="nubi-bande-soiree-porte ml-auto inline-flex shrink-0 items-center gap-1.5 px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.14em]">
               S&apos;inscrire
 
               <ArrowRight className="h-2.5 w-2.5 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -291,7 +291,7 @@ export function Header() {
             <Photo
               src="/logo.svg"
               alt="NUBI"
-              className="\n hidden h-14 w-14\n object-contain\n [filter:var(--nubi-marque,none)]\n transition-all duration-500\n group-hover:opacity-70\n sm:block\n "
+              className="hidden h-14 w-14 object-contain [filter:var(--nubi-marque,none)] transition-all duration-500 group-hover:opacity-70 sm:block"
               width={336}
               height={146}
             />
@@ -329,7 +329,7 @@ export function Header() {
                     text-[12px]
                     font-medium
                     uppercase
-                    tracking-[0.2em]
+                    tracking-[0.14em]
                     transition-colors duration-300
                     ${
                       isExperienceActive
@@ -390,7 +390,7 @@ export function Header() {
 
                     <div className="px-3.5 pb-2 pt-2.5">
 
-                      <span className="font-revolve text-[9px] uppercase tracking-[0.26em] text-ivoire/60">
+                      <span className="font-revolve text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                         Les univers NUBI
                       </span>
 
@@ -413,7 +413,7 @@ export function Header() {
                               flex items-center gap-3
                               whitespace-nowrap
                               px-3.5 py-2.5
-                              text-[11px]
+                              text-[12px]
                               uppercase
                               tracking-[0.1em]
                               transition-all duration-300
@@ -490,10 +490,10 @@ export function Header() {
                   inline-flex
                   items-center gap-4
                   px-5 py-3
-                  text-[11px]
+                  text-[12px]
                   font-semibold
                   uppercase
-                  tracking-[0.2em]
+                  tracking-[0.14em]
                 "
               >
                 Réserver
@@ -649,7 +649,7 @@ export function Header() {
                 <Link
                   href="/book"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between bg-brun px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brun-clair group-data-[nuit=true]/t:bg-violet-fort group-data-[nuit=true]/t:hover:bg-violet-vif"
+                  className="flex items-center justify-between bg-brun px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brun-clair group-data-[nuit=true]/t:bg-violet-fort group-data-[nuit=true]/t:hover:bg-violet-vif"
                 >
                   Réserver une table
                   <ArrowRight className="h-4 w-4" />

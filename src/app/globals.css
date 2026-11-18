@@ -1758,9 +1758,9 @@ svg.nubi-glyphe {
 
   background-color: var(--nubi-violet);
   padding: 0.5rem 0.85rem;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #ffffff;
   box-shadow: 0 8px 20px -10px rgb(19 9 50 / 0.45);
@@ -1860,8 +1860,10 @@ svg.nubi-glyphe {
   font-size: var(--nubi-taille-texte) !important;
 }
 
-.nubi-site :where(button) {
-  font-size: inherit;
+@layer base {
+  .nubi-site :where(button) {
+    font-size: inherit;
+  }
 }
 
 .nubi-site :where([class*="text-sm"]) {

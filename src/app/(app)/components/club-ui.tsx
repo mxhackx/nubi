@@ -21,7 +21,7 @@ export function Eyebrow({
   return (
     <div className={`flex items-center ${className}`}>
       <span
-        className={`text-[10px] font-medium uppercase tracking-[0.32em] ${tones[tone]}`}
+        className={`text-[12px] font-medium uppercase tracking-[0.14em] ${tones[tone]}`}
       >
         {enMarque(children)}
       </span>

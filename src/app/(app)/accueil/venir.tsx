@@ -36,7 +36,7 @@ export function Venir() {
             />
           </div>
           <div className="p-8 md:p-12">
-            <p className="text-[13px] uppercase tracking-[0.3em] text-or">Venir</p>
+            <p className="text-[13px] uppercase tracking-[0.14em] text-or">Venir</p>
             <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-ivoire">
               À ce soir <span className="text-or">au NUBI.</span>
             </h2>
@@ -131,7 +131,7 @@ export function Privatisation() {
         </Apparition>
         <div className="md:col-span-6">
           <Apparition>
-            <p className="text-[13px] uppercase tracking-[0.3em] text-or">Privatisation</p>
+            <p className="text-[13px] uppercase tracking-[0.14em] text-or">Privatisation</p>
             <h2 className="mt-4 text-balance font-revolve uppercase leading-[1] text-ivoire">
               Une soirée à vous, <span className="block text-or">chez nous.</span>
             </h2>

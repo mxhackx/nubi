@@ -177,7 +177,7 @@ export default function AdminShell({
               NUBI
             </span>
 
-            <span className="text-[11px] text-console-note-claire">
+            <span className="text-[12px] text-console-note-claire">
               Console
             </span>
           </Link>
@@ -195,7 +195,7 @@ export default function AdminShell({
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
           {navigation.map((group) => (
             <div key={group.label} className="mb-4 last:mb-0">
-              <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-console-note-claire">
+              <p className="mb-1 px-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-console-note-claire">
                 {group.label}
               </p>
 
@@ -237,7 +237,7 @@ export default function AdminShell({
 
         <div className="shrink-0 border-t border-console-line p-2">
           <div className="flex items-center gap-2.5 rounded-md px-2 py-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-console-accent text-[11px] font-semibold text-console-fond">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-console-accent text-[12px] font-semibold text-console-fond">
               {(adminName || adminEmail).slice(0, 1).toUpperCase()}
             </span>
 
@@ -246,7 +246,7 @@ export default function AdminShell({
                 {adminName || "Administrateur"}
               </span>
 
-              <span className="block truncate text-[11px] text-console-note-claire">
+              <span className="block truncate text-[12px] text-console-note-claire">
                 {adminEmail}
               </span>
             </span>

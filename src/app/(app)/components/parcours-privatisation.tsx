@@ -46,7 +46,7 @@ const ETAPES = [
 type Etape = 1 | 2 | 3 | 4;
 
 const champ = "nubi-saisie w-full px-4 py-3.5 text-sm";
-const etiquette = "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
+const etiquette = "mb-3 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70";
 
 function TitreEtape({ numero, titre, sous }: { numero: string; titre: string; sous?: string }) {
   return (
@@ -72,7 +72,7 @@ function Choix({
       type="button"
       aria-pressed={actif}
       onClick={onClick}
-      className={`border px-4 py-3 text-[10px] uppercase tracking-[0.2em] transition-colors duration-300 ${
+      className={`border px-4 py-3 text-[12px] uppercase tracking-[0.14em] transition-colors duration-300 ${
         actif
           ? "border-or bg-or text-blanc"
           : "border-ivoire/15 text-ivoire/70 hover:border-or/60 hover:text-ivoire"
@@ -149,7 +149,7 @@ export function ParcoursPrivatisation({
                   <div className="flex flex-col items-center">
                     <div
                       className={[
-                        "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
+                        "flex h-8 w-8 items-center justify-center rounded-full border text-[12px] font-medium transition-colors duration-500",
                         etape >= item.id
                           ? "border-encre/40 bg-encre/15 text-encre"
                           : "border-encre/10 bg-perle text-encre/60",
@@ -158,7 +158,7 @@ export function ParcoursPrivatisation({
                     >
                       {fait ? <Check className="h-3.5 w-3.5" /> : item.id}
                     </div>
-                    <span className="mt-2 hidden text-[8px] uppercase tracking-[0.15em] text-ivoire/70 sm:block">
+                    <span className="mt-2 hidden text-[12px] uppercase tracking-[0.14em] text-ivoire/70 sm:block">
                       {item.label}
                     </span>
                   </div>
@@ -213,7 +213,7 @@ export function ParcoursPrivatisation({
                           <span className="block font-revolve text-xl leading-tight text-ivoire">
                             {item.label}
                           </span>
-                          <span className="mt-1 block text-xs leading-6 text-ivoire/60">
+                          <span className="mt-1 block text-xs leading-6 text-ivoire/70">
                             {item.note}
                           </span>
                         </span>
@@ -326,7 +326,7 @@ export function ParcoursPrivatisation({
                     className={champ}
                   />
 
-                  <p className="mt-8 text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                  <p className="mt-8 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                     Votre message
                   </p>
                   <p className="mt-3 whitespace-pre-line border-l-2 border-or/40 pl-4 text-sm leading-7 text-ivoire/80">
@@ -338,7 +338,7 @@ export function ParcoursPrivatisation({
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="nubi-bouton group inline-flex w-full items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
+                      className="nubi-bouton group inline-flex w-full items-center justify-center gap-4 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em]"
                     >
                       <Phone className="h-4 w-4" />
                       Envoyer sur WhatsApp
@@ -354,10 +354,9 @@ export function ParcoursPrivatisation({
                     </div>
                   </div>
 
-                  <p className="mt-6 text-[10px] leading-6 text-ivoire/60">
-                    Rien n&apos;est enregistré ici et aucun acompte n&apos;est
-                    demandé en ligne : le format, les horaires et le budget se
-                    conviennent avec l&apos;équipe.
+                  <p className="mt-6 text-[12px] leading-6 text-ivoire/70">
+                    Rien n&apos;est enregistré ici : le format, les horaires et le
+                    budget se conviennent avec l&apos;équipe.
                   </p>
                 </div>
               </div>
@@ -369,7 +368,7 @@ export function ParcoursPrivatisation({
                   type="button"
                   disabled={!peutContinuer}
                   onClick={() => setEtape((valeur) => (valeur + 1) as Etape)}
-                  className="nubi-bouton group flex items-center justify-center gap-3 px-8 py-4 text-[9px] uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="nubi-bouton group flex items-center justify-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Continuer
                   <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
@@ -380,7 +379,7 @@ export function ParcoursPrivatisation({
                 <button
                   type="button"
                   onClick={() => setEtape((valeur) => (valeur - 1) as Etape)}
-                  className="flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/60 transition-colors hover:text-or"
+                  className="flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors hover:text-or"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Étape précédente
@@ -390,7 +389,7 @@ export function ParcoursPrivatisation({
               <button
                 type="button"
                 onClick={onRetour}
-                className="border-b border-ivoire/20 pb-2 text-[9px] uppercase tracking-[0.22em] text-ivoire/60 transition-colors duration-500 hover:border-or hover:text-or"
+                className="border-b border-ivoire/20 pb-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors duration-500 hover:border-or hover:text-or"
               >
                 Revenir à la réservation d&apos;une table
               </button>
@@ -400,7 +399,7 @@ export function ParcoursPrivatisation({
           <aside>
             <div className="sticky top-8 border border-ivoire/15 bg-white">
               <div className="border-b border-ivoire/10 px-6 py-5">
-                <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   Votre demande
                 </p>
                 <p className="mt-1 font-revolve text-lg leading-none text-or">
@@ -418,7 +417,7 @@ export function ParcoursPrivatisation({
                     <div className="flex items-start gap-4">
                       <Icone className="mt-0.5 h-4 w-4 text-metal/70" />
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           {label}
                         </p>
                         <p className="mt-1 text-xs text-ivoire/80">
@@ -428,14 +427,6 @@ export function ParcoursPrivatisation({
                     </div>
                   </div>
                 ))}
-                <div className="bg-ivoire/5 px-6 py-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
-                      Acompte
-                    </span>
-                    <span className="text-sm text-ivoire">À convenir</span>
-                  </div>
-                </div>
               </div>
             </div>
           </aside>

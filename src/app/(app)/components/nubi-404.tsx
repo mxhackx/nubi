@@ -45,7 +45,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
           <Link
             href="/"
             aria-label="Retour à l'accueil"
-            className="font-revolve text-[13px] tracking-[0.34em] text-ivoire transition-colors duration-500 hover:text-or"
+            className="font-revolve text-[13px] tracking-[0.14em] text-ivoire transition-colors duration-500 hover:text-or"
           >
             NUBI
           </Link>
@@ -92,7 +92,7 @@ export function Page404({ isole = false }: { isole?: boolean }) {
                 className="group border-b border-ivoire/10 px-5 py-6 transition-colors duration-500 hover:bg-ivoire/[0.04]"
               >
                 <span className="flex items-center justify-between gap-4">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire transition-colors duration-500 group-hover:text-or">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-ivoire transition-colors duration-500 group-hover:text-or">
                     {porte.label}
                   </span>
 
@@ -102,14 +102,14 @@ export function Page404({ isole = false }: { isole?: boolean }) {
                   />
                 </span>
 
-                <span className="mt-2 block text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+                <span className="mt-2 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   {porte.note}
                 </span>
               </Link>
             ))}
           </nav>
 
-          <p className="mt-12 text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="mt-12 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
             <a
               href={`tel:${CONTACT.phoneDial}`}
               className="transition-colors duration-500 hover:text-or"

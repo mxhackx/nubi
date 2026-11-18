@@ -152,6 +152,21 @@ const MODELES: readonly ModelePlanche[] = [
   },
 ];
 
+/* Dernière planche : un modèle qui remplit la ligne quand il reste 1 ou 2 photos */
+const FINS: Record<number, ModelePlanche> = {
+  1: {
+    grille: "md:auto-rows-[min(34vw,480px)]",
+    cadres: ["col-span-2 aspect-[16/9] md:col-span-12 md:aspect-auto"],
+  },
+  2: {
+    grille: "md:auto-rows-[min(28vw,400px)]",
+    cadres: [
+      "aspect-square md:col-span-6 md:aspect-auto",
+      "aspect-square md:col-span-6 md:aspect-auto",
+    ],
+  },
+};
+
 function Planche({ modele, children }: { modele: ModelePlanche; children: ReactNode }) {
   const cadre = useRef<HTMLUListElement>(null);
   const [vue, setVue] = useState(false);
@@ -250,6 +265,12 @@ export default function GaleriePage() {
       lots.push({ modele, entrees: entrees.slice(i, i + modele.cadres.length) });
       i += modele.cadres.length;
     }
+    const derniere = lots[lots.length - 1];
+
+    if (derniere && derniere.entrees.length < derniere.modele.cadres.length) {
+      derniere.modele = FINS[derniere.entrees.length] ?? derniere.modele;
+    }
+
     return lots;
   }, [montrees]);
 
@@ -288,7 +309,7 @@ export default function GaleriePage() {
 
       <section aria-label="Les photos du NUBI" className="w-full pb-24 pt-20 md:pb-32 md:pt-28">
         <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12">
-          <p className="text-[13px] uppercase tracking-[0.3em] text-brun-clair">
+          <p className="text-[13px] uppercase tracking-[0.14em] text-brun-clair">
             Le fil
           </p>
           <h2 className="mt-3 font-revolve uppercase leading-[1.05] text-encre-brune">
@@ -360,7 +381,7 @@ export default function GaleriePage() {
             <button
               type="button"
               onClick={() => setVisibles((n) => n + 15)}
-              className="border border-brun-clair px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-brun-clair transition-colors hover:bg-brun hover:text-white"
+              className="border border-brun-clair px-8 py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-brun-clair transition-colors hover:bg-brun hover:text-white"
               style={{ borderRadius: 2 }}
             >
               Voir plus de photos

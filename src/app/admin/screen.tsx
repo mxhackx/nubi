@@ -326,7 +326,7 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
                     </span>
                   </span>
 
-                  <span className="shrink-0 text-[11px] tabular-nums text-console-note-claire">
+                  <span className="shrink-0 text-[12px] tabular-nums text-console-note-claire">
                     {formatDateTime(entry.createdAt)}
                   </span>
                 </li>
@@ -501,7 +501,7 @@ function Figure({ label, value }: { label: string; value: number }) {
         {value}
       </p>
 
-      <p className="mt-0.5 text-[11px] leading-4 text-console-note">{label}</p>
+      <p className="mt-0.5 text-[12px] leading-4 text-console-note">{label}</p>
     </div>
   );
 }

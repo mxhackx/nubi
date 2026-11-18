@@ -331,28 +331,51 @@ async function seedNews(spaceIds: Map<string, string>) {
 
 /* Avis */
 
+/* Avis Google du NUBI (collés tels quels ; la note est la moyenne arrondie de Food, Service et Atmosphere) */
 const reviews: {
+  id: string;
   name: string;
-  spaceType: "RESTAURANT" | "TERRASSE" | "BOITE";
   rating: number;
   content: string;
-}[] = [];
+  publishedAt: Date;
+}[] = [
+  {
+    id: "avis-google-jean-jacques",
+    name: "Jean Jacques B.",
+    rating: 5,
+    content:
+      "Superbe endroit sur la route des pêches à Cotonou. Belle espace avec écran géant, spacieux et aéré, les tables ne sont pas les une sur les autres. L'assiete commandée donne envie et ce fut très bon. Pas de frite surgelé ici. Et tout cela en front de mer",
+    publishedAt: new Date(Date.UTC(2026, 9, 18, 11)),
+  },
+  {
+    id: "avis-google-patrice",
+    name: "Patrice V.",
+    rating: 5,
+    content:
+      "J'y suis allé avec ma copine pour son anniversaire, c'était super. La nourriture était de grande qualité et délicieuse, et le lieu est magnifique, naturellement rafraîchi par le vent de l'océan.",
+    publishedAt: new Date(Date.UTC(2026, 7, 20, 11)),
+  },
+  {
+    id: "avis-google-au-top",
+    name: "Fatiath A.",
+    rating: 4,
+    content:
+      "Je viens a peine de quitter là.. J'ai trop aimé, la nourriture le service et l'ambiance tout était au top",
+    publishedAt: new Date(Date.UTC(2026, 5, 18, 11)),
+  },
+];
 
-async function seedReviews(spaceIds: Map<string, string>) {
+async function seedReviews() {
   for (const review of reviews) {
-    const data = {
-      name: review.name,
-      content: review.content,
-      rating: review.rating,
+    const { id, ...data } = {
+      ...review,
       status: "PUBLISHED" as const,
-      publishedAt: cotonou(2026, 9, 1, 12),
-      spaceId: spaceIds.get(review.spaceType) ?? null,
     };
 
     await prisma.review.upsert({
-      where: { id: `review-${review.name.replace(/\W+/g, "-").toLowerCase()}` },
+      where: { id },
       update: data,
-      create: { id: `review-${review.name.replace(/\W+/g, "-").toLowerCase()}`, ...data },
+      create: { id, ...data },
     });
   }
 
@@ -478,7 +501,7 @@ async function main() {
   const spaceIds = await seedSpaces();
   const menu = await seedMenu(spaceIds);
   const news = await seedNews(spaceIds);
-  const reviewCount = await seedReviews(spaceIds);
+  const reviewCount = await seedReviews();
   const gallery = await seedGallery(spaceIds);
   const accounts = await seedAccounts();
 

@@ -79,21 +79,21 @@ export function HeroClair({
       )}
       <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col items-center justify-center px-3 pb-28 pt-[104px] text-center md:px-12 md:pt-[120px]">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col items-center justify-center px-5 pb-28 pt-[104px] text-center md:px-12 md:pt-[120px]">
         {etiquette && (
-          <p className="text-[13px] uppercase tracking-[0.3em] text-ivoire/80">{etiquette}</p>
+          <p className="text-[13px] uppercase tracking-[0.14em] text-ivoire/80">{etiquette}</p>
         )}
         <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
           {title} {accent}
         </h1>
         <p className="mt-6 max-w-xl text-ivoire/85">{enMarque(lead)}</p>
 
-        <div className="mt-10 flex w-full max-w-xl max-sm:flex-row max-sm:!gap-3 max-sm:px-2 flex-col justify-center gap-4 sm:flex-row">
-          <Cta href={principale.href} variant="pleine" size="lg" newTab={principale.newTab} className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden max-sm:!whitespace-normal whitespace-nowrap">
+        <div className="mt-10 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row">
+          <Cta href={principale.href} variant="pleine" size="lg" newTab={principale.newTab} className="whitespace-nowrap">
             {principale.label}
           </Cta>
           {secondaire && (
-            <Cta href={secondaire.href} variant="outline" size="lg" newTab={secondaire.newTab} className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden max-sm:!whitespace-normal whitespace-nowrap">
+            <Cta href={secondaire.href} variant="outline" size="lg" newTab={secondaire.newTab} className="whitespace-nowrap">
               {secondaire.label}
             </Cta>
           )}

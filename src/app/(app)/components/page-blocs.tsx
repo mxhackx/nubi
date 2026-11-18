@@ -28,7 +28,7 @@ export function Bande({
         <SectionHeading eyebrow={eyebrow} title={title} accent={accent} />
 
         {meta && (
-          <span className="hidden text-[13px] uppercase tracking-[0.2em] text-ivoire/60 sm:block">
+          <span className="hidden text-[13px] uppercase tracking-[0.14em] text-ivoire/70 sm:block">
             {meta}
           </span>
         )}
@@ -67,7 +67,7 @@ export function Fiche({
 
 export function Etiquette({ children }: { children: ReactNode }) {
   return (
-    <span className="text-[13px] uppercase tracking-[0.2em] text-or">
+    <span className="text-[13px] uppercase tracking-[0.14em] text-or">
       {children}
     </span>
   );
@@ -162,7 +162,7 @@ export function LienDeFiche({
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.2em] text-encre transition-colors duration-300 hover:text-or"
+      className="group inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.14em] text-encre transition-colors duration-300 hover:text-or"
     >
       {children}
       <ArrowRight

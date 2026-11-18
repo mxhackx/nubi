@@ -110,7 +110,7 @@ export function StatCard({
 
   return (
     <div className="rounded-lg border border-console-line bg-console-fond px-4 py-3">
-      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-console-note-claire">
+      <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-console-note-claire">
         {label}
       </p>
 
@@ -150,7 +150,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-[11px] font-medium ${badgeTone[tone]}`}
+      className={`inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-[12px] font-medium ${badgeTone[tone]}`}
     >
       {children}
     </span>
@@ -351,7 +351,7 @@ export function Table({
               <th
                 key={index}
                 scope="col"
-                className="whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-console-note"
+                className="whitespace-nowrap px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-console-note"
               >
                 {cell}
               </th>

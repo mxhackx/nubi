@@ -32,7 +32,7 @@ export function EnTete({
   return (
     <header className="mb-12 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
       <div className="md:col-span-7">
-        <p className="text-[13px] uppercase tracking-[0.3em] text-or">{etiquette}</p>
+        <p className="text-[13px] uppercase tracking-[0.14em] text-or">{etiquette}</p>
         <h2 className="mt-4 text-balance font-revolve uppercase leading-[1] text-ivoire">
           {titre} <span className="block text-or">{accent}</span>
         </h2>
@@ -43,7 +43,7 @@ export function EnTete({
           {lien ? (
             <Link
               href={lien.href}
-              className="group mt-5 inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.2em] text-ivoire transition-colors hover:text-or"
+              className="group mt-5 inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.14em] text-ivoire transition-colors hover:text-or"
             >
               {lien.label}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -106,7 +106,7 @@ export function Eyebrow({
 
   return (
     <div className={`flex items-center ${className}`}>
-      <span className={`text-[13px] uppercase tracking-[0.3em] ${tones[tone]}`}>
+      <span className={`text-[13px] uppercase tracking-[0.14em] ${tones[tone]}`}>
         {enMarque(children)}
       </span>
     </div>
@@ -167,8 +167,8 @@ export function Cta({
   };
 
   const sizes = {
-    md: "gap-4 px-7 py-4 text-[10px] tracking-[0.25em]",
-    lg: "min-h-14 w-full sm:min-h-16 gap-3 px-6 py-3 text-center text-[12px] tracking-[0.2em]",
+    md: "gap-4 px-7 py-4 text-[12px] tracking-[0.14em]",
+    lg: "min-h-14 w-full sm:min-h-16 gap-3 px-6 py-3 text-center text-[12px] tracking-[0.14em]",
   };
 
   return (
@@ -204,7 +204,7 @@ export function UnderlineLink({
     <Link
       href={href}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`nubi-bouton nubi-bouton-fruste group inline-flex w-fit items-center justify-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em] ${className}`}
+      className={`nubi-bouton nubi-bouton-fruste group inline-flex w-fit items-center justify-center gap-4 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] ${className}`}
     >
       {children}
 
@@ -278,7 +278,7 @@ export function PageHero({
         className={
           journal
             ? `nubi-shell relative z-10 flex w-full flex-col items-start justify-end pb-14 pt-[120px] text-left md:pt-[150px] ${hauteur}`
-            : `relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-3 pb-24 pt-[104px] text-center md:px-12 md:pt-[120px] ${hauteur}`
+            : `relative z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-center px-5 pb-24 pt-[104px] text-center md:px-12 md:pt-[120px] ${hauteur}`
         }
       >
         {journal ? (
@@ -288,7 +288,7 @@ export function PageHero({
             {edition && (
               <span
                 suppressHydrationWarning
-                className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60"
+                className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70"
               >
                 {edition}
               </span>
@@ -310,15 +310,15 @@ export function PageHero({
         {lead && <p className="mt-6 max-w-xl text-ivoire/85">{enMarque(lead)}</p>}
         {cta && ctaHref && (
           <div
-            className={`flex w-full max-w-xl max-sm:flex-row max-sm:!gap-3 max-sm:px-2 flex-col gap-4 sm:flex-row ${
+            className={`flex w-full max-w-xl flex-col gap-4 sm:flex-row ${
               journal ? "mt-9" : "mt-10 justify-center"
             }`}
           >
-            <Cta href={ctaHref} variant="pleine" size="lg" className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden max-sm:!whitespace-normal whitespace-nowrap">
+            <Cta href={ctaHref} variant="pleine" size="lg" className="whitespace-nowrap">
               {cta}
             </Cta>
             {cta2 && cta2Href && (
-              <Cta href={cta2Href} variant="outline" size="lg" newTab={cta2NewTab} className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden max-sm:!whitespace-normal whitespace-nowrap">
+              <Cta href={cta2Href} variant="outline" size="lg" newTab={cta2NewTab} className="whitespace-nowrap">
                 {cta2}
               </Cta>
             )}

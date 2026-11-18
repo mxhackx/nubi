@@ -128,7 +128,7 @@ export function AddToSelection({
         className={
           compact
             ? "nubi-bouton nubi-bouton-fruste flex h-9 w-9 shrink-0 items-center justify-center"
-            : "nubi-bouton nubi-bouton-fruste group/btn inline-flex items-center gap-3 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em]"
+            : "nubi-bouton nubi-bouton-fruste group/btn inline-flex items-center gap-3 px-5 py-3 text-[12px] font-medium uppercase tracking-[0.14em]"
         }
       >
         <Plus size={13} />
@@ -155,7 +155,7 @@ export function AddToSelection({
         <Minus size={13} />
       </button>
 
-      <span className="min-w-9 text-center text-[10px] font-medium uppercase tracking-[0.2em]">
+      <span className="min-w-9 text-center text-[12px] font-medium uppercase tracking-[0.14em]">
         {quantity}
       </span>
 
@@ -194,12 +194,12 @@ export function SelectionTray() {
               <ShoppingBag size={14} />
             </span>
 
-            <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-ivoire">
+            <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-ivoire">
               {count} sélection{count > 1 ? "s" : ""}
             </span>
           </span>
 
-          <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire/60">
+          <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
             {open ? "Réduire" : "Voir"}
           </span>
         </button>
@@ -210,7 +210,7 @@ export function SelectionTray() {
               {entries.map((entry) => (
                 <li
                   key={entry.slug}
-                  className="flex items-center justify-between gap-4 text-[11px] text-ivoire/70"
+                  className="flex items-center justify-between gap-4 text-[12px] text-ivoire/70"
                 >
                   <span className="truncate">
                     {entry.name}
@@ -224,7 +224,7 @@ export function SelectionTray() {
               <button
                 type="button"
                 onClick={clear}
-                className="inline-flex items-center gap-2 text-[9px] uppercase tracking-[0.25em] text-ivoire/60 transition-colors duration-300 hover:text-rouge-clair"
+                className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors duration-300 hover:text-rouge-clair"
               >
                 <X size={12} />
                 Vider
@@ -232,7 +232,7 @@ export function SelectionTray() {
 
               <Link
                 href="/book"
-                className="nubi-bouton inline-flex items-center gap-3 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.25em]"
+                className="nubi-bouton inline-flex items-center gap-3 px-5 py-3 text-[12px] font-medium uppercase tracking-[0.14em]"
               >
                 <Check size={13} />
                 Réserver avec cette sélection

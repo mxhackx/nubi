@@ -126,7 +126,7 @@ export function RendezVousDuLieu({
                   <Photo
                     src={item.image.url}
                     alt={item.image.alt ?? item.title}
-                    className="\n absolute inset-0 h-full w-full object-cover\n transition-transform duration-700\n group-hover:scale-[1.03]\n "
+                    className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-[1.03]"
                     fill
                     sizes="(min-width: 1024px) 50vw, 100vw"
                   />
@@ -136,12 +136,12 @@ export function RendezVousDuLieu({
               <div className="flex flex-col justify-between p-7 sm:p-9 lg:p-10">
                 <div>
                   <div className="flex items-center justify-between gap-4">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-metal">
+                    <p className="text-[12px] uppercase tracking-[0.14em] text-metal">
                       {dateDuRendezVous(item)}
                     </p>
 
                     {item.category && (
-                      <span className="text-[9px] uppercase tracking-[0.3em] text-ivoire/50">
+                      <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                         {item.category}
                       </span>
                     )}
@@ -159,7 +159,7 @@ export function RendezVousDuLieu({
                 </div>
 
                 <div className="mt-8 flex items-center justify-between gap-4 border-t border-ivoire/10 pt-5">
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors group-hover:text-or">
+                  <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors group-hover:text-or">
                     Le rendez-vous
                   </span>
 
@@ -202,7 +202,7 @@ export function RendezVousDuLieu({
                 <Photo
                   src={item.image.url}
                   alt={item.title}
-                  className="\n h-full w-full object-cover\n transition-transform duration-700\n group-hover:scale-[1.03]\n "
+                  className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-[1.03]"
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"
                 />
@@ -210,7 +210,7 @@ export function RendezVousDuLieu({
             </div>
 
             <div className={traverse ? "md:-mt-5" : ""}>
-              <p className="mt-5 text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
+              <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                 {dateDuRendezVous(item)}
               </p>
 
@@ -224,7 +224,7 @@ export function RendezVousDuLieu({
                 </p>
               )}
 
-              <span className="mt-4 inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors group-hover:text-or">
+              <span className="mt-4 inline-flex items-center gap-3 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors group-hover:text-or">
                 Le rendez-vous
 
                 <ArrowRight className="h-3.5 w-3.5" />

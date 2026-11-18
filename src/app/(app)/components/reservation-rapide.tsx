@@ -115,12 +115,12 @@ export function ReservationRapide() {
 
   if (dejasDedans || porteFermee) return null;
 
-  const heures = espace ? creneauxPour(espace, date) : [];
+  const heures = espace ? creneauxPour(date) : [];
 
   function choisitEspace(id: SpaceType) {
     setEspace(id);
 
-    if (heure && !creneauxPour(id, date).includes(heure)) setHeure("");
+    if (heure && !creneauxPour(date).includes(heure)) setHeure("");
   }
 
   function poursuit() {
@@ -190,7 +190,7 @@ export function ReservationRapide() {
 
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <p className="text-[9px] uppercase tracking-[0.22em] text-or">
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-or">
                     Réservation rapide
                   </p>
 
@@ -198,7 +198,7 @@ export function ReservationRapide() {
                     L&apos;essentiel d&apos;abord.
                   </h2>
 
-                  <p className="mt-3 hidden text-xs leading-6 text-ivoire/60 sm:block">
+                  <p className="mt-3 hidden text-xs leading-6 text-ivoire/70 sm:block">
                     L&apos;espace, le jour, l&apos;heure et les couverts. Le nom et le
                     téléphone se donnent juste après, sur la page
                     de réservation.
@@ -221,7 +221,7 @@ export function ReservationRapide() {
               </div>
 
               <div className="mt-4 sm:mt-8">
-                <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   Espace
                 </p>
 
@@ -240,7 +240,7 @@ export function ReservationRapide() {
                           choisi ? "nubi-bouton-pleine" : "nubi-bouton-nue",
                         ].join(" ")}
                       >
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                        <span className="text-[12px] font-semibold uppercase tracking-[0.14em]">
                           {option.label}
                         </span>
 
@@ -261,7 +261,7 @@ export function ReservationRapide() {
                 <div>
                   <label
                     htmlFor="resa-rapide-date"
-                    className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60"
+                    className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70"
                   >
                     Date
                   </label>
@@ -274,7 +274,7 @@ export function ReservationRapide() {
                     onChange={(event) => {
                       setDate(event.target.value);
 
-                      if (espace && heure && !creneauxPour(espace, event.target.value).includes(heure)) {
+                      if (espace && heure && !creneauxPour(event.target.value).includes(heure)) {
                         setHeure("");
                       }
                     }}
@@ -290,7 +290,7 @@ export function ReservationRapide() {
                 </div>
 
                 <div>
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                     Convives
                   </p>
 
@@ -332,7 +332,7 @@ export function ReservationRapide() {
               <div className="mt-4 sm:mt-7">
                 <label
                   htmlFor="resa-rapide-heure"
-                  className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-ivoire/60"
+                  className="flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70"
                 >
                   <Clock3 className="h-3.5 w-3.5" />
 
@@ -380,7 +380,7 @@ export function ReservationRapide() {
                   nubi-bouton group
                   flex w-full items-center justify-center gap-3
                   px-5 py-3
-                  text-[11px] font-semibold uppercase tracking-[0.18em]
+                  text-[12px] font-semibold uppercase tracking-[0.14em]
                 "
               >
                 Continuer
@@ -390,7 +390,7 @@ export function ReservationRapide() {
 
               </div>
 
-              <p className="mt-3 pb-4 text-center text-[10px] uppercase tracking-[0.16em] text-ivoire/60 sm:mt-5 sm:pb-0">
+              <p className="mt-3 pb-4 text-center text-[12px] uppercase tracking-[0.14em] text-ivoire/70 sm:mt-5 sm:pb-0">
                 Plus de {MAX_ONLINE_GUESTS} ?{" "}
                 <Link
                   href="/book?parcours=privatisation"

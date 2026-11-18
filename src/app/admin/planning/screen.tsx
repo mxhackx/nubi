@@ -225,7 +225,7 @@ export function PlanningScreen() {
             (option) => (
               <span
                 key={option.value}
-                className={`inline-flex h-[22px] items-center rounded-md border px-2 text-[11px] font-medium ${
+                className={`inline-flex h-[22px] items-center rounded-md border px-2 text-[12px] font-medium ${
                   SPACE_TONE[option.value as SpaceType]
                 }`}
               >
@@ -265,7 +265,7 @@ export function PlanningScreen() {
                 <tr className="border-b border-console-line bg-console-nuage">
                   <th
                     scope="col"
-                    className="w-[74px] px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-console-note"
+                    className="w-[74px] px-3 py-2.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-console-note"
                   >
                     Heure
                   </th>
@@ -274,7 +274,7 @@ export function PlanningScreen() {
                     <th
                       key={day}
                       scope="col"
-                      className={`min-w-[130px] border-l border-console-line-pale px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] ${
+                      className={`min-w-[130px] border-l border-console-line-pale px-3 py-2.5 text-[12px] font-semibold uppercase tracking-[0.05em] ${
                         day === today
                           ? "bg-console-accent-pale text-console-accent-fonce"
                           : "text-console-note"
@@ -335,7 +335,7 @@ export function PlanningScreen() {
                 <tr className="border-t border-console-line bg-console-nuage">
                   <th
                     scope="row"
-                    className="px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.05em] text-console-note"
+                    className="px-3 py-2.5 text-right text-[12px] font-semibold uppercase tracking-[0.05em] text-console-note"
                   >
                     Couverts
                   </th>
@@ -404,7 +404,7 @@ function TableChip({
         {reservation.name}
       </span>
 
-      <span className="mt-0.5 flex items-center gap-1.5 text-[11px] opacity-90">
+      <span className="mt-0.5 flex items-center gap-1.5 text-[12px] opacity-90">
         <span className="tabular-nums">{reservation.guests} couv.</span>
 
         <span aria-hidden="true">·</span>

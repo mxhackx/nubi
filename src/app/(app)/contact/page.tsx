@@ -20,7 +20,7 @@ interface Form {
 
 const VIDE: Form = { name: "", telephone: "", email: "", message: "" };
 const CHAMP = "nubi-saisie w-full px-4 py-3.5";
-const LIBELLE = "mb-2 block text-[12px] uppercase tracking-[0.2em] text-encre/70";
+const LIBELLE = "mb-2 block text-[12px] uppercase tracking-[0.14em] text-encre/70";
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
 const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`;
 
@@ -83,7 +83,7 @@ export default function ContactPage() {
 
       <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-20">
         <div className="nubi-douceur lg:col-span-5">
-          <p className="text-[13px] uppercase tracking-[0.3em] text-or">Nous joindre</p>
+          <p className="text-[13px] uppercase tracking-[0.14em] text-or">Nous joindre</p>
           <h2 className="mt-4 font-revolve uppercase leading-[0.95] text-encre">
             Choisissez <span className="text-or">votre porte.</span>
           </h2>
@@ -101,12 +101,12 @@ export default function ContactPage() {
                   className="group flex items-center justify-between gap-6 py-5"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[12px] uppercase tracking-[0.2em] text-encre/55">{c.label}</span>
+                    <span className="block text-[12px] uppercase tracking-[0.14em] text-encre/70">{c.label}</span>
                     <span className="mt-1 block break-words text-encre transition-colors group-hover:text-or">
                       {c.value}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-encre/60 transition-colors group-hover:text-or">
+                  <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-encre/70 transition-colors group-hover:text-or">
                     {c.lien}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
@@ -123,7 +123,7 @@ export default function ContactPage() {
           >
             {envoye ? (
               <div role="status" className="py-10 text-center">
-                <p className="text-[13px] uppercase tracking-[0.3em] text-or">Message reçu</p>
+                <p className="text-[13px] uppercase tracking-[0.14em] text-or">Message reçu</p>
                 <p className="mx-auto mt-5 max-w-sm leading-8 text-encre">
                   Merci de nous avoir écrit. L&apos;équipe NUBI revient vers vous sous 24 h, par
                   téléphone ou par email.
@@ -131,7 +131,7 @@ export default function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setEnvoye(false)}
-                  className="mt-8 text-[13px] uppercase tracking-[0.2em] text-encre transition-colors hover:text-or"
+                  className="mt-8 text-[13px] uppercase tracking-[0.14em] text-encre transition-colors hover:text-or"
                 >
                   Écrire un autre message
                 </button>
@@ -139,7 +139,7 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={envoyer} className="space-y-6">
                 <div>
-                  <p className="text-[13px] uppercase tracking-[0.3em] text-or">Écrivez-nous</p>
+                  <p className="text-[13px] uppercase tracking-[0.14em] text-or">Écrivez-nous</p>
                   <p className="mt-3 text-sm leading-7 text-encre/60">
                     Quelques mots suffisent, nous vous recontactons.
                   </p>
@@ -205,7 +205,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={envoi}
-                  className="nubi-bouton inline-flex w-full items-center justify-center gap-3 px-7 py-3.5 text-[13px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  className="nubi-bouton inline-flex w-full items-center justify-center gap-3 px-7 py-3.5 text-[13px] uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   {envoi ? "Envoi…" : "Envoyer"}
                   <ArrowRight className="h-4 w-4" />
@@ -231,12 +231,12 @@ export default function ContactPage() {
             className="group flex items-center justify-between gap-6 border-t border-black/10 px-5 py-4"
           >
             <span className="min-w-0">
-              <span className="block text-[12px] uppercase tracking-[0.2em] text-encre/55">Adresse</span>
+              <span className="block text-[12px] uppercase tracking-[0.14em] text-encre/70">Adresse</span>
               <span className="mt-1 block break-words text-encre transition-colors group-hover:text-or">
                 {CONTACT.address.full}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-encre/60 transition-colors group-hover:text-or">
+            <span className="flex shrink-0 items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-encre/70 transition-colors group-hover:text-or">
               Itinéraire
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>

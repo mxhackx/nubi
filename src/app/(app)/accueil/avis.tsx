@@ -232,7 +232,7 @@ export function LesAvis() {
 
 const CHAMP = "nubi-saisie w-full px-4 py-3";
 
-const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.2em] text-ivoire/60";
+const LIBELLE = "mb-2 block text-[13px] uppercase tracking-[0.14em] text-ivoire/70";
 
 function FormulaireAvis() {
   const [nom, setNom] = useState("");
@@ -265,13 +265,13 @@ function FormulaireAvis() {
   if (envoye) {
     return (
       <div role="status">
-        <p className="text-[13px] uppercase tracking-[0.3em] text-or">Merci</p>
+        <p className="text-[13px] uppercase tracking-[0.14em] text-or">Merci</p>
         <h3 className="mt-3 font-revolve uppercase text-ivoire">Votre avis est bien reçu.</h3>
         <p className="mt-3 text-ivoire/70">Il est relu par l&apos;équipe avant d&apos;être publié sur cette page.</p>
         <button
           type="button"
           onClick={() => setEnvoye(false)}
-          className="mt-6 text-[13px] uppercase tracking-[0.2em] text-ivoire transition-colors hover:text-or"
+          className="mt-6 text-[13px] uppercase tracking-[0.14em] text-ivoire transition-colors hover:text-or"
         >
           Écrire un autre avis
         </button>
@@ -281,7 +281,7 @@ function FormulaireAvis() {
 
   return (
     <form onSubmit={envoyer} noValidate>
-      <p className="text-[13px] uppercase tracking-[0.3em] text-or">Votre soirée</p>
+      <p className="text-[13px] uppercase tracking-[0.14em] text-or">Votre soirée</p>
       <h3 className="mt-3 font-revolve uppercase text-ivoire">Racontez-la.</h3>
 
       <div className="mt-8 space-y-5">
@@ -342,11 +342,11 @@ function FormulaireAvis() {
         <button
           type="submit"
           disabled={envoi}
-          className="nubi-bouton inline-flex items-center justify-center gap-3 px-7 py-3.5 text-[13px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
+          className="nubi-bouton inline-flex items-center justify-center gap-3 px-7 py-3.5 text-[13px] uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {envoi ? "Envoi…" : "Envoyer mon avis"}
         </button>
-        <span className="text-[13px] text-ivoire/50">Publié après relecture.</span>
+        <span className="text-[13px] text-ivoire/70">Publié après relecture.</span>
       </div>
     </form>
   );

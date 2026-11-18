@@ -14,7 +14,7 @@ const CONVIVES_MIN = 1;
 const CONVIVES_MAX = 10;
 
 const labelClasses =
-  "mb-3 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60";
+  "mb-3 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70";
 
 const inputClasses = "nubi-saisie w-full px-4 py-3.5 text-sm";
 
@@ -115,7 +115,7 @@ export function InscriptionEvenement({
         </span>
 
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-or">
+          <p className="text-[12px] uppercase tracking-[0.14em] text-or">
             Inscription reçue
           </p>
 
@@ -131,7 +131,7 @@ export function InscriptionEvenement({
   if (places.complet && !soirees) {
     return (
       <div className="mx-auto max-w-md text-center">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-or">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-or">
           Complet
         </p>
 
@@ -146,7 +146,7 @@ export function InscriptionEvenement({
   const champs = (
     <>
       {places.restantes !== null && (
-        <p className="mb-8 flex items-baseline gap-3 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+        <p className="mb-8 flex items-baseline gap-3 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
           {places.complet ? (
             <span className="font-revolve text-xl leading-none text-or">
               Complet
@@ -274,7 +274,7 @@ export function InscriptionEvenement({
                 {guests}
               </span>
 
-              <span className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+              <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                 {guests > 1 ? "personnes" : "personne"}
               </span>
             </p>
@@ -316,7 +316,7 @@ export function InscriptionEvenement({
       )}
 
       <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-[10px] leading-5 text-ivoire/60">
+        <p className="max-w-xs text-[12px] leading-5 text-ivoire/70">
           L&apos;inscription n&apos;est pas un paiement : l&apos;équipe vous
           rappelle pour confirmer.
         </p>
@@ -324,7 +324,7 @@ export function InscriptionEvenement({
         <button
           type="submit"
           disabled={envoi || places.complet}
-          className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[10px] uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-50"
+          className="nubi-bouton group inline-flex items-center justify-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
 
@@ -354,7 +354,7 @@ export function InscriptionEvenement({
           </div>
 
           <div className="px-5 py-6">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/70">
+            <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
               {visuel.date}
             </p>
 

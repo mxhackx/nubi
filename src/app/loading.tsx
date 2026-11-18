@@ -24,7 +24,7 @@ export default function LoadingPage() {
 
       <span className="nubi-attente" aria-hidden="true" />
 
-      <p className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/60">
+      <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-ivoire/70">
         Chargement
       </p>
     </main>

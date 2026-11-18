@@ -124,7 +124,7 @@ export default function BookPage() {
 
     const heure = query.get("time") ?? "";
 
-    if (!creneauxPour(espace, toDateKey(date)).includes(heure)) {
+    if (!creneauxPour(toDateKey(date)).includes(heure)) {
       setStep(4);
 
       return;
@@ -155,7 +155,7 @@ export default function BookPage() {
   const availableTimeSlots = useMemo(
     () =>
       selectedSpace
-        ? creneauxPour(selectedSpace, selectedDate ? toDateKey(selectedDate) : undefined)
+        ? creneauxPour(selectedDate ? toDateKey(selectedDate) : undefined)
         : [],
     [selectedSpace, selectedDate]
   );
@@ -342,7 +342,7 @@ export default function BookPage() {
         <Photo
           src={NUBI_IMAGES.soireeTerrasseBar}
           alt="Une soirée au bar des terrasses du NUBI, tables occupées sous les lumières"
-          className="\n absolute\n inset-0\n h-full\n w-full\n object-cover\n min-[1200px]:object-[50%_15%]\n "
+          className="absolute inset-0 h-full w-full object-cover min-[1200px]:object-[50%_15%]"
           fill
           sizes="100vw"
           priority
@@ -350,7 +350,7 @@ export default function BookPage() {
 
         <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
-        <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-3 pb-14 pt-[200px] text-left md:px-12">
+        <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-5 pb-14 pt-[200px] text-left md:px-12">
 
           <Eyebrow tone="ivoire" className="[&_span]:text-ivoire/80">{parcours === "privatisation" ? "Privatisation" : "Réservation"}</Eyebrow>
 
@@ -372,12 +372,12 @@ export default function BookPage() {
               <button
                 type="button"
                 onClick={ouvrirPrivatisation}
-                className="nubi-bouton nubi-bouton-pleine group inline-flex items-center gap-4 px-7 py-4 text-[13px] uppercase tracking-[0.2em]"
+                className="nubi-bouton nubi-bouton-pleine group inline-flex items-center gap-4 px-7 py-4 text-[13px] uppercase tracking-[0.14em]"
               >
                 Privatiser le lieu
                 <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
               </button>
-              <span className="text-[13px] uppercase tracking-[0.2em] text-ivoire/80">
+              <span className="text-[13px] uppercase tracking-[0.14em] text-ivoire/80">
                 Plus de {MAX_ONLINE_GUESTS} convives
               </span>
             </div>
@@ -411,7 +411,7 @@ export default function BookPage() {
                   <div className="flex flex-col items-center">
                     <div
                       className={[
- "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
+ "flex h-8 w-8 items-center justify-center rounded-full border text-[12px] font-medium transition-colors duration-500",
                         active
                           ? "border-brun-clair bg-brun-clair text-creme-clair"
                           : "border-brun-clair/25 bg-creme text-brun/70",
@@ -427,7 +427,7 @@ export default function BookPage() {
 
                     <span
                       className={[
- "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
+ "mt-2 hidden text-[12px] uppercase tracking-[0.14em] sm:block",
                         active ? "text-brun" : "text-brun/55",
                       ].join(" ")}
                     >
@@ -502,7 +502,7 @@ export default function BookPage() {
                       (day) => (
                         <div
                           key={day}
-                          className="py-4 text-center text-[8px] uppercase tracking-[0.15em] text-ivoire/60"
+                          className="py-4 text-center text-[12px] uppercase tracking-[0.14em] text-ivoire/70"
                         >
                           {day}
                         </div>
@@ -595,7 +595,7 @@ export default function BookPage() {
                         </div>
 
                         <div>
-                          <p className="text-[9px] uppercase tracking-[0.2em]">
+                          <p className="text-[12px] uppercase tracking-[0.14em]">
                             {space.label}
                           </p>
 
@@ -642,7 +642,7 @@ export default function BookPage() {
                 <div className="flex max-w-3xl flex-col gap-8">
                   {grouperCreneaux(availableTimeSlots).map((moment) => (
                     <div key={moment.titre}>
-                      <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+                      <p className="mb-3 flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                         <Clock3 className="h-3.5 w-3.5" />
                         {moment.titre}
                       </p>
@@ -679,11 +679,11 @@ export default function BookPage() {
                       <Users className="h-7 w-7 text-metal" />
                     </div>
 
-                    <p className="mt-6 text-[9px] uppercase tracking-[0.18em] text-ivoire/60">
+                    <p className="mt-6 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                       Nombre de personnes
                     </p>
 
-                    <p className="mt-2 text-xs text-ivoire/60">
+                    <p className="mt-2 text-xs text-ivoire/70">
                       De 1 à {MAX_ONLINE_GUESTS} personnes en ligne
                     </p>
 
@@ -726,7 +726,7 @@ export default function BookPage() {
                         setErrorMessage("");
                         ouvrirPrivatisation();
                       }}
-                      className="nubi-bouton nubi-bouton-fruste group mt-9 inline-flex items-center justify-center gap-3 px-6 py-3.5 text-[9px] uppercase tracking-[0.18em]"
+                      className="nubi-bouton nubi-bouton-fruste group mt-9 inline-flex items-center justify-center gap-3 px-6 py-3.5 text-[12px] uppercase tracking-[0.14em]"
                     >
                       Plus de {MAX_ONLINE_GUESTS} ? Privatiser le lieu
                       <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
@@ -739,7 +739,7 @@ export default function BookPage() {
                       setErrorMessage("");
                       setStep(apresLesConvives());
                     }}
-                    className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em]"
+                    className="nubi-bouton group mt-8 flex w-full items-center justify-center gap-3 px-6 py-4 text-[12px] uppercase tracking-[0.14em]"
                   >
                     Continuer
 
@@ -762,7 +762,7 @@ export default function BookPage() {
                   className="max-w-2xl space-y-5"
                 >
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                       Nom complet
                     </label>
 
@@ -778,7 +778,7 @@ export default function BookPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                       Numéro de téléphone
                     </label>
 
@@ -803,14 +803,14 @@ export default function BookPage() {
                       <Phone className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ivoire/60" />
                     </div>
 
-                    <p className="mt-2 text-[10px] text-ivoire/60">
+                    <p className="mt-2 text-[12px] text-ivoire/70">
                       Sélectionnez votre pays puis indiquez votre numéro :
                       c&apos;est là que l&apos;équipe vous rappelle.
                     </p>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                       Occasion
                     </label>
 
@@ -838,7 +838,7 @@ export default function BookPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-ivoire/60">
+                    <label className="mb-2 block text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                       Notes
                     </label>
 
@@ -855,7 +855,7 @@ export default function BookPage() {
 
                   <button
                     type="submit"
-                    className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em]"
+                    className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[12px] uppercase tracking-[0.14em]"
                   >
                     Vérifier ma réservation
 
@@ -882,7 +882,7 @@ export default function BookPage() {
                 <div className="border border-ivoire/15 bg-blanc">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <CalendarDays className="h-4 w-4 text-metal" />
                         Date
                       </span>
@@ -893,7 +893,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Building2 className="h-4 w-4 text-metal" />
                         Espace
                       </span>
@@ -904,7 +904,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Clock3 className="h-4 w-4 text-metal" />
                         Heure
                       </span>
@@ -915,7 +915,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-6 py-5">
-                      <span className="flex items-center gap-3 text-xs text-ivoire/60">
+                      <span className="flex items-center gap-3 text-xs text-ivoire/70">
                         <Users className="h-4 w-4 text-metal" />
                         Invités
                       </span>
@@ -929,7 +929,7 @@ export default function BookPage() {
                   <div className="p-6">
                     {booking ? (
                       <div className="border border-bleu/30 bg-bleu/[0.06] px-6 py-8 text-center">
-                        <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           Référence de votre réservation
                         </p>
 
@@ -937,7 +937,7 @@ export default function BookPage() {
                           {booking.reference}
                         </p>
 
-                        <p className="mx-auto mt-5 max-w-sm text-[10px] leading-5 text-ivoire/60">
+                        <p className="mx-auto mt-5 max-w-sm text-[12px] leading-5 text-ivoire/70">
                           Notez cette référence : l&apos;équipe NUBI vous la
                           demandera au téléphone pour retrouver votre
                           table.
@@ -946,7 +946,7 @@ export default function BookPage() {
                         <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-10">
                           <a
                             href={`tel:${CONTACT.phoneDial}`}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
+                            className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors hover:text-bleu"
                           >
                             Appeler l&apos;équipe
                           </a>
@@ -954,7 +954,7 @@ export default function BookPage() {
                           <button
                             type="button"
                             onClick={resetBooking}
-                            className="text-[10px] uppercase tracking-[0.2em] text-ivoire/60 transition-colors hover:text-bleu"
+                            className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors hover:text-bleu"
                           >
                             Nouvelle réservation
                           </button>
@@ -966,7 +966,7 @@ export default function BookPage() {
                           type="button"
                           onClick={submitReservation}
                           disabled={isSubmittingReservation}
-                          className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[9px] uppercase tracking-[0.18em] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="nubi-bouton group flex w-full items-center justify-center gap-3 px-6 py-4 text-[12px] uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {isSubmittingReservation ? (
                             <>
@@ -981,7 +981,7 @@ export default function BookPage() {
                           )}
                         </button>
 
-                        <p className="mt-4 text-center text-[10px] leading-5 text-ivoire/60">
+                        <p className="mt-4 text-center text-[12px] leading-5 text-ivoire/70">
                           Votre réservation est enregistrée dès confirmation.
                           La référence NUBI s&apos;affiche ici : notez-la,
                           l&apos;équipe vous la demandera.
@@ -1005,7 +1005,7 @@ export default function BookPage() {
                 type="button"
                 onClick={goBack}
                 className={[
-                  "mt-8 flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-ivoire/60 transition-colors hover:text-or",
+                  "mt-8 flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors hover:text-or",
                   step === 6 ? "mx-auto justify-center" : "",
                 ].join(" ")}
               >
@@ -1022,7 +1022,7 @@ export default function BookPage() {
               <div className="sticky top-8 space-y-6">
               <div className="border border-ivoire/15 bg-white">
                 <div className="border-b border-ivoire/10 px-6 py-5">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/60">
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                     Votre réservation
                   </p>
 
@@ -1037,7 +1037,7 @@ export default function BookPage() {
                       <CalendarDays className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           Date
                         </p>
 
@@ -1053,7 +1053,7 @@ export default function BookPage() {
                       <Building2 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           Espace
                         </p>
 
@@ -1069,7 +1069,7 @@ export default function BookPage() {
                       <Clock3 className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           Heure
                         </p>
 
@@ -1085,7 +1085,7 @@ export default function BookPage() {
                       <Users className="mt-0.5 h-4 w-4 text-metal/70" />
 
                       <div>
-                        <p className="text-[9px] uppercase tracking-[0.15em] text-ivoire/60">
+                        <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                           Invités
                         </p>
 
@@ -1110,7 +1110,7 @@ export default function BookPage() {
                   priority
                 />
                 <div className="nubi-nuit relative p-6 text-ivoire">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/80">
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/80">
                     Soirée privée
                   </p>
                   <p className="mt-3 font-revolve text-2xl leading-tight">
@@ -1123,7 +1123,7 @@ export default function BookPage() {
                   <button
                     type="button"
                     onClick={ouvrirPrivatisation}
-                    className="nubi-bouton group mt-5 flex w-full items-center justify-center gap-3 px-6 py-3.5 text-[9px] uppercase tracking-[0.18em]"
+                    className="nubi-bouton group mt-5 flex w-full items-center justify-center gap-3 px-6 py-3.5 text-[12px] uppercase tracking-[0.14em]"
                   >
                     Privatiser le lieu
                     <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />

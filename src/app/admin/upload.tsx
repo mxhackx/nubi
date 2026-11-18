@@ -64,7 +64,7 @@ export function UploadControl({
           {value ? (
             <Photo
               src={value.url}
-              alt={value.alt ??"Image téléversée"}
+              alt={value.alt ?? "Image téléversée"}
               className="h-full w-full object-cover"
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -118,12 +118,12 @@ export function UploadControl({
             ) : null}
           </div>
 
-          <p className="mt-1 text-[11px] leading-4 text-console-note-claire">
+          <p className="mt-1 text-[12px] leading-4 text-console-note-claire">
             JPEG, PNG, WEBP ou AVIF · 10 Mo maximum.
           </p>
 
           {error ? (
-            <p className="mt-1 text-[11px] leading-4 text-console-rouge">
+            <p className="mt-1 text-[12px] leading-4 text-console-rouge">
               {error}
             </p>
           ) : null}

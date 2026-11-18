@@ -26,7 +26,6 @@ export function Footer() {
   const surface = nuit
     ? "bg-nuit-bleue text-white/80 border-white/[0.08]"
     : "bg-white text-encre/75 border-encre/10";
-  const filet = nuit ? "border-white/[0.08]" : "border-encre/10";
 
   const titre = "nubi-pied-titre";
   const corps = nuit ? "text-white/75" : "text-encre/70";
@@ -40,22 +39,23 @@ export function Footer() {
       className={`
         relative overflow-hidden
         ${surface}
-        ${nuit ? "border-t" : ""}
+        border-t
         px-6 pb-14
         md:px-12 md:pb-18
         ${nuit ? "pt-16 md:pt-24 lg:pt-28" : ""}
       `}
     >
 
-      <div className={`relative mx-auto max-w-[1400px] ${nuit ? "" : `border-t ${filet} pt-16 md:pt-20`}`}>
+      <div className={`relative mx-auto max-w-[1400px] ${nuit ? "" : "pt-16 md:pt-20"}`}>
 
         {/* Top */}
 
         <div
           className={`
             grid gap-12
-            border-b ${filet}
-            pb-14
+            relative pb-14
+            after:pointer-events-none after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-screen after:-translate-x-1/2
+            ${nuit ? "after:bg-white/[0.08]" : "after:bg-encre/10"}
             text-center
             sm:grid-cols-2 sm:text-left
             lg:grid-cols-[1.5fr_0.9fr_0.9fr] lg:gap-20 lg:pb-16
@@ -101,7 +101,7 @@ export function Footer() {
                 text-[12.5px]
                 font-medium
                 uppercase
-                tracking-[0.16em]
+                tracking-[0.14em]
                 ${corps}
                 sm:mt-auto sm:justify-start sm:pt-8
                 md:text-[13.5px]
@@ -120,7 +120,7 @@ export function Footer() {
                 text-[12px]
                 font-semibold
                 uppercase
-                tracking-[0.28em]
+                tracking-[0.14em]
                 ${titre}
                 md:text-[13px]
               `}
@@ -157,7 +157,7 @@ export function Footer() {
                 text-[12px]
                 font-semibold
                 uppercase
-                tracking-[0.28em]
+                tracking-[0.14em]
                 ${titre}
                 md:text-[13px]
               `}
@@ -233,7 +233,7 @@ export function Footer() {
           className={`
             flex flex-col items-center gap-4 text-center
             pt-8 sm:pt-10
-            text-[11.5px]
+            text-[12px]
             uppercase
             tracking-[0.14em]
             ${muet}

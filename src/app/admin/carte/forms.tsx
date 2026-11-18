@@ -163,7 +163,7 @@ export function SectionForm({
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] leading-4 text-console-note-claire">
+          <span className="text-[12px] leading-4 text-console-note-claire">
             Le slug se refabrique depuis le titre.
           </span>
 
@@ -434,7 +434,7 @@ export function ItemForm({
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] leading-4 text-console-note-claire">
+          <span className="text-[12px] leading-4 text-console-note-claire">
             {hasPrice ? formatMoney(price ?? 0) : "Prix sur demande"}
           </span>
 

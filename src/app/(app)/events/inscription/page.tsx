@@ -113,7 +113,7 @@ export default function InscriptionEvenementsPage() {
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-noir/60 via-noir/20 to-transparent" />
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-noir/45 to-transparent" />
 
-        <div className="nubi-shell relative z-10 w-full pb-14 pt-[140px] max-md:!px-3 md:pb-20">
+        <div className="nubi-shell relative z-10 w-full pb-14 pt-[140px] max-md:!px-5 md:pb-20">
           <div className="max-w-2xl">
             <Eyebrow>Inscription</Eyebrow>
 
@@ -124,7 +124,7 @@ export default function InscriptionEvenementsPage() {
             </h1>
 
             {fiche ? (
-              <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] uppercase tracking-[0.22em] text-ivoire/85">
+              <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] uppercase tracking-[0.14em] text-ivoire/85">
                 <span className="font-revolve text-2xl normal-case tracking-normal text-ivoire">{fiche.title}</span>
                 <span>{fiche.time ? `${fiche.date} · ${fiche.time}` : fiche.date}</span>
               </p>
@@ -183,7 +183,7 @@ export default function InscriptionEvenementsPage() {
 
               <Link
                 href="/events"
-                className="mt-8 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-ivoire/70 transition-colors hover:text-or"
+                className="mt-8 inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-ivoire/70 transition-colors hover:text-or"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Tous les rendez-vous
@@ -214,7 +214,7 @@ export default function InscriptionEvenementsPage() {
           )}
 
           {!erreur && soirees.length > 0 && !fiche && (
-            <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            <div className="flex items-center gap-4 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
               <span className="h-px w-10 bg-ivoire/20" />
               La soirée se relit
             </div>
@@ -224,7 +224,7 @@ export default function InscriptionEvenementsPage() {
 
       {!erreur && soirees.length > 0 && places.capacite !== null && (
         <section className="nubi-shell py-10">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+          <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
             {`Jauge de « ${fiche?.title ?? ""} » : ${places.capacite} places, ${places.inscrits} déjà inscrites`}
           </p>
         </section>

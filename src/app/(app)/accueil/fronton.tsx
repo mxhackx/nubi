@@ -47,9 +47,9 @@ export function Fronton() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-brun-fonce md:h-56"
       />
 
-      <div className={`mx-auto w-full max-w-[1400px] px-3 md:px-12 relative z-10 flex min-h-dvh flex-col items-center justify-center pb-20 pt-24 text-center md:pb-24 md:pt-[120px]`}>
+      <div className={`mx-auto w-full max-w-[1400px] px-5 md:px-12 relative z-10 flex min-h-dvh flex-col items-center justify-center pb-20 pt-24 text-center md:pb-24 md:pt-[120px]`}>
 
-        <span className="text-[12px] uppercase tracking-[0.35em] text-ivoire/70">
+        <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
           Cotonou · Route des Pêches · Bénin
         </span>
         <h1 className="my-10 flex w-full items-center justify-center md:my-12">
@@ -64,11 +64,11 @@ export function Fronton() {
         <p className="max-w-xl text-lg leading-8 text-ivoire/70 md:text-xl">
           Mixologie créative, tapas et grillades, dans une ambiance unique.
         </p>
-        <div className="mt-12 flex w-full max-w-xl max-sm:flex-row max-sm:!gap-3 max-sm:px-2 flex-col justify-center gap-4 sm:flex-row md:mt-14">
-          <Cta href="/book" variant="pleine" size="lg" className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden max-sm:!whitespace-normal whitespace-nowrap">
+        <div className="mt-12 flex w-full max-w-xl flex-col justify-center gap-4 sm:flex-row md:mt-14">
+          <Cta href="/book" variant="pleine" size="lg" className="whitespace-nowrap">
             Réserver une table
           </Cta>
-          <Cta href="/carte" variant="outline" size="lg" className="max-sm:!w-auto max-sm:flex-1 max-sm:!px-0.5 max-sm:!text-[12px] max-sm:!tracking-[0.04em] max-sm:[&>svg]:hidden">
+          <Cta href="/carte" variant="outline" size="lg" className="">
             Voir la carte
           </Cta>
         </div>
@@ -82,7 +82,7 @@ export function Introduction() {
     <section aria-label="Le NUBI" className="relative z-10 pb-4 pt-32 md:pt-44">
       <Vagues className="pointer-events-none absolute inset-x-0 top-0 h-[100px] w-full md:h-[140px]" />
       <div className={`${PAGE} flex flex-col items-center text-center`}>
-        <p className="text-[13px] uppercase tracking-[0.3em] text-or">Le NUBI</p>
+        <p className="text-[13px] uppercase tracking-[0.14em] text-or">Le NUBI</p>
         <h2 className="mt-5 max-w-4xl font-revolve uppercase leading-[0.95] text-ivoire">
           Le rendez-vous de Togbin, <span className="text-or">tous les soirs.</span>
         </h2>

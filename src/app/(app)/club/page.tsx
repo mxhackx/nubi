@@ -27,6 +27,7 @@ import {
   type ApiGalleryAlbum,
 } from "@/lib/nubi/api";
 import { RendezVousDuLieu } from "@/app/(app)/components/lieu-extraits";
+import { useAEvenements } from "@/lib/nubi/use-evenements";
 import { Cta, Glow, UnderlineLink } from "@/app/(app)/components/nubi-ui";
 import { Display, Eyebrow, SectionHeading } from "@/app/(app)/components/club-ui";
 import { Instagram } from "@/app/(app)/components/marques";
@@ -153,6 +154,7 @@ function StrangeWord({
 }
 
 export default function NubiNightPage() {
+  const aEvenements = useAEvenements("BOITE");
   const [carteSections, setCarteSections] = useState<MenuSection[] | null>(
     null
   );
@@ -254,7 +256,7 @@ export default function NubiNightPage() {
             >
               <span className="h-2 w-2 bg-or" />
 
-              <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
+              <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-ivoire/70">
                 Cotonou · Bénin · Tous les jours
               </span>
             </motion.div>
@@ -415,7 +417,7 @@ export default function NubiNightPage() {
                         {prixDuCocktail(item.name) ? (
                           <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-ivoire">
                             {prixDuCocktail(item.name)}
-                            <span className="ml-1 text-[9px] font-normal tracking-wide text-ivoire/50">FCFA</span>
+                            <span className="ml-1 text-[12px] font-normal tracking-wide text-ivoire/70">FCFA</span>
                           </span>
                         ) : null}
                       </div>
@@ -505,7 +507,7 @@ export default function NubiNightPage() {
                 LA<span className="text-lumiere"> NUIT.</span>
               </Display>
 
-              <span className="text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+              <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                 NUBI / Cotonou
               </span>
             </div>
@@ -585,17 +587,17 @@ export default function NubiNightPage() {
 
             <div>
               <p className="mb-8 max-w-[450px] text-sm leading-7 text-ivoire/70">
-                Une table, un groupe, une soirée. Les nuits s&apos;annoncent à
-                l&apos;agenda : choisissez la vôtre et venez vivre{" "}
-                NUBI.
+                {aEvenements
+                  ? "Une table, un groupe, une soirée. Les nuits s'annoncent à l'agenda : choisissez la vôtre et venez vivre NUBI."
+                  : "Une table, un groupe, une soirée : réservez la vôtre et venez vivre NUBI."}
               </p>
 
               <Link
-                href="/blog"
-                className="nubi-bouton group inline-flex items-center gap-4 px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em]"
+                href={aEvenements ? "/blog" : "/book"}
+                className="nubi-bouton group inline-flex items-center gap-4 px-8 py-5 text-[12px] font-medium uppercase tracking-[0.14em]"
               >
                 <CalendarDays size={20} />
-                Voir l&apos;agenda des soirées
+                {aEvenements ? "Voir l'agenda des soirées" : "Réserver une table"}
 
                 <ArrowRight
                   size={20}
@@ -656,7 +658,7 @@ export default function NubiNightPage() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-10 inline-flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.25em] text-or transition-colors duration-500 hover:text-lumiere"
+                className="mt-10 inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.14em] text-or transition-colors duration-500 hover:text-lumiere"
               >
                 Voir l&apos;itinéraire
                 <ArrowUpRight size={18} />

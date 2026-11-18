@@ -58,7 +58,7 @@ export function SelectionProgressive({
                 type="button"
                 aria-pressed={actif}
                 onClick={() => choisit(cle)}
-                className={`border px-4 py-2 text-[13px] uppercase tracking-[0.2em] transition-colors duration-300 ${
+                className={`border px-4 py-2 text-[13px] uppercase tracking-[0.14em] transition-colors duration-300 ${
                   actif
                     ? "border-or bg-or text-blanc"
                     : "border-black/10 text-encre/70 hover:border-black/25 hover:text-encre"

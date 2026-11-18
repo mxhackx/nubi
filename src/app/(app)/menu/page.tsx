@@ -1,7 +1,7 @@
 
 import { MENU_COMPLET } from "@/lib/nubi/menu-archive";
 import { HeroClair } from "../components/hero-clair";
-import { BandeCarte, CarteNav, PorteDeCarte, titreAffiche, type Rubrique } from "../components/carte-sections";
+import { BandeCarte, PorteDeCarte, type Rubrique } from "../components/carte-sections";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 
 /* Les rubriques de la carte complète */
@@ -19,12 +19,6 @@ const RUBRIQUES: Rubrique[] = MENU_COMPLET.flatMap((rubrique) =>
   ),
 );
 
-const ONGLETS = RUBRIQUES.reduce<{ id: string; titre: string }[]>((liste, rubrique) => {
-  const titre = titreAffiche(rubrique.titre);
-
-  return liste.some((onglet) => onglet.titre === titre) ? liste : [...liste, { id: rubrique.id, titre }];
-}, []);
-
 export default function MenuPage() {
   return (
     <main className="nubi-jour min-h-screen bg-white text-encre">
@@ -38,8 +32,6 @@ export default function MenuPage() {
         principale={{ label: "Réserver une table", href: "/book" }}
         secondaire={{ label: "Voir la carte", href: "/carte" }}
       />
-
-      <CarteNav onglets={ONGLETS} lien={{ href: "/carte", label: "La carte" }} />
 
       <div className="mx-auto w-full max-w-[1400px] px-6 pb-20 md:px-12 md:pb-28">
         {RUBRIQUES.map((rubrique, rang) => (

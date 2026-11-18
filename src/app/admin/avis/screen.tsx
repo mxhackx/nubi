@@ -373,7 +373,7 @@ function ReviewDrawer({
           {review.image?.url ? (
             <Photo
               src={review.image.url}
-              alt={review.image.alt ??"Photo jointe à l'avis"}
+              alt={review.image.alt ?? "Photo jointe à l'avis"}
               className="ml-auto h-12 w-12 rounded-md border border-console-line object-cover"
               width={48}
               height={48}

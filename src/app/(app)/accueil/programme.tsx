@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { Cta } from "../components/nubi-ui";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { fetchNews } from "@/lib/nubi/api";
 import { Photo } from "@/components/photo";
-import { PAGE, BANDE, EnTete, choisirLesRendezVous, RendezVous, Apparition } from "./commun";
 import { TEMPS } from "./fronton";
+import { PAGE, BANDE, EnTete, choisirLesRendezVous, RendezVous, Apparition } from "./commun";
 
 export function UneSoiree() {
   return (
@@ -95,21 +95,18 @@ export function AuProgramme() {
     };
   }, []);
 
-  if (rdv !== null && rdv.length === 0) return null;
+  if (rdv === null || rdv.length === 0) return null;
 
-  const liste = rdv ?? [];
+  const liste = rdv;
 
   return (
     <div id="programme" className="mt-14 w-full scroll-mt-24 text-left md:mt-16">
-      <p className="mb-5 flex items-center gap-4 text-[13px] uppercase tracking-[0.3em] text-or">
+      <p className="mb-5 flex items-center gap-4 text-[13px] uppercase tracking-[0.14em] text-or">
         À la une
         <span aria-hidden="true" className="h-px flex-1 bg-black/10" />
       </p>
 
-      {rdv === null ? (
-        <div className="h-[460px] animate-pulse bg-black/[0.04] md:h-[640px]" style={{ borderRadius: 2 }} />
-      ) : (
-        <>
+      <>
         <ul className="flex flex-col gap-4 md:hidden">
           {liste.map((e, rang) => (
             <li key={e.slug}>
@@ -130,7 +127,7 @@ export function AuProgramme() {
                   <span aria-hidden="true" className="absolute inset-0 bg-violet-nuit opacity-30" />
                   <span className="absolute left-4 top-4 flex flex-col items-center bg-sable px-3 py-2 text-violet-nuit">
                     <span className="font-revolve text-3xl leading-none">{e.jour}</span>
-                    <span className="mt-1 text-[13px] uppercase tracking-[0.2em]">{e.mois}</span>
+                    <span className="mt-1 text-[13px] uppercase tracking-[0.14em]">{e.mois}</span>
                   </span>
                   <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4">
                     <span className="min-w-0">
@@ -227,8 +224,7 @@ export function AuProgramme() {
             );
           })}
         </ul>
-        </>
-      )}
+      </>
 
       <div className="mx-auto mt-8 w-full max-w-sm">
         <Cta href="/events" variant="pleine" size="lg">

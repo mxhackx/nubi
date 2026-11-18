@@ -74,12 +74,12 @@ export default function CarteCategoryView({ category }: { category: string }) {
                           {item.name}
                         </h2>
 
-                        <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-ivoire/50">
+                        <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-ivoire/70">
                           {item.description}
                         </p>
 
                         {price && (
-                          <p className="mt-3 text-[11px] tracking-[0.18em] text-or">
+                          <p className="mt-3 text-[12px] tracking-[0.14em] text-or">
                             {price}
                           </p>
                         )}
@@ -111,7 +111,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
               {nextSection.title}
             </Link>
 
-            <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-ivoire/60">
+            <p className="mt-3 text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
               {nextSection.subtitle}
             </p>
           </div>

@@ -137,7 +137,7 @@ export function AlbumForm({
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] leading-4 text-console-note-claire">
+          <span className="text-[12px] leading-4 text-console-note-claire">
             Le slug se refabrique depuis le titre.
           </span>
 
@@ -320,7 +320,7 @@ export function ImageForm({
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] leading-4 text-console-note-claire">
+          <span className="text-[12px] leading-4 text-console-note-claire">
             {image ? "Les photos masquées quittent cette liste." : "Un fichier = une photo."}
           </span>
 

@@ -55,13 +55,11 @@ const enMinutes = (heure: string) => {
 const enHeure = (minutes: number) =>
   `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-const REGLAGE_DES_CRENEAUX: Record<SpaceType, { debutMini: number; marge: number }> = {
-  terrasse: { debutMini: 0, marge: 120 },
-  gastro: { debutMini: 0, marge: 120 },
-  boite: { debutMini: 20 * 60, marge: 60 },
-};
+/* Dernière arrivée : une heure avant la fermeture */
+const DERNIERE_ARRIVEE_AVANT_FERMETURE = 60;
 
-export function creneauxPour(espace: SpaceType, date?: string): string[] {
+/* Créneaux d'un jour : de l'ouverture à la dernière arrivée, toutes les 30 min */
+export function creneauxPour(date?: string): string[] {
   const jour = date ? new Date(`${date}T12:00`).getDay() : 2;
   const horaire = SEMAINE[jour] ?? SEMAINE[2];
 
@@ -72,9 +70,8 @@ export function creneauxPour(espace: SpaceType, date?: string): string[] {
 
   if (fermeture <= ouverture) fermeture += 24 * 60;
 
-  const { debutMini, marge } = REGLAGE_DES_CRENEAUX[espace];
-  const premier = Math.max(ouverture, debutMini);
-  const derniere = fermeture - marge;
+  const premier = ouverture;
+  const derniere = fermeture - DERNIERE_ARRIVEE_AVANT_FERMETURE;
   const creneaux: string[] = [];
 
   for (let courant = premier; courant <= derniere; courant += 30) {

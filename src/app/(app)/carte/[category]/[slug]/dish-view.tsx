@@ -80,7 +80,7 @@ export default function DishView({
           <div className="border-t border-ivoire/10">
             {item.ingredients && item.ingredients.length > 0 && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   Ingrédients
                 </p>
 
@@ -100,7 +100,7 @@ export default function DishView({
 
             {item.preparation && (
               <div className="grid gap-5 border-b border-ivoire/10 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   Préparation
                 </p>
 
@@ -112,7 +112,7 @@ export default function DishView({
 
             {item.note && (
               <div className="grid gap-5 py-8 sm:grid-cols-[180px_1fr]">
-                <p className="text-[9px] uppercase tracking-[0.28em] text-ivoire/60">
+                <p className="text-[12px] uppercase tracking-[0.14em] text-ivoire/70">
                   À savoir
                 </p>
 
@@ -164,7 +164,7 @@ export default function DishView({
 
             <Link
               href="/carte"
-              className="hidden items-center gap-3 text-[9px] font-medium uppercase tracking-[0.25em] text-ivoire/50 transition-colors duration-500 hover:text-or sm:inline-flex"
+              className="hidden items-center gap-3 text-[12px] font-medium uppercase tracking-[0.14em] text-ivoire/70 transition-colors duration-500 hover:text-or sm:inline-flex"
             >
               Toute la carte
               <ArrowRight size={13} />
@@ -194,7 +194,7 @@ export default function DishView({
                 <div className="absolute inset-x-0 top-0 h-[18%] bg-gradient-to-b from-noir via-noir/85 to-transparent" />
 
                 <div className="relative flex h-full flex-col justify-between p-7 md:p-9">
-                  <span className="text-[9px] uppercase tracking-[0.25em] text-ivoire">
+                  <span className="text-[12px] uppercase tracking-[0.14em] text-ivoire">
                     {dir}
                   </span>
 
@@ -203,7 +203,7 @@ export default function DishView({
                       {neighbour.name}
                     </h3>
 
-                    <p className="mt-3 max-w-sm text-[11px] leading-5 text-ivoire/60">
+                    <p className="mt-3 max-w-sm text-[12px] leading-5 text-ivoire/70">
                       {neighbour.description}
                     </p>
                   </div>

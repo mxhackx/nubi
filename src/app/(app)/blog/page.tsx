@@ -9,10 +9,11 @@ import {
   type SpaceType,
 } from "@/lib/nubi/api";
 import { surInscription } from "@/lib/nubi/inscriptions";
+import { NUBI_IMAGES } from "@/lib/nubi/images";
 import {
   Cta,
-  Display,
   Eyebrow,
+  PageHero,
   SectionHeading,
 } from "../components/nubi-ui";
 
@@ -176,7 +177,7 @@ function UnesDuFronton({ events }: { events: EventItem[] }) {
         <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-brun-noir/30 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-3 pb-16 pt-[140px] md:px-12 md:pb-20 md:pt-[160px]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-5 pb-16 pt-[140px] md:px-12 md:pb-20 md:pt-[160px]">
         <div className="max-w-[760px]">
           <Eyebrow tone="ivoire">
             {["À la une", event.categoryLabel, event.placeLabel].filter(Boolean).join(" · ")}
@@ -186,7 +187,7 @@ function UnesDuFronton({ events }: { events: EventItem[] }) {
             <span className="font-revolve leading-[0.8] text-creme" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
               {event.day}
             </span>
-            <span className="flex flex-col gap-1 pb-1 text-[10px] uppercase leading-tight tracking-[0.22em] text-sable-pale/75 md:text-[11px]">
+            <span className="flex flex-col gap-1 pb-1 text-[12px] uppercase leading-tight tracking-[0.14em] text-sable-pale/75 md:text-[12px]">
               <span>{event.monthLabel}</span>
               <span>{[event.weekday, event.time].filter(Boolean).join(" · ")}</span>
             </span>
@@ -248,12 +249,12 @@ function CarteEvenement({ event }: { event: EventItem }) {
 
         <span className="absolute left-4 top-4 flex flex-col items-center bg-sable px-3.5 py-2.5 text-violet-nuit">
           <span className="font-revolve text-3xl leading-none">{event.day}</span>
-          <span className="mt-1 text-[13px] uppercase tracking-[0.2em]">{event.monthLabel.slice(0, 3)}</span>
+          <span className="mt-1 text-[13px] uppercase tracking-[0.14em]">{event.monthLabel.slice(0, 3)}</span>
         </span>
 
         <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
           <span className="min-w-0">
-            <span className="block text-[13px] uppercase tracking-[0.18em] [text-shadow:0_1px_10px_rgb(0_0_0/0.7)]">
+            <span className="block text-[13px] uppercase tracking-[0.14em] [text-shadow:0_1px_10px_rgb(0_0_0/0.7)]">
               {[event.weekday, event.time.split(" — ")[0]].filter(Boolean).join(" · ")}
             </span>
             <span className="mt-2 block font-revolve text-3xl uppercase leading-[1.05] [text-shadow:0_2px_16px_rgb(0_0_0/0.7)]">
@@ -405,6 +406,21 @@ export default function EventsPage() {
 
   const visiblesPasses = passes.slice(0, visiblePastCount);
 
+  if (eventItems && !error && liste.length === 0) {
+    return (
+      <main className="nubi-jour bg-blanc text-encre">
+        <PageHero
+          image={NUBI_IMAGES.evenementGrandeTable}
+          alt="La grande table dressée du NUBI, prête pour une soirée"
+          eyebrow="Événements"
+          title="Aucun événement"
+          accent="pour le moment."
+          texte="haut"
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="nubi-agenda nubi-journal nubi-jour min-h-screen bg-white text-brun-ebene">
 
@@ -421,24 +437,6 @@ export default function EventsPage() {
       {eventItems &&
         !error && (
           <>
-            {liste.length === 0 && (
-              <section className="nubi-fil-jour nubi-shell py-28 text-center md:py-36">
-                <Eyebrow className="justify-center">Aucun rendez-vous</Eyebrow>
-
-                <Display className="mt-6 text-[min(clamp(2.4rem,6vw,4.5rem),var(--nubi-plainte))]">
-                  L&apos;agenda est
-                  <br />
-                  <span className="text-or">vide</span>
-                </Display>
-
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-brun-doux">
-                  Aucune soirée n&apos;est publiée pour l&apos;instant. La
-                  programmation du NUBI se lit aussi sur la page
-                  d&apos;accueil et au bandeau du haut.
-                </p>
-              </section>
-            )}
-
             {aVenir.length > 0 && (
               <section className="nubi-fil-jour nubi-shell py-20 md:py-28">
                 <div className="mb-14 flex items-end justify-between gap-8">
@@ -447,7 +445,7 @@ export default function EventsPage() {
                     title="À venir"
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-brun-doux/80 sm:block">
+                  <span className="hidden text-[12px] uppercase tracking-[0.14em] text-brun-doux/80 sm:block">
                     {aVenir.length} événement
                     {aVenir.length > 1 ? "s" : ""}
                   </span>
@@ -464,7 +462,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((current) => current + 3)}
-                      className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
+                      className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em]"
                     >
                       Voir plus d&apos;événements
 
@@ -489,7 +487,7 @@ export default function EventsPage() {
                       accent="vécu"
                     />
 
-                    <span className="hidden text-[10px] uppercase tracking-[0.25em] text-brun-doux/80 sm:block">
+                    <span className="hidden text-[12px] uppercase tracking-[0.14em] text-brun-doux/80 sm:block">
                       {passes.length} événement
                       {passes.length > 1 ? "s" : ""}
                     </span>
@@ -508,7 +506,7 @@ export default function EventsPage() {
                         onClick={() =>
                           setVisiblePastCount((current) => current + 3)
                         }
-                        className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[10px] font-medium uppercase tracking-[0.25em]"
+                        className="nubi-bouton nubi-bouton-fruste group flex items-center gap-4 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em]"
                       >
                         Voir plus de souvenirs
 

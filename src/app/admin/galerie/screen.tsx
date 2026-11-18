@@ -381,7 +381,7 @@ function AlbumPanel({
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {album.images.map((image) => (
+          {album.images.map((image, rang) => (
             <li key={image.id}>
               <button
                 type="button"
@@ -392,14 +392,15 @@ function AlbumPanel({
                   {image.media ? (
                     <Photo
                       src={image.media.url}
-                      alt={image.alt ?? image.media.alt ??"Image de la galerie"}
+                      alt={image.alt ?? image.media.alt ?? "Image de la galerie"}
                       className="h-full w-full object-cover"
                       fill
-                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      priority={rang < 4}
                       unoptimized
                     />
                   ) : (
-                    <span className="text-[11px] text-console-note-claire">
+                    <span className="text-[12px] text-console-note-claire">
                       Fichier détaché
                     </span>
                   )}
@@ -409,7 +410,7 @@ function AlbumPanel({
                   {image.caption || image.alt || "Sans légende"}
                 </span>
 
-                <span className="block truncate text-[11px] tabular-nums text-console-note-claire">
+                <span className="block truncate text-[12px] tabular-nums text-console-note-claire">
                   {`Ordre ${image.position}`}
                 </span>
               </button>

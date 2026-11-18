@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Photo } from "@/components/photo";
-import type { GroupeDuMenu, PlatDuMenu } from "@/lib/nubi/menu-archive";
+import { formatPrixDuMenu, type GroupeDuMenu, type PlatDuMenu } from "@/lib/nubi/menu-archive";
 import { LigneMenuTexte } from "./menu-ligne";
+import { Cta } from "./nubi-ui";
 
 /* Types */
 
@@ -27,45 +28,7 @@ export type SectionDeCarte = GroupeDuMenu & {
 
 const PAR_SECTION = 4;
 
-export const titreAffiche = (titre: string) => titre.replace(/\s·\s(Terre|Mer)$/, "");
-
-/* Onglets collés en haut */
-
-export function CarteNav({
-  onglets,
-  lien,
-}: {
-  onglets: { id: string; titre: string }[];
-  lien?: { href: string; label: string };
-}) {
-  return (
-    <nav
-      aria-label="Sections de la carte"
-      className="sticky top-0 z-30 border-b border-encre/10 bg-white/90 backdrop-blur-md"
-    >
-      <div className="mx-auto flex w-full max-w-[1400px] items-center gap-2 overflow-x-auto px-6 py-3 md:px-12">
-        {onglets.map((onglet) => (
-          <a
-            key={onglet.id}
-            href={`#${onglet.id}`}
-            className="shrink-0 rounded-full border border-brun-clair/45 px-5 py-2 text-[12px] font-medium uppercase tracking-[0.14em] text-brun transition-colors duration-300 hover:border-brun hover:bg-brun hover:text-white"
-          >
-            {onglet.titre}
-          </a>
-        ))}
-        {lien ? (
-          <Link
-            href={lien.href}
-            className="ml-auto hidden shrink-0 items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-brun hover:text-brun-clair sm:inline-flex"
-          >
-            {lien.label}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        ) : null}
-      </div>
-    </nav>
-  );
-}
+const titreAffiche = (titre: string) => titre.replace(/\s·\s(Terre|Mer)$/, "");
 
 /* Bande : titre + liste numérotée, avec ou sans photo */
 
@@ -85,7 +48,7 @@ export function BandeCarte({
 
   const entete = (
     <>
-      <span className="text-[11px] tabular-nums tracking-[0.25em] text-encre/40">
+      <span className="text-[12px] tabular-nums tracking-[0.14em] text-encre/70">
         {String(rang + 1).padStart(2, "0")} · {rubrique.famille === "food" ? "FOOD" : "DRINKS"}
       </span>
       <h2
@@ -93,9 +56,9 @@ export function BandeCarte({
       >
         {titre}
       </h2>
-      {rubrique.sous ? <p className="mt-3 text-[13px] italic text-encre/55">{rubrique.sous}</p> : null}
+      {rubrique.sous ? <p className="mt-3 text-[13px] italic text-encre/70">{rubrique.sous}</p> : null}
       {rubrique.note ? (
-        <p className="mt-4 max-w-xs text-[12.5px] italic leading-relaxed text-encre/55">{rubrique.note}</p>
+        <p className="mt-4 max-w-xs text-[12.5px] italic leading-relaxed text-encre/70">{rubrique.note}</p>
       ) : null}
     </>
   );
@@ -105,7 +68,7 @@ export function BandeCarte({
       <ol className="divide-y divide-encre/10 border-y border-encre/15">
         {plats.map((plat, i) => (
           <li key={`${plat.nom}-${i}`} className="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
-            <span className="pt-1 text-[11px] tabular-nums tracking-[0.2em] text-encre/40">
+            <span className="pt-1 text-[12px] tabular-nums tracking-[0.14em] text-encre/70">
               {String(i + 1).padStart(2, "0")}
             </span>
             <ul>
@@ -116,7 +79,7 @@ export function BandeCarte({
       </ol>
 
       {limite && rubrique.items.length > limite ? (
-        <p className="mt-4 text-[11px] uppercase tracking-[0.22em] text-encre/45">
+        <p className="mt-4 text-[12px] uppercase tracking-[0.14em] text-encre/70">
           {limite} sur {rubrique.items.length} {titre.toLowerCase()}
         </p>
       ) : null}
@@ -168,7 +131,7 @@ export function PorteDeCarte({ href, label }: { href: string; label: string }) {
     <div className="flex justify-center pt-4">
       <Link
         href={href}
-        className="group inline-flex items-center justify-center gap-3 bg-brun px-8 py-4 text-[12px] font-medium uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-brun-clair"
+        className="group inline-flex items-center justify-center gap-3 bg-brun px-8 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-white transition-colors duration-300 hover:bg-brun-clair"
       >
         {label}
         <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -177,25 +140,92 @@ export function PorteDeCarte({ href, label }: { href: string; label: string }) {
   );
 }
 
-/* La carte : une sélection par section, avec photo */
+/* La carte : une bannière photo par section, les plats en deux colonnes */
 
 export function CarteSections({ sections }: { sections: SectionDeCarte[] }) {
-  const rubriques: Rubrique[] = sections.map((section) => ({ ...section }));
-
   return (
-    <>
-      <CarteNav
-        onglets={rubriques.map((r) => ({ id: r.id, titre: titreAffiche(r.titre) }))}
-        lien={{ href: "/menu", label: "Tout le menu" }}
-      />
+    <div className="bg-white text-encre">
+      <div className="mx-auto w-full max-w-[1400px] px-5 py-20 md:px-12 md:py-28">
+        {sections.map((section, rang) => {
+          const titre = titreAffiche(section.titre);
+          const plats = section.items.slice(0, PAR_SECTION);
 
-      <div className="mx-auto w-full max-w-[1400px] px-6 pb-20 md:px-12 md:pb-28">
-        {rubriques.map((rubrique, rang) => (
-          <BandeCarte key={rubrique.id} rubrique={rubrique} rang={rang} limite={PAR_SECTION} />
-        ))}
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-label={titre}
+              className="border-t border-encre/15 py-14 first:border-t-0 first:pt-0 md:py-20"
+            >
+              <div className="flex items-end justify-between gap-6">
+                <div>
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-brun-clair">
+                    {section.famille === "food" ? "Food" : "Drinks"}
+                  </p>
+                  <h2 className="mt-3 font-revolve uppercase leading-[1] text-encre">{titre}</h2>
+                  {section.sous ? <p className="mt-3 text-[14px] italic text-encre/70">{section.sous}</p> : null}
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="font-revolve text-7xl leading-none text-transparent [-webkit-text-stroke:1px_var(--color-brun-clair)] md:text-9xl"
+                >
+                  {String(rang + 1).padStart(2, "0")}
+                </span>
+              </div>
 
-        <PorteDeCarte href="/menu" label="Voir tout le menu" />
+              <div className="relative mt-8 aspect-[16/9] overflow-hidden md:mt-10 md:aspect-[21/9]">
+                <Photo
+                  src={section.photo}
+                  alt={section.alt}
+                  className="h-full w-full object-cover"
+                  fill
+                  sizes="(min-width: 1400px) 1300px, 100vw"
+                />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-noir/25 to-transparent" />
+              </div>
+
+              <ul className="mt-8 grid gap-x-16 md:mt-10 md:grid-cols-2">
+                {plats.map((plat, i) => {
+                  const prix = formatPrixDuMenu(plat);
+
+                  return (
+                    <li key={`${plat.nom}-${i}`} className="border-b border-encre/15 py-5">
+                      <div className="flex items-baseline gap-3">
+                        <span className="font-revolve text-xl uppercase leading-tight text-encre">{plat.nom}</span>
+                        {prix ? (
+                          <>
+                            <span aria-hidden="true" className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-encre/30" />
+                            <span className="shrink-0 text-[15px] tabular-nums text-brun-clair">{prix} FCFA</span>
+                          </>
+                        ) : null}
+                      </div>
+                      {plat.desc ? <p className="mt-1 max-w-[46ch] text-[14px] italic text-encre/70">{plat.desc}</p> : null}
+                      {plat.note ? (
+                        <p className="mt-1.5 text-[12px] uppercase tracking-[0.14em] text-brun-clair">{plat.note}</p>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {section.items.length > PAR_SECTION ? (
+                <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-encre/70">
+                  {PAR_SECTION} sur {section.items.length} {titre.toLowerCase()}
+                </p>
+              ) : null}
+            </section>
+          );
+        })}
+
+        <div className="flex flex-col items-center justify-center gap-4 pt-6 sm:flex-row">
+          <Cta href="/menu" variant="pleine" size="lg" className="whitespace-nowrap">
+            Voir tout le menu
+          </Cta>
+          <Cta href="/book" variant="outline" size="lg" className="whitespace-nowrap">
+            Réserver une table
+          </Cta>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

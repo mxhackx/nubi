@@ -311,7 +311,7 @@ function SpaceForm({
       onClose={onClose}
       footer={
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] leading-4 text-console-note-claire">
+          <span className="text-[12px] leading-4 text-console-note-claire">
             {space
               ? "Les modifications s'appliquent tout de suite au site."
               : "Le type choisi doit être libre en base."}
