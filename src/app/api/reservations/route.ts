@@ -60,9 +60,6 @@ function isPaymentStatus(
   );
 }
 
-/* Le carnet complet ne se descend pas ligne par ligne : la liste est coupée
-   côté serveur, avec un plafond haut pour que la console puisse charger
-   trimestre par trimestre sans pagination visible. */
 const DEFAULT_LIMIT = 200;
 const MAX_LIMIT = 500;
 
@@ -99,10 +96,6 @@ function generateReference() {
   return `NUBI-${timestamp}-${random}`;
 }
 
-/* L'e-mail reste la clé unique du compte, mais le visiteur ne donne
-   désormais que son numéro : l'adresse est dérivée du téléphone et
-   logée dans un domaine réservé (RFC 2606), donc jamais délivrable.
-   Le même numéro ramène le même historique. */
 const PHONE_ACCOUNT_DOMAIN = "phone.nubi.invalid";
 
 function accountEmailFromPhone(phone: string) {
@@ -111,22 +104,6 @@ function accountEmailFromPhone(phone: string) {
   return digits ? `${digits}@${PHONE_ACCOUNT_DOMAIN}` : "";
 }
 
-// GET /api/reservations
-//
-// Filtres disponibles :
-//
-// ?status=PENDING
-// ?space=RESTAURANT
-// ?paymentStatus=PAID
-// ?date=2026-09-25
-// ?from=2026-09-25
-// ?to=2026-09-30
-// ?q=gboyami            (référence, nom, téléphone, e-mail, occasion)
-// ?sort=date-asc|date-desc|created-desc
-// ?limit=200&page=1     (plafond : 500 lignes par appel)
-//
-// Exemple :
-// /api/reservations?status=CONFIRMED&space=RESTAURANT
 export async function GET(request: Request) {
   const { response } = await requireAdmin();
 
@@ -155,14 +132,9 @@ export async function GET(request: Request) {
     const toParam =
       searchParams.get("to");
 
-    /* Recherche libre : la console cherche un client par son nom, son
-       numéro ou sa référence, sans savoir dans quel champ il se trouve. */
     const searchParam =
       searchParams.get("q");
 
-    /* Ordre de lecture : la liste du jour se lit matin → soir, le
-       carnet des passé se lit du plus récent au plus ancien, et la
-       file d'attente se lit dans l'ordre d'arrivée. */
     const sortParam =
       searchParams.get("sort");
 
@@ -176,9 +148,7 @@ export async function GET(request: Request) {
     let space: ReservationSpace | undefined;
     let paymentStatus: PaymentStatus | undefined;
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (statusParam) {
       const normalized =
@@ -198,9 +168,7 @@ export async function GET(request: Request) {
       status = normalized;
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (spaceParam) {
       const normalized =
@@ -220,9 +188,7 @@ export async function GET(request: Request) {
       space = normalized;
     }
 
-    // --------------------------------------------------------
-    // PAYMENT STATUS
-    // --------------------------------------------------------
+    // Payment status
 
     if (paymentStatusParam) {
       const normalized =
@@ -243,19 +209,15 @@ export async function GET(request: Request) {
       paymentStatus = normalized;
     }
 
-    // --------------------------------------------------------
-    // DATE
-    // --------------------------------------------------------
+    // Date
 
     const where: Prisma.ReservationWhereInput = {
       ...(status && {
         status,
       }),
-
       ...(space && {
         space,
       }),
-
       ...(paymentStatus && {
         paymentStatus,
       }),
@@ -326,17 +288,7 @@ export async function GET(request: Request) {
       }
     }
 
-    // --------------------------------------------------------
-    // RECHERCHE LIBRE
-    // --------------------------------------------------------
-    //
-    // Un serveur appelle une réservation de trois façons : la référence
-    // imprimée sur le SMS, le nom annoncé au téléphone, ou le numéro
-    // tapé sur l'écran. Les trois mènent à la même ligne.
-    //
-    // Le numéro est cherché tel quel puis débarrassé de ses espaces :
-    // un client noté « 01 70 12 34 56 » se retrouve aussi par « 0170 ».
-    // --------------------------------------------------------
+    // Recherche libre
 
     const query = searchParam?.trim() ?? "";
 
@@ -362,10 +314,6 @@ export async function GET(request: Request) {
       where.AND = [search];
     }
 
-    // --------------------------------------------------------
-    // ORDRE
-    // --------------------------------------------------------
-
     const orderBy: Prisma.ReservationOrderByWithRelationInput[] =
       sortParam === "created-desc"
         ? [{ createdAt: "desc" }]
@@ -381,16 +329,12 @@ export async function GET(request: Request) {
         prisma.reservation.count({
           where,
         }),
-
         prisma.reservation.findMany({
           where,
-
           orderBy,
-
           include: {
             spaceRelation: true,
           },
-
           skip: (page - 1) * limit,
           take: limit,
         }),
@@ -424,10 +368,6 @@ export async function GET(request: Request) {
 // POST /api/reservations
 export async function POST(request: Request) {
   try {
-    /* La porte d'entrée d'une réservation est publique et elle écrit une
-       ligne par visiteur. Cinq demandes par dix minutes et par adresse :
-       assez large pour quelqu'un qui se reprend, assez étroite pour un
-       script. */
     const limited = rateLimit(`reservation:${clientIp(request)}`, {
       limit: 5,
       windowMs: 10 * 60 * 1000,
@@ -481,9 +421,7 @@ export async function POST(request: Request) {
         ? body.notes.trim()
         : null;
 
-    // --------------------------------------------------------
-    // VALIDATION
-    // --------------------------------------------------------
+    // Validation
 
     if (!dateValue || !time) {
       return NextResponse.json(
@@ -517,11 +455,6 @@ export async function POST(request: Request) {
       );
     }
 
-    /* Loi du 2026-10-29 : « ça ne devrait pas être possible de réserver ou
-       privatiser sur le restaurant gastro ». La table gastronomique n'ouvre
-       pas encore ; `/book` ne la propose plus, mais une requête forgée la
-       nomme encore. Le refus vit donc ici, pas dans l'écran qui appelle —
-       la liste des espaces fermés se lit dans `reservation.ts`. */
     if (ESPACES_FERMES_API.includes(spaceValue)) {
       return NextResponse.json(
         {
@@ -580,9 +513,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     const spaceRelation =
       await prisma.space.findUnique({
@@ -611,9 +542,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // USER
-    // --------------------------------------------------------
+    // User
 
     let user;
 
@@ -640,21 +569,11 @@ export async function POST(request: Request) {
       throw error;
     }
 
-    // --------------------------------------------------------
-    // PAS D'ACOMPTE
-    // --------------------------------------------------------
-    //
-    // Le paiement en ligne est retiré (2026-11-05) : une table se
-    // réserve sans avance. Les colonnes restent en base pour les
-    // réservations déjà prises ; les nouvelles naissent à 0 et sans
-    // paiement à attendre.
-    // --------------------------------------------------------
+    // Pas d'acompte
 
     const depositAmount = 0;
 
-    // --------------------------------------------------------
-    // REFERENCE
-    // --------------------------------------------------------
+    // Reference
 
     let reference = generateReference();
 
@@ -668,39 +587,28 @@ export async function POST(request: Request) {
       reference = generateReference();
     }
 
-    // --------------------------------------------------------
-    // CREATION
-    // --------------------------------------------------------
+    // Creation
 
     const reservation =
       await prisma.reservation.create({
         data: {
           reference,
-
           date,
           time,
-
           space: spaceValue,
           spaceId: spaceRelation.id,
-
           guests,
-
           name,
           email: contactEmail,
           telephone,
-
           occasion,
           notes,
-
           depositAmount,
           currency: "XOF",
-
           paymentStatus: "PENDING",
           status: "PENDING",
-
           userId: user.id,
         },
-
         include: {
           spaceRelation: true,
         },
@@ -710,7 +618,6 @@ export async function POST(request: Request) {
       {
         message:
           "Réservation créée avec succès",
-
         reservation,
       },
       { status: 201 }

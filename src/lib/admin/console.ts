@@ -1,16 +1,4 @@
-/* -------------------------------------------------------------------------- */
 /*                          OUTILLAGE DE LA CONSOLE                           */
-/* -------------------------------------------------------------------------- */
-/*
- * Ce que les écrans de `/admin` partagent : l'appel à une route gardée, les
- * types que ces routes renvoient, et les trois formats d'affichage (jours,
- * heures, francs CFA). Rien ici ne parle à Prisma — la console passe par les
- * mêmes `/api` que le site, ce qui garantit qu'un écran ouvert sans session
- * reçoive le même 401 que n'importe quel visiteur.
- *
- * `apiPatch` et `apiDelete` sont ici parce que `src/lib/nubi/api.ts` ne couvre
- * que lecture et création : le back-office, lui, change des lignes.
- */
 
 import {
   ApiError,
@@ -24,12 +12,8 @@ import {
   type SpaceType,
 } from "@/lib/nubi/api";
 
-export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   return send<T>(path, "PATCH", body);
-}
-
-export async function apiDelete<T>(path: string): Promise<T> {
-  return send<T>(path, "DELETE");
 }
 
 async function send<T>(
@@ -64,11 +48,8 @@ function messageOf(payload: unknown, path: string, status: number) {
   );
 }
 
-/* ============================================================
-   TYPES DE CONSOLE
-   ============================================================ */
+/* Types de console */
 
-/* Ce que le site ne lit jamais : la messagerie, et l'avis avant passage. */
 export type ConsoleContact = {
   id: string;
   name: string;
@@ -80,10 +61,6 @@ export type ConsoleContact = {
   updatedAt: string;
 };
 
-/* Un avis peut être en attente, publié ou masqué. Le jeton `HIDDEN` est
-   celui de la base (`ReviewStatus`) : la route `/api/reviews/[id]` refuse
-   tout autre valeur par un 400, et elle a raison — un avis « rejeté » ne
-   s'écrit pas ici, il se masque. */
 export type ConsoleReview = {
   id: string;
   name: string;
@@ -98,26 +75,6 @@ export type ConsoleReview = {
   image?: ApiMedia;
 };
 
-/* GET /api/reservations/availability : une occupation, pas un client. */
-export type ConsoleSlot = {
-  time: string;
-  reservations: number;
-  couverts: number;
-};
-
-export type ConsoleAvailability = {
-  date: string;
-  space: string;
-  time: string | null;
-  creneaux: ConsoleSlot[];
-  count: number;
-};
-
-/* GET /api/spaces rend les trois espaces, actifs ou non, avec leurs compteurs.
-   `depositAmount` est une colonne non nulle par défaut à 10 000 : c'est ici
-   qu'elle se règle, et c'est de là que `POST /api/reservations` la copie sur
-   chaque nouvelle ligne. La devise n'est pas une colonne d'espace — elle est
-   portée par la réservation — donc l'écran ne peut pas la choisir. */
 export type ConsoleSpace = {
   id: string;
   slug: string;
@@ -140,8 +97,6 @@ export type ConsoleSpace = {
   };
 };
 
-/* Ce que montre une image déjà en place : l'API rend projection
-   `{ id, url, alt, width, height }` sur tous les emplacements photo. */
 export type ConsoleMediaSlot = {
   id: string;
   url: string;
@@ -150,12 +105,6 @@ export type ConsoleMediaSlot = {
   height: number | null;
 };
 
-/* La carte, telle que l'écrit et la rend `GET /api/menu/sections` : les
-   plats viennent attachés à leur section, donc un seul appel suffit pour
-   afficher les deux niveaux. Le type du site (`ApiMenuSection`) ne montre
-   que ce que le visiteur a le droit de lire — ni `isActive`, ni `spaceId`,
-   ni `sectionId` — alors que la console écrit ces colonnes : elles sont
-   déclarées ici, à part, et jamais empruntées au front. */
 export type ConsoleMenuItem = {
   id: string;
   slug: string;
@@ -195,9 +144,6 @@ export type ConsoleMenuSection = {
   items: ConsoleMenuItem[];
 };
 
-/* La galerie, même chose : l'album porte déjà ses images. `isActive` est
-   écrit parce que la route de liste ne rend QUE les albums actifs — un
-   album masqué se relit par son identifiant, jamais par la liste. */
 export type ConsoleGalleryImage = {
   id: string;
   position: number;
@@ -221,33 +167,6 @@ export type ConsoleAlbum = {
   images: ConsoleGalleryImage[];
 };
 
-/* ------------------------------------------------------------
-   ACTUALITÉS — `/api/news` et `/api/news/[slug]`
------------------------------------------------------------- */
-/*
- * Une actualité est la seule ligne de la console que le serveur adresse par
- * son slug, pas par son identifiant : `PATCH /api/news/<slug>` est la route,
- * et `/api/news/<id>` répond 404. `patchConsoleRow(NEWS, row.slug, body)`
- * construit donc l'URL avec le slug — la mécanique de la liste partagée est
- * la même, seule l'adresse change.
- *
- * Ce que la route de liste rend, et ce qu'elle ne rend pas :
- *
- *   - L'URL nue, comme le site, ne donne QUE les publications (`status =
- *     "PUBLISHED"`). La console lit `?status=ALL` — ou un seul statut — et la
- *     route exige alors une session. Un brouillon n'est donc jamais lisible
- *     par une URL publique.
- *   - Le contenu entier arrive avec la ligne (`include` rend toutes les
- *     colonnes scalaires) : la fiche d'édition se remplit sans second appel.
- *   - `publishedAt` est posé par le serveur à la première publication et
- *     repart à `null` quand l'article quitte `PUBLISHED`. L'écran ne l'écrit
- *     jamais à la main.
- *   - Le slug se régénère si la route en reçoit un neuf (`newSlug`), avec un
- *     refus en 409 quand il est déjà pris.
- *   - `category` (la rubrique) et `featured` (le carreau « À la une ») sont
- *     écrites ici depuis le 2026-10-19 : `/blog` et l'accueil les lisaient en
- *     base depuis le seed, et aucune route ne les écrivait.
- */
 export type NewsStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export type ConsoleNews = {
@@ -256,19 +175,14 @@ export type ConsoleNews = {
   title: string;
   excerpt: string | null;
   content: string;
-  /* La rubrique est le surtitre que rendent `/blog` et la fiche événement ;
-     `featured` choisit le carreau « À la une » de `/blog` et l'ordre de
-     l'accueil. Deux colonnes lues par le site, écrites par la console. */
+
   category: string | null;
   featured: boolean;
   status: NewsStatus;
   publishedAt: string | null;
   eventStartAt: string | null;
   eventEndAt: string | null;
-  /* La jauge d'une soirée qui prend des noms : un total de PERSONNES, ou
-     `null` quand la soirée n'en a pas. La console est la seule écriture de
-     cette colonne ; le compteur que lit la fiche publique est une somme de
-     `Contact.guests`, pas un champ de cette ligne. */
+
   registrationCapacity: number | null;
   createdAt: string;
   spaceId: string | null;
@@ -276,21 +190,6 @@ export type ConsoleNews = {
   image: ApiMedia;
 };
 
-/* ------------------------------------------------------------
-   TABLEAU DE BORD — `GET /api/admin/dashboard`
------------------------------------------------------------- */
-/*
- * Une seule lecture agrégée : compteurs, trois espaces, répartitions, et la
- * file des dernières lignes écrites. Ce que la route Rend avec ses mots à
- * elle (`success`, `generatedAt`, `overview`, `activity`) est écrit ici tel
- * quel — le tableau de bord ne se rebaptise pas pour l'écran.
- *
- * Ce que cette lecture ne dit PAS, et que l'écran ne doit pas laisser croire :
- * les compteurs de réservations « aujourd'hui / en attente » sont des
- * `count()` sur la base entière, les répartitions portent sur les trente
- * derniers jours, et `recent` est trié par date de création — pas par date de
- * table. Le planning et l'écran Réservations restent seuls juges du service.
- */
 export type ConsoleDashboard = {
   success: boolean;
   generatedAt: string;
@@ -395,16 +294,8 @@ export async function fetchDashboard(): Promise<ConsoleDashboard> {
   return apiGet<ConsoleDashboard>("/api/admin/dashboard");
 }
 
-/* ============================================================
-   LISTE PARTAGÉE DE LA CONSOLE
-   ============================================================ */
+/* Liste partagée de la console */
 
-/* Toutes les listes de la console ont la même forme côté serveur : une clé
-   racine portant les lignes (`{ reviews: [...] }`), et un objet du même nom
-   sous les doigts le jour où l'on écrit une ligne (`{ review: {...} }`).
-   Le crochet ci-dessous lit et écrit ce contrat pour n'importe quelle
-   entité plutôt que de redonner à chaque écran son `useEffect` et son
-   écran d'erreur. */
 export type ConsoleListPath = {
   /* `/api/reviews` */
   path: string;
@@ -414,11 +305,6 @@ export type ConsoleListPath = {
   rowKey: string;
 };
 
-/* Le contrat des entités que la console écrit, relevé à la source : une
-   seule liste des clés de réponse, pour qu'un écran ne cherche pas
-   `data.reviews` là où la route écrit `{ reviews: [...] }`. Les routes de
-   carte et de galerie ont deux verbes selon l'endroit — la liste des
-   sections et celle des plats sont deux routes distinctes. */
 export const CONSOLE_ROUTES = {
   spaces: { path: "/api/spaces", listKey: "spaces", rowKey: "space" },
   reviews: { path: "/api/reviews", listKey: "reviews", rowKey: "review" },
@@ -439,10 +325,6 @@ export const CONSOLE_ROUTES = {
     listKey: "images",
     rowKey: "image",
   },
-  /* L'adresse d'une ligne se fait par son slug, pas par son identifiant :
-     `patchConsoleRow(NEWS, ligne.slug, corps)` appelle `/api/news/<slug>`,
-     qui est la seule route d'écriture de l'article. `rowKey` est `news` au
-     singulier comme au pluriel — c'est le nom que la route écrit. */
   news: { path: "/api/news", listKey: "news", rowKey: "news" },
 } as const satisfies Record<string, ConsoleListPath>;
 
@@ -457,9 +339,6 @@ export function consoleListSearch(
     search.set(key, String(value));
   }
 
-  /* L'ordre des paramètres entre dans la clé de rechargement : deux
-     filtres identiques posés dans un ordre different ne relancent pas
-     la lecture. */
   search.sort();
 
   const written = search.toString();
@@ -516,28 +395,15 @@ export async function createConsoleRow<T>(
   return row;
 }
 
-/* ============================================================
-   IMAGES
-   ============================================================ */
+export type UploadCategory =
+  | "news"
+  | "reviews"
+  | "spaces"
+  | "menu-sections"
+  | "menu-items"
+  | "gallery-albums"
+  | "gallery-images";
 
-/* Les sept catégories acceptées par `POST /api/uploads` — la route refuse
-   tout autre jeton, donc la console ne peut pas en inventer une huitième. */
-export const UPLOAD_CATEGORIES = [
-  "news",
-  "reviews",
-  "spaces",
-  "menu-sections",
-  "menu-items",
-  "gallery-albums",
-  "gallery-images",
-] as const;
-
-export type UploadCategory = (typeof UPLOAD_CATEGORIES)[number];
-
-/* Un media se pose une seule fois : `imageId`, `coverImageId` et `mediaId`
-   sont des clés uniques en base. Remonter un média d'une ligne à l'autre
-   sans en repasser par l'upload violerait cette unicité — chaque case
-   d'image de la console prend donc un média neuf. */
 export async function uploadMedia(
   file: File,
   category: UploadCategory,
@@ -571,20 +437,13 @@ export async function uploadMedia(
   return media;
 }
 
-/* ============================================================
-   RÉSERVATIONS — lecture filtrée et actions
-   ============================================================ */
-
-/* Les filtres de `/api/reservations`, écrits une fois. L'écran Réservations
-   et le Planning lisent la même route avec le même vocabulaire : un champ
-   inventé ici se verrait renvoyer un 400 par le serveur. */
 export type ReservationQuery = {
   /* Référence, nom, téléphone, e-mail ou occasion. */
   q?: string;
   status?: ReservationStatusValue | "";
   space?: SpaceType | "";
   paymentStatus?: PaymentStatusValue | "";
-  /* Clé YYYY-MM-DD : `date` pour un jour, `from`/`to` pour une période. */
+
   date?: string;
   from?: string;
   to?: string;
@@ -593,7 +452,7 @@ export type ReservationQuery = {
   limit?: number;
 };
 
-export function reservationQueryToString(query: ReservationQuery) {
+function reservationQueryToString(query: ReservationQuery) {
   const params = new URLSearchParams();
 
   const entries: [string, string | number | undefined][] = [
@@ -620,7 +479,7 @@ export function reservationQueryToString(query: ReservationQuery) {
   return search ? `?${search}` : "";
 }
 
-export type ReservationList = {
+type ReservationList = {
   reservations: ApiReservation[];
   total: number;
   page: number;
@@ -635,13 +494,7 @@ export async function fetchReservations(
   );
 }
 
-/* Les trois gestes qui suivent un vrai parcours de salle. `confirm`,
-   `cancel` et `complete` sont des routes dédiées — elles portent les règles
-   que le statut seul ne dit pas (une réservation annulée ne se confirme
-   pas, une terminée ne s'annule pas) — donc la console les appelle plutôt
-   que d'écrire le statut à la main. Le no-show et l'acompte payé à la main
-   n'ont pas de règle de parcours : eux passent par le `PATCH`. */
-export type ReservationPath = "confirm" | "cancel" | "complete";
+type ReservationPath = "confirm" | "cancel" | "complete";
 
 export async function runReservationAction(
   id: string,
@@ -667,9 +520,7 @@ export async function patchReservation(
   return payload.reservation;
 }
 
-/* ============================================================
-   FORMATS
-   ============================================================ */
+/* Formats */
 
 const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -709,9 +560,6 @@ export function formatDateTime(iso: string) {
   return Number.isNaN(date.getTime()) ? iso : dateTimeFormatter.format(date);
 }
 
-/* Les deux dates d'un rendez-vous, dites une seule fois quand l'heure de fin
-   tombe le même jour que le début — ce que la base autorise, et ce que
-   l'écran ne peut pas écrire deux fois. */
 export function eventWindow(
   start: string | null,
   end: string | null
@@ -727,9 +575,6 @@ export function eventWindow(
   return first === second ? first : `${first} → ${second}`;
 }
 
-/* Ce que relit un `input type="datetime-local"` : date et heure locales,
-   sans secondes ni fuseau. Une date ISO complète y serait ignorée, et la
-   fiche perdrait la date du rendez-vous à la première ouverture. */
 export function localInputValue(iso: string | null): string {
   if (!iso) return "";
 
@@ -745,14 +590,9 @@ export function localInputValue(iso: string | null): string {
   ].join("");
 }
 
-/* Le montant d'un acompte, écrit comme le lit un serveur : 10 000 F CFA.
-   L'écriture vit dans `@/lib/nubi/money` parce que le site public montre le
-   même nombre ; la console ne peut pas s'en donner une seconde. */
 export { formatAmount as formatMoney } from "@/lib/nubi/money";
 
-/* Clé de jour au format de l'API (YYYY-MM-DD), figée en UTC comme le reste
-   du repo : sinon la liste du jour bascule à minuit selon le fuseau du poste. */
-export function dayKey(date: Date) {
+function dayKey(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 export function todayKey() {
@@ -771,10 +611,6 @@ export function shiftDay(key: string, days: number) {
   return dayKey(date);
 }
 
-/* La fenêtre du planning s'appuie sur la semaine du calendrier — lundi en
-   tête, comme la feuille de salle — et non sur la semaine anglo-saxonne.
-   Une seule fonction la calcule pour que le Planning et l'écran
-   Réservations disent le même « cette semaine ». */
 export function weekWindow(key: string = todayKey()) {
   const anchor = new Date(`${key}T12:00:00Z`);
 
@@ -784,8 +620,6 @@ export function weekWindow(key: string = todayKey()) {
     return { start: fallback, days: [] as string[] };
   }
 
-  /* `getUTCDay()` rend 0 dimanche … 6 samedi ; la formule ramène lundi à 0
-     et dimanche à 6, ce que le personnel écrit sur sa feuille. */
   const weekday = (anchor.getUTCDay() + 6) % 7;
   const start = shiftDay(key, -weekday);
 
@@ -795,16 +629,12 @@ export function weekWindow(key: string = todayKey()) {
   };
 }
 
-/* Le nom d'un espace, tel que le visiteur le lit sur le site. La console
-   ne peut pas inventer une seconde écriture de `BOITE`. */
 export function spaceLabel(space: string | null | undefined) {
   if (!space) return "—";
 
   return SPACE_LABELS[space as SpaceType] ?? space;
 }
 
-/* Une erreur d'appel API réduite à ce qu'un serveur peut entendre : la
-   route a déjà écrit sa raison, le écran n'ajoute rien. */
 export function messageFrom(error: unknown) {
   return error instanceof Error ? error.message : "Requête refusée.";
 }

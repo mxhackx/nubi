@@ -31,11 +31,7 @@ export async function GET() {
     );
     startOf30Days.setHours(0, 0, 0, 0);
 
-    /*
-     * ---------------------------------------------------------
-     * STATISTIQUES PRINCIPALES
-     * ---------------------------------------------------------
-     */
+    /* Statistiques principales */
 
     const [
       reservationsToday,
@@ -43,23 +39,16 @@ export async function GET() {
       reservationsConfirmed,
       reservationsCompleted,
       reservationsCancelled,
-
       contactsNew,
-
       reviewsPending,
       reviewsPublished,
-
       newsPublished,
       newsDrafts,
-
       spaces,
-
       totalMenuSections,
       totalMenuItems,
-
       totalGalleryAlbums,
       totalGalleryImages,
-
       totalReservations30Days,
     ] = await Promise.all([
       /*
@@ -73,7 +62,6 @@ export async function GET() {
           },
         },
       }),
-
       /*
        * Réservations en attente
        */
@@ -82,7 +70,6 @@ export async function GET() {
           status: "PENDING",
         },
       }),
-
       /*
        * Réservations confirmées
        */
@@ -91,7 +78,6 @@ export async function GET() {
           status: "CONFIRMED",
         },
       }),
-
       /*
        * Réservations terminées
        */
@@ -100,7 +86,6 @@ export async function GET() {
           status: "COMPLETED",
         },
       }),
-
       /*
        * Réservations annulées
        */
@@ -109,7 +94,6 @@ export async function GET() {
           status: "CANCELLED",
         },
       }),
-
       /*
        * Nouveaux contacts
        */
@@ -118,7 +102,6 @@ export async function GET() {
           status: "NEW",
         },
       }),
-
       /*
        * Avis à modérer
        */
@@ -127,7 +110,6 @@ export async function GET() {
           status: "PENDING",
         },
       }),
-
       /*
        * Avis publiés
        */
@@ -136,7 +118,6 @@ export async function GET() {
           status: "PUBLISHED",
         },
       }),
-
       /*
        * Actualités publiées
        */
@@ -145,7 +126,6 @@ export async function GET() {
           status: "PUBLISHED",
         },
       }),
-
       /*
        * Brouillons
        */
@@ -154,7 +134,6 @@ export async function GET() {
           status: "DRAFT",
         },
       }),
-
       /*
        * Espaces
        */
@@ -162,7 +141,6 @@ export async function GET() {
         orderBy: {
           position: "asc",
         },
-
         select: {
           id: true,
           name: true,
@@ -170,11 +148,8 @@ export async function GET() {
           type: true,
           image: mediaProjection,
           capacity: true,
-          /* L'acompte réglé pour l'espace : le nombre que le visiteur doit
-             réellement payer aujourd'hui, et celui que la console aligne. */
           depositAmount: true,
           isActive: true,
-
           _count: {
             select: {
               reservations: true,
@@ -186,7 +161,6 @@ export async function GET() {
           },
         },
       }),
-
       /*
        * Sections de menu
        */
@@ -195,7 +169,6 @@ export async function GET() {
           isActive: true,
         },
       }),
-
       /*
        * Plats / boissons
        */
@@ -204,7 +177,6 @@ export async function GET() {
           isAvailable: true,
         },
       }),
-
       /*
        * Albums
        */
@@ -213,7 +185,6 @@ export async function GET() {
           isActive: true,
         },
       }),
-
       /*
        * Images
        */
@@ -222,7 +193,6 @@ export async function GET() {
           isActive: true,
         },
       }),
-
       /*
        * Réservations des 30 derniers jours
        */
@@ -235,20 +205,14 @@ export async function GET() {
       }),
     ]);
 
-    /*
-     * ---------------------------------------------------------
-     * RÉSERVATIONS RÉCENTES
-     * ---------------------------------------------------------
-     */
+    /* Réservations récentes */
 
     const recentReservations =
       await prisma.reservation.findMany({
         orderBy: {
           createdAt: "desc",
         },
-
         take: 8,
-
         select: {
           id: true,
           reference: true,
@@ -263,20 +227,14 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * CONTACTS RÉCENTS
-     * ---------------------------------------------------------
-     */
+    /* Contacts récents */
 
     const recentContacts =
       await prisma.contact.findMany({
         orderBy: {
           createdAt: "desc",
         },
-
         take: 6,
-
         select: {
           id: true,
           name: true,
@@ -288,20 +246,14 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * AVIS RÉCENTS
-     * ---------------------------------------------------------
-     */
+    /* Avis récents */
 
     const recentReviews =
       await prisma.review.findMany({
         orderBy: {
           createdAt: "desc",
         },
-
         take: 6,
-
         select: {
           id: true,
           name: true,
@@ -311,7 +263,6 @@ export async function GET() {
           status: true,
           publishedAt: true,
           createdAt: true,
-
           space: {
             select: {
               id: true,
@@ -322,20 +273,14 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * ACTUALITÉS RÉCENTES
-     * ---------------------------------------------------------
-     */
+    /* Actualités récentes */
 
     const recentNews =
       await prisma.news.findMany({
         orderBy: {
           createdAt: "desc",
         },
-
         take: 6,
-
         select: {
           id: true,
           title: true,
@@ -344,7 +289,6 @@ export async function GET() {
           publishedAt: true,
           createdAt: true,
           image: mediaProjection,
-
           space: {
             select: {
               id: true,
@@ -355,20 +299,14 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * RÉPARTITION DES RÉSERVATIONS PAR ESPACE
-     * ---------------------------------------------------------
-     */
+    /* Répartition des réservations par espace */
 
     const reservationsBySpace =
       await prisma.reservation.groupBy({
         by: ["space"],
-
         _count: {
           _all: true,
         },
-
         where: {
           createdAt: {
             gte: startOf30Days,
@@ -376,20 +314,14 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * RÉSERVATIONS PAR STATUT
-     * ---------------------------------------------------------
-     */
+    /* Réservations par statut */
 
     const reservationsByStatus =
       await prisma.reservation.groupBy({
         by: ["status"],
-
         _count: {
           _all: true,
         },
-
         where: {
           createdAt: {
             gte: startOf30Days,
@@ -397,33 +329,20 @@ export async function GET() {
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * AVIS PAR NOTE
-     * ---------------------------------------------------------
-     */
+    /* Avis par note */
 
     const reviewsByRating =
       await prisma.review.groupBy({
         by: ["rating"],
-
         _count: {
           _all: true,
         },
-
         where: {
           status: "PUBLISHED",
         },
       });
 
-    /*
-     * ---------------------------------------------------------
-     * ACTIVITÉ RÉCENTE
-     * ---------------------------------------------------------
-     *
-     * On regroupe les différents contenus récents afin que
-     * le frontend puisse afficher une timeline simple.
-     */
+    /* Activité récente */
 
     const activity = [
       ...recentReservations.map(
@@ -443,7 +362,6 @@ export async function GET() {
             reservation.createdAt,
         })
       ),
-
       ...recentContacts.map(
         (contact) => ({
           id: `contact-${contact.id}`,
@@ -459,7 +377,6 @@ export async function GET() {
             contact.createdAt,
         })
       ),
-
       ...recentReviews.map(
         (review) => ({
           id: `review-${review.id}`,
@@ -477,7 +394,6 @@ export async function GET() {
             review.createdAt,
         })
       ),
-
       ...recentNews.map(
         (news) => ({
           id: `news-${news.id}`,
@@ -501,18 +417,12 @@ export async function GET() {
       )
       .slice(0, 15);
 
-    /*
-     * ---------------------------------------------------------
-     * RÉPONSE
-     * ---------------------------------------------------------
-     */
+    /* Réponse */
 
     return NextResponse.json(
       {
         success: true,
-
         generatedAt: now,
-
         overview: {
           reservations: {
             today: reservationsToday,
@@ -523,28 +433,23 @@ export async function GET() {
             last30Days:
               totalReservations30Days,
           },
-
           contacts: {
             new: contactsNew,
           },
-
           reviews: {
             pending: reviewsPending,
             published: reviewsPublished,
           },
-
           news: {
             published: newsPublished,
             drafts: newsDrafts,
           },
-
           menu: {
             sections:
               totalMenuSections,
             items:
               totalMenuItems,
           },
-
           gallery: {
             albums:
               totalGalleryAlbums,
@@ -552,7 +457,6 @@ export async function GET() {
               totalGalleryImages,
           },
         },
-
         spaces: spaces.map(
           (space) => ({
             id: space.id,
@@ -564,26 +468,20 @@ export async function GET() {
             depositAmount: space.depositAmount,
             isActive:
               space.isActive,
-
             _count: {
               reservations:
                 space._count.reservations,
-
               menuSections:
                 space._count.menuSections,
-
               galleryAlbums:
                 space._count.galleryAlbums,
-
               news:
                 space._count.news,
-
               reviews:
                 space._count.reviews,
             },
           })
         ),
-
         analytics: {
           reservationsBySpace:
             reservationsBySpace.map(
@@ -593,7 +491,6 @@ export async function GET() {
                   item._count._all,
               })
             ),
-
           reservationsByStatus:
             reservationsByStatus.map(
               (item) => ({
@@ -602,7 +499,6 @@ export async function GET() {
                   item._count._all,
               })
             ),
-
           reviewsByRating:
             reviewsByRating.map(
               (item) => ({
@@ -612,21 +508,16 @@ export async function GET() {
               })
             ),
         },
-
         recent: {
           reservations:
             recentReservations,
-
           contacts:
             recentContacts,
-
           reviews:
             recentReviews,
-
           news:
             recentNews,
         },
-
         activity,
       },
       {

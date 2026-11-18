@@ -1,5 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client"
@@ -10,10 +8,7 @@ datasource db {
   provider = "postgresql"
 }
 
-
-// ============================================================
-// CONTACTS
-// ============================================================
+// Contacts
 
 model Contact {
   id        String        @id @default(cuid())
@@ -23,12 +18,6 @@ model Contact {
   phone     String
   message   String
 
-  /* UNE INSCRIPTION À UNE SOIRÉE EST AUSSI UN MESSAGE (loi du 2026-10-29),
-     mais elle a deux choses de plus qu'un contact ordinaire : le rendez-vous
-     qu'elle vise et le nombre de convives qu'elle amène. Sans ces deux
-     colonnes, une jauge ne se lirait qu'en découpant le texte du message —
-     et le texte est éditable, la colonne non. `newsId` reste nul pour un
-     message de contact : la boîte mélange les deux, comme avant. */
   newsId    String?
   news      News?         @relation("EventRegistration", fields: [newsId], references: [id], onDelete: SetNull)
   guests    Int?
@@ -50,10 +39,7 @@ enum ContactStatus {
   ARCHIVED
 }
 
-
-// ============================================================
-// NEWS / ARTICLES / EVENEMENTS
-// ============================================================
+// News / articles / evenements
 
 enum NewsStatus {
   DRAFT
@@ -70,7 +56,6 @@ model News {
   excerpt String?
   content String
 
-  // Rubrique affichée sur « À la une » (Sunset, Live, Dining, Private, Special…)
   category String?
 
   // Mise en avant sur la home et la page À la une
@@ -83,16 +68,8 @@ model News {
   eventStartAt DateTime?
   eventEndAt   DateTime?
 
-  /* LE NOMBRE DE PLACES D'UNE SOIRÉE QUI PREND DES NOMS (ordre du
-     2026-10-30 : « s'inscrire à certains événements avec des limites de
-     personnes »). Nul = pas de jauge : la soirée prend des noms tant qu'on
-     en donne. Un entier = le total de personnes, convives compris ; la
-     route d'inscription le lit DANS une transaction, sous verrou de la
-     ligne, pour que deux inscriptions simultanées ne le dépassent pas. */
   registrationCapacity Int?
 
-  /* Les inscriptions reçues. Une jauge se compte sur des colonnes
-     (`Contact.guests`), jamais sur le texte du message. */
   registrations Contact[] @relation("EventRegistration")
 
   publishedAt DateTime?
@@ -113,18 +90,13 @@ model News {
   @@index([spaceId])
 }
 
-
-// ============================================================
-// AVIS CLIENTS
-// ============================================================
+// Avis clients
 
 model Review {
   id String @id @default(cuid())
 
   name String
 
-  // Note de 1 à 5, facultative : un avis publié sans score
-  // (verbatim client) reste valable.
   rating Int?
 
   title String?
@@ -156,10 +128,7 @@ enum ReviewStatus {
   HIDDEN
 }
 
-
-// ============================================================
-// ESPACES NUBI
-// ============================================================
+// Espaces nubi
 
 model Space {
   id String @id @default(cuid())
@@ -178,13 +147,6 @@ model Space {
   location String?
   capacity Int?
 
-  // Acompte demandé à la réservation, en francs CFA.
-  //
-  // Loi du 2026-10-19 : le prix d'une table se règle dans la console, sur
-  // l'espace, et jamais dans le markup d'une page. `POST /api/reservations`
-  // lit cette valeur pour écrire `Reservation.depositAmount`, le site
-  // l'affiche telle quelle, et FedaPay ne peut encaisser que ce nombre.
-  // C'est aussi pour ça que le frontend n'a jamais la main sur le montant.
   depositAmount Int @default(10000)
 
   position Int @default(0)
@@ -210,10 +172,7 @@ enum SpaceType {
   BOITE
 }
 
-
-// ============================================================
-// RESERVATIONS
-// ============================================================
+// Reservations
 
 enum ReservationSpace {
   TERRASSE
@@ -266,7 +225,6 @@ model Reservation {
 
   paymentStatus PaymentStatus @default(PENDING)
 
-  fedapayTransactionId String? @unique
 
   status ReservationStatus @default(PENDING)
 
@@ -287,10 +245,7 @@ model Reservation {
   @@index([paymentStatus])
 }
 
-
-// ============================================================
-// MENU
-// ============================================================
+// Menu
 
 model MenuSection {
   id String @id @default(cuid())
@@ -325,7 +280,6 @@ model MenuSection {
   @@index([isActive])
 }
 
-
 model MenuItem {
   id String @id @default(cuid())
 
@@ -340,12 +294,8 @@ model MenuItem {
   preparation String?
   note        String?
 
-  // Famille du produit dans sa section (Spritz, Mojitos, Braisés…).
-  // Sert d'accroche dans l'en-tête de la fiche.
   family String?
 
-  // Nullable : la carte imprimée reste la référence tant qu'un
-  // prix n'a pas saisi par l'établissement.
   price Int?
   currency String @default("XOF")
 
@@ -368,10 +318,7 @@ model MenuItem {
   @@index([isAvailable])
 }
 
-
-// ============================================================
-// GALERIE
-// ============================================================
+// Galerie
 
 model GalleryAlbum {
   id String @id @default(cuid())
@@ -402,7 +349,6 @@ model GalleryAlbum {
   @@index([isActive])
 }
 
-
 model GalleryImage {
   id String @id @default(cuid())
 
@@ -428,10 +374,7 @@ model GalleryImage {
   @@index([isActive])
 }
 
-
-// ============================================================
-// MEDIA / UPLOADS
-// ============================================================
+// Media / uploads
 
 enum MediaType {
   IMAGE
@@ -440,29 +383,20 @@ enum MediaType {
 model Media {
   id String @id @default(cuid())
 
-  // ==========================================================
-  // VERCEL BLOB
-  // ==========================================================
+  // Vercel blob
 
   // URL publique du fichier
   url String
 
-  // Chemin interne dans le Blob Store
-  // Exemple :
-  // nubi/news/mon-evenement/photo.webp
   pathname String @unique
 
-  // ==========================================================
-  // FICHIER
-  // ==========================================================
+  // Fichier
 
   filename String
   mimeType String
   size Int
 
-  // ==========================================================
-  // METADONNEES IMAGE
-  // ==========================================================
+  // Metadonnees image
 
   width  Int?
   height Int?
@@ -470,23 +404,17 @@ model Media {
   // Texte alternatif
   alt String?
 
-  // ==========================================================
-  // TYPE
-  // ==========================================================
+  // Type
 
   type MediaType @default(IMAGE)
 
-  // ==========================================================
-  // ADMIN QUI A EFFECTUE L'UPLOAD
-  // ==========================================================
+  // Admin qui a effectue l'upload
 
   uploadedById String?
 
   uploadedBy Admin? @relation("AdminUploadedMedia", fields: [uploadedById], references: [id], onDelete: SetNull)
 
-  // ==========================================================
-  // RESSOURCES NUBI
-  // ==========================================================
+  // Ressources nubi
 
   news         News?         @relation("NewsImage")
   review       Review?       @relation("ReviewImage")
@@ -504,10 +432,7 @@ model Media {
   @@index([createdAt])
 }
 
-
-// ============================================================
-// CLIENTS
-// ============================================================
+// Clients
 
 model User {
   id String @id @default(cuid())
@@ -517,13 +442,6 @@ model User {
   name String
   phone String?
 
-  // Authentication
-  //
-  // Nullable car le compte peut être :
-  // - Google uniquement
-  // - Password uniquement
-  // - Passwordless uniquement
-  // - ou plusieurs méthodes à la fois
   passwordHash String?
   googleId String? @unique
 
@@ -533,7 +451,6 @@ model User {
   // Account
   isActive Boolean @default(true)
 
-  // Verrouillage temporaire après trop de mots de passe erronés
   failedLoginAttempts Int @default(0)
   lockedUntil DateTime?
 
@@ -548,10 +465,7 @@ model User {
   @@index([isActive])
 }
 
-
-// ============================================================
-// ADMINS
-// ============================================================
+// Admins
 
 model Admin {
   id String @id @default(cuid())
@@ -574,7 +488,6 @@ model Admin {
   // Security
   lastLoginAt DateTime?
 
-  // Verrouillage temporaire après trop de mots de passe erronés
   failedLoginAttempts Int @default(0)
   lockedUntil DateTime?
 
@@ -589,17 +502,7 @@ model Admin {
   @@index([isActive])
 }
 
-
-// ============================================================
-// PASSWORDLESS AUTHENTICATION
-// ============================================================
-//
-// Utilisé aussi bien pour les Users que les Admins.
-//
-// Le code est temporaire, à usage unique et expire rapidement.
-//
-// userId OU adminId doit être renseigné.
-// ============================================================
+// Passwordless authentication
 
 model VerificationCode {
   id String @id @default(cuid())

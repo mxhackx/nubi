@@ -3,12 +3,6 @@ import type { ReactNode } from "react";
 
 import { documentMeta, slugVersTitre } from "@/lib/nubi/site";
 
-/* La fiche événement est un composant client qui charge sa donnée depuis
-   `/api/news/<slug>` : le serveur, lui, ne connaît que le slug. C'est donc
-   le slug qui nomme la page partagée — « Nubi halloween » plutôt que la
-   ligne « NUBI Halloween » que la base affiche une fois le client monté.
-   Le jour où la fiche rendra côté serveur, son titre viendra de la base et
-   ce gabarit n'aura plus qu'à disparaître. */
 export async function generateMetadata({
   params,
 }: {

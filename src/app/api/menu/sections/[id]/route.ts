@@ -76,16 +76,13 @@ export async function GET(
       where: {
         id,
       },
-
       include: {
         space: true,
         image: mediaProjection,
-
         items: {
           orderBy: {
             position: "asc",
           },
-
           include: {
             image: mediaProjection,
           },
@@ -164,9 +161,7 @@ export async function PATCH(
       spaceId,
     } = body;
 
-    // --------------------------------------------------------
-    // VALIDATION TITLE
-    // --------------------------------------------------------
+    // Validation title
 
     if (
       title !== undefined &&
@@ -183,9 +178,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     let finalSpaceId = existing.spaceId;
 
@@ -220,9 +213,7 @@ export async function PATCH(
       finalSpaceId = spaceId;
     }
 
-    // --------------------------------------------------------
-    // POSITION
-    // --------------------------------------------------------
+    // Position
 
     let finalPosition: number | undefined;
 
@@ -243,9 +234,7 @@ export async function PATCH(
       finalPosition = parsedPosition;
     }
 
-    // --------------------------------------------------------
-    // ACTIVE
-    // --------------------------------------------------------
+    // Active
 
     if (
       isActive !== undefined &&
@@ -259,9 +248,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SLUG
-    // --------------------------------------------------------
+    // Slug
 
     let finalSlug: string | undefined;
 
@@ -278,24 +265,19 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // UPDATE
-    // --------------------------------------------------------
+    // Update
 
     const section = await prisma.menuSection.update({
       where: {
         id,
       },
-
       data: {
         ...(title !== undefined && {
           title: title.trim(),
         }),
-
         ...(finalSlug !== undefined && {
           slug: finalSlug,
         }),
-
         ...(subtitle !== undefined && {
           subtitle:
             typeof subtitle === "string" &&
@@ -303,7 +285,6 @@ export async function PATCH(
               ? subtitle.trim()
               : null,
         }),
-
         ...(number !== undefined && {
           number:
             typeof number === "string" &&
@@ -311,40 +292,32 @@ export async function PATCH(
               ? number.trim()
               : null,
         }),
-
         ...(intro !== undefined && {
           intro:
             typeof intro === "string" && intro.trim()
               ? intro.trim()
               : null,
         }),
-
         ...(mediaId !== undefined && {
           imageId: await resolveMediaId(mediaId),
         }),
-
         ...(finalPosition !== undefined && {
           position: finalPosition,
         }),
-
         ...(isActive !== undefined && {
           isActive,
         }),
-
         ...(spaceId !== undefined && {
           spaceId: finalSpaceId,
         }),
       },
-
       include: {
         space: true,
         image: mediaProjection,
-
         items: {
           orderBy: {
             position: "asc",
           },
-
           include: {
             image: mediaProjection,
           },
@@ -395,7 +368,6 @@ export async function DELETE(
       where: {
         id,
       },
-
       include: {
         _count: {
           select: {
@@ -413,9 +385,6 @@ export async function DELETE(
         { status: 404 }
       );
     }
-
-    // Les MenuItem sont en onDelete: Cascade.
-    // Supprimer la section supprimera donc ses items.
 
     await prisma.menuSection.delete({
       where: {

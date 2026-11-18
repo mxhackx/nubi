@@ -1,7 +1,5 @@
 import { Cta, Eyebrow } from "../components/nubi-ui";
 
-/* La carte est servie par /api/menu : une référence supprimée côté
-   administration doit rester propre côté visiteur. */
 export function CarteIntrovable({
   title,
   accent,

@@ -1,13 +1,6 @@
 import type { MenuItem, MenuSection } from "./menu";
 
-/* =========================================================
-   PASSERELLE API
-
-   Le front reste client : les pages lisent et écrivent via les
-   routes /api, jamais directement dans Prisma. Ce module centralise
-   l'appel, la gestion d'erreur et le passage du format base de
-   données au format d'affichage utilisé par les pages.
-========================================================= */
+/* Passerelle api */
 
 export type SpaceType = "TERRASSE" | "RESTAURANT" | "BOITE";
 
@@ -19,7 +12,7 @@ export type ApiMedia = {
   height: number | null;
 } | null;
 
-export type ApiSpace = {
+type ApiSpace = {
   id: string;
   slug: string;
   name: string;
@@ -28,16 +21,13 @@ export type ApiSpace = {
   shortDescription: string | null;
   location: string | null;
   capacity: number | null;
-  /* Loi du 2026-10-19 : le prix d'une table se lit dans la base, il ne se
-     devine plus dans le markup d'une page. `/book` affiche cette valeur et
-     `POST /api/reservations` l'enregistre — le frontend ne fournit jamais
-     le montant. */
+
   depositAmount: number;
   position: number;
   image: ApiMedia;
 };
 
-export type ApiMenuItem = {
+type ApiMenuItem = {
   id: string;
   slug: string;
   name: string;
@@ -54,7 +44,7 @@ export type ApiMenuItem = {
   image: ApiMedia;
 };
 
-export type ApiMenuSection = {
+type ApiMenuSection = {
   id: string;
   slug: string;
   title: string;
@@ -73,10 +63,6 @@ function errorMessage(payload: unknown, path: string, status: number) {
   const message = (payload as { message?: string; error?: string } | null)
     ?.message;
 
-  /* `/api/payments/create` écrit sa raison dans `error` et non dans
-     `message` : sans cette seconde lecture, le visiteur verrait un
-     « Réponse 409 » muet là où le serveur explique que sa table est
-     déjà annulée ou déjà payée. */
   const detail =
     message ??
     (payload as { error?: string } | null)?.error;
@@ -84,10 +70,6 @@ function errorMessage(payload: unknown, path: string, status: number) {
   return detail ?? `Réponse ${status} sur ${path}`;
 }
 
-/* Appel générique : la requête est same-origin, donc le cookie de
-   session part tout seul. Le code HTTP est renvoyé tel quel : les
-   lectures « autorisées » doivent distinguer 401 (simple visiteur)
-   d'une vraie panne serveur. */
 async function apiRequest(
   path: string,
   method = "GET",
@@ -126,7 +108,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
 
 /* --- Carte --- */
 
-export function toMenuSections(
+function toMenuSections(
   sections: ApiMenuSection[],
   { includeUnavailable = false }: { includeUnavailable?: boolean } = {}
 ): MenuSection[] {
@@ -180,9 +162,7 @@ export type ApiNews = {
   featured: boolean;
   eventStartAt: string | null;
   eventEndAt: string | null;
-  /* La jauge d'une soirée qui prend des inscriptions (null = pas de limite).
-     `registeredGuests` n'arrive que sur la fiche (`/api/news/<slug>`), qui la
-     calcule en base ; la liste n'additionne rien. */
+
   registrationCapacity: number | null;
   registeredGuests?: number;
   publishedAt: string | null;
@@ -191,9 +171,6 @@ export type ApiNews = {
   space: ApiSpace | null;
 };
 
-/* `/api/news?space=` filtre sur le TYPE d'espace (TERRASSE | RESTAURANT |
-   BOITE), la même clause que les avis et la carte : une page de lieu demande
-   son lieu, elle ne filtre pas trois cents lignes côté navigateur. */
 export async function fetchNews(space?: SpaceType) {
   const query = space ? `?space=${space}` : "";
   const payload = await apiGet<{ news: ApiNews[] }>(`/api/news${query}`);
@@ -220,8 +197,6 @@ export type ApiReview = {
   space: ApiSpace | null;
 };
 
-/* Sans `status`, /api/reviews renvoie aussi les avis en attente :
-   le front public doit toujours le réclamer explicitement. */
 export async function fetchReviews(space?: SpaceType) {
   const query = new URLSearchParams({ status: "PUBLISHED" });
 
@@ -236,15 +211,7 @@ export async function fetchReviews(space?: SpaceType) {
   return payload.reviews;
 }
 
-/* --- Espaces et galeries --- */
-
-export async function fetchSpaces() {
-  const payload = await apiGet<{ spaces: ApiSpace[] }>("/api/spaces");
-
-  return payload.spaces;
-}
-
-export type ApiGalleryImage = {
+type ApiGalleryImage = {
   id: string;
   position: number;
   alt: string | null;
@@ -271,13 +238,6 @@ export async function fetchGallery(space?: SpaceType) {
   return payload.albums;
 }
 
-/* =========================================================
-   ÉCRITURE — réservation, contact, compte
-   Le front ne parle jamais à Prisma : tout passe par ces
-   helpers typés, qui renvoient les messages français du
-   serveur tels quels pour qu'une page puisse les afficher.
-========================================================= */
-
 /* --- Réservations --- */
 
 export type ReservationStatusValue =
@@ -292,8 +252,7 @@ export type PaymentStatusValue = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 export type ApiReservation = {
   id: string;
   reference: string;
-  /* DateTime sérialisé par l'API : à réduire en clé YYYY-MM-DD
-     avant affichage, voir `toReservationView`. */
+
   date: string;
   time: string;
   space: SpaceType;
@@ -318,7 +277,7 @@ export type ApiReservation = {
   } | null;
 };
 
-export type ReservationInput = {
+type ReservationInput = {
   /* ISO (YYYY-MM-DD accepté par l'API). */
   date: string;
   /* "HH:MM" */
@@ -326,10 +285,9 @@ export type ReservationInput = {
   space: SpaceType;
   guests: number;
   name: string;
-  /* Facultatif : sans e-mail déclaré, le compte est identifié par le
-     téléphone côté API. */
+
   email?: string;
-  /* Le champ côté API est bien `telephone` (contrairement au contact). */
+
   telephone: string;
   occasion?: string | null;
   notes?: string | null;
@@ -358,19 +316,8 @@ export async function sendContactMessage(input: {
   return apiPost("/api/contact", input);
 }
 
-/* --- Newsletter --- */
-
-export async function subscribeNewsletter(
-  email: string
-): Promise<{ message: string }> {
-  return apiPost("/api/newsletter", { email });
-}
-
 /* --- Inscriptions aux événements --- */
 
-/* La route garde elle-même la règle du « certains événements »
-   (`surInscription`) : le formulaire n'a pas à savoir lesquels, il est
-   posé là où la fiche a jugé l'inscription ouverte. */
 export async function registerForEvent(
   slug: string,
   input: {
@@ -386,9 +333,6 @@ export async function registerForEvent(
 
 /* --- Avis --- */
 
-/* La route publique écrit toujours un avis en `PENDING` : ce qui se lit sur
-   l'accueil reste donc ce que l'équipe a relâché, jamais ce que le visiteur
-   vient d'envoyer. Le front n'a rien à injecter dans la liste. */
 export async function sendReviewMessage(input: {
   name: string;
   rating: number;
@@ -401,9 +345,6 @@ export async function sendReviewMessage(input: {
 
 /* --- Format d'affichage --- */
 
-/* Les pages affichent des dates en « long » français ; on fige la clé
-   au jour UTC enregistré par l'API pour que le rendu ne bascule pas
-   d'un jour selon le fuseau du navigateur. */
 export function toReservationDateKey(iso: string): string {
   const date = new Date(iso);
 
@@ -413,13 +354,6 @@ export function toReservationDateKey(iso: string): string {
 
   return date.toISOString().slice(0, 10);
 }
-
-export const PAYMENT_STATUS_LABELS: Record<PaymentStatusValue, string> = {
-  PENDING: "En attente",
-  PAID: "Payé",
-  FAILED: "Échoué",
-  REFUNDED: "Remboursé",
-};
 
 export const SPACE_LABELS: Record<SpaceType, string> = {
   TERRASSE: "Terrasse",

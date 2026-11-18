@@ -1,20 +1,6 @@
 import { NUBI_IMAGES } from "./images";
 
-/* =========================================================
-   NUBI — LA CARTE
-
-   Les produits listés sont ceux réellement servis au NUBI (les
-   cartes photos de public/images portent leurs noms). Le format
-   reprend le modèle Prisma MenuSection / MenuItem :
-
-     MenuSection  ->  slug · title · subtitle · number · intro · image
-     MenuItem     ->  slug · name · description · details · price · currency
-                       · ingredients · preparation · note
-
-   `price` est en XOF et laissé vide ici : personne ne nous l'a
-   communiqué, et formatPrice() masque la ligne tant qu'elle n'est
-   pas renseignée (admin ou seed).
-========================================================= */
+/* Nubi — la carte */
 
 export type MenuItem = {
   slug: string;
@@ -24,7 +10,7 @@ export type MenuItem = {
   price?: number;
   currency: string;
   image: string;
-  /* Renseignés depuis la section : /carte/[category]/[slug]. */
+
   sectionSlug: string;
   category: string;
   categoryLabel: string;
@@ -102,26 +88,12 @@ const cocktails: DraftItem[] = [
     details:
       "Le verre de célébration. Le fruit de la passion apporte l'acidité, le champagne la tension et les bulles maintiennent le cocktail léger du début à la fin.",
     currency: "XOF",
-    /* LOI DU 2026-10-28 (« ne met pas de photos avec des gens qui bouffent
-       dans la carte ») : le verre ambré à la fleur blanche n'existe en photo
-       que tenu à la main, devant un visage. La carte imprimée le photographie
-       sur fond noir, sans personne : c'est elle qui reste. Le recadrage
-       `cocktail-passion-royale-photo` est gardé sur disque, hors de la carte. */
     image: NUBI_IMAGES.cocktails.passionRoyale,
     categoryLabel: "Signatures",
     ingredients: ["Champagne", "Purée de passion", "Citron vert", "Sucre de canne"],
     preparation: "Construit directement dans le flûte, remué délicatement pour préserver les bulles.",
   },
   {
-    /* Ce verre bleu est la seule boisson du dépôt du 2026-10-28 qu'aucune des
-       dix-sept cartes imprimées ne nomme : il est apparu deux fois, levé à la
-       terrasse de jour puis posé devant le burger de la table de nuit. Sa fiche
-       ne dit donc que ce que l'image montre. NOM ET RECETTE À CONFIRMER PAR LE
-       BAR — ni l'un ni l'autre ne nous ont été communiqués.
-
-       LE MÊME JOUR, la loi « rien de gens qui mangent dans la carte » a fait
-       basculer son visuel du plan levé à la main (`IMG_7493`) au plan posé
-       (`IMG_7499`) : même verre, même étoile de citron vert, même cerise. */
     slug: "curacao-bleu",
     name: "Curaçao bleu",
     description: "Curaçao bleu, citron vert et cerise, remonté au soda.",
@@ -250,10 +222,6 @@ const cocktails: DraftItem[] = [
     name: "Strawberry Sunset",
     description: "Fraise glacée, bulles et citron vert, rouge dense.",
     currency: "XOF",
-    /* Le verre hurricane glacé de la terrasse de jour, à la menthe et à la
-       paille, est saisi à pleine main sur les cinq plans de la série : aucune
-       fenêtre sans doigt. La carte imprimée, rouge du même rouge, reprend la
-       ligne depuis le 2026-10-28. */
     image: NUBI_IMAGES.cocktails.strawberrySunset,
     categoryLabel: "Signatures",
     ingredients: ["Vodka fraise", "Bulles", "Citron vert", "Purée de fraise"],
@@ -305,9 +273,6 @@ const dishes: DraftItem[] = [
     name: "Neems poulets",
     description: "Roulés croustillants au poulet, sauce piment doux.",
     currency: "XOF",
-    /* LOI DU 2026-10-28 : la carte ne montre pas des gens qui mangent. La
-       tablée de nuit tenait l'assiette de roulés sous un bras, sans fenêtre où
-       l'isoler ; la carte imprimée montre la même assiette, sur son fond noir. */
     image: NUBI_IMAGES.plats.neemsPoulets,
     categoryLabel: "À partager",
     ingredients: ["Poulet", "Nems", "Légumes croquants", "Sauce piment douce"],
@@ -369,8 +334,6 @@ const dishes: DraftItem[] = [
     name: "Burger NUBI & frites",
     description: "Steak haché, cheddar et sauce maison.",
     currency: "XOF",
-    /* Photographié sur sa planche de bois à la terrasse, frites épaisses :
-       la carte imprimée le montrait sur son assiette verte. */
     image: NUBI_IMAGES.plats.burgerPhoto,
     categoryLabel: "Grillades",
     ingredients: ["Brioche", "Steak haché", "Cheddar", "Salade", "Sauce maison", "Frites"],
@@ -398,11 +361,6 @@ const dishes: DraftItem[] = [
     note: "Compter une vingtaine de minutes pour le dressage.",
   },
   {
-    /* Reconnue sur la tablée de nuit du 2026-10-28 : la grande assiette blanche
-       de fruits de mer grillés, pommes de terre fondantes au citron vert et
-       salade croquante, posée au milieu de la table. Les deux lignes de fruits
-       de mer ci-dessus se servent sur glace et en assiette verte : rien sur la
-       carte imprimée ne décrivait celle-ci. NOM À CONFIRMER PAR LA CUISINE. */
     slug: "fruits-mer-pommes-fondantes",
     name: "Fruits de mer grillés, pommes fondantes",
     description: "Calamars grillés, pommes au citron vert et salade croquante.",
@@ -444,8 +402,6 @@ const dishes: DraftItem[] = [
   },
 ];
 
-/* Le slug de section et son numéro pilotent les URLs /carte/[category]/[slug] :
-   ils sont déduits ici plutôt que répétés sur chaque fiche. */
 function withSection(slug: string, number: string, items: DraftItem[]): MenuItem[] {
   return items.map((item) => ({ ...item, sectionSlug: slug, category: number }));
 }
@@ -481,8 +437,4 @@ export function findItem(sectionSlug: string, itemSlug: string) {
   const section = findSection(sectionSlug);
 
   return section?.items.find((item) => item.slug === itemSlug);
-}
-
-export function itemHref(item: MenuItem) {
-  return `/carte/${item.sectionSlug}/${item.slug}`;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 import { formatPrice } from "@/lib/nubi/menu";
 import { Cta, Eyebrow, PageHero } from "../../components/nubi-ui";
@@ -9,6 +8,7 @@ import { AddToSelection } from "../selection";
 import { CarteIntrovable } from "../introuvable";
 import { findSectionIn, useCarte } from "../use-carte";
 
+import { Photo } from "@/components/photo";
 export default function CarteCategoryView({ category }: { category: string }) {
   const sections = useCarte();
   const section = findSectionIn(sections, category);
@@ -39,24 +39,9 @@ export default function CarteCategoryView({ category }: { category: string }) {
         ctaHref="/book"
         cta2="Toute la carte"
         cta2Href="/carte"
-        footer={
-          <>
-            <Link
-              href="/carte"
-              className="inline-flex items-center gap-3 text-ivoire/60 transition-colors duration-300 hover:text-or"
-            >
-              <ArrowLeft size={13} />
-              Toute la carte
-            </Link>
-
-            <span>{section.items.length} références</span>
-          </>
-        }
       />
 
-      {/* =========================================================
-          GRILLE
-      ========================================================= */}
+      {/* Grille */}
 
       <section className="px-6 py-24 md:px-10 md:py-32">
         <div className="nubi-shell">
@@ -65,7 +50,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
           </Eyebrow>
 
           <div className="grid gap-px bg-ivoire/10 sm:grid-cols-2 lg:grid-cols-3">
-            {section.items.map((item, itemIndex) => {
+            {section.items.map((item) => {
               const price = formatPrice(item);
 
               return (
@@ -73,25 +58,17 @@ export default function CarteCategoryView({ category }: { category: string }) {
                   key={item.slug}
                   className="nubi-nuit group relative bg-noir-profond text-ivoire"
                 >
-                  {/* ORDRE DU 2026-10-30 — « retire les liens sur les plats
-                      (en gros plus de lien pour chaque plat) mais tu conserve
-                      les sections de menus ». La tuile ne s'ouvre plus sur la
-                      fiche du plat : la section reste, le plat se lit. */}
+
                   <div className="overflow-hidden">
                     <div className="relative aspect-[4/5] overflow-hidden">
-                      <img
+                      <Photo
                         src={item.image}
                         alt={item.name}
-                        loading={itemIndex < 3 ? "eager" : "lazy"}
                         className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.06]"
+                        fill
+                        sizes="(min-width: 1024px) 50vw, 100vw"
                       />
 
-                      {/* ORDRE DU 2026-10-28 — « n'assombris pas les plats et
-                          autres sur le menu » : la nappe `inset-0` qui noyait la
-                          tuile entière descend dans le bloc d'écriture, comme
-                          sur les cartes de `/carte` (voir la note de la loi).
-                          Le numéro du haut n'a ni voile ni ombre depuis le
-                          2026-10-29 : il se lit sur la photo. */}
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/85 via-noir/40 to-transparent p-5 pt-14">
                         <h2 className="font-revolve text-2xl leading-tight text-ivoire">
                           {item.name}
@@ -120,9 +97,7 @@ export default function CarteCategoryView({ category }: { category: string }) {
         </div>
       </section>
 
-      {/* =========================================================
-          RETOUR / SECTION SUIVANTE
-      ========================================================= */}
+      {/* Retour / section suivante */}
 
       <section className="px-6 py-16 md:px-10">
         <div className="nubi-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
@@ -147,10 +122,6 @@ export default function CarteCategoryView({ category }: { category: string }) {
         </div>
       </section>
 
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La bande « Commander sur place » est retirée : la
-          section se ferme sur la porte de la section suivante, déjà posée juste
-          au-dessus. */}
     </main>
   );
 }

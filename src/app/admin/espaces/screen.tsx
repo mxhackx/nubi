@@ -1,18 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                        CONSOLE — ÉCRAN ESPACES                             */
-/* -------------------------------------------------------------------------- */
-/*
- * Les trois espaces de la maison. Le paiement en ligne est retiré
- * (2026-11-05) : l'écran ne règle plus d'acompte.
- *
- * Deux gardes viennent de la base, pas de l'écran :
- *   - `type` est une colonne unique : il ne peut y avoir qu'un Terrasse,
- *     qu'un Restaurant, qu'une Boîte. Un quatrième espace se refuse par 409.
- *   - `DELETE /api/spaces/[id]` refuse dès qu'une ligne est rattachée. La
- *     console ne propose donc pas de suppression : on désactive un espace.
- */
 
 import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
@@ -99,9 +87,7 @@ const EMPTY_FORM: FormState = {
   media: null,
 };
 
-/* ============================================================
-   ÉCRAN
-   ============================================================ */
+/* Écran */
 
 export function EspacesScreen() {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -228,9 +214,7 @@ export function EspacesScreen() {
   );
 }
 
-/* ============================================================
-   FICHE LATÉRALE
-   ============================================================ */
+/* Fiche latérale */
 
 function SpaceForm({
   draft,
@@ -240,8 +224,7 @@ function SpaceForm({
   onSubmit,
 }: {
   draft: Draft;
-  /* Le refus de la route (slug déjà pris, type déjà occupé) s'écrit dans le
-     rapport du crochet — et le bandeau d'écran est derrière la fiche. */
+
   report: ReservationReport;
   isBusy: boolean;
   onClose: () => void;
@@ -308,14 +291,9 @@ function SpaceForm({
       capacity,
       position,
       isActive: form.isActive,
-      /* Un média ne se pose qu'une fois : `null` détache l'image, et la
-         remise en place passe par un nouvel envoi. */
       mediaId: form.media?.id ?? null,
     };
 
-    /* La route a le dernier mot : un slug déjà pris ou un type déjà occupé
-       revient en refus, et le crochet l'écrit dans son rapport — que la
-       fiche affiche, car le bandeau d'écran est derrière elle. */
     const saved = await onSubmit(body);
 
     if (saved) onClose();

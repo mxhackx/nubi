@@ -14,7 +14,6 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Les anciennes pages mises au rebut ne sont ni compilées ni servies :
     // les faire passer au lint reviendrait à corriger des archives.
-    ".retired/**",
   ]),
 ]);
 

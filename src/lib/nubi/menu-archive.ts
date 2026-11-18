@@ -1,29 +1,9 @@
-/* =========================================================
-   ARCHIVE DU MENU — 2026-11-11
-   Transcrit des pages de la carte papier (nubibar.com) fournies par la
-   direction : « sers-toi de ça pour faire le menu ». Les prix sont en FCFA.
-
-   ORDRE DU 2026-11-11 — « retire tous les plats cocktails et autre et
-   stocke-les quelque part pour qu'on puisse revoir la mise en page ».
-   Le fichier n'est plus lu par la page : c'est la réserve complète de la
-   carte (plats, cocktails, vins, spiritueux, prix et descriptions), gardée
-   telle quelle le temps de refaire le menu en livre. Rien n'a été supprimé.
-
-   Un `prix` est une liste : un nombre est formaté (`8000` → « 8.000 »), une
-   chaîne est écrite telle quelle (« Demi 7.500 »). Plusieurs valeurs se lisent
-   « bouteille / verre / shot », dans l'ordre de l'en-tête de la feuille.
-   `verre` ajoute « (verre 3.000) » après le prix d'une bouteille de vin.
-
-   À RELIRE contre la carte papier avant publication : la transcription vient
-   de captures d'écran, quelques descriptions étaient petites.
-========================================================= */
-
 export type PlatDuMenu = {
   nom: string;
   desc?: string;
   prix?: (number | string)[];
   verre?: number;
-  /* Mention sous le plat (« sur commande 24 h à l'avance »). */
+
   note?: string;
 };
 
@@ -35,24 +15,23 @@ export type GroupeDuMenu = {
   note?: string;
 };
 
-export type FeuilleDuMenu = {
+type FeuilleDuMenu = {
   id: string;
   titre?: string;
-  /* Ce que disent les colonnes de prix (« Bouteille / verre 4 cl / shot 2 cl »). */
+
   entete?: string;
-  /* `centre` : titres de groupe centrés entre deux filets (cocktails, plats) ;
-     `gauche` : titres en police de marque, alignés à gauche (boissons). */
+
   style: "centre" | "gauche";
   groupes: GroupeDuMenu[];
 };
 
-export type RubriqueDuMenu = {
+type RubriqueDuMenu = {
   id: "food" | "drinks";
   titre: string;
   feuilles: FeuilleDuMenu[];
 };
 
-/* ------------------------------------------------------------------ DRINKS */
+/* Drinks */
 
 const drinks: FeuilleDuMenu[] = [
   {
@@ -135,7 +114,7 @@ const drinks: FeuilleDuMenu[] = [
         items: [
           { nom: "Coca-Cola", prix: [1500] },
           { nom: "Sprite / Youzou", prix: [1500] },
-          { nom: "Eku", prix: [1500] },
+          { nom: "Eku", prix: [2000] },
           { nom: "Youki cocktail", prix: [1500] },
           { nom: "Fizzi pamplemousse", prix: [1500] },
           { nom: "Fanta", prix: [1500] },
@@ -395,7 +374,7 @@ const drinks: FeuilleDuMenu[] = [
   },
 ];
 
-/* -------------------------------------------------------------------- FOOD */
+/* Food */
 
 const food: FeuilleDuMenu[] = [
   {
@@ -558,7 +537,6 @@ export const MENU_COMPLET: RubriqueDuMenu[] = [
 
 const formatNombre = new Intl.NumberFormat("de-DE");
 
-/* « 8.000 » — la graphie de la carte papier, point des milliers. */
 export function formatPrixDuMenu(plat: PlatDuMenu): string {
   const parts = (plat.prix ?? []).map((valeur) =>
     typeof valeur === "number" ? formatNombre.format(valeur) : valeur,

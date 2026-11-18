@@ -9,11 +9,7 @@ import { sendContactMessage } from "@/lib/nubi/api";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { PageHero } from "../components/nubi-ui";
 
-/* =========================================================
-   CONTACT
-   Un fronton comme les autres pages, puis les coordonnées et le
-   formulaire côte à côte sur le fond clair de la maison.
-========================================================= */
+/* Contact */
 
 interface Form {
   name: string;
@@ -28,11 +24,6 @@ const LIBELLE = "mb-2 block text-[12px] uppercase tracking-[0.2em] text-encre/70
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.mapsQuery)}`;
 const mapsEmbed = `https://www.google.com/maps?q=${encodeURIComponent(CONTACT.mapsQuery)}&output=embed`;
 
-/* Les filets de saisie de la maison sont tenus à 26 % de l'accent, ce qui
-   les efface sur la carte blanche du formulaire. Ici ils montent à 45 % au
-   repos et 70 % sous la main — sans peindre les champs (loi du 2026-10-18 :
-   une saisie se reconnaît à son filet). Les deux variables sont lues par
-   `.nubi-saisie` comme par `.phone-field`, un seul réglage suffit donc. */
 const FILETS = {
   "--nubi-filet-saisie": "45%",
   "--nubi-filet-survol": "70%",
@@ -42,7 +33,7 @@ const COORDONNEES = [
   { label: "Adresse", value: `${CONTACT.address.street}, ${CONTACT.address.district} · ${CONTACT.address.city}`, href: mapsHref, lien: "Itinéraire", newTab: true },
   { label: "WhatsApp", value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, lien: "Écrire", newTab: true },
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}`, lien: "Écrire" },
-  { label: "Instagram", value: "@nubi.cotonou", href: CONTACT.instagram, lien: "Suivre", newTab: true },
+  { label: "Instagram", value: "@nubi.bar", href: CONTACT.instagram, lien: "Suivre", newTab: true },
 ];
 
 export default function ContactPage() {
@@ -74,14 +65,7 @@ export default function ContactPage() {
 
   return (
     <main className="nubi-jour min-h-screen bg-blanc text-encre">
-      {/* LE FRONTON — 2026-11-10 : la page s'ouvre comme les autres sur la
-          photographie de l'entrée du lieu (« passez nous voir »), le titre
-          centré dessus et les deux gestes du contact dans le même cadre :
-          écrire, ou venir. Le chrome se fond dans la photo (`/contact` est
-          entré dans `PORTEES_SUR_FRONTON`) ; la mesure de nuit qui l'y
-          autorise est celle de `chrome.ts`, tenue à 0,001 sur ses trois
-          zones de lecture. La page perd sa réserve haute (`pt-[152px]`) :
-          c'est le fronton qui occupe désormais le dessus. */}
+
       <PageHero
         image={NUBI_IMAGES.entreeSoiree}
         alt="L'entrée du NUBI à la nuit tombée, ouverte sur la rue"
@@ -95,12 +79,6 @@ export default function ContactPage() {
         cta2Href={mapsHref}
         cta2NewTab
         texte="haut"
-        footer={
-          <>
-            <span>{CONTACT.address.full}</span>
-            <span className="hidden md:block">{CONTACT.phoneDisplay}</span>
-          </>
-        }
       />
 
       <div className="mx-auto grid w-full max-w-[1200px] gap-14 px-6 py-20 md:px-12 md:py-28 lg:grid-cols-12 lg:gap-20">
@@ -217,13 +195,13 @@ export default function ContactPage() {
                     className={`${CHAMP} resize-none`}
                   />
                 </div>
-    
+
                 {erreur && (
                   <p role="alert" className="text-[13px] text-or">
                     {erreur}
                   </p>
                 )}
-    
+
                 <button
                   type="submit"
                   disabled={envoi}
@@ -237,10 +215,6 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* LA CARTE — sous les deux colonnes : le formulaire et le bloc de
-            texte qui l'accompagne finissent ensemble, et l'adresse se lit en
-            situation sur toute la largeur. Le pied de la carte garde la porte
-            « Itinéraire ». */}
         <div className="overflow-hidden border border-black/10 bg-white lg:col-span-12">
           <iframe
             title="Le NUBI sur Google Maps"

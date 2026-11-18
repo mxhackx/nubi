@@ -18,25 +18,8 @@ import { Cta, Display, Eyebrow } from "./nubi-ui";
 import { CONTACT } from "@/lib/nubi/brand";
 import { MAX_ONLINE_GUESTS } from "@/lib/nubi/reservation";
 
-/* =========================================================
-   LE PARCOURS PRIVATISATION — la seconde piste de `/book`
-
-   La page de réservation garde un seul parcours en vue : réserver une
-   table. Celui-ci ne s'ouvre que sur demande — le lien du fronton, la
-   carte « Soirée privée » du récapitulatif, le passage au-delà de
-   `MAX_ONLINE_GUESTS` couverts, ou l'adresse `/book?parcours=privatisation`
-   que portent le bandeau et les anciennes adresses `/privatisation`.
-
-   Il suit la grammaire de la réservation (titre d'étape, carte bordée,
-   récapitulatif à droite) mais ne réserve rien : il compose une demande
-   et la confie à l'équipe par WhatsApp ou par téléphone. Rien n'est
-   enregistré ici et aucun acompte n'est demandé en ligne.
-========================================================= */
-
 const ESPACES = [
   { id: "terrasse", label: "Les terrasses", note: "En plein air", icon: Building2, privatisable: true },
-  /* Le restaurant gastronomique se montre mais ne se privatise pas
-     (2026-11-05) : il reste ouvert à la réservation classique. */
   { id: "salle", label: "Le restaurant gastronomique", note: "Sur réservation classique uniquement", icon: UtensilsCrossed, privatisable: false },
   { id: "boite", label: "La boîte de nuit", note: "La piste et le bar", icon: MoonStar, privatisable: true },
   { id: "lieu", label: "Le lieu entier", note: "Les terrasses et la boîte, rien que pour vous", icon: MapPinned, privatisable: true },
@@ -104,7 +87,6 @@ export function ParcoursPrivatisation({
   dateInitiale = "",
   onRetour,
 }: {
-  /* La date déjà choisie dans la réservation, au format AAAA-MM-JJ. */
   dateInitiale?: string;
   onRetour: () => void;
 }) {
@@ -330,7 +312,7 @@ export function ParcoursPrivatisation({
                 <TitreEtape
                   numero="Étape 04"
                   titre="Envoyez votre demande"
-                  sous="Votre demande est déjà rédigée : il ne reste qu'à l'envoyer. L'équipe vous répond du mardi au dimanche avec une proposition."
+                  sous="Votre demande est déjà rédigée : il ne reste qu'à l'envoyer. L'équipe vous répond tous les jours avec une proposition."
                 />
                 <div className="max-w-2xl border border-ivoire/15 bg-blanc p-6 md:p-8">
                   <label className={etiquette} htmlFor="privatisation-nom">
@@ -415,7 +397,6 @@ export function ParcoursPrivatisation({
             </div>
           </section>
 
-          {/* LE RÉCAPITULATIF DE LA DEMANDE */}
           <aside>
             <div className="sticky top-8 border border-ivoire/15 bg-white">
               <div className="border-b border-ivoire/10 px-6 py-5">

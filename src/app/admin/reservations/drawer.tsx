@@ -1,18 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*           CONSOLE — FICHE LATÉRALE D'UNE RÉSERVATION                       */
-/* -------------------------------------------------------------------------- */
-/*
- * Elle vit dans son fichier parce que deux écrans l'ouvrent : le carnet
- * (Réservations) et la grille de la semaine (Planning). Une fiche par écran
- * donnerait deux vocabulaires de gestes — et deux fois les gardes du
- * parcours.
- *
- * Les gestes sont ceux de la route : `confirm`, `cancel`, `complete` pour ce
- * qui suit un parcours, `PATCH` pour ce qui ne relève que de la décision
- * d'agence (no-show, fiche corrigée).
- */
 
 import { useState } from "react";
 
@@ -38,9 +26,7 @@ import {
   Textarea,
 } from "../ui";
 
-/* ============================================================
-   FICHE
-   ============================================================ */
+/* Fiche */
 
 export function ReservationDrawer({
   reservation,
@@ -57,8 +43,7 @@ export function ReservationDrawer({
     label: string,
     run: () => Promise<ApiReservation>
   ) => Promise<ApiReservation | null>;
-  /* La liste tient la fiche : enregistrer une correction y remplace la
-     ligne plutôt que de relire tout le carnet. */
+
   onApply: (reservation: ApiReservation, label: string) => void;
 }) {
   const [form, setForm] = useState({

@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
-/* Les inscriptions à la lettre du NUBI sont rangées dans la boîte de
-   messages (`Contact`) sous le nom « Newsletter » : l'équipe les lit au même
-   endroit que le reste, sans table de plus. Une adresse déjà inscrite
-   répond comme une nouvelle — le visiteur n'a pas à savoir qui est abonné. */
 const NOM = "Newsletter";
 const MESSAGE = "Inscription à la newsletter (pied de page)";
 

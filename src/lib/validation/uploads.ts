@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const uploadCategorySchema = z.enum([
+const uploadCategorySchema = z.enum([
   "news",
   "reviews",
   "spaces",
@@ -24,7 +24,3 @@ export const uploadMetadataSchema = z.object({
     .optional()
     .transform((value) => value || undefined),
 });
-
-export type UploadMetadata = z.infer<
-  typeof uploadMetadataSchema
->;

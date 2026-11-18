@@ -7,49 +7,13 @@ import {
 } from "@/lib/nubi/inscriptions";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security/rate-limit";
 
-/* =========================================================
-   POST /api/events/[slug]/register
-
-   ORDRE DU 2026-10-29 — « il faut rajouter la possibilite de s'inscrire a
-   certains evenements. » Le mot « certains » est porté par
-   `surInscription` : dîner, plateau, privatisation et soirée à liste
-   prennent des noms ; une nuit ouverte et un coucher de soleil n'en
-   prennent pas.
-
-   PAS DE TABLE NOUVELLE : une inscription est un message. Elle se range
-   dans `Contact` — la boîte que l'équipe lit déjà — avec le rendez-vous
-   (`newsId`), le nombre de convives (`guests`) et la note dans le corps
-   du message. Rien à joindre, rien à relancer. La jauge du 2026-10-30 a
-   ajouté ces deux colonnes (migration
-   `20261030075057_add_event_registration_capacity`), pas un second
-   fichier d'inscrits à tenir en parallèle de la boîte.
-
-   L'e-mail de `Contact` est obligatoire en base ; quand le visiteur n'en
-   donne pas, l'adresse est dérivée dans un domaine réservé (RFC 2606) et
-   n'est donc jamais délivrable — le téléphone reste le seul contact réel,
-   comme pour les réservations.
-
-   LA JAUGE (ordre du 2026-10-30, « s'inscrire à certains événements avec
-   des limites de personnes ») : `News.registrationCapacity` fixe le total
-   de personnes, convives compris ; `Contact.guests` dit ce qui est déjà
-   pris. Les deux se lisent DANS UNE TRANSACTION, sous verrou de la ligne
-   `News` : sans lui, deux inscriptions simultanées liraient le même
-   « restant » et la table déborderait d'un convive. Le refus est un 409,
-   pas un 500 — la soirée est pleine, elle n'est pas cassée.
-========================================================= */
-
 const CONVIVES_MIN = 1;
 const CONVIVES_MAX = 10;
 
-/* Le domaine réservé des inscriptions sans e-mail. Distinct de
-   `phone.nubi.invalid` : une inscription n'ouvre pas de compte. */
 const INSCRIPTION_DOMAIN = "inscription.nubi.invalid";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* Un numéro se juge à ce qu'il porte : au moins six chiffres pour joindre
-   quelqu'un. Le format international (le sélecteur du formulaire en pose
-   un) passe tel quel. */
 const digitsOf = (phone: string) => phone.replace(/\D/g, "");
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", {
@@ -174,8 +138,6 @@ export async function POST(
       );
     }
 
-    /* Publié ET pas fini : une soirée brouillon ne prend pas de noms, et
-       une soirée passée davantage encore. */
     if (news.status !== "PUBLISHED" || !surInscription(news)) {
       return NextResponse.json(
         {
@@ -186,9 +148,6 @@ export async function POST(
       );
     }
 
-    /* La jauge et l'écriture, dans la même transaction. Le verrou de ligne
-       tient les inscriptions concurrentes en file : chacune lit un restant
-       à jour, la dernière refusée est refusée pour de vrai. */
     const resultat = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "News" WHERE id = ${news.id} FOR UPDATE`;
 

@@ -7,15 +7,13 @@ const globalForPrisma = globalThis as unknown as {
   pgPool: pg.Pool | undefined;
 };
 
-// 1. Initialiser le pool de connexions pg de manière globale
 if (!globalForPrisma.pgPool) {
   globalForPrisma.pgPool = new pg.Pool({
     connectionString: process.env.DATABASE_URL,
-    max: 1, // Crucial pour le Serverless : limite à 1 connexion par fonction Vercel
+    max: 1, 
   });
 }
 
-// 2. Initialiser l'adaptateur Prisma avec le pool existant
 const adapter = new PrismaPg(globalForPrisma.pgPool);
 
 // 3. Exporter l'instance unique de Prisma Client

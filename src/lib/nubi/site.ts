@@ -2,40 +2,9 @@ import type { Metadata } from "next";
 
 import { NUBI } from "./brand";
 
-/* Le nom et la baseline du lieu viennent de `brand.ts`, qui en est déjà la
-   source pour le pied de page et l'ouverture. `site.ts` les redonne aux
-   gabarits, pour qu'un titre de page ne se construise pas avec une chaîne
-   recopiée. */
 export { NUBI };
 
-/* =========================================================
-   NUBI — MÉTADONNÉES DU SITE
-
-   Une seule source pour ce que les moteurs, les partages et l'écran
-   d'accueil d'un téléphone retiennent du lieu. Ce module ne rend rien :
-   il fabrique des objets `Metadata` que chaque segment exporte.
-
-   POURQUOI UN FICHIER DE PLUS
-   ------------------------------------------------------------------
-   Onze pages publiques sont des composants CLIENT (`"use client"`).
-   Next ne lit `metadata` que dans un fichier serveur : le titre d'une
-   page cliente ne peut donc pas s'écrire dans son `page.tsx`. D'où les
-   `layout.tsx` de segment qui l'exportent, et qui se contentent de
-   renvoyer `children` — ils n'ajoutent aucune balise au DOM.
-
-   POURQUOI L'ORIGINE EST CALCULÉE
-   ------------------------------------------------------------------
-   Sans `metadataBase`, les URL absolues (canonical, Open Graph) sont
-   simplement absentes du HTML rendu : une carte de partage ne montre
-   rien. `NEXT_PUBLIC_APP_URL` est défini en local sur
-   `http://localhost:3000` ; le publier comme origine canonique ferait
-   pointer chaque partage vers une machine de développement. On prend
-   donc d'abord l'hôte de production que Vercel injecte
-   (`VERCEL_PROJECT_PRODUCTION_URL`), puis l'URL déclarée seulement si
-   elle n'est pas locale, puis le domaine connu du projet.
-   Une adresse personnelle (nubi.bj) qui serait branchée plus tard sur
-   le projet est détectée toute seule : rien à changer ici.
-========================================================= */
+/* Nubi — métadonnées du site */
 
 const LOCAL = /localhost|127\.0\.0\.1|0\.0\.0\.0|::1/;
 
@@ -59,20 +28,15 @@ export const SITE_ORIGIN = productionOrigin();
 
 export const SITE_NAME = "NUBI";
 
-export const SITE_TITLE = "NUBI — Bar · Restaurant · Club à Cotonou";
+const SITE_TITLE = "NUBI — Bar · Restaurant · Club à Cotonou";
 
 export const SITE_DESCRIPTION =
   "NUBI est une expérience nocturne premium à Cotonou : gastronomie, cocktails signatures et vie nocturne dans un univers élégant et immersif.";
 
-/* Le visuel de la carte de partage, quand une page n'en impose pas un :
-   la façade de nuit, c'est-à-dire ce que le lieu montre de lui-même. */
 const VISUEL_DEFAUT = "/images/facade-nuit-large.webp";
 
 const ALT_DEFAUT = "La façade de NUBI illuminée, vue de la rue la nuit";
 
-/* Le vocabulaire du site, page par page. `image` reprend le visuel que la
-   page affiche déjà en fronton : la carte partagée montre la page, pas une
-   photo générique. */
 const PAGES = {
   accueil: {
     path: "/",
@@ -103,7 +67,7 @@ const PAGES = {
     title: "À la une",
     description:
       "Les soirées, les tables et les rendez-vous qui rythment la vie du lieu : sélections du mois, invités, dîners et nuits.",
-    image: "/images/nubi-exterieur-soiree.webp",
+    image: "/images/terrasse-nuit-facade-parasols.webp",
     imageAlt: "Le public devant la façade, en soirée",
   },
   terrasse: {
@@ -114,8 +78,6 @@ const PAGES = {
     image: "/images/terrasse-vue-jour.webp",
     imageAlt: "Les terrasses de NUBI vues de jour",
   },
-  /* La page n'est plus une promesse de service mais un aveu : elle dit que la
-     table ouvre. Les métadonnées suivent le texte rendu (loi du 2026-10-27). */
   restaurant: {
     path: "/restaurant",
     title: "Restaurant gastronomique · ouverture prochaine",
@@ -137,7 +99,7 @@ const PAGES = {
     title: "La galerie",
     description:
       "Le lieu en images : la façade de nuit, les terrasses, la salle et la piste, rassemblées dans une seule planche photographique.",
-    image: "/images/nubi-exterieur-soiree.webp",
+    image: "/images/terrasse-nuit-facade-parasols.webp",
     imageAlt: "Le lieu en soirée, photographié de l'extérieur",
   },
   privatisation: {
@@ -161,7 +123,7 @@ const PAGES = {
     title: "Contact",
     description:
       "Réserver, privatiser, demander une information. L'équipe de NUBI répond par téléphone, e-mail et Instagram à Cotonou.",
-    image: "/images/facade-nuit-2.webp",
+    image: "/images/facade-bar-neon-violet-nuit.webp",
     imageAlt: "L'entrée de NUBI la nuit",
   },
   about: {
@@ -174,7 +136,7 @@ const PAGES = {
   },
 } as const;
 
-export type PageKey = keyof typeof PAGES;
+type PageKey = keyof typeof PAGES;
 
 function absolute(path: string): string {
   if (/^https?:\/\//.test(path)) {
@@ -184,10 +146,6 @@ function absolute(path: string): string {
   return `${SITE_ORIGIN}${path === "/" ? "" : path}`;
 }
 
-/* L'objet que Next rend en `<title>`, `<meta name="description">`,
-   `<link rel="canonical">` et balises `og:` / `twitter:`. Rien n'est écrit
-   à la main dans un `<head>` : tout passe par là, pour qu'une page ne
-   puisse pas oublier l'une des quatre. */
 export function pageMeta(key: PageKey, overrides?: Metadata): Metadata {
   const page = PAGES[key];
 
@@ -203,11 +161,6 @@ export function pageMeta(key: PageKey, overrides?: Metadata): Metadata {
   };
 }
 
-/* La même chose pour une page dont le titre ne se connaît qu'à la requête :
-   une section de la carte, une fiche plat, une fiche événement. Ces segments
-   sont des composants serveur et ont donc droit à `generateMetadata` — mais
-   ils oubliaient tous le canonical et la carte de partage, qui sont
-   précisément ce qui ne change pas d'une page à l'autre. */
 export function documentMeta({
   title,
   description,
@@ -224,17 +177,7 @@ export function documentMeta({
   const shareTitle =
     typeof title === "string" ? `${title} · ${SITE_NAME}` : title.absolute;
 
-  /* LE MOULE VOYAGE AVEC LE TITRE
-     ------------------------------------------------------------------
-     Next applique `title.template` du parent le plus proche. Un gabarit de
-     segment qui ne donne qu'une chaîne — « La carte » — rend bien son titre,
-     mais casse le moule pour tous ses enfants : la page « Cocktails » sortait
-     nue, sans « · NUBI ».
-
-     Chaque objet produit ici porte donc les trois rôles à la fois :
-     `absolute` pour la page qu'il nomme (le suffixe y est déjà écrit),
-     `template` pour ses enfants, `default` pour un descendant muet. C'est le
-     seul endroit du site où le suffixe s'écrit. */
+  /* Le moule voyage avec le titre */
   const titreResolu: Metadata["title"] = {
     absolute: shareTitle,
     default: shareTitle,
@@ -279,10 +222,6 @@ export function documentMeta({
   };
 }
 
-/* Un slug ne se lit pas comme un titre : `nubi-halloween` devient
-   « Nubi halloween ». Le lieu n'a pas de nom d'événement en base côté
-   serveur — la fiche le charge elle — donc c'est cette lecture qui sort
-   dans le partage, et elle reste meilleure que le slug brut. */
 export function slugVersTitre(slug: string): string {
   const mots = slug.replace(/[-_]+/g, " ").trim().split(/\s+/);
 
@@ -291,11 +230,6 @@ export function slugVersTitre(slug: string): string {
     .join(" ");
 }
 
-/* Les routes que le crawler doit connaître. Les fiches événements sont
-   ajoutées à part, depuis la base, dans `sitemap.ts`. */
-/* `/about` et `/privatisation` sont retirées le 2026-11-04 : leurs adresses
-   redirigent (vers l'accueil et vers le parcours privatisation de `/book`),
-   le plan du site ne les annonce donc plus. */
 const RETIREES = new Set(["/about", "/privatisation"]);
 
 export const PUBLIC_PATHS: string[] = Object.values(PAGES)

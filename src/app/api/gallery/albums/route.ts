@@ -19,8 +19,6 @@ function isSpaceType(value: string): value is SpaceType {
   return SPACE_TYPES.includes(value as SpaceType);
 }
 
-// GET /api/gallery/albums
-// GET /api/gallery/albums?space=restaurant
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -48,7 +46,6 @@ export async function GET(request: Request) {
     const albums = await prisma.galleryAlbum.findMany({
       where: {
         isActive: true,
-
         ...(spaceType && {
           space: {
             type: spaceType,
@@ -56,15 +53,12 @@ export async function GET(request: Request) {
           },
         }),
       },
-
       orderBy: {
         position: "asc",
       },
-
       include: {
         space: true,
         coverImage: mediaProjection,
-
         images: {
           where: {
             isActive: true,
@@ -72,7 +66,6 @@ export async function GET(request: Request) {
           orderBy: {
             position: "asc",
           },
-
           include: {
             media: mediaProjection,
           },

@@ -1,174 +1,17 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  Minus,
-  Phone,
-  Plus,
-  Users,
-  Loader2,
-  Building2,
-  UtensilsCrossed,
-  MoonStar,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Minus, Phone, Plus, Users, Loader2, Building2 } from "lucide-react";
 import { Suspense, useCallback, useMemo, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PhoneInput } from "react-international-phone";
-import "react-international-phone/style.css";
-import { Display, Eyebrow } from "../components/nubi-ui";
+import { Eyebrow } from "../components/nubi-ui";
 import { ParcoursPrivatisation } from "../components/parcours-privatisation";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { CONTACT } from "@/lib/nubi/brand";
-import {
-  createReservation,
-  type ApiReservation,
-} from "@/lib/nubi/api";
-import {
-  ESPACES_OUVERTS,
-  MAX_ONLINE_GUESTS,
-  SPACE_API_VALUES,
-  TIME_SLOTS,
-  type SpaceType,
-} from "@/lib/nubi/reservation";
-
-type Step = 1 | 2 | 3 | 4 | 5 | 6;
-
-interface GuestInfo {
-  name: string;
-  telephone: string;
-  occasion: string;
-  notes: string;
-}
-
-/* Les icônes restent la affaire de la page. Les libellés, les descriptions,
-   les heures ouvertes et le plafond des dix couverts se lisent en revanche
-   dans `src/lib/nubi/reservation.ts` : c'est la table que partagent ce
-   parcours en six étapes et la porte de réservation rapide posée dans le
-   chrome. Deux listes recopiées finissent par dire des heures différentes. */
-const SPACE_ICONS: Record<SpaceType, typeof Building2> = {
-  terrasse: Building2,
-  gastro: UtensilsCrossed,
-  boite: MoonStar,
-};
-
-const SPACE_OPTIONS = ESPACES_OUVERTS.map((espace) => ({
-  ...espace,
-  icon: SPACE_ICONS[espace.id],
-}));
-
-const OCCASIONS = [
- "Aucune occasion particulière",
- "Anniversaire",
- "Dîner romantique",
- "Dîner professionnel",
- "Réunion",
- "Autre",
-];
-
-const STEP_LABELS = [
-  { id: 1, label: "Date" },
-  { id: 2, label: "Espace" },
-  { id: 3, label: "Heure" },
-  { id: 4, label: "Invités" },
-  { id: 5, label: "Informations" },
-  { id: 6, label: "Confirmation" },
-];
-
-/* Clé "YYYY-MM-DD" construite sur l'année/le mois/le jour *locaux* du
-   calendrier choisi : toISOString() décalerait la date d'un jour selon
-   le fuseau du navigateur. */
-/* L'ORDRE DU PARCOURS — 2026-11-04 : « met la 4e étape à la première, comme
-   ça on sait directement comment rediriger ». Les identifiants des étapes ne
-   bougent pas (le code de chacune reste lu par son numéro), seul l'ordre de
-   passage change : le nombre de convives d'abord — au-delà de
-   `MAX_ONLINE_GUESTS`, le visiteur part aussitôt vers la privatisation —,
-   puis la date, l'espace, l'heure, les informations et la confirmation. */
-const ORDRE_DES_ETAPES: Step[] = [4, 1, 2, 3, 5, 6];
-
-const rangDe = (step: Step) => ORDRE_DES_ETAPES.indexOf(step) + 1;
-
-const ETAPES_DANS_L_ORDRE = ORDRE_DES_ETAPES.map(
-  (id) => STEP_LABELS.find((item) => item.id === id)!
-);
-
-function toDateKey(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-/* Le titre de section est un `h2` : le `Display` l'est déjà par défaut, et le
-   fronton de la page porte le seul `h1` du document. Écrire `as="h1"` ici
-   donnait deux titres de premier rang à la page — le premier de la
-   hiérarchie se perd quand il est répété.
-
-   Le commentaire est HORS du JSX : posé entre deux enfants d'un `<div>`, un
-   bloc de commentaire n'est pas un commentaire mais du texte. Mesuré sur
-   `/book` en HTML rendu, il sortait littéralement après chaque surtitre
-   d'étape (« Étape 01/* Le titre de section est un… »), à l'écran, pour le
-   visiteur.
-
-   `centered` est lu par l'étape 06 seule (ordre du 2026-10-30) : le surtitre
-   est un `flex`, donc `text-center` du parent ne le déplace pas — il lui faut
-   `justify-center` à lui. */
-function StepHeading({
-  number,
-  title,
-  sub,
-  centered = false,
-}: {
-  number: string;
-  title: string;
-  sub?: string;
-  centered?: boolean;
-}) {
-  return (
-    <div className={centered ? "mb-10 text-center" : "mb-10"}>
-      <Eyebrow className={centered ? "justify-center" : ""}>{number}</Eyebrow>
-
-      <Display className="mt-5 text-[min(clamp(2.2rem,5vw,3.4rem),var(--nubi-plainte))]">
-        {title}
-      </Display>
-
-      {sub && (
-        <p
-          className={[
-            "mt-4 max-w-xl text-sm leading-7 text-ivoire/60",
-            centered ? "mx-auto" : "",
-          ].join(" ")}
-        >
-          {sub}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/* Le parcours se lit dans l'adresse (`?parcours=privatisation`) : c'est ce
-   que portent le bandeau, l'accueil et les anciennes adresses
-   `/privatisation`. `useSearchParams` vit dans sa propre frontière
-   `Suspense`, comme le demande Next pour une page prérendue. */
-function LectureDuParcours({
-  onChange,
-}: {
-  onChange: (parcours: "reservation" | "privatisation") => void;
-}) {
-  const params = useSearchParams();
-  const demande = params.get("parcours") === "privatisation" ? "privatisation" : "reservation";
-
-  useEffect(() => {
-    onChange(demande);
-  }, [demande, onChange]);
-
-  return null;
-}
+import { createReservation, type ApiReservation } from "@/lib/nubi/api";
+import { ESPACES_OUVERTS, MAX_ONLINE_GUESTS, SPACE_API_VALUES, creneauxPour, grouperCreneaux, type SpaceType } from "@/lib/nubi/reservation";
+import { Photo } from "@/components/photo";
+import { Step, GuestInfo, SPACE_OPTIONS, OCCASIONS, ORDRE_DES_ETAPES, rangDe, ETAPES_DANS_L_ORDRE, toDateKey, StepHeading, LectureDuParcours } from "./etapes";
 
 export default function BookPage() {
   const [step, setStep] = useState<Step>(ORDRE_DES_ETAPES[0]);
@@ -184,8 +27,6 @@ export default function BookPage() {
   const [selectedTime, setSelectedTime] = useState("");
   const [guests, setGuests] = useState(2);
 
-  /* Le onzième convive ne s'ajoute pas : il ouvre le relais de
-     privatisation à la place du compteur. */
   const router = useRouter();
   const [parcours, setParcours] = useState<"reservation" | "privatisation">("reservation");
 
@@ -216,9 +57,6 @@ export default function BookPage() {
     useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  /* La ligne écrite par le serveur. Elle porte la référence, mais surtout
-     le montant que LA BASE a retenu pour cette table : c'est lui qui
-     s'affiche et qui se paie, pas une supposition du front. */
   const [booking, setBooking] = useState<ApiReservation | null>(
     null
   );
@@ -260,23 +98,7 @@ export default function BookPage() {
     );
   }, []);
 
-  /* LA MAIN MISE PAR LA PORTE RAPIDE.
-
-     Le chrome pose en haut à droite une réservation express : l'espace, la
-     date, les couverts et l'heure s'y choisissent, et `/book` s'ouvre avec —
-     `/book?space=terrasse&date=2026-11-02&guests=4&time=20:30`. Le visiteur ne
-     refait pas les étapes qu'il vient de passer : le parcours reprend à la
-     première qui lui reste.
-
-     La lecture se fait dans un effet, jamais à l'initialisation des états :
-     `window.location.search` n'existe pas au rendu serveur, et un état initial
-     qui dépendrait du navigateur ferait diverger le HTML rendu et l'écran.
-
-     Rien n'est deviné. Une date absente ou passée laisse la page s'ouvrir à
-     l'étape 01, comme une visite ordinaire ; un espace hors liste n'est pas
-     choisi « quand même » ; une heure que l'espace ne serve pas — un 12:00 à la
-     boîte — n'est pas retenue. La porte rapide ne peut donc pas faire entrer le
-     visiteur dans une réservation qu'elle aurait inventée. */
+  /* La main mise par la porte rapide. */
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
 
@@ -288,9 +110,6 @@ export default function BookPage() {
 
     const date = new Date(annee, mois - 1, jour);
 
-    /* Le aller-retour par `toDateKey` rejette le 32 novembre comme le 13e
-       mois : construits à la main, ils décaleraient silencieusement la date
-       d'un rang dans le calendrier. */
     if (toDateKey(date) !== dateClé || date < today) return;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'URL, impossible au rendu serveur (voir plus haut)
@@ -305,7 +124,7 @@ export default function BookPage() {
 
     const heure = query.get("time") ?? "";
 
-    if (!TIME_SLOTS[espace].includes(heure)) {
+    if (!creneauxPour(espace, toDateKey(date)).includes(heure)) {
       setStep(4);
 
       return;
@@ -333,9 +152,20 @@ export default function BookPage() {
     (space) => space.id === selectedSpace
   );
 
-  const availableTimeSlots = selectedSpace
-    ? TIME_SLOTS[selectedSpace]
-    : [];
+  const availableTimeSlots = useMemo(
+    () =>
+      selectedSpace
+        ? creneauxPour(selectedSpace, selectedDate ? toDateKey(selectedDate) : undefined)
+        : [],
+    [selectedSpace, selectedDate]
+  );
+
+  useEffect(() => {
+    if (selectedTime && !availableTimeSlots.includes(selectedTime)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- l'heure suit la rangée du jour
+      setSelectedTime("");
+    }
+  }, [availableTimeSlots, selectedTime]);
 
   const formattedDate = selectedDate
     ? selectedDate.toLocaleDateString("fr-FR", {
@@ -345,10 +175,6 @@ export default function BookPage() {
         year: "numeric",
       })
     : "";
-
-  /* Le relais écrit la demande à la place du visiteur : WhatsApp et l'appel
-     partent avec la date, l'espace et l'heure déjà renseignés. C'est un
-     relais, pas une réservation — la base ne bouge pas. */
 
   function isSameDay(a: Date | null, b: Date | null) {
     if (!a || !b) return false;
@@ -360,10 +186,8 @@ export default function BookPage() {
     );
   }
 
-  /* Le lundi, le lieu est fermé (2026-11-05) : la date se grise comme une
-     date passée, au lieu de mener à une liste d'heures vide. */
   function isPastDate(date: Date) {
-    return date < today || date.getDay() === 1;
+    return date < today;
   }
 
   function changeMonth(direction: number) {
@@ -408,23 +232,11 @@ export default function BookPage() {
     setStep(ORDRE_DES_ETAPES[rang - 1]);
   }
 
-  /* Après les convives, la première étape qui reste à remplir : une date,
-     un espace ou une heure déjà reçus par l'adresse ne se redemandent pas. */
   function apresLesConvives(): Step {
     if (!selectedDate) return 1;
     if (!selectedSpace) return 2;
     if (!selectedTime) return 3;
     return 5;
-  }
-
-  function goToGuestInformation() {
-    if (!selectedSpace || !selectedTime) {
-      setErrorMessage("Veuillez compléter votre réservation.");
-      return;
-    }
-
-    setErrorMessage("");
-    setStep(5);
   }
 
   function updateGuestInfo<K extends keyof GuestInfo>(
@@ -521,69 +333,25 @@ export default function BookPage() {
 
   return (
     <main className="nubi-jour bg-blanc text-encre">
-      {/* HERO — la page se compose sur le blanc de la marque (`--nubi-blanc`,
-          #eef3f7), la nuit ne garde que le fronton photo et le bandeau final.
-          `nubi-jour` retourne l'ivoire en encre : toute l'écriture atténuée de
-          la page suit seule, les panneaux n'ont plus qu'à changer de fond.
-          Le titre du fronton declare son ivoire, sinon il hériterait de
-          l'encre de la page et s'éteindrait sur la photo.
 
-          LOI DE LA MAISON (2026-10-17) : on n'assombrit pas une photo. L'`
-          opacity-60 saturate-[0.8]` de l'image et le voile plat
-          `from-noir via-noir/70 to-noir` qui la couvrait rendaient 6 % de sa
-          lumière (alpha moyen 1,00 sur tout le cadre : la photo n'existait
-          plus). Le fronton prend maintenant la même matière que `PageHero` —
-          deux nappes directionnelles, rien de plat — et l'image est rendue
-          telle que prise. Mesuré sur ce cadre (762×538, titre en bas à
-          gauche) : lumière rendue 0,06 → 0,15, chroma 0,10 → 0,28, contraste
-          du titre 8,59 → 5,19 en `min`, 11 → 8,08 au p10, corps 15,36. La
-          marge sous le seuil des 3:1 (grande typo) reste de 2,2 : c'est le
-          prix d'un titre posé sur une photo, et il est le même sur les onze
-          autres heroes. */}
-      {/* ORDRE DU 2026-10-27 — « fais le sur toutes les pages » : la soirée du
-          bar monte jusqu'à y = 0 et le bandeau la traverse (mesure : médiane
-          0,007 › 0,028 sur les 88 px du haut, l'ivoire y tient 15,8:1 au pire).
-          La réserve de 88 px du chrome est DESCENDUE dans le fronton, `min-h`
-          et `pt` du bloc d'écriture, et non ajoutés : le bas du cadre, le titre
-          cloué et la jointure d'après rendent les mêmes rangs qu'avant. */}
       <section
         data-nubi-chrome="fronton"
         className="nubi-fronton-blanc nubi-nuit relative overflow-hidden text-ivoire"
       >
-        {/* LE BANDEAU SE LIT AUSSI SUR CETTE PHOTO — mesure du 2026-10-27.
-            Depuis que le bandeau est posé au sommet du document, la rangée des
-            liens du haut (visible à partir de 1200 px) traverse le visage de
-            cette soirée : l'ivoire y tombait à 6,73:1 au médian et 1,57:1 au
-            pire pixel (les lèvres, sous « L'EXPÉRIENCE » et « ACCUEIL »). Rien
-            n'a été peint sur l'image — la loi du 2026-10-17 tient. Le cadre est
-            seulement REMONTÉ sur le néon, et pour la seule portée où la rangée
-            nue existe : `object-[50%_15%]` sous `min-[1200px]`. Mesuré après
-            recadrage : 17,66:1 au médian, 4,15:1 au pire. En dessous de
-            1200 px la photo garde son cadrage d'origine (le bandeau n'y montre
-            qu'une plaque et un bouton, tous deux opaques). */}
-        <img
+
+        <Photo
           src={NUBI_IMAGES.soireeTerrasseBar}
           alt="Une soirée au bar des terrasses du NUBI, tables occupées sous les lumières"
-          className="
-            absolute
-            inset-0
-            h-full
-            w-full
-            object-cover
-            min-[1200px]:object-[50%_15%]
-          "
+          className="\n absolute\n inset-0\n h-full\n w-full\n object-cover\n min-[1200px]:object-[50%_15%]\n "
+          fill
+          sizes="100vw"
+          priority
         />
 
-        {/* LOI DU 2026-10-21 — UNE NAPPE, CELLE DU TEXTE. Les deux nappes
-            plein cadre se multipliaient comme sur les autres heroes : 80 % de
-            la lumière à droite, 75 % de ces 80 % sous la seconde, soit la
-            photo grise SUR TOUT le cadre — l'« assombrissement » retiré. Le
-            bloc d'écriture est cloué en bas (`justify-end`, 52 vh de haut) :
-            une seule bande tient ce bloc, à la mesure de PageHero. */}
         <div aria-hidden="true" className="absolute inset-0 bg-[rgb(10_8_16/0.22)]" />
 
-        <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-6 pb-14 pt-[200px] text-left md:px-12">
-          {/* La seule page du site dont le hero est de côté (2026-11-05). */}
+        <div className="relative z-10 mx-auto flex min-h-[calc(52vh_+_88px)] w-full max-w-[1400px] flex-col items-start justify-end px-3 pb-14 pt-[200px] text-left md:px-12">
+
           <Eyebrow tone="ivoire" className="[&_span]:text-ivoire/80">{parcours === "privatisation" ? "Privatisation" : "Réservation"}</Eyebrow>
 
           <h1 className="mt-5 font-revolve uppercase tracking-[0.06em] text-ivoire">
@@ -599,9 +367,6 @@ export default function BookPage() {
               : "Une date, un univers, une heure. La terrasse ou la nuit — votre expérience NUBI se compose ici, à Cotonou."}
           </p>
 
-          {/* « privatiser doit être plus visible, style bouton » (2026-11-04) :
-              la porte de la seconde piste est une plaque comme les autres,
-              pleine sur la photo, où un contour se perdait dans le noir. */}
           {parcours === "reservation" && (
             <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
               <button
@@ -632,12 +397,7 @@ export default function BookPage() {
         />
       ) : (
       <>
-      {/* PROGRESS — la rangée des six chapitres garde le fond de la page :
-          l'argent (`--nubi-argent`, #cdd8e2) est retiré du site. ORDRE DU
-          2026-10-30 — les lignes séparatrices de sections sont retirées sur
-          tout le site : la rangée ne porte plus de liseré du bas, l'air de
-          `py-7` la détache seule. Les panneaux du parcours, eux, se lisent
-          toujours par leur propre liseré. */}
+
       <section>
         <div className="nubi-shell py-7">
           <div className="flex items-center justify-between">
@@ -653,9 +413,9 @@ export default function BookPage() {
                       className={[
  "flex h-8 w-8 items-center justify-center rounded-full border text-[10px] font-medium transition-colors duration-500",
                         active
-                          ? "border-[#8f5530] bg-[#8f5530] text-[#f7efe6]"
-                          : "border-[#8f5530]/25 bg-[#f4ece3] text-[#6b3f27]/70",
-                        current ? "ring-4 ring-[#8f5530]/15" : "",
+                          ? "border-brun-clair bg-brun-clair text-creme-clair"
+                          : "border-brun-clair/25 bg-creme text-brun/70",
+                        current ? "ring-4 ring-brun-clair/15" : "",
                       ].join(" ")}
                     >
                       {rangDe(step) > rang ? (
@@ -668,7 +428,7 @@ export default function BookPage() {
                     <span
                       className={[
  "mt-2 hidden text-[8px] uppercase tracking-[0.15em] sm:block",
-                        active ? "text-[#6b3f27]" : "text-[#6b3f27]/55",
+                        active ? "text-brun" : "text-brun/55",
                       ].join(" ")}
                     >
                       {item.label}
@@ -679,7 +439,7 @@ export default function BookPage() {
                     <div
                       className={[
  "mx-2 h-px flex-1 transition-colors duration-500",
-                        rangDe(step) > rang ? "bg-[#8f5530]" : "bg-[#8f5530]/20",
+                        rangDe(step) > rang ? "bg-brun-clair" : "bg-brun-clair/20",
                       ].join(" ")}
                     />
                   )}
@@ -692,14 +452,7 @@ export default function BookPage() {
 
       {/* CONTENT */}
       <div className="nubi-shell py-16 md:py-20">
-        {/* ÉTAPE 06 CENTRÉE — ordre du 2026-10-30 (« centre ce truc : Confirmez
-            votre réservation… »). Le récapitulatif latéral ne se rend qu'aux
-            étapes 1 à 5 (`step < 6`) ; à l'étape 06 la seconde piste de la
-            grille restait donc vide et le panneau de confirmation restait
-            coincé dans la piste de gauche, contre le bord de page. La grille
-            reprend une colonne unique, bornée à 36 rem, posée au milieu. Les
-            deux littéraux sont écrits ici : Tailwind ne compose pas une classe
-            à l'exécution, il faut qu'il les lise dans la source. */}
+
         <div
           className={
             step === 6
@@ -886,25 +639,32 @@ export default function BookPage() {
                   sub={`${formattedDate} · ${selectedSpaceData?.label}`}
                 />
 
-                <div className="grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
-                  {availableTimeSlots.map((time) => (
-                    <button
-                      key={time}
-                      type="button"
-                      onClick={() => selectTime(time)}
-                      className="nubi-bouton nubi-bouton-fruste group flex items-center justify-center gap-3 px-5 py-5 text-sm"
-                    >
-                      <Clock3 className="h-4 w-4 text-ivoire/60 transition-colors group-hover:text-current" />
+                <div className="flex max-w-3xl flex-col gap-8">
+                  {grouperCreneaux(availableTimeSlots).map((moment) => (
+                    <div key={moment.titre}>
+                      <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
+                        <Clock3 className="h-3.5 w-3.5" />
+                        {moment.titre}
+                      </p>
 
-                      {time}
-                    </button>
+                      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                        {moment.heures.map((time) => (
+                          <button
+                            key={time}
+                            type="button"
+                            onClick={() => selectTime(time)}
+                            className="nubi-bouton nubi-bouton-fruste flex items-center justify-center px-3 py-4 text-sm tabular-nums"
+                          >
+                            {time}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* STEP 4 — INVITÉS : dix couverts en ligne. Au-delà, l'étape
-                devient un relais de privatisation. */}
             {step === 4 && (
               <div>
                 <StepHeading
@@ -943,8 +703,6 @@ export default function BookPage() {
                         {guests}
                       </span>
 
-                      {/* Le convive de trop ne s'ajoute pas : il ouvre la
-                          privatisation. */}
                       <button
                         type="button"
                         onClick={() => {
@@ -991,9 +749,6 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* STEP 4, relais — PRIVATISATION : la demande est déjà écrite,
-                l'équipe la conclut par message ou par appel. Ni acompte, ni
-                ligne en base. */}
             {step === 5 && (
               <div>
                 <StepHeading
@@ -1124,9 +879,6 @@ export default function BookPage() {
                   }
                 />
 
-                {/* La plaque remplit la colonne centrée : `max-w-2xl` la
-                    collait au bord gauche de la piste, même largeur qu'aux
-                    étapes 1 à 5 où le récapitulatif latéral existait à côté. */}
                 <div className="border border-ivoire/15 bg-blanc">
                   <div className="divide-y divide-ivoire/5">
                     <div className="flex items-center justify-between px-6 py-5">
@@ -1248,18 +1000,6 @@ export default function BookPage() {
               </div>
             )}
 
-            {/* BACK — ordre du 2026-10-30 : la porte de retour existait déjà
-                pour les étapes 2 à 5, mais l'étape 06 en était exclue
-                (`step < 6`) : arrivé sur le récapitulatif, le visiteur ne
-                pouvait plus remonter corriger une heure ou un nombre
-                d'invités, il ne lui restait que revalider tout le parcours.
-                La porte est donc rendue à l'étape 06 tant que rien n'est
-                enregistré (`!booking`) ; dès que la référence existe, elle se
-                retire — on ne « revient pas en arrière » sur une réservation
-                déjà prise, on repart par « Nouvelle réservation ».
-                À l'étape 06 la colonne est centrée : le lien, lui, est un
-                `flex`, donc son `mx-auto` ne suffit pas, il lui faut
-                `justify-center`. */}
             {rangDe(step) > 1 && (step < 6 || !booking) && (
               <button
                 type="button"
@@ -1278,11 +1018,7 @@ export default function BookPage() {
           {/* SUMMARY */}
           {step < 6 && (
             <aside>
-              {/* Le récapitulatif latéral est la seule plaque du parcours :
-                  l'argent (#cdd8e2) est retiré du site, elle prend donc le
-                  blanc pur (#ffffff) posé sur le blanc de la marque
-                  (`bg-blanc`, #eef3f7) — la plaque se lit en relief, le
-                  formulaire reste sur le papier. */}
+
               <div className="sticky top-8 space-y-6">
               <div className="border border-ivoire/15 bg-white">
                 <div className="border-b border-ivoire/10 px-6 py-5">
@@ -1363,16 +1099,15 @@ export default function BookPage() {
                 </div>
               </div>
 
-              {/* LA SECONDE PISTE, TOUJOURS EN VUE — 2026-11-04 : la page ne
-                  montre qu'un parcours, la réservation d'une table ; la
-                  privatisation se tient sous le récapitulatif, présente à
-                  chaque étape, sans prendre la place du premier. */}
               <div className="relative overflow-hidden border border-ivoire/15 bg-noir">
-                <img
+                <Photo
                   src={NUBI_IMAGES.nuitTerrasseTables}
-                  alt=""
+                  alt="Les tables de la terrasse du NUBI, de nuit"
                   aria-hidden="true"
                   className="absolute inset-0 h-full w-full object-cover opacity-50"
+                  fill
+                  sizes="100vw"
+                  priority
                 />
                 <div className="nubi-nuit relative p-6 text-ivoire">
                   <p className="text-[9px] uppercase tracking-[0.2em] text-ivoire/80">
@@ -1403,12 +1138,6 @@ export default function BookPage() {
       </>
       )}
 
-      {/* LA BANDE « CONTACT » EST RETIRÉE LE 2026-10-29 (« retire ça sur la
-          page de réservation : NUBI · Cotonou / Une question avant de
-          réserver ? / horaires / coordonnées / Instagram »). Le parcours de
-          réservation se termine sur sa confirmation ; l'adresse, les horaires
-          et les coordonnées restent sur `/contact`, et le pied de page les
-          porte déjà. Le filet du haut disparaît avec elle. */}
     </main>
   );
 }

@@ -1,31 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                       CONSOLE — ÉCRAN GALERIE                              */
-/* -------------------------------------------------------------------------- */
-/*
- * Les albums de la galerie et leurs photos. `GET /api/gallery/albums` rend
- * déjà chaque album avec ses photos attachées, dans l'ordre de `position` :
- * un seul appel suffit pour les deux niveaux.
- *
- * Trois lois de cette route gouvernent l'écran, et elles sont écrites sur la
- * page plutôt que laissées deviner :
- *
- *   - La liste ne montre QUE ce qui est actif : albums masqués et photos
- *     masquées n'y passent pas. Décocher « visible » retire donc la ligne de
- *     cet écran — c'est le geste de retrait prévu, aucune ligne ne se
- *     supprime, et `DELETE` n'est jamais appelé ici.
- *   - Un fichier ne sert qu'une fois (`coverImageId`, `mediaId` sont uniques
- *     en base). Ajouter une photo = envoyer un fichier ; en remplacer une =
- *     envoyer un autre fichier.
- *   - Le filtre d'espace est lu par le serveur (`?space=`), pas trié après
- *     coup : la liste rendue est déjà celle de l'espace demandé.
- *
- * L'envoi multiple se fait photo par photo : chaque fichier est déposé sur
- * `/api/uploads`, puis la ligne `galleryImage` est créée avec l'identifiant
- * rendu. Un échec au milieu n'annule pas les autres — l'écran dit lesquels
- * sont passés.
- */
 
 import { ImagePlus, Loader2, Plus, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
@@ -54,6 +29,7 @@ import {
 } from "../ui";
 import { AlbumForm, ImageForm } from "./forms";
 
+import { Photo } from "@/components/photo";
 const ALBUMS = CONSOLE_ROUTES.albums;
 const IMAGES = CONSOLE_ROUTES.images;
 const SPACES = CONSOLE_ROUTES.spaces;
@@ -71,7 +47,6 @@ type Editing =
   | { kind: "image"; image: ConsoleGalleryImage; album: ConsoleAlbum }
   | { kind: "image-new"; album: ConsoleAlbum };
 
-/* Où en est l'envoi multiple d'un album : `null` quand rien ne tourne. */
 type UploadState = { albumId: string; done: number; total: number };
 
 export function GalerieScreen() {
@@ -81,9 +56,6 @@ export function GalerieScreen() {
   const [upload, setUpload] = useState<UploadState | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  /* Le refus d'une fiche s'écrit dans la fiche, pas sur le bandeau de la
-     liste : elle est posée par-dessus l'écran, et un geste manqué se lit là
-     où le geste a été fait. */
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -126,8 +98,6 @@ export function GalerieScreen() {
         ? await patchConsoleRow<Row>(route, id, body)
         : await createConsoleRow<Row>(route, body);
 
-      /* La liste se relit plutôt que de se corriger à la main : une photo
-         déplacée change d'album, un album changé de titre change d'adresse. */
       reload();
       setReport({
         kind: "ok",
@@ -144,17 +114,12 @@ export function GalerieScreen() {
     }
   }
 
-  /* Les fichiers s'envoient l'un après l'autre : la case d'illustration
-     n'accepte qu'un média fraichement déposé, et un envoi parallèle ne
-     dirait pas lequel a manqué. */
   async function addPhotos(album: ConsoleAlbum, files: File[]) {
     if (files.length === 0) return;
 
     setUploadError(null);
     setUpload({ albumId: album.id, done: 0, total: files.length });
 
-    /* Les nouvelles photos se rangent à la fin de l'album : la route écrit
-       `position: 0` par défaut, ce qui les mettrait en tête. */
     const firstFreeSlot = album.images.length;
 
     let added = 0;
@@ -336,9 +301,7 @@ export function GalerieScreen() {
   );
 }
 
-/* ============================================================
-   PANEL D'UN ALBUM
-   ============================================================ */
+/* Panel d'un album */
 
 function AlbumPanel({
   album,
@@ -379,8 +342,6 @@ function AlbumPanel({
             onChange={(event) => {
               const files = Array.from(event.target.files ?? []);
 
-              /* Le champ se vide après la lecture des fichiers : sans cela,
-                 le même lot choisi deux fois ne déclenche rien. */
               event.target.value = "";
 
               onAddPhotos(files);
@@ -427,13 +388,15 @@ function AlbumPanel({
                 onClick={() => onEditPhoto(image)}
                 className="block w-full rounded-md px-1 py-1 text-left transition-colors hover:bg-console-nuage"
               >
-                <span className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-console-line bg-console-nuage">
+                <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-console-line bg-console-nuage">
                   {image.media ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Photo
                       src={image.media.url}
-                      alt={image.alt ?? image.media.alt ?? ""}
+                      alt={image.alt ?? image.media.alt ??"Image de la galerie"}
                       className="h-full w-full object-cover"
+                      fill
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      unoptimized
                     />
                   ) : (
                     <span className="text-[11px] text-console-note-claire">
@@ -458,9 +421,7 @@ function AlbumPanel({
   );
 }
 
-/* ============================================================
-   FICHE D'ÉDITION
-   ============================================================ */
+/* Fiche d'édition */
 
 function EditingForm({
   editing,

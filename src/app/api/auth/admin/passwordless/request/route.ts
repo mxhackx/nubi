@@ -47,11 +47,6 @@ export async function POST(request: Request) {
       },
     });
 
-    /*
-     * Pour un admin, on ne crée jamais
-     * automatiquement un compte.
-     */
-
     if (!admin) {
       return NextResponse.json(
         {

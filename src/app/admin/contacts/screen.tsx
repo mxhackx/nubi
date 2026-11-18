@@ -1,25 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                        CONSOLE — ÉCRAN CONTACTS                            */
-/* -------------------------------------------------------------------------- */
-/*
- * La boîte de réception du lieu. Le contrat de la route est court :
- * `GET /api/contact?status=NEW` rend les messages, `PATCH /api/contact/[id]`
- * écrit un champ ou un statut, et rien d'autre.
- *
- * Trois choses à savoir, lues dans la route et non inventées ici :
- *
- *   1. Le statut ne change jamais tout seul. Passer un message en « Lu » ou
- *      « Répondu » est un geste du personnel, pas un effet de bord du
- *      serveur — sinon un message relu deux fois apparaîtrait répondu.
- *   2. La route ne sait ni chercher ni paginer. Le filtre d'état se fait
- *      donc chez elle (`?status=`), la recherche libre dans les lignes déjà
- *      lues : une messagerie de maison tient dans un écran.
- *   3. Aucun envoi ne se fait depuis la console. `mailto:` et `tel:` ouvrent
- *      la session de la personne assise devant l'écran ; la réponse part de
- *      son poste, et son historique reste le sien.
- */
 
 import { Mail, Phone, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -51,8 +32,6 @@ import {
 
 const CONTACTS = CONSOLE_ROUTES.contacts;
 
-/* Les quatre jetons de `ContactStatus`. `Tous` n'en est pas un : c'est
-   l'absence de paramètre, donc la route rend tout. */
 const VIEWS = [
   { key: "NEW", label: "Nouveaux" },
   { key: "READ", label: "Lus" },
@@ -63,8 +42,6 @@ const VIEWS = [
 
 type ViewKey = (typeof VIEWS)[number]["key"];
 
-/* Le parcours d'un message, dans l'ordre où on le vit : lu, répondu, rangé.
-   Chaque case propose le geste suivant et le geste de retour. */
 const NEXT_STEPS: {
   status: ConsoleContact["status"];
   label: string;
@@ -75,17 +52,13 @@ const NEXT_STEPS: {
   { status: "ARCHIVED", label: "Archiver", variant: "secondary" },
 ];
 
-/* ============================================================
-   ÉCRAN
-   ============================================================ */
+/* Écran */
 
 export function ContactsScreen() {
   const [view, setView] = useState<ViewKey>("NEW");
   const [term, setTerm] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  /* Le filtre d'état appartient à la route ; la recherche libre se fait dans
-     les lignes lues, puisque `/api/contact` ne connaît pas de paramètre `q`. */
   const { rows, isLoading, loadError, busyId, report, reload, patch } =
     useConsoleTable<ConsoleContact>(CONTACTS, { status: view || undefined });
 
@@ -252,9 +225,7 @@ export function ContactsScreen() {
   );
 }
 
-/* ============================================================
-   FICHE LATÉRALE
-   ============================================================ */
+/* Fiche latérale */
 
 function ContactDrawer({
   contact,
@@ -264,8 +235,7 @@ function ContactDrawer({
   onStatus,
 }: {
   contact: ConsoleContact;
-  /* Le refus de la route s'écrit dans le rapport du crochet ; le bandeau
-     d'écran est derrière la fiche, donc la fiche le relit ici. */
+
   report: ReservationReport;
   isBusy: boolean;
   onClose: () => void;

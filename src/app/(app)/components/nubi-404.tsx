@@ -1,4 +1,3 @@
-"use client";
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,24 +5,13 @@ import { CONTACT } from "@/lib/nubi/brand";
 import { NUBI_IMAGES } from "@/lib/nubi/images";
 import { Cta, Display, Eyebrow, Glow, Grain } from "./nubi-ui";
 
-/* Les quatre portes de secours : une page qu'on ne trouve pas doit mener
-   ailleurs sans qu'on ait à rouvrir le menu. Les trois univers ne sont pas
-   de la partie — ils tiennent déjà dans le bandeau du haut. */
+import { Photo } from "@/components/photo";
 const portes = [
   { label: "La carte", note: "Boire et manger", href: "/carte" },
   { label: "Événements", note: "Ce soir et après", href: "/events" },
   { label: "Nous écrire", note: "Une question", href: "/contact" },
 ];
 
-/* Une seule page introuvable, deux montages.
-
-   `isole` : l'URL ne ressemble à aucune route du site. Next la sert hors du
-   gabarit commun — pas de bandeau, pas de pied, pas de grain. On les lui
-   rend donc, et le nom du lieu devient la porte de retour.
-
-   Posée dans le gabarit (une fiche événement qui n'existe plus, par
-   exemple), la page reprend la place exacte d'un contenu : le chrome est
-   déjà là, il ne faut rien ajouter. */
 export function Page404({ isole = false }: { isole?: boolean }) {
   return (
     <main
@@ -32,25 +20,20 @@ export function Page404({ isole = false }: { isole?: boolean }) {
       }`}
     >
       {isole && (
-        /* Le grain : hors gabarit, la page ne le reçoit de personne. */
         <Grain />
       )}
 
-      <img
+      <Photo
         src={NUBI_IMAGES.facadeNuit2}
-        alt=""
-        aria-hidden="true"
+        alt="La façade du NUBI de nuit"
         className="nubi-ampleur absolute inset-0 h-full w-full object-cover opacity-20 saturate-[0.6]"
+        fill
+        sizes="(min-width: 1024px) 50vw, 100vw"
       />
 
-      {/* Deux voiles, pas un : la façade reste une présence, pas un fond
-          d'écran. Le premier descend vers le noir du site, le second le
-          referme sous les pieds. */}
       <div className="absolute inset-0 bg-gradient-to-b from-noir via-noir/72 to-noir" />
       <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-transparent" />
 
-      {/* La nappe lit `--nubi-halo` : sur le site elle est d'argent, et la
-          page introuvable ne la dit plus elle-même. */}
       <Glow
         opacity="20"
         size={560}
@@ -75,8 +58,6 @@ export function Page404({ isole = false }: { isole?: boolean }) {
             Erreur 404 · Page introuvable
           </Eyebrow>
 
-          {/* Le chiffre s'allume comme l'enseigne du lieu et, seule
-              différence avec la première venue, il reste allumé. */}
           <p className="nubi-enseigne mt-10 font-revolve text-[clamp(6rem,18vw,13rem)] leading-[0.82] tracking-[-0.03em] text-metal">
             404
           </p>
@@ -103,8 +84,6 @@ export function Page404({ isole = false }: { isole?: boolean }) {
             </Cta>
           </div>
 
-          {/* L'index de secours : quatre portes plates, tenues par un filet.
-              Rien ne se soulève — c'est une page d'attente, pas une vitrine. */}
           <nav className="mt-16 grid border-t border-ivoire/10 text-left sm:grid-cols-2 sm:divide-x sm:divide-ivoire/10 lg:grid-cols-4">
             {portes.map((porte) => (
               <Link

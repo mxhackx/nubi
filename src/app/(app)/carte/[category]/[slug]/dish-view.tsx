@@ -8,6 +8,7 @@ import { AddToSelection } from "../../selection";
 import { CarteIntrovable } from "../../introuvable";
 import { findItemIn, useCarte } from "../../use-carte";
 
+import { Photo } from "@/components/photo";
 export default function DishView({
   category,
   slug,
@@ -28,7 +29,7 @@ export default function DishView({
     );
   }
 
-  const { section, item, index, total, previous, next } = entry;
+  const { section, item, previous, next } = entry;
 
   return (
     <main className="nubi-jour bg-blanc text-encre">
@@ -43,23 +44,9 @@ export default function DishView({
         cta2={`Voir ${section.title}`}
         cta2Href={`/carte/${section.slug}`}
         tone="lumiere"
-        footer={
-          <>
-            <Link
-              href={`/carte/${section.slug}`}
-              className="text-ivoire/60 transition-colors duration-300 hover:text-or"
-            >
-              ← {section.title}
-            </Link>
-
-            <span>{index + 1} / {total}</span>
-          </>
-        }
       />
 
-      {/* =========================================================
-          LE RÉCIT
-      ========================================================= */}
+      {/* Le récit */}
 
       {item.details && (
         <section className="px-6 py-24 md:px-10 md:py-32">
@@ -73,14 +60,10 @@ export default function DishView({
         </section>
       )}
 
-      {/* =========================================================
-          LE DÉTAIL
-      ========================================================= */}
+      {/* Le détail */}
 
       <section className="relative px-6 py-24 md:px-10 md:py-32">
-        {/* La nappe lit le rôle `halo` du site : l'argent monte plus clair
-            que l'indigo qu'il remplace, elle se pose donc à douze plutôt que
-            vingt-six pour garder le même poids sur l'encre. */}
+
         <Glow opacity="12" className="-right-40 top-16" />
 
         <div className="nubi-shell relative grid gap-16 md:grid-cols-[0.4fr_1fr]">
@@ -142,9 +125,7 @@ export default function DishView({
         </div>
       </section>
 
-      {/* =========================================================
-          VOTRE SÉLECTION
-      ========================================================= */}
+      {/* Votre sélection */}
 
       <section className="px-6 py-20 md:px-10">
         <div className="nubi-shell flex flex-col gap-8 border border-noir/15 px-8 py-8 sm:flex-row sm:items-center sm:justify-between md:p-10">
@@ -168,9 +149,7 @@ export default function DishView({
         </div>
       </section>
 
-      {/* =========================================================
-          PRÉCÉDENT / SUIVANT
-      ========================================================= */}
+      {/* Précédent / suivant */}
 
       <section className="px-6 py-24 md:px-10 md:py-32">
         <div className="nubi-shell">
@@ -201,28 +180,13 @@ export default function DishView({
                 key={dir}
                 className="nubi-nuit group relative min-h-[300px] overflow-hidden bg-noir-profond text-ivoire"
               >
-                {/* « Eviter d'assombrir les images » (2026-10-17) : à 40 %
-                    d'opacité et entièrement désaturées, ces deux vignettes
-                    n'étaient plus des photos. Elles reprennent leur pleine
-                    valeur et ce sont les deux bandes qui portent l'écriture,
-                    réglées sur le bloc de texte qu'elles abritent :
-                    — le bas, à 54 %, laissait la description de 11 px à 2,85:1
-                      sur 20 % de ses pixels ; à 72 % et `via` 95, le nom du plat
-                      lit 9,98 et la description ne demande que 6,04 une fois
-                      relevée de /50 à /60 (à /50 elle reste à 4,40-4,49, sous
-                      le seuil sur 3-4 % de ses pixels) ;
-                    — le haut reprend le liseré de 18 % des tuiles de carte et
-                      d'ici, à 85 % à mi-course. Ce qui a rendu ce voile possible,
-                      c'est l'étiquette : en `text-or`, à 9 px, elle ne tenait
-                      que 4,5 à 5,1 même posée sur un noir opaque — l'accent
-                      était la limite, pas le voile. En ivoire, la même écriture
-                      passe à 18,4 et 6,96 sur ce liseré court, et le tiers
-                      supérieur de la photo n'est plus voilé. */}
-                <img
+
+                <Photo
                   src={neighbour.image}
                   alt={neighbour.name}
-                  loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-[1.045]"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-noir via-noir/95 to-transparent" />
@@ -250,10 +214,6 @@ export default function DishView({
         </div>
       </section>
 
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La bande « À table maintenant » est retirée : la
-          fiche reste suivie de son voisin de carte, et « voir toute la carte »
-          se fait par le bandeau du haut. */}
     </main>
   );
 }

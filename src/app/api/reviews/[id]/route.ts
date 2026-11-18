@@ -33,7 +33,6 @@ export async function GET(
       where: {
         id,
       },
-
       include: {
         space: true,
         image: mediaProjection,
@@ -115,9 +114,7 @@ export async function PATCH(
       publishedAt?: Date | null;
     } = {};
 
-    // --------------------------------------------------------
-    // NAME
-    // --------------------------------------------------------
+    // Name
 
     if (body.name !== undefined) {
       if (
@@ -135,9 +132,7 @@ export async function PATCH(
       data.name = body.name.trim();
     }
 
-    // --------------------------------------------------------
-    // RATING
-    // --------------------------------------------------------
+    // Rating
 
     if (body.rating !== undefined) {
       const rating = Number(body.rating);
@@ -159,9 +154,7 @@ export async function PATCH(
       data.rating = rating;
     }
 
-    // --------------------------------------------------------
-    // TITLE
-    // --------------------------------------------------------
+    // Title
 
     if (body.title !== undefined) {
       if (
@@ -182,9 +175,7 @@ export async function PATCH(
           : body.title.trim();
     }
 
-    // --------------------------------------------------------
-    // CONTENT
-    // --------------------------------------------------------
+    // Content
 
     if (body.content !== undefined) {
       if (
@@ -202,9 +193,7 @@ export async function PATCH(
       data.content = body.content.trim();
     }
 
-    // --------------------------------------------------------
-    // IMAGE
-    // --------------------------------------------------------
+    // Image
 
     if (body.mediaId !== undefined) {
       if (
@@ -222,9 +211,7 @@ export async function PATCH(
       data.imageId = await resolveMediaId(body.mediaId);
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (body.spaceId !== undefined) {
       if (body.spaceId === null) {
@@ -261,9 +248,7 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (body.status !== undefined) {
       if (typeof body.status !== "string") {
@@ -316,9 +301,7 @@ export async function PATCH(
       where: {
         id,
       },
-
       data,
-
       include: {
         space: true,
         image: mediaProjection,

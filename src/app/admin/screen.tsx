@@ -1,24 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                     CONSOLE — TABLEAU DE BORD                              */
-/* -------------------------------------------------------------------------- */
-/*
- * Une seule lecture : `GET /api/admin/dashboard`, qui agrège compteurs,
- * espaces, répartitions et dernières lignes écrites. L'écran ne décide rien —
- * tout geste d'écriture se fait sur l'écran de la rubrique, et chaque bloc
- * d'ici porte le lien de la porte correspondante.
- *
- * Ce que la route mesure, écrit sur la page plutôt que laissé deviner :
- *
- *   - « Aujourd'hui » compte les tables dont la date tombe ce jour ; « en
- *     attente », « confirmées », « terminées », « annulées » comptent l'état
- *     de toutes les lignes en base, sans horizon de date.
- *   - Les trois répartitions du bas portent sur les trente derniers jours
- *     (sauf les notes d'avis, prises sur les avis publiés).
- *   - `activity` mélange réservations, messages, avis et actualités par date
- *     de création — ce n'est pas l'ordre du service.
- */
 
 import { ChevronRight, RefreshCw } from "lucide-react";
 import Link from "next/link";
@@ -47,8 +29,6 @@ import {
   Table,
 } from "./ui";
 
-/* Le dernier geste de la route : `generatedAt` arrive en ISO, l'écran le
-   montre à la minute. */
 function readTime(iso: string) {
   return iso.slice(11, 16);
 }
@@ -65,9 +45,6 @@ export function TableauDeBordScreen() {
   const [data, setData] = useState<ConsoleDashboard | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  /* Comme les listes : l'état de lecture se déduit de la clé courante, il ne
-     se pose pas à la main. Un écran qui oublierait de le redescendre resterait
-     figé sur son squelette. */
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -153,9 +130,7 @@ export function TableauDeBordScreen() {
   );
 }
 
-/* ============================================================
-   CORPS DE LA PAGE
-   ============================================================ */
+/* Corps de la page */
 
 function DashboardBody({ data }: { data: ConsoleDashboard }) {
   const { overview, analytics, spaces, recent, activity } = data;
@@ -486,9 +461,7 @@ function DashboardBody({ data }: { data: ConsoleDashboard }) {
   );
 }
 
-/* ============================================================
-   MORCEAUX
-   ============================================================ */
+/* Morceaux */
 
 function Bar({
   label,
@@ -533,8 +506,6 @@ function Figure({ label, value }: { label: string; value: number }) {
   );
 }
 
-/* Les mots d'état de la réservation, dans la langue des jetons de `ui.tsx`,
-   pour que la répartition et les listes ne disent pas deux choses. */
 function statusWord(status: string) {
   const words: Record<string, string> = {
     PENDING: "En attente",

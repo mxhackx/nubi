@@ -1,20 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                 CONSOLE — CASE D'IMAGE ET ENVOI DU FICHIER                  */
-/* -------------------------------------------------------------------------- */
-/*
- * Une seule façon de poser une photo dans la console : l'administrateur
- * choisit un fichier, `POST /api/uploads` le dépose sur le stockage et rend
- * un média, et la fiche de l'entité enregistre ensuite `mediaId`. La route
- * d'upload ne connaît que sept catégories — le champ d'affichage n'est donc
- * pas une chaîne libre.
- *
- * Ce que la base impose et que l'écran doit dire : un média ne se pose
- * qu'une fois (`imageId`, `coverImageId` et `mediaId` sont des clés uniques
- * en base). Retirer une image détache le média de la ligne ; la remettre
- * demande un nouvel envoi, pas la réutilisation de l'ancien identifiant.
- */
 
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -26,11 +12,9 @@ import {
   type UploadCategory,
 } from "@/lib/admin/console";
 
+import { Photo } from "@/components/photo";
 export type MediaValue = { id: string; url: string; alt: string | null };
 
-/* Une ligne média lue dans la base (`image`, `coverImage`, `media` — peut être
-   absente) vers la case d'envoi. La console ne montre jamais un identifiant nu :
-   la case doit dire ce qu'elle porte déjà. */
 export function mediaOf(
   image: ConsoleMediaSlot | null | undefined
 ): MediaValue | null {
@@ -67,8 +51,6 @@ export function UploadControl({
     } finally {
       setIsUploading(false);
 
-      /* Sans ce vidage, le même fichier choisi deux fois ne déclenche
-         aucun événement et l'écran ne peut pas reprendre un envoi raté. */
       if (inputRef.current) inputRef.current.value = "";
     }
   }
@@ -78,13 +60,15 @@ export function UploadControl({
       <p className="mb-1.5 text-[12px] font-medium text-console-note">{label}</p>
 
       <div className="flex items-center gap-3">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-console-line bg-console-nuage">
+        <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-console-line bg-console-nuage">
           {value ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Photo
               src={value.url}
-              alt={value.alt ?? ""}
+              alt={value.alt ??"Image téléversée"}
               className="h-full w-full object-cover"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              unoptimized
             />
           ) : (
             <ImagePlus

@@ -2,23 +2,6 @@ import type { MetadataRoute } from "next";
 
 import { NUBI, SITE_DESCRIPTION, SITE_NAME } from "@/lib/nubi/site";
 
-/* =========================================================
-   MANIFESTE — l'icône et l'écran d'accueil
-
-   Le fichier n'existait pas : ajouté à l'écran d'accueil, le site
-   s'ouvrait dans la barre d'adresse du navigateur, sans nom court ni
-   icône. Les deux visuels déclarés ici sont déjà servis par Next :
-   `src/app/icon.svg` (le monogramme de la charte) et
-   `src/app/apple-icon.png`.
-
-   L'icône n'a plus de disque : la loi du 2026-10-21 retire le fond violet,
-   qui écrasait la lettre et la faisait disparaître dans un onglet sombre.
-   Le N seul, dans le violet clair de la charte, se pose sur l'onglet —
-   clair ou sombre — et ressort sur l'un comme sur l'autre. L'écran
-   d'accueil, lui, garde un fond : la tuile est blanche, comme le porche
-   d'ouverture et comme la page qu'elle ouvre.
-========================================================= */
-
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${NUBI.name} — ${NUBI.baseline} à Cotonou`,

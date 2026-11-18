@@ -58,10 +58,6 @@ function parseNonNegativeInteger(
   return number;
 }
 
-// ============================================================
-// GET /api/spaces/:id
-// ============================================================
-
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -117,10 +113,6 @@ export async function GET(
   }
 }
 
-// ============================================================
-// PATCH /api/spaces/:id
-// ============================================================
-
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -165,9 +157,7 @@ export async function PATCH(
       isActive,
     } = body;
 
-    // --------------------------------------------------------
-    // NAME
-    // --------------------------------------------------------
+    // Name
 
     if (
       name !== undefined &&
@@ -181,9 +171,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SLUG
-    // --------------------------------------------------------
+    // Slug
 
     let normalizedSlug: string | undefined;
 
@@ -226,9 +214,7 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // TYPE
-    // --------------------------------------------------------
+    // Type
 
     if (type !== undefined && !isSpaceType(type)) {
       return NextResponse.json(
@@ -260,9 +246,7 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // CAPACITY
-    // --------------------------------------------------------
+    // Capacity
 
     let parsedCapacity: number | null | undefined;
 
@@ -284,18 +268,11 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // ACOMPTE
-    // --------------------------------------------------------
-    //
-    // Un montant ne se négocie pas avec le navigateur : s'il est fourni,
-    // il doit être entier, positif et plafonné, sinon la requête est
-    // refusée avant d'atteindre la base.
+    // Acompte
 
     let parsedDeposit: number | undefined;
 
     if (depositAmount !== undefined) {
-      /* `parseDeposit` porte déjà le plafond : un seul endroit dit la règle. */
       const parsed = parseDeposit(depositAmount);
 
       if (parsed === null) {
@@ -310,9 +287,7 @@ export async function PATCH(
       parsedDeposit = parsed;
     }
 
-    // --------------------------------------------------------
-    // POSITION
-    // --------------------------------------------------------
+    // Position
 
     let parsedPosition: number | undefined;
 
@@ -332,9 +307,7 @@ export async function PATCH(
       parsedPosition = parsed;
     }
 
-    // --------------------------------------------------------
-    // IS ACTIVE
-    // --------------------------------------------------------
+    // Is active
 
     if (
       isActive !== undefined &&
@@ -348,62 +321,48 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // UPDATE
-    // --------------------------------------------------------
+    // Update
 
     const space = await prisma.space.update({
       where: {
         id,
       },
-
       data: {
         ...(name !== undefined && {
           name: name.trim(),
         }),
-
         ...(normalizedSlug !== undefined && {
           slug: normalizedSlug,
         }),
-
         ...(type !== undefined && {
           type,
         }),
-
         ...(description !== undefined && {
           description: cleanOptionalString(description),
         }),
-
         ...(shortDescription !== undefined && {
           shortDescription:
             cleanOptionalString(shortDescription),
         }),
-
         ...(mediaId !== undefined && {
           imageId: await resolveMediaId(mediaId),
         }),
-
         ...(location !== undefined && {
           location: cleanOptionalString(location),
         }),
-
         ...(capacity !== undefined && {
           capacity: parsedCapacity ?? null,
         }),
-
         ...(parsedDeposit !== undefined && {
           depositAmount: parsedDeposit,
         }),
-
         ...(position !== undefined && {
           position: parsedPosition!,
         }),
-
         ...(isActive !== undefined && {
           isActive,
         }),
       },
-
       include: {
         image: mediaProjection,
         _count: {
@@ -442,10 +401,6 @@ export async function PATCH(
     );
   }
 }
-
-// ============================================================
-// DELETE /api/spaces/:id
-// ============================================================
 
 export async function DELETE(
   _req: Request,

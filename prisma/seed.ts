@@ -1,15 +1,4 @@
-/* =========================================================
-   NUBI — SEED
-
-   Le seed reprend le contenu déjà publié sur le site (carte,
-   rendez-vous, avis, galeries) et l'injecte dans PostgreSQL pour
-   que les pages publiques puissent le relire via les routes /api.
-
-   Il est idempotent : chaque ligne est rattachée à un pathname de
-   Media stable, donc une ré-exécution met à jour sans dupliquer.
-
-   Exécution : npx prisma db seed
-========================================================= */
+/* Nubi — seed */
 
 import "dotenv/config";
 import { statSync } from "node:fs";
@@ -34,9 +23,6 @@ if (!connectionString) {
   throw new Error("DATABASE_URL est absent : impossible de déterminer la base à alimenter.");
 }
 
-/* Garde-fou : le seed injecte du contenu de démonstration. Il refuse
-   une base distante sauf demande explicite, pour ne jamais écrire sur
-   une base de production par erreur. */
 const host = new URL(connectionString).hostname;
 
 if (!["localhost", "127.0.0.1", "::1"].includes(host) && process.env.SEED_ALLOW_REMOTE !== "1") {
@@ -51,16 +37,11 @@ const prisma = new PrismaClient({
 
 const PUBLIC_DIR = join(process.cwd(), "public");
 
-/* Les rendez-vous du seed sont écrits à partir du 19 septembre 2026. Pour
-   qu'une base de dev ne montre jamais une programmation déjà passée, tout est
-   décalé : le premier tombe à la prochaine occurrence de son jour de la semaine. */
 const PREMIER_RENDEZ_VOUS = Date.UTC(2026, 8, 19);
-/* Multiple de 7 : un vendredi reste un vendredi (le lundi, le lieu est fermé). */
+
 const DECALAGE_JOURS =
   Math.max(0, Math.ceil((Date.now() - PREMIER_RENDEZ_VOUS) / (7 * 86_400_000))) * 7;
 
-/* Cotonou est en UTC+1 toute l'année : les horaires du lieu sont
-   convertis ici plutôt que laissés au fuseau de la machine. */
 function cotonou(
   year: number,
   month: number,
@@ -93,9 +74,7 @@ async function media(key: string, url: string, alt: string) {
   return row.id;
 }
 
-/* =========================================================
-   ESPACES
-========================================================= */
+/* Espaces */
 
 const spaces = [
   {
@@ -136,7 +115,6 @@ const spaces = [
   },
 ];
 
-/* Une section de la carte appartient à l'univers qui la sert. */
 const sectionSpace: Record<string, "BOITE" | "RESTAURANT"> = {
   cocktails: "BOITE",
   "la-table": "RESTAURANT",
@@ -242,7 +220,6 @@ async function seedMenu(spaceIds: Map<string, string>) {
           preparation: item.preparation ?? null,
           note: item.note ?? null,
           family: item.categoryLabel,
-          /* Pas de prix en ligne : la carte imprimée fait foi. */
           price: item.price ?? null,
           currency: item.currency,
           imageId,
@@ -273,9 +250,7 @@ async function seedMenu(spaceIds: Map<string, string>) {
   return { sections, items };
 }
 
-/* =========================================================
-   RENDEZ-VOUS / À LA UNE
-========================================================= */
+/* Rendez-vous / à la une */
 
 type SeedEvent = {
   slug: string;
@@ -292,83 +267,6 @@ type SeedEvent = {
 
 const events: SeedEvent[] = [
   {
-    slug: "nubi-sunset",
-    title: "NUBI Sunset",
-    category: "Sunset",
-    excerpt: "Une fin de journée entre cuisine, musique et lumière dorée au NUBI.",
-    body: [
-      "Une fin de journée entre cuisine, musique et lumière dorée au NUBI.",
-      "Chaque semaine, NUBI ralentit le temps lorsque le soleil commence à disparaître. La terrasse se remplit, les premiers cocktails arrivent et la musique accompagne progressivement le changement de lumière.",
-      "NUBI Sunset est pensé comme un moment de transition : un rendez-vous entre la fin de journée et le début de la nuit, entre une table, quelques verres et une programmation musicale qui évolue au fil des heures.",
-      "Venez simplement profiter du coucher de soleil ou prolonger l'expérience autour de la table. L'entrée est libre et les réservations restent recommandées pour les groupes et les tables.",
-    ],
-    start: cotonou(2026, 9, 19, 18),
-    end: cotonou(2026, 9, 19, 23),
-    image: NUBI_IMAGES.soireeTerrasseBar,
-    spaceType: "TERRASSE",
-    featured: true,
-  },
-  {
-    slug: "nubi-live",
-    title: "NUBI Live",
-    category: "Live",
-    excerpt: "Une soirée live autour de la musique, des cocktails et de la cuisine NUBI.",
-    body: [
-      "Une soirée live autour de la musique, des cocktails et de la cuisine NUBI.",
-      "NUBI Live réunit musique et gastronomie dans une atmosphère pensée pour prendre son temps. La programmation laisse une place centrale aux artistes et aux rencontres.",
-      "Installez-vous autour d'une table, commandez quelques assiettes à partager et laissez la soirée évoluer au rythme du live.",
-      "L'événement est accessible librement dans la limite des places disponibles. Pour dîner pendant la soirée, nous recommandons de réserver votre table à l'avance.",
-    ],
-    start: cotonou(2026, 9, 20, 19),
-    end: cotonou(2026, 9, 21, 0),
-    image: NUBI_IMAGES.soireeBarHote,
-    spaceType: "RESTAURANT",
-  },
-  {
-    slug: "sunday-table",
-    title: "Sunday Table",
-    category: "Dining",
-    excerpt: "Une grande table du dimanche pensée autour du partage et de la gastronomie.",
-    body: [
-      "Une grande table du dimanche pensée autour du partage et de la gastronomie.",
-      "Le dimanche chez NUBI se construit autour de la table. Une journée pour manger, discuter, écouter de la musique et prendre le temps de rester encore un peu.",
-      "Sunday Table propose une expérience plus lente, avec une sélection de plats à partager et une carte pensée pour accompagner toute l'après-midi.",
-      "Les tables étant limitées, la réservation est recommandée pour profiter pleinement de l'expérience.",
-    ],
-    start: cotonou(2026, 9, 27, 12),
-    end: cotonou(2026, 9, 27, 18),
-    image: NUBI_IMAGES.evenementGrandeTable,
-    spaceType: "RESTAURANT",
-  },
-  {
-    slug: "nubi-afterwork",
-    title: "NUBI Afterwork",
-    category: "Live",
-    excerpt: "Le rendez-vous du vendredi pour commencer le week-end autour d'un verre.",
-    body: [
-      "Le rendez-vous du vendredi pour commencer le week-end autour d'un verre.",
-      "Après le travail, la terrasse et le bar enchaînent : sélection musicale, cocktails et assiettes à partager jusqu'à la fin de soirée.",
-    ],
-    start: cotonou(2026, 10, 2, 18),
-    end: cotonou(2026, 10, 2, 23),
-    image: NUBI_IMAGES.soireeNeon2,
-    spaceType: "BOITE",
-  },
-  {
-    slug: "nubi-dinner",
-    title: "NUBI Dinner",
-    category: "Dining",
-    excerpt: "Une soirée dédiée à la table, aux assiettes et aux rencontres.",
-    body: [
-      "Une soirée dédiée à la table, aux assiettes et aux rencontres.",
-      "Une soirée dédiée à la table, aux assiettes et aux rencontres, avec une carte pensée pour se partager.",
-    ],
-    start: cotonou(2026, 10, 3, 19),
-    end: cotonou(2026, 10, 4, 0),
-    image: NUBI_IMAGES.soireeBarHote2,
-    spaceType: "RESTAURANT",
-  },
-  {
     slug: "nubi-sunset-octobre",
     title: "NUBI Sunset",
     category: "Sunset",
@@ -381,37 +279,6 @@ const events: SeedEvent[] = [
     end: cotonou(2026, 10, 9, 23),
     image: NUBI_IMAGES.soireeCocktailTerrasse,
     spaceType: "TERRASSE",
-  },
-  {
-    slug: "nubi-private",
-    title: "NUBI Private",
-    category: "Private",
-    excerpt: "Une expérience privée dans un cadre pensé pour les grandes occasions.",
-    body: [
-      "Une expérience privée dans un cadre pensé pour les grandes occasions.",
-      "Le lieu se privatise pour les anniversaires, les lancements et les dîners de groupe, avec une organisation et une carte pensées pour l'occasion.",
-    ],
-    start: cotonou(2026, 10, 10, 19),
-    end: cotonou(2026, 10, 11, 1),
-    /* Photo rendue le 2026-10-28 (« NUBI private et NUBI halloween, change
-       les photos ») : la table privée dressée pour l'occasion. Le tapis rouge
-       de pré-ouverture se retrouvait sous les deux rendez-vous. */
-    image: NUBI_IMAGES.evenementDecorFleurs,
-    spaceType: "RESTAURANT",
-  },
-  {
-    slug: "nubi-special",
-    title: "NUBI Special",
-    category: "Special",
-    excerpt: "Une édition spéciale imaginée autour d'une programmation exceptionnelle.",
-    body: [
-      "Une édition spéciale imaginée autour d'une programmation exceptionnelle.",
-      "Une édition spéciale, entre programmation musicale prolongée et menu pensé pour la soirée.",
-    ],
-    start: cotonou(2026, 10, 17, 19),
-    end: cotonou(2026, 10, 18, 0),
-    image: NUBI_IMAGES.soireeNeon4,
-    spaceType: "BOITE",
   },
   {
     slug: "nubi-after-dark",
@@ -427,24 +294,6 @@ const events: SeedEvent[] = [
     end: cotonou(2026, 10, 19, 2),
     image: NUBI_IMAGES.soireeNeon5,
     spaceType: "BOITE",
-  },
-  {
-    slug: "nubi-halloween",
-    title: "NUBI Halloween",
-    category: "Special",
-    excerpt: "Une nuit hors du temps. Dress code, musique et expérience immersive.",
-    body: [
-      "Une nuit hors du temps. Dress code, musique et expérience immersive.",
-      "Le 31 octobre, NUBI joue la carte du cinématographique : dress code, décor travaillé et une programmation qui tient jusqu'au bout de la nuit.",
-    ],
-    start: cotonou(2026, 10, 31, 20),
-    end: cotonou(2026, 11, 1, 3),
-    /* PHOTO RENDUE LE 2026-10-28, même passe que « NUBI Private » : la salle
-       sous le néon, robe noire et verre en main, soit le « dress code » que
-       le texte annonce. Le tapis rouge de pré-ouverture ne reste qu'ici. */
-    image: NUBI_IMAGES.soireeNeon3,
-    spaceType: "BOITE",
-    featured: true,
   },
 ];
 
@@ -480,33 +329,14 @@ async function seedNews(spaceIds: Map<string, string>) {
   return events.length;
 }
 
-/* =========================================================
-   AVIS
-========================================================= */
+/* Avis */
 
-const reviews = [
-  {
-    name: "Sarah A.",
-    spaceType: "RESTAURANT" as const,
-    rating: 5,
-    content:
-      "Une atmosphère complètement différente de ce qu'on peut trouver à Cotonou. On vient pour dîner et finalement on reste toute la nuit.",
-  },
-  {
-    name: "Kevin M.",
-    spaceType: "BOITE" as const,
-    rating: 5,
-    content:
-      "Le lieu change complètement entre le début de soirée et la nuit. L'ambiance est incroyable.",
-  },
-  {
-    name: "Mélanie D.",
-    spaceType: "TERRASSE" as const,
-    rating: 4,
-    content:
-      "La terrasse est magnifique, la cuisine est soignée et le service crée vraiment une expérience.",
-  },
-];
+const reviews: {
+  name: string;
+  spaceType: "RESTAURANT" | "TERRASSE" | "BOITE";
+  rating: number;
+  content: string;
+}[] = [];
 
 async function seedReviews(spaceIds: Map<string, string>) {
   for (const review of reviews) {
@@ -529,9 +359,7 @@ async function seedReviews(spaceIds: Map<string, string>) {
   return reviews.length;
 }
 
-/* =========================================================
-   GALERIES
-========================================================= */
+/* Galeries */
 
 const albums = [
   {
@@ -588,22 +416,12 @@ async function seedGallery(spaceIds: Map<string, string>) {
     });
 
     for (const [index, image] of album.images.entries()) {
-      /* La légende se lit par identité de fichier (`IMAGE_ALTS`), pas par rang :
-         un cadre déplacé dans l'album garde la phrase qui le décrit. Le rang ne
-         sert que de repli pour un visuel qui n'a pas encore de légende. */
       const mediaId = await media(
         `gallery/${album.slug}/${index}`,
         image,
         altFor(image) ?? `${album.title} ${index + 1} — NUBI`
       );
 
-      /* Le lien Media est 1:1 (`mediaId` unique) : une ligne par visuel.
-         L'identité d'un cadre est donc le média, PAS son rang — un album
-         réordonné dans la console peut avoir déplacé le média d'un rang à
-         l'autre, et un `update` par position tentait alors d'écrire un
-         `mediaId` déjà porté par une autre ligne (contrainte unique). On
-         upsert par `mediaId` : le cadre retrouve sa place canonique sans
-         jamais violer l'unicité. */
       await prisma.galleryImage.upsert({
         where: { mediaId },
         update: { albumId, position: index, isActive: true },
@@ -617,9 +435,7 @@ async function seedGallery(spaceIds: Map<string, string>) {
   return { albums: albums.length, images };
 }
 
-/* =========================================================
-   COMPTES DE DÉVELOPPEMENT
-========================================================= */
+/* Comptes de développement */
 
 async function seedAccounts() {
   if (process.env.NODE_ENV === "production") {
@@ -634,9 +450,7 @@ async function seedAccounts() {
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@nubi.local";
   const userEmail = process.env.SEED_USER_EMAIL ?? "client@nubi.local";
-  /* Le mot de passe de démonstration ne sert qu'en local : sur une base
-     distante, il faut le poser soi-même, sinon un compte admin connu de
-     tous serait créé en production. */
+
   if (!["localhost", "127.0.0.1", "::1"].includes(host) && !process.env.SEED_ADMIN_PASSWORD) {
     throw new Error("SEED_ADMIN_PASSWORD est requis pour alimenter une base distante.");
   }
@@ -658,9 +472,7 @@ async function seedAccounts() {
   return { admin: admin.email, user: user.email, password };
 }
 
-/* =========================================================
-   MAIN
-========================================================= */
+/* Main */
 
 async function main() {
   const spaceIds = await seedSpaces();

@@ -7,17 +7,6 @@ import { FULL_MENU_URL } from "@/lib/nubi/brand";
 import { CarteCards } from "./carte-cards";
 import { Cta } from "./nubi-ui";
 
-/* =========================================================
-   LA SÉLECTION PROGRESSIVE — les plats et les cocktails d'une section
-
-   Plutôt que d'envoyer le visiteur ailleurs, la section s'allonge sur
-   place : quatre cartes d'abord, puis quatre de plus à chaque appui, comme
-   « Voir plus d'événements » sur `/blog`. Au-dessus, des filtres par
-   famille — la façon dont se lisent la plupart des cartes de restaurant en
-   ligne : on choisit « Braisés » ou « Spritz », la grille se resserre. En
-   bas, toujours la même porte : la carte complète.
-========================================================= */
-
 const PAS = 4;
 
 export function SelectionProgressive({
@@ -27,11 +16,11 @@ export function SelectionProgressive({
   deuxSurMobile = false,
 }: {
   items: MenuItem[];
-  /* Le pluriel de ce que la section montre : « plats », « cocktails ». */
+
   nom: string;
-  /* `false` : pas de filtres par famille (2026-11-13, « retire les filtres »). */
+
   avecFiltres?: boolean;
-  /* Sur mobile, deux cartes seulement tant qu'on n'a pas demandé la suite. */
+
   deuxSurMobile?: boolean;
 }) {
   const [famille, setFamille] = useState<string | null>(null);

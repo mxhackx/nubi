@@ -1,23 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                    CONSOLE — ÉCRAN RÉSERVATIONS                            */
-/* -------------------------------------------------------------------------- */
-/*
- * Le carnet de la salle. Trois gestes y sont engagés, et chacun appelle la
- * route qui a raison de le porter :
- *
- *   1. Lire : `GET /api/reservations` filtre côté serveur (jour, période,
- *      espace, statut, recherche libre). La console ne télécharge
- *      jamais tout le carnet pour n'en afficher une trentaine.
- *   2. Faire avancer : `confirm`, `cancel`, `complete` sont des routes
- *      dédiées parce qu'elles portent les règles du parcours — une
- *      réservation annulée ne se confirme pas, une terminée ne s'annule pas.
- *      Écrire le statut à la main ici ferait sauter ces garde-fous.
- *   3. Corriger : le no-show et la fiche (jour,
- *      heure, couverts, notes) passent par le `PATCH`, parce qu'ils n'ont
- *      pas de parcours, seulement une décision d'agence.
- */
 
 import { ChevronRight, RefreshCw, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -53,8 +36,6 @@ import {
 } from "../ui";
 import { ReservationDrawer } from "./drawer";
 
-/* La fenêtre de jour, en quatre lectures du carnet plus un jour choisi.
-   `past` trie à l'envers : on y cherche la veille, pas l'aube des temps. */
 type RangeKey = "today" | "upcoming" | "past" | "all" | "day";
 
 const RANGES: { key: RangeKey; label: string }[] = [
@@ -83,13 +64,8 @@ const SPACE_OPTIONS: { value: SpaceType | ""; label: string }[] = [
   { value: "BOITE", label: SPACE_LABELS.BOITE },
 ];
 
-/* Une page de carnet par tranche de 200 lignes : le plafond de la route. */
 const PAGE_STEP = 200;
 
-/* Un `select` ne peut répondre qu'une valeur de sa propre liste d'options :
-   la vérifier ici plutôt que la mouler aveuglément garde la promesse
-   lisible par le compilateur — et renvoie l'option vide (« tous ») si
-   quelqu'un ajoute un jeton que la route ne connaît pas. */
 function asChoice<T extends string>(
   value: string,
   options: { value: T }[]
@@ -99,25 +75,20 @@ function asChoice<T extends string>(
     : ("" as T);
 }
 
-/* ============================================================
-   ÉCRAN
-   ============================================================ */
+/* Écran */
 
 export function ReservationsScreen() {
   const [range, setRange] = useState<RangeKey>("today");
   const [day, setDay] = useState(todayKey);
   const [searchField, setSearchField] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  /* Les trois listes d'options ci-dessus bornent l'ensemble de valeurs :
-     le `select` ne peut répondre qu'un de ces jetons, et la route refuse
-     le reste par un 400. */
+
   const [status, setStatus] = useState<ReservationStatusValue | "">("");
   const [space, setSpace] = useState<SpaceType | "">("");
 
   const [limit, setLimit] = useState(PAGE_STEP);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  /* La frappe libre ne doit pas déclencher un appel par caractère. */
   useEffect(() => {
     const timer = setTimeout(() => setSearchTerm(searchField.trim()), 350);
 
@@ -153,8 +124,6 @@ export function ReservationsScreen() {
     return filters;
   }, [range, day, searchTerm, status, space, limit]);
 
-  /* Lecture, gestes et rapport viennent du crochet partagé avec le Planning :
-     la fiche latérale y trouve `act` et `apply` tels quels. */
   const {
     rows,
     total,
@@ -187,9 +156,7 @@ export function ReservationsScreen() {
         }
       />
 
-      {/* =====================================================
-          FILTRES
-      ===================================================== */}
+      {/* Filtres */}
 
       <div className="mb-4 rounded-lg border border-console-line bg-console-fond p-3">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -199,9 +166,6 @@ export function ReservationsScreen() {
               type="button"
               aria-pressed={range === item.key}
               onClick={() => {
-                /* Repousser la fenêtre déjà lue ne relance rien : la query
-                   garde son identité, et un `isLoading` posé pour rien
-                   laisserait l'écran figé sur son squelette. */
                 if (range === item.key) return;
 
                 setIsLoading(true);
@@ -287,9 +251,7 @@ export function ReservationsScreen() {
 
       <ReportStrip report={report} />
 
-      {/* =====================================================
-          LISTE
-      ===================================================== */}
+      {/* Liste */}
 
       <Panel>
         {isLoading ? (
@@ -384,8 +346,6 @@ export function ReservationsScreen() {
         )}
       </Panel>
 
-      {/* La fiche se remonte à chaque ligne (`key`) : son formulaire ne peut
-          pas garder les valeurs de la réservation précédente. */}
       {selected ? (
         <ReservationDrawer
           key={selected.id}

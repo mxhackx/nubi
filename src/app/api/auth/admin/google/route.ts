@@ -193,14 +193,7 @@ export async function GET(
       );
     }
 
-    /*
-     * IMPORTANT :
-     * contrairement à User,
-     * Google ne crée PAS automatiquement
-     * un Admin.
-     *
-     * L'admin doit déjà exister.
-     */
+    /* Important : */
 
     let admin =
       await prisma.admin.findUnique({

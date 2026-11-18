@@ -1,28 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                        CONSOLE — ÉCRAN CARTE                               */
-/* -------------------------------------------------------------------------- */
-/*
- * La carte du lieu, par espace et par section. Un seul appel suffit :
- * `GET /api/menu/sections` rend déjà les plats attachés à leur section, dans
- * l'ordre de `position`.
- *
- * Ce que la carte écrit, et où :
- *
- *   - Une section se range par `position` et se retire par `isActive`. Le
- *     slug n'est pas une saisie : la route le fabrique depuis le titre
- *     (`[^a-z0-9]+` → tirets) et le rend unique par espace.
- *   - Un plat se retire par `isAvailable` — le visiteur ne le voit plus, la
- *     ligne reste en base. Le `description` est obligatoire côté route, le
- *     prix peut rester nul : « prix sur demande » se lit sur le site.
- *   - `DELETE` n'est pas proposé ici. Supprimer une section emporte ses plats
- *     (cascade en base) ; la console masque, elle ne détruit pas.
- *
- * Les images obéissent à la loi du média unique : `imageId` est une clé
- * contrainte en base, donc chaque case d'illustration prend un fichier
- * nouvellement envoyé.
- */
 
 import { Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -56,9 +34,6 @@ const SECTIONS = CONSOLE_ROUTES.menuSections;
 const ITEMS = CONSOLE_ROUTES.menuItems;
 const SPACES = CONSOLE_ROUTES.spaces;
 
-/* Le filtre d'espace se fait dans les sections lues : `/api/menu/sections`
-   ne connaît que `spaceId`, et les identifiants viennent d'un second appel
-   — pas peine de recharger la carte pour un clic. */
 const SPACE_FILTERS: { key: SpaceType | ""; label: string }[] = [
   { key: "", label: "Les trois espaces" },
   { key: "TERRASSE", label: SPACE_LABELS.TERRASSE },
@@ -77,9 +52,6 @@ export function CarteScreen() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [isWriting, setIsWriting] = useState(false);
 
-  /* Le refus d'une route s'écrit dans la fiche ouverte, pas sur le bandeau de
-     la liste : la fiche est posée par-dessus l'écran, et un geste manqué se
-     lit là où le geste a été fait. */
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -109,8 +81,6 @@ export function CarteScreen() {
 
   const isBusy = isWriting || busyId !== null;
 
-  /* Ouvrir une fiche efface le refus de la précédente : un message d'erreur
-     qui survivrait au changement de plat se lirait comme un défaut du nouveau. */
   function openForm(next: Editing) {
     setFormError(null);
     setEditing(next);
@@ -130,8 +100,6 @@ export function CarteScreen() {
         ? await patchConsoleRow<Row>(route, id, body)
         : await createConsoleRow<Row>(route, body);
 
-      /* La liste se relit : un plat change peut-être de section, une section
-         d'espace, et l'adresse comme l'ordre appartiennent au serveur. */
       reload();
       setReport({
         kind: "ok",
@@ -276,9 +244,7 @@ export function CarteScreen() {
   );
 }
 
-/* ============================================================
-   PANEL D'UNE SECTION
-   ============================================================ */
+/* Panel d'une section */
 
 function SectionPanel({
   section,
@@ -367,9 +333,7 @@ function SectionPanel({
   );
 }
 
-/* ============================================================
-   FICHE D'ÉDITION
-   ============================================================ */
+/* Fiche d'édition */
 
 function EditingForm({
   editing,

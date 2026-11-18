@@ -16,13 +16,11 @@ import {
   SectionHeading,
 } from "../components/nubi-ui";
 
-/* -------------------------------------------------------------------------- */
+import { Photo } from "@/components/photo";
 /*                              EVENTS DATA                                   */
 /*                                                                            */
-/* Les rendez-vous viennent de la base via /api/news. Les libellés de date    */
-/* sont recalculés en fuseau Africa/Porto-Novo pour garder le même rythme      */
+
 /* graphique que la mise en page.                                              */
-/* -------------------------------------------------------------------------- */
 
 const TIME_ZONE = "Africa/Porto-Novo";
 
@@ -58,9 +56,6 @@ const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
 });
 
-/* La ligne d'édition de la manchette : le journal dit le jour où il paraît,
-   comme la date en marge dit le jour de chaque article. */
-
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: TIME_ZONE,
   hour: "2-digit",
@@ -89,15 +84,12 @@ type EventItem = {
   description: string;
   image: string;
   featured: boolean;
-  /* Une soirée est « passée » quand son horaire de fin (ou de début à défaut)
-     est derrière nous. Faute d'horaire, elle reste au calendrier. */
+
   passed: boolean;
   startsAt: number;
   canRegister: boolean;
 };
 
-/* Les libellés des lieux viennent du même ordre que la carte des univers :
-   la page les affiche, elle ne les invente pas. */
 const PLACE_LABELS: Record<SpaceType, string> = {
   TERRASSE: "Les Terrasses",
   RESTAURANT: "Restaurant gastronomique",
@@ -142,95 +134,70 @@ function toEventItem(news: ApiNews): EventItem {
   };
 }
 
-/* -------------------------------------------------------------------------- */
-/*                              LE JOURNAL — 2026-11-10                       */
 /*                                                                            */
-/* « On va faire le blog dans ce style finalement : le journal »              */
-/* (maquette `public/blog_html/blog-01-journal.html`, retenue parmi quatre).  */
+
 /*                                                                            */
 /* La page se lit comme un journal papier :                                   */
-/*   · LA MANCHETTE — la une n'est plus une carte fermée. La photographie     */
-/*     tient la colonne large, le texte se pose à sa droite sur le blanc de   */
-/*     la page, et un seul filet les ouvre tous les deux, tendu au-dessus     */
-/*     de l'article. Le quantième vit sur la photographie, en tampon.         */
-/*   · LE FIL — les rendez-vous ne sont plus des cartes cadrees : chaque      */
-/*     article se pose sur un filet, la date en marge à gauche (chiffre en    */
-/*     Revolve, mois et jour en capitales dessous), le titre, deux lignes     */
-/*     de récit, puis le lieu et l'heure alignés à droite.                    */
-/*   · LA RÉTROSPECTIVE — le même fil, lu à rebours, posé sur le noir de      */
-/*     la nuit : la bande prend toute la largeur et l'ivoire y retrouve      */
+
 /*     sa lumière.                                                            */
 /*                                                                            */
-/* Ce qui ne change pas : les données (`fetchNews`), le découpage en trois    */
-/* bandes numérotées, la une jamais redite dans les fils, les compteurs      */
-/* « voir plus » qui ouvrent le fil entier.                                   */
-/* -------------------------------------------------------------------------- */
 
-/* -------------------------------------------------------------------------- */
 /*                         LES UNES, DANS LE FRONTON                          */
 /*                                                                            */
-/* 2026-11-10 — « au lieu de mettre un hero stupide, on met les events dans   */
-/* la section de hero : on retire À la une de la page pour le mettre à la     */
-/* place du hero, avec un défilement pour voir les autres events ».           */
+
 /*                                                                            */
-/* Le fronton de l'agenda n'est plus une photographie de la maison : c'est la */
-/* une elle-même. Chaque rendez-vous prend toute la hauteur de l'écran avec   */
-/* son affiche, son tampon de date, son titre et ses portes ; on passe de l'un */
-/* à l'autre en faisant défiler (doigt, trackpad, molette horizontale), avec  */
-/* les flèches ou les segments du bas. La première est la une de la base,     */
+
 /* les suivantes sont les prochains soirs.                                    */
-/* -------------------------------------------------------------------------- */
 
 function UnesDuFronton({ events }: { events: EventItem[] }) {
-  /* 2026-11-13 — « il est préférable de mettre uniquement l'event à la une » :
-     le fronton ne montre plus que la une, sans bande de rendez-vous ni
-     flèches. Les autres rendez-vous se lisent dans « À venir », dessous. */
   const event = events[0];
 
   return (
     <section
       aria-label="À la une"
       data-nubi-chrome="fronton"
-      className="nubi-fronton-blanc nubi-nuit relative flex min-h-dvh flex-col overflow-hidden bg-[#120a06] text-[#f4ece3]"
+      className="nubi-fronton-blanc nubi-nuit relative flex min-h-dvh flex-col overflow-hidden bg-brun-noir text-creme"
     >
       <h1 className="sr-only">Les rendez-vous du NUBI</h1>
 
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
         {event.image ? (
-          <img
+          <Photo
             src={event.image}
-            alt=""
-            loading="eager"
+            alt={event.title}
             className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
+            fill
+            sizes="100vw"
+            priority
           />
         ) : null}
-        {/* Voile léger : seulement du côté du texte, pour ne pas éteindre la photo. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#120a06]/40 via-transparent to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#120a06]/30 to-transparent" />
+
+        <div className="absolute inset-0 bg-gradient-to-r from-brun-noir/40 via-transparent to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-brun-noir/30 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-6 pb-16 pt-[140px] md:px-12 md:pb-20 md:pt-[160px]">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-center px-3 pb-16 pt-[140px] md:px-12 md:pb-20 md:pt-[160px]">
         <div className="max-w-[760px]">
           <Eyebrow tone="ivoire">
             {["À la une", event.categoryLabel, event.placeLabel].filter(Boolean).join(" · ")}
           </Eyebrow>
 
           <div className="mt-6 flex items-end gap-4 md:gap-6">
-            <span className="font-revolve leading-[0.8] text-[#f4ece3]" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
+            <span className="font-revolve leading-[0.8] text-creme" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
               {event.day}
             </span>
-            <span className="flex flex-col gap-1 pb-1 text-[10px] uppercase leading-tight tracking-[0.22em] text-[#e8d8c8]/75 md:text-[11px]">
+            <span className="flex flex-col gap-1 pb-1 text-[10px] uppercase leading-tight tracking-[0.22em] text-sable-pale/75 md:text-[11px]">
               <span>{event.monthLabel}</span>
               <span>{[event.weekday, event.time].filter(Boolean).join(" · ")}</span>
             </span>
           </div>
 
-          <h2 className="mt-5 max-w-2xl font-revolve uppercase tracking-[0.04em] text-[#f4ece3]">
+          <h2 className="mt-5 max-w-2xl font-revolve uppercase tracking-[0.04em] text-creme">
             <span className="block text-[calc(var(--nubi-plainte)+3px)] leading-[1.02]">{event.title}</span>
           </h2>
 
           {event.description ? (
-            <p className="mt-5 max-w-lg text-[15px] leading-7 text-[#e8d8c8]/80 md:text-base">{event.description}</p>
+            <p className="mt-5 max-w-lg text-[15px] leading-7 text-sable-pale/80 md:text-base">{event.description}</p>
           ) : null}
 
           <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:flex-row">
@@ -249,54 +216,37 @@ function UnesDuFronton({ events }: { events: EventItem[] }) {
   );
 }
 
-/* Quand la une n'est pas encore là (chargement, erreur, agenda vide), la
-   page garde une bande sombre sous le bandeau : le chrome y est écrit en
-   blanc, il lui faut un fond qui le porte. */
 function BandeSombre() {
   return <div data-nubi-chrome="fronton" aria-hidden="true" className="nubi-nuit h-[120px] bg-noir" />;
 }
 
-/* -------------------------------------------------------------------------- */
 /*                              L'ARTICLE DU FIL                              */
 /*                                                                            */
-/* Une ligne du journal : pas de cadre, un filet au-dessous. La marge gauche  */
-/* porte le quantième, la marge droite le lieu et l'heure — le corps dit le   */
-/* reste. Sur la rétrospective (`passe`), la même ligne se lit sur le noir de */
-/* la nuit : les teintes suivent l'ivoire, les filets s'adoucissent.         */
-/*                                                                            */
-/* LA VIGNETTE — 2026-11-10, ordre « je veux voir une image à côté de chaque  */
-/* event dans la mini-section de chaque event ». Le fil du journal n'en avait */
-/* pas : la maquette ne montrait que la manchette. La photo du rendez-vous    */
-/* prend donc sa place entre le quantième et le titre, à la mesure d'une       */
-/* vignette de journal — jamais une seconde manchette. Elle suit le motif de  */
-/* `lieu-extraits` : 16/10, filet de la surface, léger grossissement au       */
-/* survol. La ligne se resserre en marge (`210` → `130` / `160`) pour que le  */
-/* titre garde sa largeur de lecture.                                        */
-/* -------------------------------------------------------------------------- */
 
-/* LA CARTE D'ÉVÉNEMENT — 2026-11-13, « le style carte de la page d'accueil
-   pour les events, fais-le pour la page event » : une photo en carte, la
-   tuile de date en haut à gauche, le jour, l'heure, le lieu et le titre en
-   bas, la flèche à droite. Toute la carte est un lien vers la fiche. */
+/*                                                                            */
+
+/* titre garde sa largeur de lecture.                                        */
+
 function CarteEvenement({ event }: { event: EventItem }) {
   return (
     <li>
       <Link
         href={`/events/${event.slug}`}
-        className="group relative block aspect-[4/5] overflow-hidden bg-[#120a06] text-white"
+        className="group relative block aspect-[4/5] overflow-hidden bg-brun-noir text-white"
         style={{ borderRadius: 2 }}
       >
         {event.image ? (
-          <img
+          <Photo
             src={event.image}
-            alt=""
-            loading="lazy"
+            alt={event.title}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
           />
         ) : null}
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/45 to-transparent" />
 
-        <span className="absolute left-4 top-4 flex flex-col items-center bg-[#c79a73] px-3.5 py-2.5 text-[#2a0b3f]">
+        <span className="absolute left-4 top-4 flex flex-col items-center bg-sable px-3.5 py-2.5 text-violet-nuit">
           <span className="font-revolve text-3xl leading-none">{event.day}</span>
           <span className="mt-1 text-[13px] uppercase tracking-[0.2em]">{event.monthLabel.slice(0, 3)}</span>
         </span>
@@ -312,7 +262,7 @@ function CarteEvenement({ event }: { event: EventItem }) {
           </span>
           <span
             aria-hidden="true"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 transition-colors group-hover:bg-white group-hover:text-[#2a0b3f]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/70 transition-colors group-hover:bg-white group-hover:text-violet-nuit"
           >
             <ArrowUpRight className="h-5 w-5" />
           </span>
@@ -322,58 +272,56 @@ function CarteEvenement({ event }: { event: EventItem }) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
 /*                              CHARGEMENT / ERREUR                           */
-/* -------------------------------------------------------------------------- */
 
 function EventsSkeleton() {
   return (
     <section className="nubi-shell animate-pulse py-20 md:py-28">
       <div className="mb-14">
-        <div className="h-3 w-28 bg-[#3b2117]/10" />
-        <div className="mt-6 h-10 w-56 bg-[#3b2117]/10" />
+        <div className="h-3 w-28 bg-brun-nuit/10" />
+        <div className="mt-6 h-10 w-56 bg-brun-nuit/10" />
       </div>
 
-      <div className="grid border-t border-[#3b2117]/15 lg:grid-cols-[1.35fr_1fr]">
-        <div className="min-h-[300px] bg-[#f4efe9] sm:min-h-[340px] lg:min-h-[420px]" />
+      <div className="grid border-t border-brun-nuit/15 lg:grid-cols-[1.35fr_1fr]">
+        <div className="min-h-[300px] bg-ecru sm:min-h-[340px] lg:min-h-[420px]" />
 
         <div className="space-y-4 p-6 pt-8 sm:p-8 lg:py-9 lg:pl-11 lg:pr-9">
-          <div className="h-3 w-24 bg-[#3b2117]/10" />
-          <div className="h-10 w-3/4 bg-[#3b2117]/10" />
-          <div className="h-3 w-full bg-[#3b2117]/10" />
-          <div className="h-3 w-2/3 bg-[#3b2117]/10" />
+          <div className="h-3 w-24 bg-brun-nuit/10" />
+          <div className="h-10 w-3/4 bg-brun-nuit/10" />
+          <div className="h-3 w-full bg-brun-nuit/10" />
+          <div className="h-3 w-2/3 bg-brun-nuit/10" />
         </div>
       </div>
 
       <div className="mt-20 md:mt-28">
         <div className="mb-14">
-          <div className="h-3 w-28 bg-[#3b2117]/10" />
-          <div className="mt-6 h-10 w-40 bg-[#3b2117]/10" />
+          <div className="h-3 w-28 bg-brun-nuit/10" />
+          <div className="mt-6 h-10 w-40 bg-brun-nuit/10" />
         </div>
 
-        <div className="border-t border-[#3b2117]/15">
+        <div className="border-t border-brun-nuit/15">
           {[0, 1, 2].map((slot) => (
             <div
               key={slot}
-              className="grid grid-cols-1 gap-3.5 border-b border-[#3b2117]/15 py-8 md:grid-cols-[130px_1fr_150px] md:gap-6 lg:grid-cols-[160px_1fr_190px] lg:gap-8"
+              className="grid grid-cols-1 gap-3.5 border-b border-brun-nuit/15 py-8 md:grid-cols-[130px_1fr_150px] md:gap-6 lg:grid-cols-[160px_1fr_190px] lg:gap-8"
             >
               <div className="space-y-3">
-                <div className="h-6 w-10 bg-[#3b2117]/10" />
-                <div className="h-3 w-24 bg-[#3b2117]/10" />
+                <div className="h-6 w-10 bg-brun-nuit/10" />
+                <div className="h-3 w-24 bg-brun-nuit/10" />
               </div>
 
               <div className="flex items-start gap-4 lg:gap-6">
-                <div className="aspect-[16/10] w-24 shrink-0 bg-[#3b2117]/10 sm:w-32 lg:w-44" />
+                <div className="aspect-[16/10] w-24 shrink-0 bg-brun-nuit/10 sm:w-32 lg:w-44" />
 
                 <div className="flex-1 space-y-3">
-                  <div className="h-6 w-2/3 bg-[#3b2117]/10" />
-                  <div className="h-3 w-full max-w-[560px] bg-[#3b2117]/10" />
+                  <div className="h-6 w-2/3 bg-brun-nuit/10" />
+                  <div className="h-3 w-full max-w-[560px] bg-brun-nuit/10" />
                 </div>
               </div>
 
               <div className="hidden space-y-3 md:block">
-                <div className="ml-auto h-3 w-32 bg-[#3b2117]/10" />
-                <div className="ml-auto h-3 w-20 bg-[#3b2117]/10" />
+                <div className="ml-auto h-3 w-32 bg-brun-nuit/10" />
+                <div className="ml-auto h-3 w-20 bg-brun-nuit/10" />
               </div>
             </div>
           ))}
@@ -386,24 +334,18 @@ function EventsSkeleton() {
 function EventsError({ message }: { message: string }) {
   return (
     <section className="nubi-shell py-20 md:py-28">
-      <p className="border border-[#3b2117]/20 px-6 py-5 text-sm text-[#6b4a38]">
+      <p className="border border-brun-nuit/20 px-6 py-5 text-sm text-brun-doux">
         {message}
       </p>
     </section>
   );
 }
 
-/* -------------------------------------------------------------------------- */
 /*                              EVENTS PAGE                                   */
-/* -------------------------------------------------------------------------- */
 
 export default function EventsPage() {
   const [eventItems, setEventItems] = useState<EventItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  /* Les quatre états de tri (`month`, `weekday`, `category`, `place`) sont
-     retirés le 2026-10-30 avec la bande de filtres : plus rien ne les écrit.
-     Ne restent que les deux compteurs d'affichage, ceux des « voir plus ». */
 
   const [visibleCount, setVisibleCount] = useState(3);
   const [visiblePastCount, setVisiblePastCount] = useState(3);
@@ -430,31 +372,12 @@ export default function EventsPage() {
     };
   }, []);
 
-  /* LOI DU 2026-10-27 (« section dédiée aux événements passés, distincte des
-     à venir ») : le calendrier ne se découpe plus par mois codés en dur — il
-     se découpe par temps. Ce qui vient de passer ferme la page en
-     rétrospective ; ce qui reste à venir garde son fil chronologique. La une
-     reste la une et ne se redit dans aucune des deux files.
-
-     LE FIL DU JOURNAL, 2026-11-10 : le groupement par mois de la bande « À
-     venir » part avec les cartes. Dans un journal, la date se lit dans la
-     marge de chaque article — un sous-titre de mois entre les lignes ne
-     ferait que couper le fil. La page garde trois comptes : la une, ce qui
-     vient, ce qui a été vécu. */
-
-  /* L'agenda n'est plus filtré (ordre du 2026-10-30) : `liste` est la liste
-     telle que la base la publie. Le nom court, parce que « filteredEvents »
-     promettait un tri qui n'existe plus. */
   const liste = eventItems ?? [];
 
   const featuredEvent =
     liste.find((event) => event.featured) ??
     liste[0];
 
-  /* LES UNES — la une de la base d'abord (si elle est encore à venir), puis les
-     prochains soirs dans l'ordre du calendrier : six au plus, qui défilent dans
-     le fronton. Ce qui s'y lit ne se redit pas dans « À venir ». Si la une est
-     déjà passée et que rien ne vient, elle reste seule en fronton. */
   const prochains = liste
     .filter((event) => !event.passed && event.id !== featuredEvent?.id)
     .sort((gauche, droite) => gauche.startsAt - droite.startsAt);
@@ -483,17 +406,7 @@ export default function EventsPage() {
   const visiblesPasses = passes.slice(0, visiblePastCount);
 
   return (
-    <main className="nubi-agenda nubi-journal nubi-jour min-h-screen bg-white text-[#2a1a12]">
-
-      {/* ORDRE DU 2026-10-30 — « retire les lignes séparatrices des sections
-          sur la page "à la une" » : les bandes ne portent pas de filet bas
-          (`border-b`) et restent détachées par l'air de `py-20` / `py-28`, le
-          noir du fronton et de la rétrospective faisant la couture.
-
-          LE JOURNAL, 2026-11-10 : les filets REVIVENT, mais dedans — un filet
-          ouvre et ferme chaque article du fil, comme les règles d'un journal
-          papier. Ce ne sont plus des séparateurs de sections : les trois
-          bandes restent tenues par l'air et leurs surtitres numérotés. */}
+    <main className="nubi-agenda nubi-journal nubi-jour min-h-screen bg-white text-brun-ebene">
 
       {eventItems && !error && unes.length > 0 ? (
         <UnesDuFronton events={unes} />
@@ -518,7 +431,7 @@ export default function EventsPage() {
                   <span className="text-or">vide</span>
                 </Display>
 
-                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-[#6b4a38]">
+                <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-brun-doux">
                   Aucune soirée n&apos;est publiée pour l&apos;instant. La
                   programmation du NUBI se lit aussi sur la page
                   d&apos;accueil et au bandeau du haut.
@@ -534,7 +447,7 @@ export default function EventsPage() {
                     title="À venir"
                   />
 
-                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-[#6b4a38]/80 sm:block">
+                  <span className="hidden text-[10px] uppercase tracking-[0.25em] text-brun-doux/80 sm:block">
                     {aVenir.length} événement
                     {aVenir.length > 1 ? "s" : ""}
                   </span>
@@ -546,9 +459,6 @@ export default function EventsPage() {
                   ))}
                 </ul>
 
-                {/* Le « voir plus » ouvre le fil entier : un rendez-vous
-                    caché derrière un plafond de trois serait sinon
-                    injoignable. */}
                 {aVenir.length > visiblesAVenir.length && (
                   <div className="mt-14 flex justify-center">
                     <button
@@ -569,14 +479,8 @@ export default function EventsPage() {
               </section>
             )}
 
-            {/* 03 — la rétrospective. Les rendez-vous donnés ne disparaissent
-                pas de l'agenda : ils changent de bande et se lisent à rebours,
-                du plus récent au plus ancien. Le journal du lieu se ferme sur
-                son noir de nuit, pleine largeur — l'ivoire y reprend sa
-                lumière et les filets s'adoucissent, la même mise en page
-                lue sur l'encre. */}
             {visiblesPasses.length > 0 && (
-              <section className="nubi-fil-jour bg-white text-[#2a1a12]">
+              <section className="nubi-fil-jour bg-white text-brun-ebene">
                 <div className="nubi-shell py-20 md:py-28">
                   <div className="mb-14 flex items-end justify-between gap-8">
                     <SectionHeading
@@ -585,7 +489,7 @@ export default function EventsPage() {
                       accent="vécu"
                     />
 
-                    <span className="hidden text-[10px] uppercase tracking-[0.25em] text-[#6b4a38]/80 sm:block">
+                    <span className="hidden text-[10px] uppercase tracking-[0.25em] text-brun-doux/80 sm:block">
                       {passes.length} événement
                       {passes.length > 1 ? "s" : ""}
                     </span>
@@ -622,39 +526,6 @@ export default function EventsPage() {
           </>
         )}
 
-      {/* « 04 / Univers — Types d'événements » est retirée le 2026-10-30 avec
-          les filtres qu'elle servait : ses cinq lignes (Dining, Live, Sunset,
-          Private, Special) n'étaient que des raccourcis vers le sélecteur de
-          rubrique, et descendaient le visiteur jusqu'à l'ancre `#filtrer`.
-          Sans sélecteur, elles promettent un tri qui n'existe plus. Le
-          numéro 04 reste libre : la page se ferme sur sa rétrospective. */}
-
-      {/* =========================================================
-          FILTRES — ABROGÉS LE 2026-10-30.
-
-          « retire ça : NUBI · Filtres / Trouver sa soirée / 11 événements
-          trouvés / Rechercher un événement », puis « retire ça aussi : Tous
-          les lieux / Tous les mois / Tous les jours / Toutes les catégories »,
-          arbitré à la question : « tout retirer, plus aucun filtre ».
-
-          La bande sort du document entière : les quatre sélecteurs, le champ
-          libre, le compte et la ligne « Filtres actifs / Réinitialiser ». Les
-          états (`month`, `weekday`, `category`, `place`), leurs listes
-          d'options, `SelectField` et `resetFilters` sortent avec elle — un
-          reste sans porte d'appel serait du code qui ment sur ce que la page
-          sait faire.
-
-          CE QUE L'AGENDA DEVIENT : une lecture dans l'ordre où la base publie,
-          la une › ce qui vient › ce qui a été. Un rendez-vous se choisit en le
-          voyant, pas en le triant. Le `id="filtrer"` disparaît avec la bande,
-          et les cinq rubriques de « Types d'événements » partent avec lui :
-          elles n'étaient que des raccourcis vers ces sélecteurs.
-      ========================================================= */}
-
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La bande « Votre prochaine expérience » est retirée :
-          l'agenda se ferme sur ses rendez-vous, et la privatisation est une
-          porte du bandeau du haut autant que du pied. */}
     </main>
   );
 }

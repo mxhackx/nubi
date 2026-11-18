@@ -51,12 +51,10 @@ async function generateUniqueSlug(
       where: {
         sectionId,
         slug,
-
         NOT: {
           id: currentId,
         },
       },
-
       select: {
         id: true,
       },
@@ -83,10 +81,8 @@ export async function GET(
       where: {
         id,
       },
-
       include: {
         image: mediaProjection,
-
         section: {
           include: {
             space: true,
@@ -171,9 +167,7 @@ export async function PATCH(
       position,
     } = body;
 
-    // --------------------------------------------------------
-    // NAME
-    // --------------------------------------------------------
+    // Name
 
     if (
       name !== undefined &&
@@ -190,9 +184,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // DESCRIPTION
-    // --------------------------------------------------------
+    // Description
 
     if (
       description !== undefined &&
@@ -209,9 +201,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SECTION
-    // --------------------------------------------------------
+    // Section
 
     let finalSectionId = existing.sectionId;
 
@@ -246,9 +236,7 @@ export async function PATCH(
       finalSectionId = sectionId;
     }
 
-    // --------------------------------------------------------
-    // PRICE
-    // --------------------------------------------------------
+    // Price
 
     let finalPrice: number | null | undefined;
 
@@ -267,9 +255,7 @@ export async function PATCH(
       finalPrice = parsedPrice.value;
     }
 
-    // --------------------------------------------------------
-    // FICHE PRODUIT
-    // --------------------------------------------------------
+    // Fiche produit
 
     let finalDetails: string | null | undefined;
     let finalIngredients: string[] | undefined;
@@ -352,9 +338,7 @@ export async function PATCH(
       finalFamily = parsed.value;
     }
 
-    // --------------------------------------------------------
-    // POSITION
-    // --------------------------------------------------------
+    // Position
 
     let finalPosition: number | undefined;
 
@@ -375,9 +359,7 @@ export async function PATCH(
       finalPosition = parsedPosition;
     }
 
-    // --------------------------------------------------------
-    // AVAILABILITY
-    // --------------------------------------------------------
+    // Availability
 
     if (
       isAvailable !== undefined &&
@@ -392,9 +374,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SLUG
-    // --------------------------------------------------------
+    // Slug
 
     let finalSlug: string | undefined;
 
@@ -411,52 +391,40 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // UPDATE
-    // --------------------------------------------------------
+    // Update
 
     const item = await prisma.menuItem.update({
       where: {
         id,
       },
-
       data: {
         ...(name !== undefined && {
           name: name.trim(),
         }),
-
         ...(finalSlug !== undefined && {
           slug: finalSlug,
         }),
-
         ...(description !== undefined && {
           description: description.trim(),
         }),
-
         ...(finalDetails !== undefined && {
           details: finalDetails,
         }),
-
         ...(finalIngredients !== undefined && {
           ingredients: finalIngredients,
         }),
-
         ...(finalPreparation !== undefined && {
           preparation: finalPreparation,
         }),
-
         ...(finalNote !== undefined && {
           note: finalNote,
         }),
-
         ...(finalFamily !== undefined && {
           family: finalFamily,
         }),
-
         ...(finalPrice !== undefined && {
           price: finalPrice,
         }),
-
         ...(currency !== undefined && {
           currency:
             typeof currency === "string" &&
@@ -464,27 +432,21 @@ export async function PATCH(
               ? currency.trim().toUpperCase()
               : existing.currency,
         }),
-
         ...(mediaId !== undefined && {
           imageId: await resolveMediaId(mediaId),
         }),
-
         ...(sectionId !== undefined && {
           sectionId: finalSectionId,
         }),
-
         ...(isAvailable !== undefined && {
           isAvailable,
         }),
-
         ...(finalPosition !== undefined && {
           position: finalPosition,
         }),
       },
-
       include: {
         image: mediaProjection,
-
         section: {
           include: {
             space: true,

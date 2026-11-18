@@ -16,8 +16,6 @@ function isContactStatus(value: string): value is ContactStatus {
   return CONTACT_STATUSES.includes(value as ContactStatus);
 }
 
-// GET /api/contact
-// GET /api/contact?status=NEW
 export async function GET(request: Request) {
   const { response } = await requireAdmin();
 
@@ -54,7 +52,6 @@ export async function GET(request: Request) {
             status,
           }
         : undefined,
-
       orderBy: {
         createdAt: "desc",
       },
@@ -84,8 +81,6 @@ export async function GET(request: Request) {
 // POST /api/contact
 export async function POST(request: Request) {
   try {
-    /* L'import était posé, l'appel manquait : le formulaire public écrivait
-       sans compteur. Cinq messages par quart d'heure et par adresse. */
     const limited = rateLimit(`contact:${clientIp(request)}`, {
       limit: 5,
       windowMs: 15 * 60 * 1000,

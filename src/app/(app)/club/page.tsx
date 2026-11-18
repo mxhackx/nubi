@@ -31,25 +31,18 @@ import { Cta, Glow, UnderlineLink } from "@/app/(app)/components/nubi-ui";
 import { Display, Eyebrow, SectionHeading } from "@/app/(app)/components/club-ui";
 import { Instagram } from "@/app/(app)/components/marques";
 
+import { Photo } from "@/components/photo";
 const MENU_LIMIT = 6;
 
-/* Repli local : les mêmes données que le seed, le temps de la réponse de
-   l'API (et si elle ne répond pas). Le prix n'est pas en base : aucune
-   ligne de prix n'est affichée. */
 const FALLBACK_SECTIONS: MenuSection[] = menuSections.filter(
   (section) => section.slug === "cocktails"
 );
 
 const FALLBACK_GALLERY: string[] = [...NIGHT_GALLERY];
 
-/* Une ligne de carte sans image en base n'est pas une carte vide : on reprend
-   une image de la nuit, la même que celle de la galerie. */
 function menuImage(src: string, index: number) {
   return src || NIGHT_GALLERY[index % NIGHT_GALLERY.length];
 }
-
-/* Rotation des couleurs des pastilles, comme sur la version statique. */
-const cardColors = [COLORS.or, COLORS.lumiere, "#c9a4f2"];
 
 function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
   return [...albums]
@@ -63,11 +56,8 @@ function albumUrls(albums: ApiGalleryAlbum[], limit: number) {
     .slice(0, limit);
 }
 
-/* « On voit trop la même personne » (2026-11-05) : ces photos montrent la
-   même invitée sous plusieurs angles. La mosaïque n'en garde qu'une par
-   groupe et complète avec les autres scènes de la nuit. */
 const MEMES_PERSONNES = [
-  ["soiree-robe-noire-bar", "soiree-bar-neon-2", "soiree-bar-neon-3", "soiree-bar-neon-4", "soiree-bar-neon-5", "soiree-bar-neon-6"],
+  ["soiree-robe-noire-bar", "soiree-bar-neon-2", "soiree-bar-neon-3", "soiree-bar-neon-4", "soiree-robe-noire-coupe-cocktail", "soiree-bar-neon-6"],
   ["bar-cocktails-neon", "bar-ambiance-rosees", "bar-lecture-menu-neon", "bar-neon-comptoir"],
 ];
 
@@ -89,31 +79,6 @@ function sansRepetition(urls: string[], total: number) {
   return gardees;
 }
 
-
-/* Six photos, douze colonnes et huit rangées : la mosaïque se pose par
-   place, pas par flux.
-
-   Un flux `grid-cols-12` avec des `aspect-*` et des décalages ne peut pas
-   tomber juste : la rangée prend la hauteur de sa cellule la plus haute —
-   ici la grande verticale de gauche — et les deux cellules du milieu, plus
-   courtes, laissent un trou plein d'air sous elles. Ce trou était l'image
-   manquante.
-
-   Donc chaque cellule DIT où elle va (`col-start` / `row-start`) et combien
-   de rangées elle tient (`row-span`), et le bandeau a une hauteur : les
-   rangées font un huitième chacune et les six cellules se recouvrent
-   exactement, colonne par colonne. Les trois colonnes ne se coupent pas au
-   même rang (4ᵉ à gauche, 3ᵉ au milieu, 5ᵉ à droite) — c'est ce décalage qui
-   garde la cascade, sans jamais ouvrir de vide. Les largeurs restent
-   inégales (5 · 3 · 4) : la grande verticale commande.
-
-   Les hauteurs de case sont calculées sur les six sources, toutes verticales
-   (0,67 et 0,75) : aucune ne dépasse 1,2 ni ne descend sous 0,54, donc
-   `object-cover` ne rogne qu'un bord et ne coupe personne en deux.
-
-   Les classes de base (`col-span-2`, `aspect-*`, `mt-*`) ne servent plus
-   qu'au mobile, où la mosaïque se dépile en deux colonnes et où c'est le
-   ratio de chaque photo qui donne sa hauteur à la case. */
 const galleryCells = [
   "col-span-2 aspect-[0.8] md:col-span-5 md:col-start-1 md:row-span-4 md:row-start-1 md:aspect-auto",
   "col-span-1 mt-10 aspect-square md:col-span-3 md:col-start-6 md:row-span-3 md:row-start-1 md:mt-0 md:aspect-auto",
@@ -123,10 +88,6 @@ const galleryCells = [
   "col-span-1 aspect-[0.8] md:col-span-4 md:col-start-9 md:row-span-3 md:row-start-6 md:aspect-auto",
 ];
 
-/* La hauteur du bandeau, donc la hauteur d'une rangée. `72vw` tient le
-   rapport d'ensemble à peu près au carré quelle que soit la largeur ; les
-   bornes l'empêchent de s'écraser sur une tablette ni de s'étirer sur un
-   grand écran. */
 const galleryCadre =
   "grid grid-cols-2 gap-3 md:h-[clamp(600px,72vw,1020px)] md:grid-cols-12 md:grid-rows-[repeat(8,minmax(0,1fr))] md:gap-5";
 
@@ -199,8 +160,6 @@ export default function NubiNightPage() {
   const [isCarteLoading, setIsCarteLoading] = useState(true);
   const [isGalleryLoading, setIsGalleryLoading] = useState(true);
 
-  /* La piste lit-elle dans la section ? Le bouton central commande cette
-     bascule ; voir la loi du 2026-10-21 au-dessus de la bande. */
   const [pisteEnLecture, setPisteEnLecture] = useState(false);
 
   useEffect(() => {
@@ -246,9 +205,7 @@ export default function NubiNightPage() {
   const sections = carteSections ?? FALLBACK_SECTIONS;
   const items: MenuItem[] = sections
     .flatMap((section) => section.items)
-    /* 2026-11-13 — « les cocktails avec prix uniquement sur la page Boîte » :
-       la carte de la boîte ne montre que les cocktails dont la carte papier
-       donne le prix. */
+
     .filter((item) => prixDuCocktail(item.name) !== null)
     .slice(0, MENU_LIMIT);
   const images = gallery ?? FALLBACK_GALLERY;
@@ -266,68 +223,28 @@ export default function NubiNightPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(20,19,18,0.7)_100%)]" />
       </div>
 
-      {/* ORDRE DU 2026-11-11 — « interchange les photos de la vidéo et de la
-          photo du hero ». Le fronton prend la salle au comptoir violet
-          (`salle-lumiere-bleue`, jusqu'ici l'affiche du clip) ; la section
-          vidéo reçoit la façade et les danseurs (`nuit-couples-face-facade`,
-          l'ancien fond du fronton). Les deux visuels restent sur le disque,
-          et leurs cadrages suivent : la salle est verticale, le fronton la
-          recadre au centre pour garder le bar et ses marches ; la façade est
-          horizontale et remplit la bande vidéo sans la rogner.
-
-          Le fronton garde sa règle du 2026-10-27 : la photographie monte
-          jusqu'à y = 0 et le bandeau la traverse, d'où la réserve de 88 px
-          reprise par le `pt` du cadre. */}
       <section
         data-nubi-chrome="fronton"
         className="relative flex min-h-svh items-center overflow-hidden bg-noir pt-[88px]"
       >
-        {/* 2026-11-13 — « une photo qui recouvre tout le truc, ambiance nuit » :
-            la piste en pleine nuit couvre tout le fronton ; la nappe sombre ne
-            tient que du côté où le titre se lit. */}
+
         <div className="absolute inset-0">
-          <img
-            src={NUBI_IMAGES.nuitPisteFoule}
-            alt="La piste du NUBI en pleine nuit, une foule qui danse sous les lumières"
+
+          <video
+            src="/videos/club-piste.mp4"
+            poster={NUBI_IMAGES.nuitPisteFoule}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
             className="h-full w-full object-cover object-[50%_60%]"
           />
 
-          {/* Même loi que `PageHero` (2026-10-17) : pas de voile plat sur
-              tout le cadre. La seconde nappe — verticale, plein cadre —
-              tombait le 2026-10-21 : posée APRÈS la première, elle ne
-              laissait passer que 75 % de ses 80 %, donc la photo était grise
-              jusque dans son ciel, où l'écriture ne descend jamais. Il n'en
-              reste qu'une, directionnelle, du côté où le titre se lit. */}
           <div className="absolute inset-0 bg-gradient-to-r from-noir/35 via-transparent to-transparent" />
         </div>
 
-        {/* LES CERCLES DU FRONTON SONT RETIRÉS — ordre du 2026-10-28 (« les
-            cercles et carrés bizarres sur le hero »). Les trois bouquets de
-            lumière (`Glow`) sont des disques de couleur flous de 350 à 400 px,
-            posés APRÈS la photographie : un vert à gauche, un or à droite, un
-            bleu-blanc en bas. Ils ne décorent pas le cadre, ils le tachent, et
-            la loi « ne pas assombrir ni laver les images » les condamnait déjà.
-            Le fronton n'a plus que sa nappe directionnelle, du côté du titre. */}
-
-        {/* LES ANIMATIONS DU FRONTON SONT RETIRÉES — ordre du 2026-10-28
-            (« retire les animations bizarres sur le hero de la page boite de
-            nuit »). Cinq objets ne servaient qu'à cela et tournaient ou
-            respiraient à l'infini, par-dessus la photographie : un anneau de
-            280 px en rotation complète (25 s) et à l'échelle qui pulse (5 s),
-            porté de deux pastilles en orbite ; un cercle de trait de 112 px
-            tournant sur lui-même (12 s) ; un carré cyan qui montait de 15 px
-            et basculait de 20° (4 s) ; une pastille d'argent grossissant de 40
-            % et s'éteignant (1,5 s) ; et la flèche de bas de cadre qui
-            sautillait de 8 px (1,5 s). Les quatre premiers sont supprimés avec
-            leurs pastilles : ils n'existaient que pour bouger. La flèche reste,
-            immobile, et le point d'appel de la ligne « Cotonou · Bénin » reste
-            aussi, sans son `animate-pulse`.
-
-            Ce qui demeure du fronton : la photographie de la piste pleine, sa
-            nappe directionnelle, le point d'or de la ligne d'appel, la
-            signature verticale en bas à droite, la flèche immobile, et les
-            apparitions simples (`initial`/`animate` sur l'opacité et la
-            montée) qui ne jouent qu'une fois à l'entrée. */}
         <div className="nubi-shell relative z-10 w-full pt-4 pb-16 md:pt-28 md:pb-0">
           <div className="max-w-[1200px]">
             <motion.div
@@ -338,7 +255,7 @@ export default function NubiNightPage() {
               <span className="h-2 w-2 bg-or" />
 
               <span className="text-[10px] font-medium uppercase tracking-[0.32em] text-ivoire/70">
-                Cotonou · Bénin · Du mardi au dimanche
+                Cotonou · Bénin · Tous les jours
               </span>
             </motion.div>
 
@@ -365,10 +282,7 @@ export default function NubiNightPage() {
                   rotate={2}
                   className="font-revolve text-[clamp(4rem,11vw,10rem)] leading-[0.75] tracking-[-0.03em]"
                 >
-                  {/* RANGÉE RENDUE LE 2026-10-28 (« met NUBI AFTER DARK au lieu
-                      de NUBI TOMBÉE DE NUIT »). Le mot de la marque reste chef,
-                      l'expression de l'heure cède la place du nom de la soirée ;
-                      la casse haute et les trois rangées gardent leur allure. */}
+
                   AFTER
                 </StrangeWord>
               </div>
@@ -383,10 +297,6 @@ export default function NubiNightPage() {
                 </StrangeWord>
               </div>
 
-              {/* Le point d'or isolé à 48 % / 14 % — un cercle de 16 px posé
-                  sur la photographie, sans attache avec le texte — est retiré
-                  le même jour : « les cercles et carrés bizarres sur le hero ».
-                  Il ne restait que lui de ces formes flottantes. */}
             </motion.div>
 
             <motion.div
@@ -400,10 +310,6 @@ export default function NubiNightPage() {
                 de Cotonou se rencontrent.
               </p>
 
-              {/* ORDRE DU 2026-10-30 — même correction que le fronton commun
-                  (`PageHero`) : la porte de la nuit était une glace sans fond
-                  sur une photographie de néons, elle s'y dissolvait. Elle prend
-                  la plaque pleine, comme le bouton principal de l'accueil. */}
               <Cta href="/book" variant="pleine">
                 Entrer dans la nuit
               </Cta>
@@ -411,16 +317,11 @@ export default function NubiNightPage() {
           </div>
         </div>
 
-        {/* Immobile depuis le 2026-10-28 — voir le commentaire du fronton. */}
         <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
           <ArrowDown className="text-ivoire/60" />
         </div>
       </section>
 
-      {/* La bande de mots qui défilait ici est retirée sur demande (2026-10-17) :
-          un bandeau blanc plein travers la nuit de la page, avec ses mots en
-          boucle, cassait le contre-jour du hero et de « BIEN PLUS QU'UNE
-          NUIT. ». Rien ne la remplace — la page descend du noir au noir. */}
       <section
         id="carte"
         className="relative overflow-hidden border-y border-ivoire/15 bg-noir-profond pb-16 pt-28 md:pb-24 md:pt-44"
@@ -482,15 +383,14 @@ export default function NubiNightPage() {
                       index % 3 === 1 ? "md:-translate-y-10" : ""
                     }`}
                   >
-                    {/* ORDRE DU 2026-10-30 — « retire les liens sur les plats
-                        (en gros plus de lien pour chaque plat) mais tu
-                        conserve les sections de menus ». La carte de la boîte
-                        ne s'ouvre plus : le plat se lit, il ne se clique pas. */}
+
                     <div className="relative aspect-[0.9] overflow-hidden">
-                      <img
+                      <Photo
                         src={menuImage(item.image, index)}
                         alt={item.name}
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        fill
+                        sizes="(min-width: 1024px) 50vw, 100vw"
                       />
 
                       <div className="absolute inset-0 bg-gradient-to-t from-noir/55 via-transparent to-transparent" />
@@ -527,33 +427,13 @@ export default function NubiNightPage() {
       </section>
 
       <section className="relative min-h-[80vh] overflow-hidden">
-        {/* LA PISTE SE LIT ICI (loi du 2026-10-21 : « entre lire dans la
-            section et lire sur insta, je préfère dans la section »).
 
-            Le bouton central n'était qu'un ornement : un `motion.div` sans
-            `onClick`, posé sur une photographie — une promesse de lecture qui
-            ne lisait rien. Il devient une commande : la photographie rend son
-            cadre au clip, les écritures du bas se retirent pour que les
-            contrôles natifs aient leur place, et un bouton de fermeture rend
-            la main. Rien n'ouvre d'onglet, rien n'appelle Instagram.
-
-            Le clip est monté depuis les photos de nuit du lieu (voir
-            `src/lib/nubi/media.ts`) ; le jour où le reel est téléchargé, il
-            se pose par-dessus le même chemin et cette page ne bouge plus.
-            Ce jour est venu le 2026-10-28 : le fichier de `NUBI_VIDEO_CLUB`
-            est le reel « Des moments qui comptent » en entier, et il porte sa
-            bande son — la première fois que cette section tient la loi du 21-10
-            jusqu'au bout, puisque le clip d'ambiance n'avait qu'une piste
-            vidéo. Aucun `muted` n'est ajouté ici : la lecture est déclenchée
-            par le clic, donc le geste autorise le son. */}
-        <img
+        <Photo
           src={NUBI_IMAGES.nuitCouplesFaceFacade}
-          alt=""
-          className={`
-            absolute inset-0 h-full w-full object-cover object-center
-            transition-opacity duration-700
-            ${pisteEnLecture ? "opacity-0" : "opacity-100"}
-          `}
+          alt="Des couples face à la façade illuminée du NUBI"
+          className={` absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${pisteEnLecture ? "opacity-0" : "opacity-100"} `}
+          fill
+          sizes="(min-width: 1024px) 50vw, 100vw"
         />
 
         {pisteEnLecture && NUBI_VIDEO_CLUB ? (
@@ -568,16 +448,6 @@ export default function NubiNightPage() {
           />
         ) : null}
 
-        {/* Le voile plat `bg-noir/45` est retiré : la soirée néon se voit.
-            Seule la bande du bas reste pleine, pour les libellés.
-
-            La nappe `from-vert/60 via-transparent to-or/40` posée en
-            `mix-blend-screen` sur tout le cadre saute à son tour : mesurée sur
-            la photo elle portait la chroma à 1,11 fois celle de l'image — une
-            couleur ajoutée, pas reprise — et voilait 90 % du cadre. Un screen
-            n'enlève pas de lumière, il en repose une qui n'est pas dans la
-            scène. Le vert et l'or restent là où ils sont nommés : le bouton,
-            les libellés. */}
         <div
           className={`
             absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t
@@ -680,12 +550,14 @@ export default function NubiNightPage() {
               : galleryCells.map((cellClasses, index) => (
                   <div
                     key={photo(index)}
-                    className={`overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or ${cellClasses}`}
+                    className={`relative overflow-hidden border border-ivoire/10 transition-colors duration-500 hover:border-or ${cellClasses}`}
                   >
-                    <img
+                    <Photo
                       src={photo(index)}
                       alt={`La boîte du NUBI en soirée, image ${index + 1} sur ${galleryCells.length}`}
                       className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                      fill
+                      sizes="(min-width: 1024px) 50vw, 100vw"
                     />
                   </div>
                 ))}
@@ -718,8 +590,6 @@ export default function NubiNightPage() {
                 NUBI.
               </p>
 
-              {/* La page garde sa porte de nuit — l'agenda des soirées.
-                  La réservation est déjà dans le header et dans le pied. */}
               <Link
                 href="/blog"
                 className="nubi-bouton group inline-flex items-center gap-4 px-8 py-5 text-[10px] font-medium uppercase tracking-[0.25em]"
@@ -735,13 +605,6 @@ export default function NubiNightPage() {
             </div>
           </div>
 
-          {/* LE PROCHAIN SOIR — brief du 2026-10-27 : « Mets en avant le
-              prochain événement ». ORDRE DU 2026-10-30 : il ne forme plus une
-              section à part sous celle-ci, il devient LA CARTE de « 03 /
-              Réservez votre nuit » (`enCarte`). La donnée est la même que
-              l'agenda — `/api/news?space=BOITE`, triée à la source — et le
-              filtre « à venir d'abord » reste dans le composant : les soirées
-              passées ne volent pas leur place. */}
           <RendezVousDuLieu space="BOITE" limit={1} enCarte />
         </div>
       </section>
@@ -754,17 +617,14 @@ export default function NubiNightPage() {
 
         <div className="nubi-shell relative z-10">
           <div className="grid gap-12 md:grid-cols-2 md:items-center">
-            {/* ORDRE DU 2026-11-11 — « remplace ça par une photo plutôt :
-                ON SE VOIT CHEZ NOUS. / les horaires ». Le titre et la table
-                des horaires quittent la colonne de gauche ; la façade
-                illuminée prend leur place, et l'étiquette « Trouver NUBI »
-                descend sur la photo, en légende. Les horaires ne sont pas
-                perdus : ils restent au pied de page et à l'accueil. */}
+
             <div className="relative aspect-[4/3] overflow-hidden border border-ivoire/10 md:aspect-auto md:h-[440px]">
-              <img
+              <Photo
                 src={NUBI_IMAGES.nuitFacadeDanseurs}
                 alt="Des invités dansent devant la façade illuminée du NUBI"
                 className="absolute inset-0 h-full w-full object-cover object-[50%_70%]"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
               />
 
               <div
@@ -802,16 +662,11 @@ export default function NubiNightPage() {
                 <ArrowUpRight size={18} />
               </a>
 
-              
             </div>
           </div>
         </div>
       </section>
 
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La bande de sortie « La nuit commence ici » est
-          retirée : la piste ferme sur sa porte à elle — la salle entière, déjà
-          dans le bandeau du haut (« Privatisation ») et dans le pied. */}
     </main>
   );
 }

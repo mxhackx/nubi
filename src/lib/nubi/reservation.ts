@@ -1,23 +1,8 @@
-/* Le vocabulaire de la réservation, hors de toute page.
-
-   La date, l'espace, l'heure et le nombre de couverts se choisissent sur
-   `/book`, et maintenant aussi dans la porte de réservation rapide que le
-   chrome pose en haut à droite. Ces quatre valeurs ne peuvent donc pas
-   vivre dans le fichier d'une page : le nom de l'enum côté serveur, la liste
-   des heures par espace et le plafond des dix couverts sont UNE table, lue
-   par les deux portes. Deux listes recopiées finissent par dire des heures
-   différentes — et une réservation rapide qui propose 02:00 à la terrasse
-   n'est pas rapide, elle est fausse.
-
-   Les libellés et les descriptions suivent l'ordre de visite du lieu (loi du
-   2026-10-19) : dehors d'abord, puis la salle, puis la nuit. */
-
+import { SEMAINE } from "@/lib/nubi/brand";
 import type { SpaceType as ReservationSpace } from "@/lib/nubi/api";
 
-/** L'identifiant d'un espace tel que le front le nomme. */
 export type SpaceType = "terrasse" | "gastro" | "boite";
 
-/* L'API enregistre l'espace avec les valeurs de l'enum côté serveur. */
 export const SPACE_API_VALUES: Record<SpaceType, ReservationSpace> = {
   terrasse: "TERRASSE",
   gastro: "RESTAURANT",
@@ -29,15 +14,6 @@ export interface Espace {
   label: string;
   description: string;
 
-  /* L'espace prend-il des réservations aujourd'hui ?
-
-     LOI DU 2026-10-29 — « ça ne devrait pas être possible de réserver ou
-     privatiser sur le restaurant gastro ». La table gastronomique prépare
-     son ouverture (`/restaurant` le dit, et le site le dit depuis le
-     2026-10-27) : elle reste dans cette table — son nom, son icône, ses
-     heures — mais fermée, elle sort des deux portes de réservation, et le
-     serveur la refuse. Le jour où elle sert, on repasse ce drapeau à `true`
-     et rien d'autre ne bouge. */
   ouvert: boolean;
 }
 
@@ -62,57 +38,67 @@ export const ESPACES: Array<Espace> = [
   },
 ];
 
-/* Ce que les deux portes de réservation rendent : `/book` et la réservation
-   rapide lisent CETTE liste, jamais `ESPACES` — sinon une carte fermée
-   revient dans le parcours au premier écran qui recopie la table. */
 export const ESPACES_OUVERTS: Array<Espace> = ESPACES.filter(
   (espace) => espace.ouvert
 );
 
-/* Ce que le serveur refuse, dans les valeurs de son enum. Une route de
-   réservation ne se protège pas par l'écran qui l'appelle : `POST
-   /api/reservations` et le contrôle de disponibilité lisent cette liste, et
-   une URL forgée sur un espace fermé tombe comme les autres. */
 export const ESPACES_FERMES_API = ESPACES.filter(
   (espace) => !espace.ouvert
 ).map((espace) => SPACE_API_VALUES[espace.id]);
 
-/* Les heures ouvertes par espace. C'est la seule source des deux : `/book`
-   et la réservation rapide rendent la même rangée, au créneau près. Les
-   heures de la table gastronomique restent écrites pour le jour de son
-   ouverture : c'est `ouvert` qui la retire, pas cette table. */
-export const TIME_SLOTS: Record<SpaceType, string[]> = {
-  terrasse: [
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
-  ],
-  gastro: [
-    "19:00",
-    "19:30",
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
-  ],
-  boite: [
-    "20:00",
-    "20:30",
-    "21:00",
-    "21:30",
-    "22:00",
-    "22:30",
-    "23:00",
-    "23:30",
-    "00:00",
-    "00:30",
-    "01:00",
-  ],
+const enMinutes = (heure: string) => {
+  const [h, m] = heure.split(":").map(Number);
+
+  return h * 60 + m;
 };
 
-/* La réservation en ligne s'arrête à dix couverts. Au-delà, la table ne se
-   prend pas sur le site : elle se négocie avec l'équipe. C'est la
-   privatisation — aucune ligne en base, aucun acompte en ligne. */
+const enHeure = (minutes: number) =>
+  `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+const REGLAGE_DES_CRENEAUX: Record<SpaceType, { debutMini: number; marge: number }> = {
+  terrasse: { debutMini: 0, marge: 120 },
+  gastro: { debutMini: 0, marge: 120 },
+  boite: { debutMini: 20 * 60, marge: 60 },
+};
+
+export function creneauxPour(espace: SpaceType, date?: string): string[] {
+  const jour = date ? new Date(`${date}T12:00`).getDay() : 2;
+  const horaire = SEMAINE[jour] ?? SEMAINE[2];
+
+  if (!horaire) return [];
+
+  const ouverture = enMinutes(horaire.ouvre);
+  let fermeture = enMinutes(horaire.ferme);
+
+  if (fermeture <= ouverture) fermeture += 24 * 60;
+
+  const { debutMini, marge } = REGLAGE_DES_CRENEAUX[espace];
+  const premier = Math.max(ouverture, debutMini);
+  const derniere = fermeture - marge;
+  const creneaux: string[] = [];
+
+  for (let courant = premier; courant <= derniere; courant += 30) {
+    creneaux.push(enHeure(courant));
+  }
+
+  return creneaux;
+}
+
+export function grouperCreneaux(creneaux: string[]): { titre: string; heures: string[] }[] {
+  const moments = [
+    { titre: "Début de soirée", heures: [] as string[] },
+    { titre: "Soirée", heures: [] as string[] },
+    { titre: "Nuit", heures: [] as string[] },
+  ];
+
+  for (const creneau of creneaux) {
+    const minutes = enMinutes(creneau);
+    const rang = minutes < 6 * 60 || minutes >= 23 * 60 ? 2 : minutes < 20 * 60 ? 0 : 1;
+
+    moments[rang].heures.push(creneau);
+  }
+
+  return moments.filter((moment) => moment.heures.length > 0);
+}
+
 export const MAX_ONLINE_GUESTS = 10;

@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// ============================================================
-// MEDIA REFERENCE
-//
-// Les champs image des ressources NUBI sont des relations vers
-// Media (imageId / coverImageId / mediaId), plus des chaines.
-// ============================================================
+// Media reference
 
 export const mediaProjection = {
   select: {
@@ -18,17 +13,13 @@ export const mediaProjection = {
   },
 } as const;
 
-export class MediaNotFoundError extends Error {
+class MediaNotFoundError extends Error {
   constructor(mediaId: string) {
     super(`Le média ${mediaId} est introuvable`);
     this.name = "MediaNotFoundError";
   }
 }
 
-/**
- * Résout un id de Media fourni par le client.
- * Absent, null ou vide renvoie null — ce qui permet aussi de délier l'image en PATCH.
- */
 export async function resolveMediaId(
   value: unknown,
 ): Promise<string | null> {
@@ -48,10 +39,6 @@ export async function resolveMediaId(
   return media.id;
 }
 
-/**
- * A appeler en tete de bloc catch : renvoie une 400 pour mediaId inconnu,
- * null pour laisser la suite gerer l'erreur.
- */
 export function handleMediaError(error: unknown) {
   if (error instanceof MediaNotFoundError) {
     return NextResponse.json(

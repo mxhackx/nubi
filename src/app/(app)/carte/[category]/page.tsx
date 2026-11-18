@@ -14,9 +14,6 @@ export function generateMetadata({
   return params.then(({ category }) => {
     const section = findSection(category);
 
-    /* Le moule commun ajoute le canonical et la carte de partage, que cette
-       page ne rendait pas : un lien partagé depuis la carte ne montrait ni
-       image ni adresse. */
     return documentMeta({
       title: section ? section.title : "La carte",
       description: section?.intro,

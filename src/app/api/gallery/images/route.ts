@@ -7,8 +7,6 @@ import {
 } from "@/lib/media/reference";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
-// GET /api/gallery/images
-// GET /api/gallery/images?albumId=xxx
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -22,14 +20,11 @@ export async function GET(request: Request) {
         }),
         isActive: true,
       },
-
       orderBy: {
         position: "asc",
       },
-
       include: {
         media: mediaProjection,
-
         album: {
           include: {
             space: true,
@@ -139,10 +134,8 @@ export async function POST(request: Request) {
           isActive,
           albumId,
         },
-
         include: {
           media: mediaProjection,
-
           album: {
             include: {
               space: true,

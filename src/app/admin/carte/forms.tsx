@@ -1,29 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                     CONSOLE — FICHES DE LA CARTE                           */
-/* -------------------------------------------------------------------------- */
-/*
- * Deux fiches, posées à droite de l'écran : la section qui range, le plat qui
- * se commande. Elles ne parlent qu'aux deux routes correspondantes —
- * `POST|PATCH /api/menu/sections[/:id]` et `POST|PATCH /api/menu/items[/:id]`.
- *
- * Ce que le serveur décide et que la fiche ne redemande pas :
- *
- *   - Le slug est fabriqué depuis le titre (ou le nom) et rendu unique par
- *     section. Il n'y a donc pas de case « slug » ici, seulement un rappel de
- *     l'adresse actuelle.
- *   - Un texte vide s'écrit `null` en base : « vide » et « absent » ont la
- *     même valeur pour la route, la fiche envoie donc la saisie brute.
- *   - Les ingrédients se renvoient en tableau : la route accepte une chaîne
- *     découpée, mais seul le tableau est compté (40 au plus) — la fiche
- *     découpe elle-même et refuse avant l'appel.
- *   - `price` peut rester nul : c'est le « prix sur demande » de la carte.
- *
- * Une fiche ne se ferme que sur un écrit accepté par la route. Un refus
- * (section introuvable, média déjà posé ailleurs, texte trop long) reste
- * ouvert sous les yeux, avec le message du serveur.
- */
 
 import { useState } from "react";
 
@@ -45,14 +22,11 @@ import {
 } from "../ui";
 import { UploadControl, mediaOf, type MediaValue } from "../upload";
 
-/* Les plafonds sont ceux de `parseOptionalText` et `parseIngredients` : les
-   écrire ici evite un aller-retour pour trente caractères de trop. */
 const NOTE_CEILING = 500;
 const FAMILY_CEILING = 120;
 const TEXT_CEILING = 2000;
 const INGREDIENT_CEILING = 40;
 
-/* Un entier positif ou nul, ou `undefined` pour dire « la saisie est mauvaise ». */
 function wholeNumber(value: string) {
   const parsed = Number(value.trim());
 
@@ -61,7 +35,6 @@ function wholeNumber(value: string) {
     : undefined;
 }
 
-/* La découpe du serveur, répétée à l'identique : `\n`, virgule ou point-virgule. */
 function ingredientsOf(value: string) {
   return value
     .split(/[\n,;]/)
@@ -69,9 +42,7 @@ function ingredientsOf(value: string) {
     .filter(Boolean);
 }
 
-/* ============================================================
-   FICHE D'UNE SECTION
-   ============================================================ */
+/* Fiche d'une section */
 
 type SectionFormState = {
   title: string;
@@ -172,8 +143,6 @@ export function SectionForm({
         position,
         spaceId: form.spaceId,
         isActive: form.isActive,
-        /* Un média ne se pose qu'une fois : `null` détache l'image, et la
-           remettre passe par un nouvel envoi. */
         mediaId: form.media?.id ?? null,
       },
       section
@@ -299,9 +268,7 @@ export function SectionForm({
   );
 }
 
-/* ============================================================
-   FICHE D'UN PLAT
-   ============================================================ */
+/* Fiche d'un plat */
 
 type ItemFormState = {
   name: string;
@@ -436,7 +403,6 @@ export function ItemForm({
         name: form.name.trim(),
         description: form.description.trim(),
         sectionId: form.sectionId,
-        /* `null` se lit « prix sur demande » sur la carte du site. */
         price: price ?? null,
         currency: form.currency.trim().toUpperCase() || "XOF",
         family: form.family.trim(),

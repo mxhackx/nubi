@@ -3,19 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Cta, Display, Eyebrow, SectionHeading } from "./nubi-ui";
 
-/* =========================================================
-   LES BLOCS DE PAGE — la grammaire de `/blog`, écrite une fois
-
-   Les pages de référence (la boîte, le restaurant, la réservation, les
-   événements) ne sont pas touchées. Ce fichier reprend, classe pour
-   classe, ce que `/blog` pose sur sa dalle blanche — la bande, son
-   en-tête numéroté et son compteur, la carte bordée, la carte « à la
-   une » en deux pans, le petit bouton plein et la porte centrée — pour
-   que les autres pages de jour se lisent comme elle.
-========================================================= */
-
-/* --- La bande : une section de la dalle, son en-tête et son compteur --- */
-
+import { Photo } from "@/components/photo";
 export function Bande({
   id,
   eyebrow,
@@ -31,7 +19,7 @@ export function Bande({
   accent?: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
-  /* La porte centrée qui ferme la bande, comme « Voir plus d'événements ». */
+
   porte?: { href: string; label: string; newTab?: boolean };
 }) {
   return (
@@ -77,7 +65,6 @@ export function Fiche({
   );
 }
 
-/* L'étiquette de la carte : petites capitales, métal. */
 export function Etiquette({ children }: { children: ReactNode }) {
   return (
     <span className="text-[13px] uppercase tracking-[0.2em] text-or">
@@ -87,15 +74,13 @@ export function Etiquette({ children }: { children: ReactNode }) {
 }
 
 /* Le pied de la carte : un filet, puis une rangée. */
-export function PiedDeFiche({ children }: { children: ReactNode }) {
+function PiedDeFiche({ children }: { children: ReactNode }) {
   return (
     <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5">
       {children}
     </div>
   );
 }
-
-/* --- La carte « à la une » : l'image d'un côté, l'écriture de l'autre --- */
 
 export function Vedette({
   image,
@@ -110,7 +95,7 @@ export function Vedette({
 }: {
   image?: string;
   alt?: string;
-  /* À la place de l'image : une carte, un formulaire… */
+
   media?: ReactNode;
   eyebrow: string;
   coin?: ReactNode;
@@ -132,11 +117,12 @@ export function Vedette({
       >
         {media ??
           (image && (
-            <img
+            <Photo
               src={image}
-              alt={alt ?? ""}
-              loading="lazy"
+              alt={alt ?? (typeof title ==="string" ? title : eyebrow)}
               className="absolute inset-0 h-full w-full object-cover"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
           ))}
       </div>
@@ -158,28 +144,6 @@ export function Vedette({
         {pied && <div className="mt-6">{<PiedDeFiche>{pied}</PiedDeFiche>}</div>}
       </div>
     </article>
-  );
-}
-
-/* --- Le petit bouton plein, celui de « S'inscrire » --- */
-
-export function PetitBouton({
-  href,
-  children,
-  newTab = false,
-}: {
-  href: string;
-  children: ReactNode;
-  newTab?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="nubi-bouton inline-flex items-center gap-2 px-5 py-3 text-[13px] uppercase tracking-[0.2em]"
-    >
-      <span>{children}</span>
-    </Link>
   );
 }
 

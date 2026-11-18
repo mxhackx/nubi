@@ -1,30 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                     CONSOLE — ÉCRAN ACTUALITÉS                             */
-/* -------------------------------------------------------------------------- */
-/*
- * Les articles du blog et les rendez-vous de l'agenda : une seule table,
- * `News` dans la base, `/blog` et `/events/<slug>` sur le site.
- *
- * Quatre lois de la route gouvernent l'écran, et elles sont écrites sur la
- * page plutôt que laissées deviner :
- *
- *   - Une actualité s'adresse par son slug. `PATCH /api/news/<slug>` est la
- *     seule porte d'écriture ; `/api/news/<id>` de l'objet n'existe pas et
- *     répondrait 404. Le geste d'état écrit donc le slug, pas l'identifiant.
- *   - `publishedAt` n'est pas une case : elle se pose à la première
- *     publication et repart à `null` quand l'article la quitte. La fiche ne
- *     l'affiche qu'en lecture.
- *   - Un article n'est lisible sur le site que s'il est `PUBLISHED`. La vue
- *     « Tout écrire » de cette console montre les brouillons — le tableau de
- *     bord en compte, ici on les écrit.
- *   - `DELETE /api/news/<slug>` existe, mais la console ne l'appelle pas : un
- *     article se met en brouillon ou s'archive, il ne se supprime pas.
- *
- * La recherche est locale : la route ne sait ni chercher ni paginer, et une
- * recherche posée sur les lignes déjà lues ne relance aucune lecture.
- */
 
 import { CalendarDays, Plus, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -71,9 +47,6 @@ const VIEWS = [
 
 type ViewKey = (typeof VIEWS)[number]["key"];
 
-/* Le mot que la console écrit après un geste d'état. `publishedAt` change
-   avec lui, et c'est le serveur qui le dit — le rapport ne promet donc que
-   ce que la route fait vraiment. */
 const STATUS_REPORT: Record<NewsStatus, string> = {
   PUBLISHED: "Article publié",
   DRAFT: "Article remis en brouillon",
@@ -84,10 +57,6 @@ export function NewsScreen() {
   const [view, setView] = useState<ViewKey>("ALL");
   const [term, setTerm] = useState("");
 
-  /* La fiche garde l'article sur lequel elle travaille, et se recolle à la
-     liste relue dès que la ligne y est encore : publier depuis la fiche peut
-     la faire sortir de la vue courante (un brouillon publié quitte la vue
-     « Brouillons »), et la fiche ne doit pas fermer pour si peu. */
   const [editing, setEditing] = useState<ConsoleNews | null>(null);
 
   const [isWriting, setIsWriting] = useState(false);
@@ -134,11 +103,6 @@ export function NewsScreen() {
     setEditing(article);
   }
 
-  /* Une écriture, création ou modification, se termine de la même façon : la
-     liste se relit — l'ordre est rendu par le serveur (`publishedAt` ou
-     `createdAt` selon la vue), et un slug changé n'est plus la même ligne —
-     pendant que le refus, lui, reste dans la fiche, posée par-dessus le
-     bandeau de la liste. */
   async function save(
     body: Record<string, unknown>,
     slug: string | null,

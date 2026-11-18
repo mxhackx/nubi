@@ -4,48 +4,11 @@ import { motion } from "motion/react";
 
 import type { MenuItem } from "@/lib/nubi/menu";
 
-/* =========================================================
-   LES CARTES DE LA CARTE — un seul dessin pour deux pages.
-
-   ORDRE DU 2026-10-30 — « aligne les plats et cocktails de la carte sur
-   la page "Les terrasses" et la page "La carte" ». Le gabarit était écrit
-   deux fois : quatre cartes sur `/carte`, trois sur `/terrasse`, avec deux
-   pas de décalage différents (`lg` d'un côté, `md` de l'autre). Il vit
-   désormais ici, une fois. Les deux pages rendent la même grille, le même
-   cadre bordé, la même pastille, le même titre posé sur la photographie
-   et le même pied de carte.
-
-   ORDRE DU 2026-10-30 (suite) — « certains sont un peu plus haut d'autres
-   un peu plus bas. Je veux qu'ils soient tous sur la même ligne tout
-   simplement ». Le décalage en quinconce est retiré : les quatre cartes
-   d'une bande partagent la même ligne de départ. Seul le survol les
-   décolle encore, et il les redépose au même endroit.
-
-   La palette reste une donnée de page : `/carte` garde le noir, le bleu de
-   piste et l'argent ; la terrasse garde son or et sa mer. C'est la seule
-   différence autorisée, parce qu'elle dit le lieu, pas le gabarit.
-========================================================= */
-
-export type PastilleDeCarte = { bg: string; fg: string };
-
-const PALETTE_DE_LA_MAISON: readonly PastilleDeCarte[] = [
-  { bg: "#6b3f27", fg: "#ffffff" },
-  { bg: "#4e302b", fg: "#ffffff" },
-  { bg: "#d9c2ad", fg: "#2b1a12" },
-];
-
-export function CarteCards({
-  items,
-  palette = PALETTE_DE_LA_MAISON,
-}: {
-  items: MenuItem[];
-  palette?: readonly PastilleDeCarte[];
-}) {
+import { Photo } from "@/components/photo";
+export function CarteCards({ items }: { items: MenuItem[] }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item, index) => {
-        const pastille = palette[index % palette.length];
-
         return (
           <motion.article
             key={`${item.sectionSlug}-${item.slug}`}
@@ -59,23 +22,16 @@ export function CarteCards({
             }}
             className="group relative overflow-hidden border border-encre/10 transition-all duration-500 hover:border-encre hover:shadow-[0_22px_46px_-28px_rgba(10,10,11,0.45)]"
           >
-            {/* La carte n'est plus une porte : ordre du 2026-10-30, « retire
-                les liens sur les plats ». Le plat se lit, il ne s'ouvre pas. */}
+
             <div className="relative aspect-[0.9] overflow-hidden">
-              <img
+              <Photo
                 src={item.image}
                 alt={item.name}
-                loading="lazy"
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
               />
 
-              {/* La nappe ne couvre que le bas du cadre : elle tient le titre
-                  et laisse le plat à sa valeur vraie sur les deux tiers
-                  hauts. L'écriture reste blanche — elle est posée sur la
-                  photographie, pas sur la page. */}
-              {/* 2026-11-13 — « la petite description aussi sur l'image » : le
-                  nom et sa description sont posés ensemble sur le bas de la
-                  photo, avec une ombre d'écriture plutôt qu'un voile. */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/45 via-transparent to-transparent p-5 pt-16">
                 <h3 className="font-revolve text-3xl leading-none tracking-[-0.02em] text-blanc md:text-4xl">
                   {item.name}

@@ -12,9 +12,6 @@ const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
 type Status = (typeof STATUSES)[number];
 
-/* La même borne que `POST /api/news` : une rubrique est un surtitre. La
-   fiche de détail et le filtre de `/blog` la rendent telle qu'elle est
-   écrite, donc la route qui la change doit la borner comme l'autre. */
 const CATEGORY_CEILING = 60;
 
 function parseDate(value: unknown): Date | null {
@@ -43,10 +40,6 @@ function isStatus(value: unknown): value is Status {
   );
 }
 
-// ============================================================
-// GET /api/news/[slug]
-// ============================================================
-
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ slug: string }> }
@@ -73,10 +66,6 @@ export async function GET(
       );
     }
 
-    /* LA JAUGE SE LIT ICI, PAS DANS LE NAVIGATEUR (ordre du 2026-10-30) : le
-       total des convives déjà inscrits est une somme de colonnes, et la fiche
-       événement n'a pas à additionner les messages qu'elle ne reçoit pas.
-       `null` = pas de jauge posée ; la fiche n'affiche alors aucun compteur. */
     const somme = await prisma.contact.aggregate({
       _sum: { guests: true },
       where: { newsId: news.id },
@@ -105,10 +94,6 @@ export async function GET(
     );
   }
 }
-
-// ============================================================
-// PATCH /api/news/[slug]
-// ============================================================
 
 export async function PATCH(
   req: Request,
@@ -139,9 +124,7 @@ export async function PATCH(
       registrationCapacity,
     } = body;
 
-    // --------------------------------------------------------
-    // EXISTENCE
-    // --------------------------------------------------------
+    // Existence
 
     const existingNews = await prisma.news.findUnique({
       where: {
@@ -158,9 +141,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // TITLE
-    // --------------------------------------------------------
+    // Title
 
     if (
       title !== undefined &&
@@ -177,9 +158,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // CONTENT
-    // --------------------------------------------------------
+    // Content
 
     if (
       content !== undefined &&
@@ -196,9 +175,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // CATEGORY / FEATURED
-    // --------------------------------------------------------
+    // Category / featured
 
     if (
       category !== undefined &&
@@ -242,10 +219,6 @@ export async function PATCH(
       );
     }
 
-    /* La jauge, quand la fiche la touche : `null` ou "" la retire, un entier
-       de `lireCapacite` la pose. Absente du corps (`undefined`), elle reste
-       telle quelle — une correction de titre n'efface pas le nombre de places
-       d'une soirée. La lecture est partagée avec `POST /api/news`. */
     const capacite = lireCapacite(registrationCapacity);
 
     if (!capacite.ok) {
@@ -257,9 +230,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (
       status !== undefined &&
@@ -273,9 +244,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // DATES
-    // --------------------------------------------------------
+    // Dates
 
     const startAt =
       eventStartAt !== undefined
@@ -339,9 +308,7 @@ export async function PATCH(
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (
       spaceId !== undefined &&
@@ -373,9 +340,7 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // SLUG
-    // --------------------------------------------------------
+    // Slug
 
     let finalSlug: string | undefined;
 
@@ -422,9 +387,7 @@ export async function PATCH(
       }
     }
 
-    // --------------------------------------------------------
-    // PUBLICATION
-    // --------------------------------------------------------
+    // Publication
 
     const nextStatus =
       status !== undefined
@@ -450,31 +413,22 @@ export async function PATCH(
       publishedAt = null;
     }
 
-    // Si l'article reste publié, on conserve
-    // sa date de publication existante.
-
-    // --------------------------------------------------------
-    // UPDATE
-    // --------------------------------------------------------
+    // Update
 
     const news = await prisma.news.update({
       where: {
         slug,
       },
-
       data: {
         ...(title !== undefined && {
           title: title.trim(),
         }),
-
         ...(content !== undefined && {
           content: content.trim(),
         }),
-
         ...(mediaId !== undefined && {
           imageId: await resolveMediaId(mediaId),
         }),
-
         ...(excerpt !== undefined && {
           excerpt:
             typeof excerpt === "string" &&
@@ -482,21 +436,15 @@ export async function PATCH(
               ? excerpt.trim()
               : null,
         }),
-
-        /* `category: null` retire la rubrique — le site retombe alors sur un
-           surtitre vide, ce que la fiche sait afficher. */
         ...(category !== undefined && {
           category: nextCategory,
         }),
-
         ...(featured !== undefined && {
           featured,
         }),
-
         ...(registrationCapacity !== undefined && {
           registrationCapacity: capacite.valeur,
         }),
-
         ...(eventStartAt !== undefined && {
           eventStartAt:
             eventStartAt === null ||
@@ -504,7 +452,6 @@ export async function PATCH(
               ? null
               : startAt,
         }),
-
         ...(eventEndAt !== undefined && {
           eventEndAt:
             eventEndAt === null ||
@@ -512,24 +459,19 @@ export async function PATCH(
               ? null
               : endAt,
         }),
-
         ...(status !== undefined && {
           status,
         }),
-
         ...(publishedAt !== undefined && {
           publishedAt,
         }),
-
         ...(finalSlug !== undefined && {
           slug: finalSlug,
         }),
-
         ...(spaceId !== undefined && {
           spaceId: spaceId || null,
         }),
       },
-
       include: {
         space: true,
         image: mediaProjection,
@@ -560,10 +502,6 @@ export async function PATCH(
     );
   }
 }
-
-// ============================================================
-// DELETE /api/news/[slug]
-// ============================================================
 
 export async function DELETE(
   _req: Request,

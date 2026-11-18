@@ -1,15 +1,6 @@
 import { NextResponse } from "next/server";
 
-/* --------------------------------------------------------------------------
-   LIMITATION DE DÉBIT
-
-   Fenêtre glissante simple, en mémoire : elle casse le script qui tape
-   sur /api/contact ou qui teste mille mots de passe d'affilée sur une
-   instance. Elle n'est pas distribuée — sur un déploiement multi-instances,
-   chaque instance a son compteur. C'est pour ça que le verrouillage des
-   comptes repose lui sur la base de données (login-lock.ts), qui est
-   partagée.
--------------------------------------------------------------------------- */
+/* Limitation de débit */
 
 type Window = {
   count: number;
@@ -60,8 +51,6 @@ export function rateLimit(
   return { ok: true as const, retryAfter: 0 };
 }
 
-/* L'IP du visiteur telle que la proxy-frontale la transmet. Sans en-tête,
-   on retombe sur une clé commune : plus strict, mais jamais ouvert. */
 export function clientIp(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for");
 

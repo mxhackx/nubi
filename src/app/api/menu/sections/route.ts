@@ -74,20 +74,16 @@ export async function GET(request: Request) {
             spaceId,
           }
         : undefined,
-
       orderBy: {
         position: "asc",
       },
-
       include: {
         space: true,
         image: mediaProjection,
-
         items: {
           orderBy: {
             position: "asc",
           },
-
           include: {
             image: mediaProjection,
           },
@@ -138,9 +134,7 @@ export async function POST(request: Request) {
       spaceId,
     } = body;
 
-    // --------------------------------------------------------
-    // VALIDATION
-    // --------------------------------------------------------
+    // Validation
 
     if (
       typeof title !== "string" ||
@@ -166,9 +160,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     const space = await prisma.space.findUnique({
       where: {
@@ -185,9 +177,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // POSITION
-    // --------------------------------------------------------
+    // Position
 
     let finalPosition = 0;
 
@@ -207,9 +197,7 @@ export async function POST(request: Request) {
       finalPosition = parsedPosition;
     }
 
-    // --------------------------------------------------------
-    // ACTIVE
-    // --------------------------------------------------------
+    // Active
 
     if (
       isActive !== undefined &&
@@ -223,62 +211,48 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // SLUG
-    // --------------------------------------------------------
+    // Slug
 
     const slug = await generateUniqueSlug(
       title,
       spaceId
     );
 
-    // --------------------------------------------------------
-    // CREATE
-    // --------------------------------------------------------
+    // Create
 
     const section = await prisma.menuSection.create({
       data: {
         title: title.trim(),
         slug,
-
         subtitle:
           typeof subtitle === "string" &&
           subtitle.trim()
             ? subtitle.trim()
             : null,
-
         number:
           typeof number === "string" &&
           number.trim()
             ? number.trim()
             : null,
-
         intro:
           typeof intro === "string" && intro.trim()
             ? intro.trim()
             : null,
-
         imageId: await resolveMediaId(mediaId),
-
         position: finalPosition,
-
         isActive:
           isActive !== undefined
             ? isActive
             : true,
-
         spaceId,
       },
-
       include: {
         space: true,
         image: mediaProjection,
-
         items: {
           orderBy: {
             position: "asc",
           },
-
           include: {
             image: mediaProjection,
           },

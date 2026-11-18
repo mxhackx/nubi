@@ -11,13 +11,6 @@ const RESERVATION_SPACES = [
 type ReservationSpace =
   (typeof RESERVATION_SPACES)[number];
 
-// GET /api/reservations/availability
-//
-// Exemple :
-// /api/reservations/availability?date=2026-09-25&space=RESTAURANT
-//
-// Ou :
-// /api/reservations/availability?date=2026-09-25&space=RESTAURANT&time=20:00
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -59,10 +52,6 @@ export async function GET(request: Request) {
       );
     }
 
-    /* Un espace fermé n'a pas d'heures à rendre : la table gastronomique
-       n'ouvre pas encore (loi du 2026-10-29). Même liste que le POST — la
-       disponibilité d'un espace qu'on ne peut pas réserver est un mensonge
-       de plus, pas une information. */
     if (ESPACES_FERMES_API.includes(space as ReservationSpace)) {
       return NextResponse.json(
         {
@@ -102,43 +91,27 @@ export async function GET(request: Request) {
             gte: start,
             lte: end,
           },
-
           space:
             space as ReservationSpace,
-
           status: {
             in: [
               "PENDING",
               "CONFIRMED",
             ],
           },
-
           ...(timeParam && {
             time: timeParam,
           }),
         },
-
         orderBy: {
           time: "asc",
         },
-
-        /* LOI DU 2026-10-18 : cette route répond une occupation, pas un
-           client. Elle était publique et renvoyait `id`, `reference`,
-           `guests`, `time` et `status` de toutes les réservations du jour —
-           une liste nominative implicite de la clientèle, livrée à quiconque
-           devinait l'URL. Il ne reste que l'heure et le nombre de couverts
-           agrégés par créneau : assez pour dire « 20:30 est pris », pas
-           assez pour appeler qui que ce soit.
-
-           La donnée complète reste accessible côté back-office par
-           `GET /api/reservations`, qui est gardé par une session admin. */
         select: {
           time: true,
           guests: true,
         },
       });
 
-    // Les lignes sont triées par heure : le regroupement suit ce ordre.
     const creneaux = new Map<
       string,
       { time: string; reservations: number; couverts: number }

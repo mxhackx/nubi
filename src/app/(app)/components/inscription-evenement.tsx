@@ -7,20 +7,8 @@ import "react-international-phone/style.css";
 import { registerForEvent } from "@/lib/nubi/api";
 import { placesRestantes } from "@/lib/nubi/inscriptions";
 
-/* =========================================================
-   L'INSCRIPTION À UN ÉVÉNEMENT
-
-   ORDRE DU 2026-10-29 — « il faut rajouter la possibilite de s'inscrire a
-   certains evenements. » Le composant ne juge pas l'éligibilité : la fiche
-   d'un rendez-vous ne le monte que là où `surInscription` a dit oui, et
-   la route rejoue la règle de son côté (409). Un formulaire qui déciderait
-   tout seul finirait par contredire la base.
-
-   Les écritures passent par les rôles (`text-ivoire`, `text-or`,
-   `nubi-saisie`) : la bande qui le reçoit porte sa portée — table, club,
-   agenda — et le formulaire s'y accorde sans retouche. La saisie n'a pas
-   de fond : loi de la maison, un champ se cerne, il ne se peint pas.
-========================================================= */
+import { Photo } from "@/components/photo";
+/* L'inscription à un événement */
 
 const CONVIVES_MIN = 1;
 const CONVIVES_MAX = 10;
@@ -47,22 +35,12 @@ export function InscriptionEvenement({
   visuel = null,
 }: {
   slug: string;
-  /* La note libre n'a pas sa place dans une privatisation — on demande le
-     projet, pas une remarque — mais sert un dîner ou un plateau. */
+
   avecNote?: boolean;
-  /* La jauge, telle que la fiche l'a lue en base : total posé par l'équipe,
-     et personnes déjà inscrites (convives compris). Le calcul des places est
-     celui de `placesRestantes`, donc le même que la route applique. */
+
   capacite?: number | null;
   inscrits?: number;
-  /* ORDRE DU 2026-10-30 — « il est préférable de faire une unique page
-     events/inscription, et là tu mets l'événement, si possible l'image et les
-     inputs, tout ça dans le form ». Sur cette page, le rendez-vous se choisit
-     DEDANS : `soirees` ouvre le sélecteur, `soiree` + `surSoiree` le tiennent,
-     et `visuel` cadre la soirée retenue à côté des champs.
 
-     Rien de cela n'est exigé : la fiche d'un seul rendez-vous — et tout autre
-     appel — rend sa colonne pleine, sans sélecteur ni cadre, comme avant. */
   soirees?: { slug: string; titre: string; date: string }[];
   soiree?: string;
   surSoiree?: (slug: string) => void;
@@ -76,8 +54,6 @@ export function InscriptionEvenement({
 }) {
   const places = placesRestantes(capacite, inscrits);
 
-  /* Le compte de convives ne peut pas dépasser ce qu'il reste : la butée du
-     stepper est la jauge, plafonnée à dix personnes par inscription. */
   const plafond = Math.min(CONVIVES_MAX, places.restantes ?? CONVIVES_MAX);
   const depart = Math.max(CONVIVES_MIN, Math.min(2, plafond));
 
@@ -118,8 +94,6 @@ export function InscriptionEvenement({
       setGuests(depart);
       setNote("");
     } catch (erreur) {
-      /* Un 409 est une réponse, pas une panne : la soirée ne prend plus de
-         noms. On le dit tel quel plutôt que d'inviter à réessayer. */
       const message =
         erreur instanceof Error ? erreur.message : "";
 
@@ -154,14 +128,6 @@ export function InscriptionEvenement({
     );
   }
 
-  /* La jauge atteinte : la soirée ne prend plus de noms, et le formulaire ne
-     s'affiche pas pour être refusé. Une phrase centrée, pas un cadre à coche :
-     la maison ne félicite personne d'être arrivé trop tard.
-
-     Garde `!soirees` : sur la page unique, le sélecteur reste ouvert même
-     quand la soirée choisie est pleine — c'est une autre soirée qu'on vise,
-     pas un refus. Seule la fiche isolée, sans choix, peut éteindre son
-     formulaire. */
   if (places.complet && !soirees) {
     return (
       <div className="mx-auto max-w-md text-center">
@@ -177,21 +143,9 @@ export function InscriptionEvenement({
     );
   }
 
-  /* Les champs tiennent dans un seul fragment : la page unique d'inscription
-     les pose à côté du cadre de la soirée, dans le MÊME `<form>`. Sans cadre,
-     le fragment se glisse dans le formulaire seul, colonne pleine. */
   const champs = (
     <>
       {places.restantes !== null && (
-        /* LE COMPTEUR — une ligne, pas une jauge dessinée : la maison ne
-           remplit pas un cadre pour dire un nombre. Le filet qui le sépare
-           est celui de la bande, au-dessus : une seule règle, pas deux à
-           quinze pixels.
-
-           À zéro, la ligne dit « Complet » et non « 0 place restante » : c'est
-           le mot de la fiche, et il se lit d'un regard. Le formulaire reste
-           ouvert sous lui — sur la page unique, la soirée pleine n'est qu'un
-           nom dans le sélecteur — mais la porte du bas se ferme. */
         <p className="mb-8 flex items-baseline gap-3 text-[10px] uppercase tracking-[0.22em] text-ivoire/60">
           {places.complet ? (
             <span className="font-revolve text-xl leading-none text-or">
@@ -211,11 +165,6 @@ export function InscriptionEvenement({
 
       <div className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
         {soirees && soirees.length > 0 && (
-          /* LE RENDEZ-VOUS — la page unique prend des noms pour plusieurs
-             soirées : le choix entre donc dans la saisie, en première ligne et
-             sur les deux colonnes. Une seule soirée dans la liste ? Le
-             sélecteur se retire — un choix fermé à une porte n'est pas un
-             choix, c'est une étiquette, et la ligne du cadre la dit déjà. */
           <div className="sm:col-span-2">
             <label htmlFor="inscription-soiree" className={labelClasses}>
               Rendez-vous
@@ -306,9 +255,6 @@ export function InscriptionEvenement({
         <div>
           <span className={labelClasses}>Convives</span>
 
-          {/* Le nombre est un choix fermé (1 à 10) : deux boutons et un
-              compte se lisent d'un regard, là où un menu déroulant cache
-              les bornes derrière un clic. */}
           <div className="flex h-[50px] items-stretch border border-ivoire/15">
             <button
               type="button"
@@ -388,11 +334,6 @@ export function InscriptionEvenement({
     </>
   );
 
-  /* LA PAGE UNIQUE : le cadre de la soirée retenue entre dans le formulaire, à
-     côté des champs — l'écriture à gauche, la photographie à droite, comme le
-     récapitulatif de `/book`. Le dessin de la carte est celui des rangées de
-     rendez-vous : un filet, l'image, sa date, son titre, son lieu. Un visuel
-     Une seule fois : c'est ici qu'il se montre, et la page ne le redit pas. */
   if (visuel) {
     return (
       <form
@@ -403,10 +344,12 @@ export function InscriptionEvenement({
 
         <div className="border border-ivoire/15">
           <div className="relative aspect-[4/3] overflow-hidden bg-noir-profond">
-            <img
+            <Photo
               src={visuel.src}
               alt={visuel.alt}
               className="h-full w-full object-cover"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
           </div>
 

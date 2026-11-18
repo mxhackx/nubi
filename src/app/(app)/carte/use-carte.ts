@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 import { fetchMenu } from "@/lib/nubi/api";
 import { menuSections, type MenuSection } from "@/lib/nubi/menu";
 
-/* /api/menu est la référence : le fichier statique ne sert que de premier
-   rendu, le temps que la base réponde. */
 export function useCarte() {
   const [sections, setSections] = useState<MenuSection[]>(menuSections);
 

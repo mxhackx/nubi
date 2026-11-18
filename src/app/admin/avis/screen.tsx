@@ -1,25 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                    CONSOLE — ÉCRAN AVIS (MODÉRATION)                       */
-/* -------------------------------------------------------------------------- */
-/*
- * La file de modération. Un visiteur écrit un avis depuis le site, il naît
- * `PENDING` (`POST /api/reviews` n'écrit jamais autre chose), et il ne devient
- * visible qu'après un geste d'ici.
- *
- * Trois jetons, pas un de plus : `PENDING`, `PUBLISHED`, `HIDDEN`. La base
- * n'a pas de statut « rejeté » — un avis qu'on ne veut pas montrer se masque,
- * il ne se supprime pas, et son auteur gardera la trace de sa démarche.
- *
- * Deux effets de bord viennent du serveur et l'écran les montre plutôt que
- * de les simuler : `publishedAt` se pose à la première publication et repart
- * à `null` dès que l'avis quitte `PUBLISHED`. Une correction de texte sur un
- * avis publié ne touche pas cette date.
- *
- * La route ne sait ni chercher ni paginer : le filtre d'état se fait chez
- * elle (`?status=`), la recherche libre dans les lignes déjà lues.
- */
 
 import { RefreshCw, Search, Star } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -54,6 +35,7 @@ import {
   Textarea,
 } from "../ui";
 
+import { Photo } from "@/components/photo";
 const REVIEWS = CONSOLE_ROUTES.reviews;
 const SPACES = CONSOLE_ROUTES.spaces;
 
@@ -67,8 +49,6 @@ type ViewKey = (typeof VIEWS)[number]["key"];
 
 type ReviewStatus = ConsoleReview["status"];
 
-/* Le geste principal dépend de l'état courant : on ne propose jamais de
-   publier ce qui est déjà publié. */
 const GESTURES: { status: ReviewStatus; label: string; variant: "primary" | "secondary" | "ghost" }[] = [
   { status: "PUBLISHED", label: "Publier", variant: "primary" },
   { status: "HIDDEN", label: "Masquer", variant: "secondary" },
@@ -79,9 +59,7 @@ function spaceName(review: ConsoleReview) {
   return review.space?.name ?? null;
 }
 
-/* ============================================================
-   ÉCRAN
-   ============================================================ */
+/* Écran */
 
 export function AvisScreen() {
   const [view, setView] = useState<ViewKey>("PENDING");
@@ -98,8 +76,6 @@ export function AvisScreen() {
     patch,
   } = useConsoleTable<ConsoleReview>(REVIEWS, { status: view });
 
-  /* Les espaces servent à ranger un avis : la liste vient de la même
-     console que l'écran Espaces, avec les mêmes identifiants. */
   const { rows: spaces } = useConsoleTable<ConsoleSpace>(SPACES);
 
   const shown = useMemo(() => {
@@ -281,9 +257,7 @@ export function AvisScreen() {
   );
 }
 
-/* ============================================================
-   FICHE LATÉRALE
-   ============================================================ */
+/* Fiche latérale */
 
 function ReviewDrawer({
   review,
@@ -339,8 +313,6 @@ function ReviewDrawer({
       return;
     }
 
-    /* `spaceId: null` détache l'avis de l'espace ; la route accepte la
-       valeur nulle et refuse une chaîne vide. */
     const saved = await onSave({
       name: form.name.trim(),
       rating,
@@ -399,11 +371,13 @@ function ReviewDrawer({
           )}
 
           {review.image?.url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Photo
               src={review.image.url}
-              alt={review.image.alt ?? ""}
+              alt={review.image.alt ??"Photo jointe à l'avis"}
               className="ml-auto h-12 w-12 rounded-md border border-console-line object-cover"
+              width={48}
+              height={48}
+              unoptimized
             />
           ) : null}
         </div>

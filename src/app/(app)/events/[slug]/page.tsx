@@ -22,31 +22,19 @@ import {
   PageHero,
 } from "../../components/nubi-ui";
 
-/* -------------------------------------------------------------------------- */
+import { Photo } from "@/components/photo";
 /*                              EVENT DETAIL                                  */
-/* -------------------------------------------------------------------------- */
 
-/* La mise en forme d'un rendez-vous — dates, heures, durée, lieu, paragraphes
-   — est sortie du fichier le 2026-10-30, quand l'inscription est devenue une
-   page unique (`/events/inscription`). Les deux pages lisent `toEventDetail` :
-   la même soirée ne peut plus dire deux heures différentes. */
-
-/* -------------------------------------------------------------------------- */
 /*                              ÉTATS ATTENDUS                                */
-/* -------------------------------------------------------------------------- */
 
 function EventSkeleton() {
-  /* 2026-11-13 — « la page en gris bizarre avant qu'on voie l'event » : les
-     blocs gris qui pulsaient sont retirés. Pendant le chargement, la page
-     montre déjà la forme du fronton — un écran plein, au fond de la maison —
-     et le titre vient s'y poser sans changer de décor. */
   return (
     <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
       <section
         data-nubi-chrome="fronton"
         aria-busy="true"
         aria-label="Chargement du rendez-vous"
-        className="nubi-fronton-blanc nubi-nuit min-h-dvh bg-[#120a06]"
+        className="nubi-fronton-blanc nubi-nuit min-h-dvh bg-brun-noir"
       />
     </main>
   );
@@ -64,9 +52,7 @@ function EventError({ message }: { message: string }) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
 /*                              EVENT PAGE                                    */
-/* -------------------------------------------------------------------------- */
 
 export default function EventPage({
   params,
@@ -76,9 +62,7 @@ export default function EventPage({
   const { slug } = use(params);
 
   const [event, setEvent] = useState<EventDetail | null>(null);
-  /* La donnée brute de la soirée, gardée à côté du détail mis en forme :
-     l'inscription se juge sur la rubrique et la date (`surInscription`),
-     pas sur les chaînes déjà formatées. */
+
   const [source, setSource] = useState<ApiNews | null>(null);
   const [related, setRelated] = useState<ApiNews[]>([]);
   const [missing, setMissing] = useState(false);
@@ -124,7 +108,7 @@ export default function EventPage({
   if (missing) {
     return (
       <main className="nubi-agenda nubi-jour min-h-screen bg-blanc text-encre">
-        <section className="nubi-shell py-24">
+        <section className="nubi-shell py-24 max-md:!px-3">
           <Eyebrow className="mb-8">À la une</Eyebrow>
 
           <h1 className="font-revolve text-[min(clamp(2.6rem,7vw,5.5rem),var(--nubi-plainte))] leading-[0.9] tracking-[-0.03em]">
@@ -151,15 +135,6 @@ export default function EventPage({
   if (error) return <EventError message={error} />;
   if (!event) return <EventSkeleton />;
 
-  /* « Certains événements » : la règle est celle de `surInscription`, et
-     la route d'inscription la rejoue de son côté. Le fronton ne propose
-     donc l'inscription que là où elle existe vraiment.
-
-     ORDRE DU 2026-10-30 — « pour l'inscription je préfère une page distincte
-     d'inscription » : la fiche ne tient plus le formulaire, elle en ouvre la
-     porte. La jauge se lit ici, parce que c'est ici qu'on décide s'il reste
-     une porte à ouvrir : une soirée complète n'a plus de page d'inscription à
-     montrer, elle le dit et rend la main au rendez-vous d'après. */
   const inscriptionOuverte = source ? surInscription(source) : false;
 
   const places = placesRestantes(
@@ -171,10 +146,6 @@ export default function EventPage({
 
   const porteInscription = inscriptionOuverte && !places.complet;
 
-  /* Le compte des autres soirées du même lieu, lu sur la liste déjà descendue :
-     la bande ne se pose pas sous son titre si la rangée n'a rien à montrer.
-     `/api/news` rend TOUTES les actualités publiées avec leur espace, sans
-     pagination — le compte est donc le même que celui de la rangée. */
   const currentIndex = related.findIndex((item) => item.slug === event.slug);
 
   const previousEvent =
@@ -205,27 +176,8 @@ export default function EventPage({
         }
         cta2="Tous les rendez-vous"
         cta2Href="/events"
-        footer={
-          <>
-            <Link
-              href="/events"
-              className="flex items-center gap-2 transition-colors hover:text-or"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Tous les événements
-            </Link>
-
-            <span>{event.time}</span>
-          </>
-        }
       />
 
-      {/* LA FICHE — 2026-11-13, « on va redesigner les pages slug de events, le
-          contenu est bizarre et dispersé ». Tout ce qui se lisait en six
-          bandes (deux volets photo, la bande de faits, le lieu, la jauge,
-          l'inscription) tient maintenant en deux colonnes : le récit à
-          gauche, d'une traite ; à droite une fiche collée à l'écran qui porte
-          la date, les horaires, le lieu, la jauge et la porte d'inscription. */}
       <section className="nubi-shell py-20 md:py-28">
         <div className="grid items-start gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div className="max-w-2xl">
@@ -243,14 +195,14 @@ export default function EventPage({
             </div>
           </div>
 
-          <aside className="bg-[#f6efe8] p-7 md:p-9">
+          <aside className="bg-sable-clair p-7 md:p-9">
             <dl className="divide-y divide-encre/10">
               <div className="pb-5">
-                <dt className="text-[11px] uppercase tracking-[0.25em] text-[#8f5530]">Date</dt>
+                <dt className="text-[11px] uppercase tracking-[0.25em] text-brun-clair">Date</dt>
                 <dd className="mt-2 text-lg text-encre">{event.date}</dd>
               </div>
               <div className="py-5">
-                <dt className="text-[11px] uppercase tracking-[0.25em] text-[#8f5530]">Horaires</dt>
+                <dt className="text-[11px] uppercase tracking-[0.25em] text-brun-clair">Horaires</dt>
                 <dd className="mt-2 text-lg tabular-nums text-encre">
                   {event.time}
                   {event.duration ? (
@@ -259,7 +211,7 @@ export default function EventPage({
                 </dd>
               </div>
               <div className="pt-5">
-                <dt className="text-[11px] uppercase tracking-[0.25em] text-[#8f5530]">Lieu</dt>
+                <dt className="text-[11px] uppercase tracking-[0.25em] text-brun-clair">Lieu</dt>
                 <dd className="mt-2 text-lg text-encre">
                   {event.spaceName || "NUBI"}
                   {event.location ? (
@@ -300,15 +252,16 @@ export default function EventPage({
         </div>
       </section>
 
-      {/* LE LIEU — une seule rangée : la photo du lieu et sa phrase. */}
       {event.spaceName && event.spaceDescription && event.spaceHref && (
         <section className="nubi-shell pb-20 md:pb-28">
-          <div className="grid items-stretch gap-0 bg-[#f6efe8] md:grid-cols-2">
+          <div className="grid items-stretch gap-0 bg-sable-clair md:grid-cols-2">
             <div className="relative aspect-[16/10] overflow-hidden bg-noir-profond md:aspect-auto md:min-h-[360px]">
-              <img
+              <Photo
                 src={event.sideImageSpace}
                 alt={`Le lieu de « ${event.title} » au NUBI`}
                 className="absolute inset-0 h-full w-full object-cover"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
               />
             </div>
 
@@ -318,7 +271,7 @@ export default function EventPage({
               <p className="mt-5 max-w-md leading-8 text-encre/70">{event.spaceDescription}</p>
               <Link
                 href={event.spaceHref}
-                className="group mt-8 inline-flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.2em] text-[#6b3f27]"
+                className="group mt-8 inline-flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.2em] text-brun"
               >
                 Découvrir le lieu
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -375,12 +328,6 @@ export default function EventPage({
         </section>
       )}
 
-      {/* ORDRE DU 2026-10-30 — « retire tous les final CTA sauf celui de la
-          page d'accueil ». La bande de sortie « On se retrouve chez NUBI » est
-          retirée, et la fiche se ferme sur la soirée suivante quand il en reste
-          une. Les portes sont ailleurs : la réservation est dans le bandeau du
-          haut, la reprise rapide sous sa bande, et l'agenda au pied. Rien n'est
-          supprimé du disque — `ReserveBanner` reste la primitive, sans appel. */}
     </main>
   );
 }

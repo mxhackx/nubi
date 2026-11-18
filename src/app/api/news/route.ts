@@ -12,14 +12,8 @@ const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
 type Status = (typeof STATUSES)[number];
 
-/* Une rubrique se lit comme un surtitre, pas comme un paragraphe : le chip
-   de `/blog` et l'eyebrow de la fiche événement n'ont pas été dessinés pour
-   avaler trente mots. La borne est celle de la route, pas d'une colonne. */
 const CATEGORY_CEILING = 60;
 
-/* `?status=ALL` n'est pas un quatrième jeton de la base : c'est la vue de la
-   console, qui veut lire les trois écritures d'un coup. Le site, lui, n'a
-   jamais ce mot dans son URL. */
 const LIST_VIEWS = [...STATUSES, "ALL"] as const;
 
 const SPACE_TYPES = ["TERRASSE", "RESTAURANT", "BOITE"] as const;
@@ -90,10 +84,6 @@ async function generateSlug(
   return slug;
 }
 
-// ============================================================
-// POST /api/news
-// ============================================================
-
 export async function POST(req: Request) {
   const { response } = await requireAdmin();
 
@@ -119,10 +109,6 @@ export async function POST(req: Request) {
       registrationCapacity,
     } = body;
 
-    /* La rubrique et la mise en avant sont deux colonnes lues par le site :
-       `/blog` s'en sert pour son filtre et son carreau « À la une », l'accueil
-       pour ordonner ses rendez-vous. Elles étaient écrites en base sans
-       aucune porte d'écriture — la console les règle ici. */
     if (
       category !== undefined &&
       category !== null &&
@@ -165,10 +151,6 @@ export async function POST(req: Request) {
       );
     }
 
-    /* La jauge d'une soirée (`registrationCapacity`) se pose ici comme elle se
-       lève : `null` ou une case vidée = pas de limite ; sinon un entier de
-       personnes, convives compris. `lireCapacite` est la même lecture que
-       `PATCH /api/news/[slug]` et que la fiche de la console. */
     const capacite = lireCapacite(registrationCapacity);
 
     if (!capacite.ok) {
@@ -180,9 +162,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // TITLE / CONTENT
-    // --------------------------------------------------------
+    // Title / content
 
     if (
       typeof title !== "string" ||
@@ -199,9 +179,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (
       status !== undefined &&
@@ -215,9 +193,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // DATES
-    // --------------------------------------------------------
+    // Dates
 
     const startAt = parseDate(eventStartAt);
     const endAt = parseDate(eventEndAt);
@@ -254,9 +230,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (
       spaceId !== undefined &&
@@ -290,52 +264,38 @@ export async function POST(req: Request) {
       }
     }
 
-    // --------------------------------------------------------
-    // CREATE
-    // --------------------------------------------------------
+    // Create
 
     const finalStatus: Status = status ?? "DRAFT";
 
     const news = await prisma.news.create({
       data: {
         title: title.trim(),
-
         content: content.trim(),
-
         excerpt:
           typeof excerpt === "string" &&
           excerpt.trim()
             ? excerpt.trim()
             : null,
-
         category: finalCategory,
-
         featured: featured ?? false,
-
         imageId: await resolveMediaId(mediaId),
-
         eventStartAt: startAt,
         eventEndAt: endAt,
-
         registrationCapacity: capacite.valeur,
-
         status: finalStatus,
-
         publishedAt:
           finalStatus === "PUBLISHED"
             ? new Date()
             : null,
-
         slug: await generateSlug(
           typeof slug === "string"
             ? slug
             : undefined,
           title
         ),
-
         spaceId: spaceId || null,
       },
-
       include: {
         space: true,
         image: mediaProjection,
@@ -367,21 +327,6 @@ export async function POST(req: Request) {
   }
 }
 
-// ============================================================
-// GET /api/news
-// GET /api/news?status=PUBLISHED
-// GET /api/news?status=DRAFT            (console, session exigée)
-// GET /api/news?status=ARCHIVED         (console, session exigée)
-// GET /api/news?status=ALL              (console, session exigée)
-// GET /api/news?space=terrasse
-// ============================================================
-//
-// LOI DU 2026-10-18 SUR LES AVIS, REPRIS ICI : l'URL nue sert les actualités
-// publiées, rien d'autre. Un autre statut — et « ALL », qui est une vue de
-// console et non une colonne de la base — est une demande d'admin : elle est
-// payée par une session valide, sinon la route répond 401. Sans cette règle,
-// `/api/news?status=DRAFT` ouvrirait au visiteur un texte qu'aucun écran du
-// site n'a encore choisi de montrer.
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -392,9 +337,7 @@ export async function GET(request: Request) {
     let status: Status | "ALL" = "PUBLISHED";
     let spaceType: SpaceType | undefined;
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (statusParam) {
       const normalizedStatus = statusParam.toUpperCase();
@@ -422,9 +365,7 @@ export async function GET(request: Request) {
       status = normalizedStatus as Status | "ALL";
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (spaceParam) {
       const normalizedSpace = spaceParam.toUpperCase();
@@ -444,16 +385,11 @@ export async function GET(request: Request) {
       spaceType = normalizedSpace as SpaceType;
     }
 
-    // --------------------------------------------------------
-    // NEWS
-    // --------------------------------------------------------
+    // News
 
     const news = await prisma.news.findMany({
       where: {
-        /* `ALL` ne pose aucune clause de statut : c'est la vue complète de la
-           console. Le défaut, lui, reste le seul statut public. */
         ...(status === "ALL" ? {} : { status }),
-
         ...(spaceType && {
           space: {
             type: spaceType,
@@ -461,9 +397,6 @@ export async function GET(request: Request) {
           },
         }),
       },
-
-      /* Un article publié se lit par sa date de publication ; un brouillon
-         n'en a pas, et la console veut voir ce qui a été écrit en dernier. */
       orderBy:
         status === "PUBLISHED"
           ? [
@@ -479,7 +412,6 @@ export async function GET(request: Request) {
                 createdAt: "desc" as const,
               },
             ],
-
       include: {
         space: true,
         image: mediaProjection,

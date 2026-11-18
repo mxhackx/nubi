@@ -14,11 +14,6 @@ function isSpaceType(value: string): value is SpaceType {
   return SPACE_TYPES.includes(value as SpaceType);
 }
 
-// GET /api/menu
-// GET /api/menu?space=restaurant
-// GET /api/menu?space=terrasse
-// GET /api/menu?space=boite
-// GET /api/menu?space=restaurant&available=true
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -26,9 +21,7 @@ export async function GET(request: Request) {
     const spaceParam = searchParams.get("space");
     const availableParam = searchParams.get("available");
 
-    // --------------------------------------------------------
-    // VALIDATION DE L'ESPACE
-    // --------------------------------------------------------
+    // Validation de l'espace
 
     let spaceType: SpaceType | undefined;
 
@@ -48,9 +41,7 @@ export async function GET(request: Request) {
       spaceType = normalizedSpace;
     }
 
-    // --------------------------------------------------------
-    // VALIDATION AVAILABLE
-    // --------------------------------------------------------
+    // Validation available
 
     let onlyAvailable: boolean | undefined;
 
@@ -71,14 +62,11 @@ export async function GET(request: Request) {
       onlyAvailable = availableParam === "true";
     }
 
-    // --------------------------------------------------------
-    // RÉCUPÉRATION DU MENU
-    // --------------------------------------------------------
+    // Récupération du menu
 
     const sections = await prisma.menuSection.findMany({
       where: {
         isActive: true,
-
         ...(spaceType && {
           space: {
             type: spaceType,
@@ -86,15 +74,12 @@ export async function GET(request: Request) {
           },
         }),
       },
-
       orderBy: {
         position: "asc",
       },
-
       include: {
         space: true,
         image: mediaProjection,
-
         items: {
           where:
             onlyAvailable === true
@@ -102,11 +87,9 @@ export async function GET(request: Request) {
                   isAvailable: true,
                 }
               : undefined,
-
           orderBy: {
             position: "asc",
           },
-
           include: {
             image: mediaProjection,
           },
@@ -114,9 +97,7 @@ export async function GET(request: Request) {
       },
     });
 
-    // --------------------------------------------------------
-    // RÉPONSE
-    // --------------------------------------------------------
+    // Réponse
 
     return NextResponse.json(
       {

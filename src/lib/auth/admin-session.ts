@@ -11,7 +11,7 @@ if (!secretValue) {
 
 const secret = new TextEncoder().encode(secretValue);
 
-export type AdminSession = {
+type AdminSession = {
   adminId: string;
   email: string;
 };

@@ -1,18 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                    PRIMITIVES DE LA CONSOLE D'ADMINISTRATION                */
-/* -------------------------------------------------------------------------- */
-/*
- * Un seul kit pour les neuf écrans de /admin, dans la langue déclarée par le
- * bloc CONSOLE D'ADMINISTRATION de `globals.css` : blanc, gris, un bleu, et
- * trois couleurs d'état qui ne servent qu'à dire un état.
- *
- * Ce fichier ne pose aucune donnée : il pose des formes. Les statuts y sont
- * listés parce qu'ils doivent se lire de la même façon sur la liste, sur la
- * fiche et sur le tableau de bord — un « CONFIRMED » ne peut pas être vert
- * ici et bleu là.
- */
 
 import { X } from "lucide-react";
 import type { ReservationReport } from "@/lib/admin/use-reservation-list";
@@ -25,9 +13,7 @@ import {
   useEffect,
 } from "react";
 
-/* ============================================================
-   FORME DE PAGE
-   ============================================================ */
+/* Forme de page */
 
 export function PageHeader({
   title,
@@ -141,11 +127,9 @@ export function StatCard({
   );
 }
 
-/* ============================================================
-   ÉTATS
-   ============================================================ */
+/* États */
 
-export type Tone = "neutre" | "accent" | "vert" | "rouge" | "orange";
+type Tone = "neutre" | "accent" | "vert" | "rouge" | "orange";
 
 const badgeTone: Record<Tone, string> = {
   neutre: "border-console-line bg-console-nuage text-console-note",
@@ -173,8 +157,7 @@ export function Badge({
   );
 }
 
-/* Les statuts métier, une seule fois, avec leur couleur d'état. */
-export const reservationStatus: Record<string, { label: string; tone: Tone }> =
+const reservationStatus: Record<string, { label: string; tone: Tone }> =
   {
     PENDING: { label: "En attente", tone: "orange" },
     CONFIRMED: { label: "Confirmée", tone: "vert" },
@@ -183,27 +166,20 @@ export const reservationStatus: Record<string, { label: string; tone: Tone }> =
     NO_SHOW: { label: "No-show", tone: "rouge" },
   };
 
-export const contactStatus: Record<string, { label: string; tone: Tone }> = {
+const contactStatus: Record<string, { label: string; tone: Tone }> = {
   NEW: { label: "Nouveau", tone: "orange" },
   READ: { label: "Lu", tone: "neutre" },
   REPLIED: { label: "Répondu", tone: "vert" },
   ARCHIVED: { label: "Archivé", tone: "neutre" },
 };
 
-/* Les trois jetons de `ReviewStatus`, et pas un de plus : la route
-   `/api/reviews/[id]` refuse toute autre valeur. « Masqué » est le mot du
-   serveur pour un avis qu'on ne montre pas — il ne se supprime pas. */
-export const reviewStatus: Record<string, { label: string; tone: Tone }> = {
+const reviewStatus: Record<string, { label: string; tone: Tone }> = {
   PENDING: { label: "À modérer", tone: "orange" },
   PUBLISHED: { label: "Publié", tone: "vert" },
   HIDDEN: { label: "Masqué", tone: "neutre" },
 };
 
-/* Les trois jetons de `NewsStatus`. « Brouillon » est l'état de naissance
-   d'une actualité — `POST /api/news` écrit `DRAFT` quand le corps ne dit
-   rien — et un article dépublié y revient, sa date de publication repartant
-   à `null` avec lui. */
-export const newsStatus: Record<string, { label: string; tone: Tone }> = {
+const newsStatus: Record<string, { label: string; tone: Tone }> = {
   DRAFT: { label: "Brouillon", tone: "orange" },
   PUBLISHED: { label: "En ligne", tone: "vert" },
   ARCHIVED: { label: "Archivé", tone: "neutre" },
@@ -232,11 +208,9 @@ export function StatusBadge({
   return <Badge tone={entry.tone}>{entry.label}</Badge>;
 }
 
-/* ============================================================
-   BOUTONS
-   ============================================================ */
+/* Boutons */
 
-export const buttonClass = (
+const buttonClass = (
   variant: "primary" | "secondary" | "danger" | "ghost" = "secondary",
   size: "sm" | "md" = "md"
 ) => {
@@ -282,9 +256,7 @@ export function Button({
   );
 }
 
-/* ============================================================
-   SAISIES
-   ============================================================ */
+/* Saisies */
 
 const controlClass =
   "h-9 w-full rounded-md border border-console-line bg-console-fond px-3 text-[13px] text-console-encre outline-none transition-colors placeholder:text-console-note-claire focus:border-console-accent focus:ring-2 focus:ring-console-accent/15 disabled:bg-console-nuage";
@@ -359,9 +331,7 @@ export function Textarea({
   return <textarea className={`${areaClass} ${className}`} {...props} />;
 }
 
-/* ============================================================
-   TABLEAU
-   ============================================================ */
+/* Tableau */
 
 export function Table({
   head,
@@ -372,11 +342,6 @@ export function Table({
   children: ReactNode;
   foot?: ReactNode;
 }) {
-  /* Le `-m-4` est la moitié d'une loi : une `Table` se pose dans un `Panel`
-     laissé à son `padded` par défaut, et les deux se compensent — le tableau
-     touche alors le liseré du cadre. Un `Panel padded={false}` garderait ce
-     margin négatif sans la compensation : le tableau déborderait du cadre de
-     seize pixels sur chaque bord. */
   return (
     <div className="-m-4 overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse text-left">
@@ -458,9 +423,7 @@ export function Note({ children }: { children: ReactNode }) {
   return <span className="text-console-note">{children}</span>;
 }
 
-/* ============================================================
-   ÉTATS VIDES / CHARGEMENT
-   ============================================================ */
+/* États vides / chargement */
 
 export function EmptyState({
   title,
@@ -512,9 +475,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   );
 }
 
-/* ============================================================
-   PANNEAU LATÉRAL DE FICHE
-   ============================================================ */
+/* Panneau latéral de fiche */
 
 export function Drawer({
   open,
@@ -589,10 +550,6 @@ export function Drawer({
   );
 }
 
-/* Le liseré de rapport, posé au-dessus de la liste : le succès comme le
-   refus tiennent la même place. Un écran qui bouge sous chaque geste se
-   relit mal, et un serveur qui vient de confirmer une table n'a pas à
-   chercher où le message est passé. */
 export function ReportStrip({ report }: { report: ReservationReport }) {
   if (!report) return null;
 
@@ -610,7 +567,6 @@ export function ReportStrip({ report }: { report: ReservationReport }) {
   );
 }
 
-/* Une ligne « clé : valeur » pour les fiches. */
 export function Definition({
   items,
 }: {

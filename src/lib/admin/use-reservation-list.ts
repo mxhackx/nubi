@@ -1,24 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                 CONSOLE — LISTE DE RÉSERVATIONS PARTAGÉE                   */
-/* -------------------------------------------------------------------------- */
-/*
- * Deux écrans lisent et font avancer les mêmes lignes : le carnet
- * (`/admin/reservations`) et la grille de la semaine (`/admin/planning`).
- * Ce crochet leur donne la même lecture, les mêmes gestes et le même
- * vocabulaire de rapport — un « Réservation confirmée » écrit par l'un doit
- * se lire exactement comme l'autre.
- *
- * Ce qu'elle ne fait pas : décider de la fenêtre. Le filtre (jour, semaine,
- * espace, recherche) se construit chez l'écran et arrive ici en `query` déjà
- * borné. La route `GET /api/reservations` garde la main sur ce qu'elle
- * accepte ; aucun filtre n'est inventé de ce côté-ci.
- *
- * La ligne modifiée est remplacée par la réponse de la route, jamais
- * réécrite à la main : `confirm` renvoie par exemple l'heure à laquelle le
- * statut a bougé, et c'est cette heure-là que la console doit montrer.
- */
 
 import { useEffect, useState } from "react";
 
@@ -71,8 +53,6 @@ export function useReservationList(query: ReservationQuery) {
     };
   }, [query, reloadKey]);
 
-  /* Une action ne recharge pas tout le carnet : la route répond la ligne à
-     jour, et cette ligne remplace son ancienne image. */
   function apply(updated: ApiReservation, label: string) {
     setRows((current) =>
       current.map((row) => (row.id === updated.id ? updated : row))

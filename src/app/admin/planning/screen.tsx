@@ -1,26 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                        CONSOLE — PLANNING DE LA SEMAINE                    */
-/* -------------------------------------------------------------------------- */
-/*
- * La feuille de salle : sept jours, un créneau par ligne, une table par
- * case. Le Planning ne tient pas une seconde liste de réservations — il lit
- * le même crochet que le carnet (`useReservationList`), sur la même route
- * (`GET /api/reservations`), et il ouvre la même fiche (`ReservationDrawer`)
- * quand on pousse une case. Deux écrans, un seul vocabulaire de gestes.
- *
- * Ce que la grille retranche, et pourquoi :
- *
- *   1. Les annulations ne tiennent pas de table. Elles restent dans le
- *      compteur du carnet, pas dans la grille.
- *   2. Une case n'existe que si au moins une ligne s'y pose : les heures
- *      viennent des données, personne n'a à écrire un horizon 19:00-02:00
- *      que l'espace pourrait démentir.
- *
- * Le jour d'une ligne se lit sur `toReservationDateKey` — la même clé que le
- * site — pour qu'une table ne change pas de colonne entre deux écrans.
- */
 
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -60,13 +40,8 @@ const SPACE_OPTIONS: { value: SpaceType | ""; label: string }[] = [
   { value: "BOITE", label: SPACE_LABELS.BOITE },
 ];
 
-/* La semaine se lit sur la grille : 500 lignes, le plafond de la route, et
-   trois espaces à la fois. Une semaine complète dépasse rarement la
-   trentaine ; la marge couvre les reports. */
 const WEEK_LIMIT = 500;
 
-/* Une teinte par espace, prise aux couleurs d'état déjà déclarées dans la
-   langue de la console : le planning n'ajoute aucune teinte au gabarit. */
 const SPACE_TONE: Record<SpaceType, string> = {
   TERRASSE: "border-console-vert/30 bg-console-vert-pale text-console-vert",
   RESTAURANT:
@@ -85,9 +60,7 @@ function asChoice<T extends string>(
     : ("" as T);
 }
 
-/* ============================================================
-   ÉCRAN
-   ============================================================ */
+/* Écran */
 
 export function PlanningScreen() {
   const [weekOffset, setWeekOffset] = useState(0);
@@ -130,9 +103,6 @@ export function PlanningScreen() {
     setLoading: setIsLoading,
   } = useReservationList(query);
 
-  /* Les annulations ne tiennent pas de table ; le reste se range en
-     (jour, heure). Les heures de la grille viennent de ce tri : aucune
-     colonne horaire n'est inventée côté écran. */
   const grid = useMemo(() => {
     const seated = rows.filter((row) => row.status !== "CANCELLED");
 
@@ -226,9 +196,7 @@ export function PlanningScreen() {
         }
       />
 
-      {/* =====================================================
-          FILTRE D'ESPACE
-      ===================================================== */}
+      {/* Filtre d'espace */}
 
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-console-line bg-console-fond p-3">
         <div className="w-full sm:w-[220px]">
@@ -274,9 +242,7 @@ export function PlanningScreen() {
 
       <ReportStrip report={report} />
 
-      {/* =====================================================
-          GRILLE
-      ===================================================== */}
+      {/* Grille */}
 
       <Panel>
         {isLoading ? (
@@ -408,9 +374,7 @@ export function PlanningScreen() {
   );
 }
 
-/* ============================================================
-   PUCE DE TABLE
-   ============================================================ */
+/* Puce de table */
 
 function TableChip({
   reservation,

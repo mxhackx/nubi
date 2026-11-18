@@ -150,9 +150,7 @@ export async function PATCH(
 
     const data: Prisma.ReservationUncheckedUpdateInput = {};
 
-    // --------------------------------------------------------
-    // DATE
-    // --------------------------------------------------------
+    // Date
 
     if (body.date !== undefined) {
       if (typeof body.date !== "string") {
@@ -178,9 +176,7 @@ export async function PATCH(
       data.date = date;
     }
 
-    // --------------------------------------------------------
-    // TIME
-    // --------------------------------------------------------
+    // Time
 
     if (body.time !== undefined) {
       if (
@@ -198,9 +194,7 @@ export async function PATCH(
       data.time = body.time.trim();
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (body.space !== undefined) {
       if (typeof body.space !== "string") {
@@ -245,9 +239,7 @@ export async function PATCH(
       data.spaceId = spaceRelation.id;
     }
 
-    // --------------------------------------------------------
-    // GUESTS
-    // --------------------------------------------------------
+    // Guests
 
     if (body.guests !== undefined) {
       const guests = Number(body.guests);
@@ -269,9 +261,7 @@ export async function PATCH(
       data.guests = guests;
     }
 
-    // --------------------------------------------------------
-    // NAME
-    // --------------------------------------------------------
+    // Name
 
     if (body.name !== undefined) {
       if (
@@ -289,9 +279,7 @@ export async function PATCH(
       data.name = body.name.trim();
     }
 
-    // --------------------------------------------------------
-    // EMAIL
-    // --------------------------------------------------------
+    // Email
 
     if (body.email !== undefined) {
       if (typeof body.email !== "string") {
@@ -321,9 +309,7 @@ export async function PATCH(
       data.email = email;
     }
 
-    // --------------------------------------------------------
-    // TELEPHONE
-    // --------------------------------------------------------
+    // Telephone
 
     if (body.telephone !== undefined) {
       if (
@@ -343,9 +329,7 @@ export async function PATCH(
         body.telephone.trim();
     }
 
-    // --------------------------------------------------------
-    // OCCASION
-    // --------------------------------------------------------
+    // Occasion
 
     if (body.occasion !== undefined) {
       data.occasion =
@@ -354,9 +338,7 @@ export async function PATCH(
           : String(body.occasion).trim();
     }
 
-    // --------------------------------------------------------
-    // NOTES
-    // --------------------------------------------------------
+    // Notes
 
     if (body.notes !== undefined) {
       data.notes =
@@ -365,9 +347,7 @@ export async function PATCH(
           : String(body.notes).trim();
     }
 
-    // --------------------------------------------------------
-    // DEPOSIT
-    // --------------------------------------------------------
+    // Deposit
 
     if (body.depositAmount !== undefined) {
       const depositAmount =
@@ -389,9 +369,7 @@ export async function PATCH(
       data.depositAmount = depositAmount;
     }
 
-    // --------------------------------------------------------
-    // PAYMENT STATUS
-    // --------------------------------------------------------
+    // Payment status
 
     if (body.paymentStatus !== undefined) {
       if (
@@ -426,9 +404,7 @@ export async function PATCH(
         paymentStatus;
     }
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (body.status !== undefined) {
       if (typeof body.status !== "string") {
@@ -463,9 +439,7 @@ export async function PATCH(
         where: {
           id,
         },
-
         data,
-
         include: {
           spaceRelation: true,
         },

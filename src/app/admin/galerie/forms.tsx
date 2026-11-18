@@ -1,28 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                    CONSOLE — FICHES DE LA GALERIE                          */
-/* -------------------------------------------------------------------------- */
-/*
- * Deux fiches : l'album — le cadre, son espace, sa couverture — et la photo,
- * avec sa légende, son texte alternatif, son ordre et sa visibilité. Elles
- * n'écrivent qu'ici : `POST|PATCH /api/gallery/albums[/:id]` et
- * `POST|PATCH /api/gallery/images[/:id]`.
- *
- * Ce que la base impose et que la fiche doit dire :
- *
- *   - `coverImageId` et `mediaId` sont des clés UNIQUEs : un fichier ne sert
- *     qu'à un seul endroit. Changer d'illustration envoie donc un nouveau
- *     fichier ; l'ancien reste en base, sans attache, et ne se récupère pas
- *     par son identifiant.
- *   - Le slug d'un album se fabrique depuis le titre et reste unique par
- *     espace : la fiche n'a pas de case « slug ».
- *   - `alt` et `caption` d'une photo s'écrivent `null` quand la case est vide.
- *   - Décocher « visible » écrit `isActive: false`, et la route de liste ne
- *     rend QUE les lignes actives : la ligne quitte la console comme le site.
- *     La fiche l'avertit avant d'écrire, parce que le retour ne se fait plus
- *     à la main par ici.
- */
 
 import { useState } from "react";
 
@@ -43,7 +21,6 @@ import {
 } from "../ui";
 import { UploadControl, mediaOf, type MediaValue } from "../upload";
 
-/* Un entier positif ou nul, ou `undefined` pour dire « la saisie est mauvaise ». */
 function wholeNumber(value: string) {
   const parsed = Number(value.trim());
 
@@ -52,9 +29,7 @@ function wholeNumber(value: string) {
     : undefined;
 }
 
-/* ============================================================
-   FICHE D'UN ALBUM
-   ============================================================ */
+/* Fiche d'un album */
 
 type AlbumFormState = {
   title: string;
@@ -247,9 +222,7 @@ export function AlbumForm({
   );
 }
 
-/* ============================================================
-   FICHE D'UNE PHOTO
-   ============================================================ */
+/* Fiche d'une photo */
 
 type ImageFormState = {
   alt: string;
@@ -270,8 +243,7 @@ export function ImageForm({
   onSubmit,
 }: {
   image: ConsoleGalleryImage | null;
-  /* L'album d'accueil, quand la fiche s'ouvre depuis une galerie vide ou un
-     ajout de photo. Déjà choisi, il n'est pas à redemander. */
+
   album: ConsoleAlbum | null;
   albums: ConsoleAlbum[];
   error: string | null;
@@ -322,8 +294,6 @@ export function ImageForm({
     const saved = await onSubmit(
       {
         albumId: form.albumId,
-        /* Vide s'écrit `null` : une case laissée libre ne laisse pas une
-           chaîne vide en base. */
         alt: form.alt.trim() || null,
         caption: form.caption.trim() || null,
         position,

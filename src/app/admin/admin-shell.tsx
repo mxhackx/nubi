@@ -18,25 +18,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 
-/* -------------------------------------------------------------------------- */
 /*                          COQUILLE DE LA CONSOLE                            */
-/* -------------------------------------------------------------------------- */
-/*
- * Composant client, volontairement séparé de `layout.tsx` : seul le layout
- * serveur lit le cookie de session et décide qui a droit à la coquille
- * (garde d'accès du 2026-10-18). Ce fichier-ci ne garde rien — il habille.
- *
- * Loi du 2026-10-19 : langage « console » (voir le bloc CONSOLE
- * D'ADMINISTRATION de `globals.css`) — fond blanc, gris, un seul bleu,
- * aucune rondeur de marque, aucune vitre. Le lieu est la page publique ;
- * ici on travaille.
- *
- * La navigation est un plan du back-office, pas une liste d'envies : chaque
- * entrée ci-dessous a une page qui existe et qui lit une route API gardée.
- * Les sept entrées mortes de l'ancienne version (menus, galleries,
- * reservations, contacts, reviews, activity, settings au pluriel) ne sont
- * pas revenues ; leurs équivalents réels sont écrits ici.
- */
 
 interface AdminShellProps {
   children: ReactNode;
@@ -95,8 +77,6 @@ const navigation: NavGroup[] = [
   },
 ];
 
-/* Chemin → titre de page, pour l'onglet du poste et le fil d'Ariane. Le
-   planning est un écran à part mais se rattache aux réservations. */
 const pageLabels: Record<string, string> = {
   "/admin": "Tableau de bord",
   "/admin/reservations": "Réservations",
@@ -147,7 +127,6 @@ export default function AdminShell({
     setMobileOpen(false);
   }
 
-  /* ...et le défilement du document reste disponible sous le tiroir fermé. */
   useEffect(() => {
     if (!mobileOpen) {
       document.body.style.overflow = "";
@@ -181,9 +160,7 @@ export default function AdminShell({
         aria-hidden="true"
       />
 
-      {/* =====================================================
-          NAVIGATION LATÉRALE
-      ===================================================== */}
+      {/* Navigation latérale */}
 
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-console-line bg-console-fond transition-transform duration-200 ease-out lg:translate-x-0 ${
@@ -288,9 +265,7 @@ export default function AdminShell({
         </div>
       </aside>
 
-      {/* =====================================================
-          ZONE DE TRAVAIL
-      ===================================================== */}
+      {/* Zone de travail */}
 
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-console-line bg-console-fond px-4 sm:px-6">

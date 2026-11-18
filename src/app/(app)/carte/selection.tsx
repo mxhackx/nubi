@@ -4,19 +4,12 @@ import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-/* =========================================================
-   SÉLECTION DE LA CARTE
-
-   Le visiteur compose sa commande depuis la carte, puis repart
-   vers /book avec sa sélection en mémoire. Rien n'est envoyé au
-   serveur : le localStorage sert uniquement à retrouver ses
-   verres et ses plats d'une page à l'autre.
-========================================================= */
+/* Sélection de la carte */
 
 const STORAGE_KEY = "nubi-selection";
 const SYNC_EVENT = "nubi-selection:change";
 
-export type SelectionEntry = {
+type SelectionEntry = {
   slug: string;
   name: string;
   quantity: number;
@@ -51,7 +44,7 @@ function write(entries: SelectionEntry[]) {
   window.dispatchEvent(new Event(SYNC_EVENT));
 }
 
-export function useSelection() {
+function useSelection() {
   const [entries, setEntries] = useState<SelectionEntry[]>([]);
 
   useEffect(() => {
@@ -114,8 +107,6 @@ export function useSelection() {
 
   return { entries, count, quantityOf, add, decrease, clear };
 }
-
-/* --- Bouton ajouter / retirer, posé sur chaque ligne de la carte --- */
 
 export function AddToSelection({
   item,
@@ -180,7 +171,7 @@ export function AddToSelection({
   );
 }
 
-/* --- Barre basse : ce que le visiteur a retenu --- */
+/* Barre basse : ce que le visiteur a retenu */
 
 export function SelectionTray() {
   const { entries, count, clear } = useSelection();
@@ -190,11 +181,6 @@ export function SelectionTray() {
     return null;
   }
 
-  /* `z-[75]` : la sélection passe devant le store d'ouverture (70). Une
-     assiette posée dans l'angle ne se laisse pas masquer par un bouton. La
-     réservation rapide reste au-dessus (fond 78, tiroir 80) : elle prend
-     tout l'écran, la sélection n'a rien à y faire. Depuis le 2026-10-29 il
-     n'y a plus de plaque WhatsApp à 72 pour arbitrer sous elle. */
   return (
     <div className="fixed inset-x-0 bottom-0 z-[75] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="nubi-nuit mx-auto max-w-[680px] border border-metal/30 bg-noir-profond/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">

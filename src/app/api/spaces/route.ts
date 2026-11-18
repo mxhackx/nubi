@@ -55,10 +55,6 @@ function parsePosition(value: unknown): number {
   return position;
 }
 
-// ============================================================
-// GET /api/spaces
-// ============================================================
-
 export async function GET() {
   try {
     const spaces = await prisma.space.findMany({
@@ -100,10 +96,6 @@ export async function GET() {
   }
 }
 
-// ============================================================
-// POST /api/spaces
-// ============================================================
-
 export async function POST(req: Request) {
   const { response } = await requireAdmin();
 
@@ -127,10 +119,6 @@ export async function POST(req: Request) {
       position,
       isActive,
     } = body;
-
-    // --------------------------------------------------------
-    // Validation
-    // --------------------------------------------------------
 
     if (typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
@@ -197,10 +185,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // Vérification slug
-    // --------------------------------------------------------
-
     const existingSlug = await prisma.space.findUnique({
       where: {
         slug: normalizedSlug,
@@ -215,10 +199,6 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-
-    // --------------------------------------------------------
-    // Vérification type
-    // --------------------------------------------------------
 
     const existingType = await prisma.space.findUnique({
       where: {
@@ -235,36 +215,25 @@ export async function POST(req: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // Création
-    // --------------------------------------------------------
-
     const space = await prisma.space.create({
       data: {
         name: name.trim(),
         slug: normalizedSlug,
         type,
-
         description: cleanString(description),
         shortDescription: cleanString(shortDescription),
-
         imageId: await resolveMediaId(mediaId),
         location: cleanString(location),
-
         capacity: parsedCapacity,
         position: parsePosition(position),
-
-        /* Rien de saisi, c'est le défaut de la base qui parle (10 000). */
         ...(parsedDeposit !== null && {
           depositAmount: parsedDeposit,
         }),
-
         isActive:
           typeof isActive === "boolean"
             ? isActive
             : true,
       },
-
       include: {
         image: mediaProjection,
       },

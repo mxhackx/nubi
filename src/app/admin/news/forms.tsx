@@ -1,39 +1,6 @@
 "use client";
 
-/* -------------------------------------------------------------------------- */
 /*                     CONSOLE — FICHE D'ACTUALITÉ                            */
-/* -------------------------------------------------------------------------- */
-/*
- * Une seule fiche pour les deux verbes : `POST /api/news` à la création,
- * `PATCH /api/news/<slug>` à la modification. Le statut n'est jamais dans le
- * corps de la fiche quand l'article existe déjà — publier, archiver ou
- * remettre en brouillon est un geste à part, parce que c'est lui qui pose
- * `publishedAt` côté serveur. Écrire la date à la main depuis ici serait
- * mentir sur l'heure du site.
- *
- * Ce que la base impose et que la fiche dit :
- *
- *   - Un article naît `DRAFT` si la création ne choisit pas son statut. Les
- *     deux boutons du bas le décident donc explicitement.
- *   - `title` et `content` obligatoires : la route refuse une actualité sans
- *     les deux, en création comme en modification (un titre vide y renvoie un
- *     400, jamais une colonne vidée).
- *   - Le texte se rend paragraphe par paragraphe sur la fiche événement : une
- *     ligne vide les sépare. Ce n'est pas du markdown, et la fiche ne promet
- *     pas de mise en forme.
- *   - `excerpt` est le chapeau, `category` le surtitre. Les deux s'écrivent
- *     `null` quand la case est vide, et le surtitre se borne à 60 caractères
- *     comme la route.
- *   - Une illustration neuve à chaque fois (`imageId` est unique en base) :
- *     « Retirer » détache le média, « Remplacer » en envoie un autre.
- *   - Les dates se vident (`null`) mais ne se laissent pas à moitié pleines :
- *     la route rejette une date de fin antérieure à la date de début.
- *   - `registrationCapacity` est la jauge d'une soirée qui prend des noms.
- *     Elle s'écrit en PERSONNES, convives compris, et une case vide la retire
- *     (`null`) : la soirée n'a alors pas de limite. Ce n'est pas un compteur —
- *     les inscrits sont une somme de messages reçus, que la route publique
- *     calcule à la lecture.
- */
 
 import Link from "next/link";
 import { useState } from "react";
@@ -59,9 +26,6 @@ import { UploadControl, mediaOf, type MediaValue } from "../upload";
 
 const CATEGORY_CEILING = 60;
 
-/* Les trois gestes d'état, dans l'ordre du parcours éditorial. L'écran les
-   filtre sur l'état courant : on ne propose jamais de publier ce qui l'est
-   déjà. */
 const GESTURES: {
   status: NewsStatus;
   label: string;
@@ -81,9 +45,7 @@ type NewsFormState = {
   slug: string;
   eventStartAt: string;
   eventEndAt: string;
-  /* Écrit comme une saisie de texte, pas comme un nombre : une case vidée
-     doit valoir « pas de jauge », et un `<input type="number">` vidé rend
-     `""` de toute façon. La conversion se fait seulement à l'envoi. */
+
   registrationCapacity: string;
   featured: boolean;
   media: MediaValue | null;
@@ -107,8 +69,7 @@ export function NewsForm({
     body: Record<string, unknown>,
     news: ConsoleNews | null
   ) => Promise<ConsoleNews | null>;
-  /* Réservé à l'article déjà écrit : un statut se pose ou se lève, il ne
-     s'accompagne jamais d'une correction de texte dans la même écriture. */
+
   onStatus: (status: NewsStatus) => Promise<ConsoleNews | null>;
 }) {
   const [form, setForm] = useState<NewsFormState>(() =>
@@ -153,22 +114,15 @@ export function NewsForm({
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  /* Le corps ne porte jamais une case restée identique à elle-même quand
-     cette case a une adresse : `newSlug` égal au slug courant ferait chercher
-     la route pour rien, et une chaîne vide la ferait répondre 400. */
   function bodyOf(status?: NewsStatus) {
     const body: Record<string, unknown> = {
       title: form.title.trim(),
       content: form.content.trim(),
       category: form.category.trim(),
       excerpt: form.excerpt.trim(),
-      /* `null` détache : l'espace, la date ou l'illustration peuvent repartir
-         de la ligne sans que la route voie une chaîne vide. */
       spaceId: form.spaceId || null,
       eventStartAt: form.eventStartAt || null,
       eventEndAt: form.eventEndAt || null,
-      /* Une case vidée retire la jauge : `null`, jamais `0`, qui serait lu
-         comme une place déjà prise. */
       registrationCapacity: form.registrationCapacity.trim()
         ? Number(form.registrationCapacity)
         : null,
@@ -210,8 +164,6 @@ export function NewsForm({
       return "La date de fin doit suivre la date de début.";
     }
 
-    /* La route tient la même borne (`lireCapacite`) : un décimal ou un zéro
-       serait refusé en 400, donc la fiche le dit avant l'envoi. */
     const places = form.registrationCapacity.trim();
 
     if (places) {
@@ -247,8 +199,6 @@ export function NewsForm({
       title={news ? news.title : "Nouvelle actualité"}
       note={
         news ? (
-          /* L'adresse se vérifie dans un autre onglet : la console garde la
-             fiche ouverte, et le contrôlé ne remplace pas l'enregistré. */
           <Link
             href={`/events/${news.slug}`}
             target="_blank"

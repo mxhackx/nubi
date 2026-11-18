@@ -31,19 +31,6 @@ function isSpaceType(value: string): value is SpaceType {
   return SPACE_TYPES.includes(value as SpaceType);
 }
 
-// GET /api/reviews
-// GET /api/reviews?status=PUBLISHED
-// GET /api/reviews?space=restaurant
-// GET /api/reviews?status=PUBLISHED&space=restaurant
-//
-// LOI DU 2026-10-18 : l'URL nue sert les avis publiés, rien d'autre.
-//
-// Le filtre `status` n'était appliqué QUE si le paramètre était présent :
-// `/api/reviews` sans rien d'autre renvoyait donc les `PENDING` dès qu'un
-// visiteur en déposait un — un avis non modéré, avec son texte et son image,
-// accessible par une URL publique. Depuis, l'absence de paramètre vaut
-// « PUBLISHED » et un autre statut est une demande d'admin : elle est payée
-// par une session valide, sinon la route répond 401.
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -54,9 +41,7 @@ export async function GET(request: Request) {
     let status: ReviewStatus = "PUBLISHED";
     let spaceType: SpaceType | undefined;
 
-    // --------------------------------------------------------
-    // STATUS
-    // --------------------------------------------------------
+    // Status
 
     if (statusParam) {
       const normalizedStatus = statusParam.toUpperCase();
@@ -82,9 +67,7 @@ export async function GET(request: Request) {
       status = normalizedStatus;
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (spaceParam) {
       const normalizedSpace = spaceParam.toUpperCase();
@@ -102,16 +85,11 @@ export async function GET(request: Request) {
       spaceType = normalizedSpace;
     }
 
-    // --------------------------------------------------------
-    // REVIEWS
-    // --------------------------------------------------------
+    // Reviews
 
     const reviews = await prisma.review.findMany({
       where: {
-        /* Le filtre ne se négocie plus : il est toujours là, et son défaut
-           est le seul statut qu'un visiteur a le droit de lire. */
         status,
-
         ...(spaceType && {
           space: {
             type: spaceType,
@@ -119,7 +97,6 @@ export async function GET(request: Request) {
           },
         }),
       },
-
       orderBy: [
         {
           publishedAt: "desc",
@@ -128,7 +105,6 @@ export async function GET(request: Request) {
           createdAt: "desc",
         },
       ],
-
       include: {
         space: true,
         image: mediaProjection,
@@ -159,9 +135,6 @@ export async function GET(request: Request) {
 // POST /api/reviews
 export async function POST(request: Request) {
   try {
-    /* Un avis passe par la modération, mais il écrit quand même dans la base
-       et son image dans le stockage. La porte est publique : elle est donc
-       comptée, à trois dépôts par quart d'heure et par adresse. */
     const limited = rateLimit(`review:${clientIp(request)}`, {
       limit: 3,
       windowMs: 15 * 60 * 1000,
@@ -195,9 +168,7 @@ export async function POST(request: Request) {
         ? body.spaceId.trim()
         : null;
 
-    // --------------------------------------------------------
-    // VALIDATION
-    // --------------------------------------------------------
+    // Validation
 
     if (!name || !content) {
       return NextResponse.json(
@@ -223,9 +194,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // --------------------------------------------------------
-    // SPACE
-    // --------------------------------------------------------
+    // Space
 
     if (spaceId) {
       const space = await prisma.space.findUnique({
@@ -244,11 +213,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // --------------------------------------------------------
-    // CREATE
-    //
-    // Un avis public est toujours en attente de modération.
-    // --------------------------------------------------------
+    // Create
 
     const review = await prisma.review.create({
       data: {
@@ -261,7 +226,6 @@ export async function POST(request: Request) {
         status: "PENDING",
         publishedAt: null,
       },
-
       include: {
         space: true,
         image: mediaProjection,

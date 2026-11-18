@@ -1,7 +1,4 @@
-// Les routes menu renvoient toutes le même type de résultat intermédiaire :
-// soit une valeur prête pour Prisma, soit un message à renvoyer en 400.
-
-export type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
+type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
 
 export function parseOptionalText(
   value: unknown,
@@ -32,8 +29,6 @@ export function parseOptionalText(
   return { ok: true, value: trimmed };
 }
 
-// Un prix absent reste légal : la carte imprimée fait foi tant que
-// l'établissement n'a pas saisi de montant.
 export function parseOptionalPrice(value: unknown): Parsed<number | null> {
   if (value === undefined || value === null || value === "") {
     return { ok: true, value: null };

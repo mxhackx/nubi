@@ -3,22 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/* -------------------------------------------------------------------------- */
 /*                              PORTE DE LA CONSOLE                           */
-/* -------------------------------------------------------------------------- */
-/*
- * Il n'y avait pas d'écran de connexion : le back-office s'ouvrait à n'importe
- * qui. Cette page est la seule chose qu'un visiteur sans cookie de session
- * obtient de `/admin`. Elle appelle `/api/auth/admin/login` — qui limite déjà
- * à dix tentatives par quart d'heure et gèle le compte quinze minutes après
- * cinq mots de passe erronés — et laisse le layout relire le cookie posé par
- * la réponse.
- *
- * Loi du 2026-10-19 : la porte prend la langue de la console, pas celle du
- * lieu. Une carte blanche sur fond gris, un bleu, des saisies à filet.
- * Les `id` des deux champs restent les mêmes : ils sont la cible des
- * vérifications automatisées du parcours d'entrée.
- */
 
 export default function ConnexionAdmin() {
   const router = useRouter();

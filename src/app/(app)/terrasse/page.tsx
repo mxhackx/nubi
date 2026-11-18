@@ -23,59 +23,11 @@ import {
 } from "@/app/(app)/components/page-blocs";
 import { SelectionProgressive } from "@/app/(app)/components/selection-progressive";
 
-/* =========================================================
-   LES TERRASSES
+/* Les terrasses */
 
-   Le fronton reste propre à la page : la lumière du dehors, son or,
-   sa mer. ORDRE DU 2026-10-30 — « harmonise un peu le design de la page
-   "Les terrasses" ». La page reprend donc le rythme et les cartes de
-   `/carte`, sur le blanc de la marque :
-
-     · la bande juste sous le fronton garde « LE MÊME LIEU, TROIS
-       LUMIÈRES. » : le titre monumental à gauche, le grand propos et les
-       trois temps à droite — le même couple que l'ouverture de `/carte` ;
-     · la table et le bar ont chacun leur section, comme « 01 / La
-       cuisine » et « 02 / Le bar » sur `/carte`, avec le même en-tête,
-       la même porte de section et la même grille de quatre cartes
-       (`CarteCards`, écrit une fois pour les deux pages) ;
-     · la galerie de cadres bordés et la fiche de lieu gardent leur dessin,
-       mais sur les mêmes filets et les mêmes réserves que la carte.
-
-   La palette, elle, reste celle du dehors : l'or du sunset et le bleu de
-   mer dans les pastilles, jamais le néon de la boîte. La page s'arrête sur
-   « Le lieu » — aucun bandeau de sortie.
-
-   TROIS LOIS TENUES
-   · aucune écriture ne se pose sur une image hors du titre de carte,
-     qui porte sa propre nappe et son chiffre ;
-   · chaque visuel n'apparaît qu'UNE fois sur la page ;
-   · les photographies de studio gardent leur fond noir.
-========================================================= */
-
-/* Les trois temps du jour. Le titre du troisième temps était « Sunset » ;
-   la maison parle français depuis le 2026-10-22, il devient « Soir ». La
-   pastille de la première bande ne garde que le mot : les photographies
-   des trois moments sont désormais dans la galerie, pas dans des cartes. */
-
-/* L'écriture des moments reprend trois métaux du dehors — l'or clair, le
-   bleu de mer et l'or profond — descendus à leur valeur lisible sur le
-   blanc. La pastille des cartes, elle, vit dans `PALETTE_DES_CARTES`, juste
-   en dessous. */
-
-/* La palette des cartes de la terrasse : les trois mêmes métaux, écrits
-   dans la forme attendue par `CarteCards`. La grille, elle, est celle de
-   `/carte` — seul le lieu change de couleurs. */
-
-/* Les plats et les verres, choisis PAR IDENTITÉ — le slug de la base — et
-   non par rang : un réordonnancement de la carte dans l'admin ne change pas
-   la sélection de la page. Quatre par service, comme sur `/carte`. */
-/* 2026-11-13 — « change les 2 photos de plats » : la terrasse ouvre sur la pizza et le poulet grillé. */
 const PLATS = ["pizza-reine", "poulet-grille-sauces", "ailes-poulet", "brochettes-sauces"];
 const COCKTAILS = ["nubi-vibes", "passion-royale", "aperol-spritz"];
 
-/* La sélection se fait par identité, dans l'ordre de `choix` ; un slug
-   absent ne laisse pas de trou — le service se complète avec les autres
-   lignes de sa section, dans l'ordre de la carte. */
 function choisir(
   items: MenuItem[],
   choix: readonly string[],
@@ -92,10 +44,6 @@ function choisir(
   return [...demandes, ...reste].slice(0, limite);
 }
 
-/* Le seul visuel que la page écarte de sa mosaïque est son fronton. Depuis
-   que les trois temps ne portent plus de photographie, leurs images sont
-   rendues à la galerie, avec le reste de l'album. Le tri se fait par nom de
-   fichier. */
 const DEJA_MONTRES: readonly string[] = [NUBI_IMAGES.terrasseVueJour];
 
 const GALERIE_CELLULES = 8;
@@ -154,8 +102,6 @@ export default function TerrassePage() {
   const photo = (index: number) =>
     images[index] || FALLBACK_GALLERY[index % FALLBACK_GALLERY.length];
 
-  /* La carte vient de `/api/menu` : le fichier statique ne sert que de
-     premier rendu, le temps que la base réponde. */
   const [carte, setCarte] = useState<MenuSection[]>(menuSections);
 
   useEffect(() => {
@@ -191,7 +137,7 @@ export default function TerrassePage() {
   return (
     <main className="nubi-jour min-h-screen bg-blanc text-encre">
       <HeroClair
-        reperes={["Terrasse", `${CONTACT.address.district} · ${CONTACT.address.city}`]}
+        etiquette="Terrasse"
         title="Dehors,"
         accent="au couchant."
         lead="Des tables en plein air, à Togbin. On s'installe au coucher du soleil, on reste jusqu'à la nuit."
@@ -205,13 +151,8 @@ export default function TerrassePage() {
         ]}
         principale={{ label: "Réserver une table", href: "/book" }}
         secondaire={{ label: "Voir la carte", href: "#carte" }}
-        note="Du mardi au dimanche, dès 18:00"
-        fiche={{ label: "Le couchant", value: "18:00" }}
       />
 
-      {/* 2026-11-13 — « les trois trucs, remplace par un texte simple qui décrit
-          la terrasse » : les trois fiches (couchant, dîner, nuit) sont
-          remplacées par un court texte. */}
       <Bande id="heures" eyebrow="La terrasse" title="Dehors," accent="jusqu'à la nuit.">
         <p className="max-w-xl text-[17px] leading-8 text-encre/75">
           Une grande terrasse en plein air, à Togbin : des tables à l&apos;ombre des cabanes, des
